@@ -1,0 +1,31 @@
+import "package:flutter/cupertino.dart";
+
+import "../modules/splash/views/splash_screen.dart";
+import "../modules/unkown/views/unkown_screen.dart";
+
+final navigatorKey = GlobalKey<NavigatorState>();
+final navigator = navigatorKey.currentState!;
+
+class RouteConfig {
+  // this is a singleton class
+  RouteConfig._();
+  static final RouteConfig _instance = RouteConfig._();
+  factory RouteConfig() => _instance;
+
+  /// this is called when an unkown route is passed to the stack
+  Route<dynamic>? onUnknownRoute(RouteSettings settings) {
+    var routeName = UnkownScreen.routeName;
+    return CupertinoPageRoute(builder: routes[routeName]!, settings: settings);
+  }
+
+  Route<dynamic>? onGenerateRoute(RouteSettings settings) {
+    var route = routes[settings.name]!;
+    return CupertinoPageRoute(builder: route, settings: settings);
+  }
+
+  /// a map of all the routes for this application
+  Map<String, Widget Function(BuildContext)> get routes => {
+        UnkownScreen.routeName: (_) => const UnkownScreen(),
+        SplashScreen.routeName: (_) => const SplashScreen(),
+      };
+}
