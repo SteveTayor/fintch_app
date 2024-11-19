@@ -1,4 +1,5 @@
-class Assets {
+abstract class AppAssets {
+  // Onboarding png images
   static final lockedPadlock = _pngPath("locked_padlock");
   static final unloackedPadloc = _pngPath("unlocked_padlock");
   static final onboardingImg1 = _pngPath("onboarding_img_1");
@@ -6,7 +7,10 @@ class Assets {
   static final onboardingImg3 = _pngPath("onboarding_img_3");
   static final signUpLogo = _pngPath("sign_up_logo");
   static final verifyAcctImg = _pngPath("verify_acct_img");
+  static final logoPng = _pngPath("logo_png");
 
+  // Onboarding svg images
+  static final onboardingLogo = _svgPath("onboarding_logo");
   static final failed = _svgPath("failed");
   static final loginAesthetics = _svgPath("login_aesthetics");
   static final logo = _svgPath("logo");

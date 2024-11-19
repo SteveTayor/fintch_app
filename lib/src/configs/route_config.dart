@@ -1,5 +1,6 @@
 import "package:flutter/cupertino.dart";
 
+import "../modules/onboarding/views/onboarding_screen.dart";
 import "../modules/splash/views/splash_screen.dart";
 import "../modules/unkown/views/unkown_screen.dart";
 
@@ -27,5 +28,6 @@ class RouteConfig {
   Map<String, Widget Function(BuildContext)> get routes => {
         UnkownScreen.routeName: (_) => const UnkownScreen(),
         SplashScreen.routeName: (_) => const SplashScreen(),
+        OnboardingScreen.routeName: (_) => const OnboardingScreen(),
       };
 }
