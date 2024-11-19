@@ -9,6 +9,9 @@
 .history
 .svn/
 migrate_working_dir/
+env_dev.json
+env_staging.json
+env_prod.json
 
 # IntelliJ related
 *.iml
