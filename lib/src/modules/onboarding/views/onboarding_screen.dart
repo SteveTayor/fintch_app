@@ -18,7 +18,7 @@ class OnboardingScreen extends ConsumerWidget {
       body: Column(
         children: [
           Expanded(
-            flex: 10,
+            flex: 27,
             child: PageView(
               controller: provider.pageController,
               children: [
@@ -34,23 +34,37 @@ class OnboardingScreen extends ConsumerWidget {
           ),
         ],
       ),
-      bottomNavigationBar: Column(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          ElevatedButton(
-            onPressed: () {},
-            child: const Text("Get Started"),
-          ),
-          Row(
-            children: [
-              const Text("Already have an account?"),
-              TextButton(
+      bottomNavigationBar: SizedBox(
+        height: 100,
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 32),
+              child: ElevatedButton(
+                style: ElevatedButton.styleFrom(
+                  backgroundColor: const Color(0xFF054B99),
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(50),
+                  ),
+                ),
                 onPressed: () {},
-                child: const Text("Log in"),
+                child: const Text("Get Started"),
               ),
-            ],
-          ),
-        ],
+            ),
+            Row(
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                const Text("Already have an account?"),
+                TextButton(
+                  onPressed: () {},
+                  child: const Text("Log in"),
+                ),
+              ],
+            ),
+          ],
+        ),
       ),
     );
   }

@@ -13,6 +13,7 @@ class OnboardingPage extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    var texts = model.text.split(" ");
     return Stack(
       children: [
         if (isCustom)
@@ -28,9 +29,29 @@ class OnboardingPage extends StatelessWidget {
           alignment: Alignment.bottomRight,
           child: Padding(
             padding: const EdgeInsets.symmetric(horizontal: 16),
-            child: Text(
-              model.text,
-              style: context.textTheme.headlineLarge,
+            child: Text.rich(
+              TextSpan(
+                style: context.textTheme.headlineLarge?.copyWith(
+                  fontWeight: FontWeight.bold,
+                  color: const Color(0xFF054B99),
+                ),
+                children: [
+                  for (int i = 0; i < texts.length; i++)
+                    if (model.keywords.contains(texts[i]))
+                      TextSpan(
+                        text: "${model.keywords.join(" ")}"
+                            "${i == (texts.length - 2) ? "" : " "}",
+                        style: const TextStyle(
+                          color: Color(0xFF06A77D),
+                          fontStyle: FontStyle.italic,
+                        ),
+                      )
+                    else
+                      TextSpan(
+                        text: texts[i] == "returns." ? "." : "${texts[i]} ",
+                      ),
+                ],
+              ),
             ),
           ),
         ),

@@ -29,7 +29,7 @@ class AppScaffold extends StatelessWidget {
     this.drawerEnableOpenDragGesture = true,
     this.endDrawerEnableOpenDragGesture = true,
     this.canPop = true,
-    this.onPopInvoked,
+    this.onPopInvokedWithResult,
   });
 
   final PreferredSizeWidget? appBar;
@@ -57,13 +57,13 @@ class AppScaffold extends StatelessWidget {
   final bool endDrawerEnableOpenDragGesture;
   final String? restorationId;
   final bool canPop;
-  final void Function(bool)? onPopInvoked;
+  final void Function(bool, dynamic)? onPopInvokedWithResult;
 
   @override
   Widget build(BuildContext context) {
     return PopScope(
       canPop: canPop,
-      onPopInvoked: onPopInvoked,
+      onPopInvokedWithResult: onPopInvokedWithResult,
       child: Scaffold(
         appBar: appBar,
         body: body,

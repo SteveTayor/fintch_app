@@ -20,20 +20,23 @@ class OnboardingProvider extends StateNotifier<int> {
   }
 
   List<OnboardingModel> get models => <OnboardingModel>[
-    OnboardingModel(
-      image: AppAssets.onboardingImg1,
-      text: "Financial Solution & inclusion for your MSME is here!",
-      aesthetic: AppAssets.onboardingLogo,
-    ),
-    OnboardingModel(
-      image: AppAssets.onboardingImg2,
-      text: "Face the future confidently, Protect all that matters!",
-      aesthetic: AppAssets.onboardingLogo,
-    ),
-    OnboardingModel(
-      image: AppAssets.onboardingImg3,
-      text: "Make the right money moves, Lend funds and earn returns.",
-      aesthetic: AppAssets.onboardingImg3Aesthetics,
-    ),
-  ];
+        OnboardingModel(
+          image: AppAssets.onboardingImg1,
+          text: "Financial Solution & inclusion for your MSME is here!",
+          keywords: ["MSME"],
+          aesthetic: AppAssets.onboardingLogo,
+        ),
+        OnboardingModel(
+          image: AppAssets.onboardingImg2,
+          text: "Face the future confidently, Protect all that matters!",
+          keywords: ["Protect"],
+          aesthetic: AppAssets.onboardingLogo,
+        ),
+        OnboardingModel(
+          image: AppAssets.onboardingImg3,
+          text: "Make the right money moves, Lend funds and earn returns.",
+          keywords: ["earn", "returns"],
+          aesthetic: AppAssets.onboardingImg3Aesthetics,
+        ),
+      ];
 }

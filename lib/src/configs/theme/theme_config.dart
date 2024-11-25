@@ -16,7 +16,7 @@ class ThemeConfig {
 
   TextButtonThemeData get _textButtonTheme => TextButtonThemeData(
         style: TextButton.styleFrom(
-          foregroundColor: AppColors.green,
+          foregroundColor: AppColors.blue,
           textStyle: const TextStyle(fontWeight: FontWeight.bold),
         ),
       );
@@ -24,7 +24,7 @@ class ThemeConfig {
   ElevatedButtonThemeData get _elevatedButtonTheme => ElevatedButtonThemeData(
         style: ElevatedButton.styleFrom(
           elevation: 0,
-          backgroundColor: AppColors.green,
+          backgroundColor: AppColors.blue,
           foregroundColor: Colors.white,
           fixedSize: _buttonSize,
           textStyle: const TextStyle(fontWeight: FontWeight.bold),
@@ -36,15 +36,15 @@ class ThemeConfig {
         style: OutlinedButton.styleFrom(
           elevation: 0,
           fixedSize: _buttonSize,
-          foregroundColor: AppColors.green,
+          foregroundColor: AppColors.blue,
           textStyle: const TextStyle(fontWeight: FontWeight.bold),
-          side: const BorderSide(color: AppColors.green),
+          side: const BorderSide(color: AppColors.blue),
           shape: RoundedRectangleBorder(borderRadius: _buttonRadius),
         ),
       );
 
   ThemeData get lightTheme => ThemeData(
-        colorSchemeSeed: AppColors.green,
+        colorSchemeSeed: AppColors.blue,
         scaffoldBackgroundColor: Colors.white,
         appBarTheme: const AppBarTheme(backgroundColor: Colors.white),
         textTheme: GoogleFonts.openSansTextTheme(),
