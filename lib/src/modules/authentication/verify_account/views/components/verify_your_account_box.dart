@@ -1,4 +1,3 @@
-import "../verify_account_screen.dart";
 import "package:flutter/material.dart";
 
 import "code_text_field.dart";

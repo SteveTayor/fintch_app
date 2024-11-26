@@ -5,16 +5,27 @@ import "../../../../../reuseable/components/app_svg_image.dart";
 
 class TradeLendaLogoAppBar extends StatelessWidget
     implements PreferredSizeWidget {
-  const TradeLendaLogoAppBar(this.heroTag, {super.key});
+  const TradeLendaLogoAppBar(
+    this.heroTag, {
+    super.key,
+    this.width,
+    this.height,
+  });
 
   final String heroTag;
+  final double? width;
+  final double? height;
 
   @override
   Widget build(BuildContext context) {
     return AppBar(
       title: Hero(
         tag: heroTag,
-        child: AppSvgImage(AppAssets.fullLogo),
+        child: AppSvgImage(
+          AppAssets.fullLogo,
+          width: width,
+          height: height,
+        ),
       ),
       centerTitle: true,
       automaticallyImplyLeading: false,
