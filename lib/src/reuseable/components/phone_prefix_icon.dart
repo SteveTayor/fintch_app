@@ -1,0 +1,28 @@
+import "package:flutter/material.dart";
+
+import "../../configs/app_assets.dart";
+import "app_svg_image.dart";
+
+class PhonePrefixIcon extends StatelessWidget {
+  const PhonePrefixIcon({
+    super.key,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return Row(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        const Text("  "),
+        AppSvgImage(AppAssets.nigerianFlagIcon),
+        const Text(" +234  "),
+        Container(
+          height: 15,
+          width: 2,
+          color: Colors.grey.withOpacity(.8),
+        ),
+        const Text("  "),
+      ],
+    );
+  }
+}

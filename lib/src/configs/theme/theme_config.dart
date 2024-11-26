@@ -47,7 +47,7 @@ class ThemeConfig {
         colorSchemeSeed: AppColors.blue,
         scaffoldBackgroundColor: Colors.white,
         appBarTheme: const AppBarTheme(backgroundColor: Colors.white),
-        textTheme: GoogleFonts.openSansTextTheme(),
+        textTheme: GoogleFonts.montserratTextTheme(),
         elevatedButtonTheme: _elevatedButtonTheme,
         outlinedButtonTheme: _outlinedButtonTheme,
         textButtonTheme: _textButtonTheme,

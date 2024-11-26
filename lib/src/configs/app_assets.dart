@@ -18,6 +18,8 @@ abstract class AppAssets {
       _svgPath("onboarding_img_3_aesthetics");
   static final profileIcon = _svgPath("profile_icon");
   static final success = _svgPath("success_checkmark");
+  static final fullLogo = _svgPath("full_logo");
+  static final nigerianFlagIcon = _svgPath("nigerian_flag_icon");
 
   static String _pngPath(String assetName) => "assets/png/$assetName.png";
   static String _svgPath(String assetName) => "assets/svg/$assetName.svg";

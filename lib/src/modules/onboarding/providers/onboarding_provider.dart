@@ -2,6 +2,8 @@ import "package:flutter/material.dart";
 import "package:flutter_riverpod/flutter_riverpod.dart";
 
 import "../../../configs/app_assets.dart";
+import "../../../configs/route_config.dart";
+import "../../authentication/sign_up/views/sign_up_screen.dart";
 import "../models/onboarding_model.dart";
 
 final onboardingProvider = StateNotifierProvider<OnboardingProvider, int>(
@@ -39,4 +41,8 @@ class OnboardingProvider extends StateNotifier<int> {
           aesthetic: AppAssets.onboardingImg3Aesthetics,
         ),
       ];
+
+  void onGetStarted() {
+    navigator.pushNamed(SignUpScreen.routeName);
+  }
 }
