@@ -1,17 +1,21 @@
+import "package:flutter/material.dart";
+
 import "../../../../../configs/app_assets.dart";
 import "../../../../../reuseable/components/app_svg_image.dart";
-import "package:flutter/material.dart";
 
 class TradeLendaLogoAppBar extends StatelessWidget
     implements PreferredSizeWidget {
-  const TradeLendaLogoAppBar({
-    super.key,
-  });
+  const TradeLendaLogoAppBar(this.heroTag, {super.key});
+
+  final String heroTag;
 
   @override
   Widget build(BuildContext context) {
     return AppBar(
-      title: AppSvgImage(AppAssets.fullLogo),
+      title: Hero(
+        tag: heroTag,
+        child: AppSvgImage(AppAssets.fullLogo),
+      ),
       centerTitle: true,
       automaticallyImplyLeading: false,
       toolbarHeight: 120,

@@ -12,6 +12,7 @@ class PinTextField extends StatelessWidget {
   Widget build(BuildContext context) {
     return OtpPinField(
       otpPinFieldDecoration: OtpPinFieldDecoration.defaultPinBoxDecoration,
+      autoFocus: false,
       otpPinFieldStyle: const OtpPinFieldStyle(
         activeFieldBorderColor: AppColors.blue,
         // fieldBorderRadius: 20,

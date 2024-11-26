@@ -1,0 +1,20 @@
+import "../../../../../reuseable/components/buttons/app_elevated_button.dart";
+import "package:flutter/material.dart";
+import "package:flutter_riverpod/flutter_riverpod.dart";
+
+class VerifyAccountButton extends ConsumerWidget {
+  const VerifyAccountButton({
+    super.key,
+  });
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 24),
+      child: AppElevatedButton(
+        text: "Verify Account",
+        onPressed: () {},
+      ),
+    );
+  }
+}

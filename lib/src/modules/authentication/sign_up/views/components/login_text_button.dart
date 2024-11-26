@@ -1,19 +1,22 @@
-import "../../../../../reuseable/components/buttons/app_text_button.dart";
 import "package:flutter/material.dart";
+import "package:flutter_riverpod/flutter_riverpod.dart";
 
-class LoginTextButton extends StatelessWidget {
-  const LoginTextButton({
-    super.key,
-  });
+import "../../../../../reuseable/components/buttons/app_text_button.dart";
+import "../../providers/sign_up_provider.dart";
+
+class LoginTextButton extends ConsumerWidget {
+  const LoginTextButton({super.key});
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
+    final provider = ref.read(signUpProvider);
+
     return Row(
       mainAxisAlignment: MainAxisAlignment.center,
       children: [
         const Text("Already have an account?"),
         AppTextButton(
-          onPressed: () {},
+          onPressed: provider.onLogin,
           text: "Log in",
         ),
       ],
