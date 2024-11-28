@@ -2,6 +2,7 @@ import "package:flutter/cupertino.dart";
 
 import "../modules/authentication/forgot_password/views/forgot_password_screen.dart";
 import "../modules/authentication/login/views/login_screen.dart";
+import "../modules/authentication/reset_password/views/reset_password_screen.dart";
 import "../modules/authentication/sign_up/views/sign_up_screen.dart";
 import "../modules/authentication/verify_account/views/verify_account_screen.dart";
 import "../modules/onboarding/views/onboarding_screen.dart";
@@ -37,5 +38,6 @@ class RouteConfig {
         LoginScreen.routeName: (_) => const LoginScreen(),
         VerifyAccountScreen.routeName: (_) => const VerifyAccountScreen(),
         ForgotPasswordScreen.routeName: (_) => const ForgotPasswordScreen(),
+        ResetPasswordScreen.routeName: (_) => const ResetPasswordScreen(),
       };
 }
