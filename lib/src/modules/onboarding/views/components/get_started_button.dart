@@ -1,6 +1,7 @@
-import "../../providers/onboarding_provider.dart";
 import "package:flutter/material.dart";
 import "package:flutter_riverpod/flutter_riverpod.dart";
+
+import "../../providers/onboarding_provider.dart";
 
 class GetStartedButton extends ConsumerWidget {
   const GetStartedButton({super.key});

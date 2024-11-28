@@ -1,6 +1,7 @@
-import "../../../../../reuseable/components/buttons/app_text_button.dart";
 import "package:flutter/material.dart";
 import "package:flutter_riverpod/flutter_riverpod.dart";
+
+import "../../../../../reuseable/components/buttons/app_text_button.dart";
 
 class ResendVeirificationButton extends ConsumerWidget {
   const ResendVeirificationButton({

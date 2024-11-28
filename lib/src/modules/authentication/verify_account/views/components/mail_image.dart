@@ -1,6 +1,7 @@
+import "package:flutter/material.dart";
+
 import "../../../../../configs/app_assets.dart";
 import "../../../../../reuseable/components/app_asset_image.dart";
-import "package:flutter/material.dart";
 
 class MailImage extends StatelessWidget {
   const MailImage({

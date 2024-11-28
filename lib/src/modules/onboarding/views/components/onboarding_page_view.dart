@@ -1,7 +1,8 @@
-import "../../providers/onboarding_provider.dart";
-import "onboarding_page.dart";
 import "package:flutter/material.dart";
 import "package:flutter_riverpod/flutter_riverpod.dart";
+
+import "../../providers/onboarding_provider.dart";
+import "onboarding_page.dart";
 
 class OnboardingPageView extends ConsumerWidget {
   const OnboardingPageView({super.key});

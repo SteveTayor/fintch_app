@@ -7,12 +7,14 @@ class AppElevatedButton extends StatelessWidget {
     super.key,
     this.backgroundColor,
     this.foregroundColor,
+    this.shape,
   });
 
   final Color? backgroundColor;
   final Color? foregroundColor;
   final String text;
   final void Function() onPressed;
+  final OutlinedBorder? shape;
 
   @override
   Widget build(BuildContext context) {
@@ -20,9 +22,10 @@ class AppElevatedButton extends StatelessWidget {
       style: ElevatedButton.styleFrom(
         backgroundColor: backgroundColor,
         foregroundColor: foregroundColor,
-        shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(12),
-        ),
+        shape: shape ??
+            RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(12),
+            ),
       ),
       onPressed: onPressed,
       child: Text(text),

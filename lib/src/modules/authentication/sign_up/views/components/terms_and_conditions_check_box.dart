@@ -1,6 +1,7 @@
-import "../../../../../reuseable/utils/show_text.dart";
 import "package:flutter/gestures.dart";
 import "package:flutter/material.dart";
+
+import "../../../../../reuseable/utils/show_text.dart";
 
 class TermsAndConditionsCheckBox extends StatelessWidget {
   const TermsAndConditionsCheckBox({

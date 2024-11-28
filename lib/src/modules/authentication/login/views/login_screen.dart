@@ -3,6 +3,7 @@ import "package:flutter/material.dart";
 import "../../../../configs/app_assets.dart";
 import "../../../../configs/theme/app_colors.dart";
 import "../../../../reuseable/components/app_svg_image.dart";
+import "../../../../reuseable/components/buttons/app_elevated_button.dart";
 import "../../../../reuseable/components/text_fields/app_text_field.dart";
 import "../../../../reuseable/utils/extensions/context.dart";
 import "../../sign_up/views/components/trade_lenda_logo_app_bar.dart";
@@ -25,6 +26,14 @@ class LoginScreen extends StatelessWidget {
           children: [
             Align(
               alignment: Alignment.topCenter,
+              child: Text(
+                "Login",
+                style: context.textTheme.displayMedium
+                    ?.copyWith(fontWeight: FontWeight.bold),
+              ),
+            ),
+            Align(
+              alignment: Alignment.topCenter,
               child: AppSvgImage(
                 AppAssets.loginAesthetics,
                 width: context.width,
@@ -36,25 +45,69 @@ class LoginScreen extends StatelessWidget {
                 decoration: BoxDecoration(
                   color: AppColors.white.withOpacity(.9),
                   borderRadius: BorderRadius.circular(16),
+                  border: Border.all(
+                    color: const Color(0xFFD9DBE9),
+                  ),
                 ),
-                child: const Padding(
-                  padding: EdgeInsets.all(16),
-                  child: Column(
-                    mainAxisSize: MainAxisSize.min,
-                    crossAxisAlignment: CrossAxisAlignment.stretch,
-                    children: [
-                      Padding(
-                        padding: EdgeInsets.only(top: 32, bottom: 16),
-                        child: AppTextField(
-                          label: "Email address",
-                        ),
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    const Padding(
+                      padding: EdgeInsets.fromLTRB(16, 32, 16, 16),
+                      child: AppTextField(
+                        label: "Email address",
                       ),
-                      AppTextField(
+                    ),
+                    const Padding(
+                      padding: EdgeInsets.symmetric(horizontal: 16),
+                      child: AppTextField(
                         label: "Password",
                         obscureText: true,
                       ),
-                    ],
-                  ),
+                    ),
+                    Padding(
+                      padding: const EdgeInsets.only(left: 4, right: 8),
+                      child: Row(
+                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                        children: [
+                          Row(
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              Checkbox(value: false, onChanged: (v) {}),
+                              const Text("Remember me"),
+                            ],
+                          ),
+                          TextButton(
+                            onPressed: () {},
+                            child: const Text("Forgot Pssword"),
+                          ),
+                        ],
+                      ),
+                    ),
+                    Padding(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 16,
+                        vertical: 8,
+                      ),
+                      child: AppElevatedButton(
+                        text: "Log In",
+                        onPressed: () {},
+                        shape: const StadiumBorder(),
+                      ),
+                    ),
+                    Row(
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      children: [
+                        const Text("Don't have an account?"),
+                        TextButton(
+                          onPressed: () {},
+                          child: const Text("Sign Up"),
+                        ),
+                      ],
+                    ),
+                    const SizedBox(height: 10),
+                  ],
                 ),
               ),
             ),

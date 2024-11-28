@@ -1,6 +1,7 @@
-import "../../../../../reuseable/components/buttons/app_elevated_button.dart";
 import "package:flutter/material.dart";
 import "package:flutter_riverpod/flutter_riverpod.dart";
+
+import "../../../../../reuseable/components/buttons/app_elevated_button.dart";
 
 class VerifyAccountButton extends ConsumerWidget {
   const VerifyAccountButton({
