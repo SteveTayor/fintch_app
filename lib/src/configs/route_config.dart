@@ -6,6 +6,7 @@ import "../modules/authentication/reset_password/views/reset_password_screen.dar
 import "../modules/authentication/sign_up/views/sign_up_screen.dart";
 import "../modules/authentication/verify_account/views/verify_account_screen.dart";
 import "../modules/onboarding/views/onboarding_screen.dart";
+import "../modules/profiles/complete_your_profile/views/complete_your_profile_screen.dart";
 import "../modules/splash/views/splash_screen.dart";
 import "../modules/unkown/views/unkown_screen.dart";
 
@@ -39,5 +40,7 @@ class RouteConfig {
         VerifyAccountScreen.routeName: (_) => const VerifyAccountScreen(),
         ForgotPasswordScreen.routeName: (_) => const ForgotPasswordScreen(),
         ResetPasswordScreen.routeName: (_) => const ResetPasswordScreen(),
+        CompleteYourProfileScreen.routeName: (_) =>
+            const CompleteYourProfileScreen(),
       };
 }
