@@ -20,7 +20,7 @@ class SignUpScreen extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     return Scaffold(
-      appBar: const TradeLendaLogoAppBar("logo"),
+      appBar: const TradeLendaLogoAppBar(),
       body: ListView(
         children: const [
           SignUpAndGetStartedHeaderText(),

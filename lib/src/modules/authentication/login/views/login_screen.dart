@@ -1,11 +1,14 @@
 import "package:flutter/material.dart";
 
 import "../../../../configs/app_assets.dart";
+import "../../../../configs/route_config.dart";
 import "../../../../configs/theme/app_colors.dart";
 import "../../../../reuseable/components/app_svg_image.dart";
+import "../../../../reuseable/components/buttons/app_bar_back_button.dart";
 import "../../../../reuseable/components/buttons/app_elevated_button.dart";
 import "../../../../reuseable/components/text_fields/app_text_field.dart";
 import "../../../../reuseable/utils/extensions/context.dart";
+import "../../forgot_password/views/forgot_password_screen.dart";
 import "../../sign_up/views/components/trade_lenda_logo_app_bar.dart";
 
 class LoginScreen extends StatelessWidget {
@@ -16,9 +19,9 @@ class LoginScreen extends StatelessWidget {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: TradeLendaLogoAppBar(
-        "logo",
         width: context.width * .045,
         height: context.height * .045,
+        leading: const AppBarBackButton(),
       ),
       body: Container(
         constraints: const BoxConstraints.expand(),
@@ -79,7 +82,8 @@ class LoginScreen extends StatelessWidget {
                             ],
                           ),
                           TextButton(
-                            onPressed: () {},
+                            onPressed: () => navigator
+                                .pushNamed(ForgotPasswordScreen.routeName),
                             child: const Text("Forgot Pssword"),
                           ),
                         ],
@@ -101,7 +105,7 @@ class LoginScreen extends StatelessWidget {
                       children: [
                         const Text("Don't have an account?"),
                         TextButton(
-                          onPressed: () {},
+                          onPressed: () => navigator.pop(),
                           child: const Text("Sign Up"),
                         ),
                       ],
