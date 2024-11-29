@@ -2,20 +2,23 @@ import "package:flutter/material.dart";
 
 import "../../../../../configs/app_assets.dart";
 import "../../../../../reuseable/components/app_svg_image.dart";
+import "../../../../../reuseable/utils/extensions/context.dart";
 
 class TradeLendaLogoAppBar extends StatelessWidget
     implements PreferredSizeWidget {
   const TradeLendaLogoAppBar({
     super.key,
     this.heroTag = "logo",
-    this.width,
-    this.height,
+    // this.width,
+    // this.height,
     this.leading,
+    this.toolBarHeight,
   });
 
   final String heroTag;
-  final double? width;
-  final double? height;
+  // final double? width;
+  // final double? height;
+  final double? toolBarHeight;
   final Widget? leading;
 
   @override
@@ -26,13 +29,13 @@ class TradeLendaLogoAppBar extends StatelessWidget
         tag: heroTag,
         child: AppSvgImage(
           AppAssets.fullLogo,
-          width: width,
-          height: height,
+          width: context.width * .045,
+          height: context.height * .045,
         ),
       ),
       centerTitle: true,
       automaticallyImplyLeading: false,
-      toolbarHeight: 120,
+      toolbarHeight: toolBarHeight ?? 120,
     );
   }
 

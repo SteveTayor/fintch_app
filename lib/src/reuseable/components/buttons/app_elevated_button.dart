@@ -3,7 +3,7 @@ import "package:flutter/material.dart";
 class AppElevatedButton extends StatelessWidget {
   const AppElevatedButton({
     required this.text,
-    required this.onPressed,
+    this.onPressed,
     super.key,
     this.backgroundColor,
     this.foregroundColor,
@@ -13,7 +13,7 @@ class AppElevatedButton extends StatelessWidget {
   final Color? backgroundColor;
   final Color? foregroundColor;
   final String text;
-  final void Function() onPressed;
+  final void Function()? onPressed;
   final OutlinedBorder? shape;
 
   @override

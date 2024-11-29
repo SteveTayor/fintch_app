@@ -19,8 +19,8 @@ class LoginScreen extends StatelessWidget {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: TradeLendaLogoAppBar(
-        width: context.width * .045,
-        height: context.height * .045,
+        // width: context.width * .045,
+        // height: context.height * .045,
         leading: const AppBarBackButton(),
       ),
       body: Container(

@@ -16,10 +16,10 @@ class ResetPasswordScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return AppScaffold(
-      appBar: TradeLendaLogoAppBar(
-        width: context.width * .045,
-        height: context.height * .045,
-        leading: const AppBarBackButton(),
+      appBar: const TradeLendaLogoAppBar(
+        // width: context.width * .045,
+        // height: context.height * .045,
+        leading: AppBarBackButton(),
       ),
       body: Padding(
         padding: const EdgeInsets.symmetric(horizontal: 16),
