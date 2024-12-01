@@ -5,8 +5,12 @@ import "../modules/authentication/login/views/login_screen.dart";
 import "../modules/authentication/reset_password/views/reset_password_screen.dart";
 import "../modules/authentication/sign_up/views/sign_up_screen.dart";
 import "../modules/authentication/verify_account/views/verify_account_screen.dart";
+import "../modules/dashboard/base/views/base_screen.dart";
 import "../modules/onboarding/views/onboarding_screen.dart";
+import "../modules/profiles/business_details/views/business_details_screen.dart";
+import "../modules/profiles/bvn_validation/views/bvn_validation_screen.dart";
 import "../modules/profiles/complete_your_profile/views/complete_your_profile_screen.dart";
+import "../modules/profiles/next_of_kin_info/views/next_of_kin_info_screen.dart";
 import "../modules/profiles/personal_info/views/personal_info_screen.dart";
 import "../modules/splash/views/splash_screen.dart";
 import "../modules/unkown/views/unkown_screen.dart";
@@ -44,5 +48,9 @@ class RouteConfig {
         CompleteYourProfileScreen.routeName: (_) =>
             const CompleteYourProfileScreen(),
         PersonalInfoScreen.routeName: (_) => const PersonalInfoScreen(),
+        NextOfKinInfoScreen.routeName: (_) => const NextOfKinInfoScreen(),
+        BvnValidationScreen.routeName: (_) => const BvnValidationScreen(),
+        BusinessDetailsScreen.routeName: (_) => const BusinessDetailsScreen(),
+        BaseScreen.routeName: (_) => const BaseScreen(),
       };
 }

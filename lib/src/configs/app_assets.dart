@@ -21,6 +21,25 @@ abstract class AppAssets {
   static final fullLogo = _svgPath("full_logo");
   static final nigerianFlagIcon = _svgPath("nigerian_flag_icon");
 
+  // dashboard svg
+  static final balanceCardAesthetics = _svgPath("balance_card_aesthetics");
+  static final billPaymentIcon = _svgPath("bill_payment_icon");
+  static final dashboardProfileIcon = _svgPath("dashboard_profile_icon");
+  static final debitIcon = _svgPath("debit_icon");
+  static final fileIcon = _svgPath("file_icon");
+  static final fundWalletIcon = _svgPath("fund_wallet_icon");
+  static final investIcon = _svgPath("invest_icon");
+  static final homeTabIcon = _svgPath("home_tab_icon");
+  static final investTabIcon = _svgPath("invest_tab_icon");
+  static final lendaTabIcon = _svgPath("lenda_tab_icon");
+  static final moreTabIcon = _svgPath("more_tab_icon");
+  static final notificationBellIcon = _svgPath("notification_bell_icon");
+  static final rewardIcon = _svgPath("reward_icon");
+  static final supportIcon = _svgPath("support_icon");
+  static final transferIcon = _svgPath("transfer_icon");
+  static final walletIcon = _svgPath("wallet_icon");
+  
+
   static String _pngPath(String assetName) => "assets/png/$assetName.png";
   static String _svgPath(String assetName) => "assets/svg/$assetName.svg";
 }

@@ -18,10 +18,10 @@ class ForgotPasswordScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return AppScaffold(
-      appBar: TradeLendaLogoAppBar(
+      appBar: const TradeLendaLogoAppBar(
         // width: context.width * .045,
         // height: context.height * .045,
-        leading: const AppBarBackButton(),
+        leading: AppBarBackButton(),
       ),
       body: Padding(
         padding: const EdgeInsets.symmetric(horizontal: 16),

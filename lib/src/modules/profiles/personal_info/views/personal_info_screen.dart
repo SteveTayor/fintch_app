@@ -1,14 +1,10 @@
 import "package:flutter/material.dart";
 
-import "../../../../configs/app_assets.dart";
 import "../../../../reuseable/components/app_scaffold.dart";
-import "../../../../reuseable/components/app_svg_image.dart";
-import "../../../../reuseable/components/buttons/app_bar_back_button.dart";
 import "../../../../reuseable/components/buttons/app_elevated_button.dart";
+import "../../../../reuseable/components/profile_setup_app_bar.dart";
 import "../../../../reuseable/components/text_fields/app_text_field.dart";
 import "../../../../reuseable/components/text_fields/app_text_field_dropdown.dart";
-import "../../../../reuseable/utils/extensions/context.dart";
-import "components/profile_setup_page_indicator.dart";
 
 class PersonalInfoScreen extends StatelessWidget {
   static const routeName = "/personal_info";
@@ -17,41 +13,11 @@ class PersonalInfoScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return AppScaffold(
-      appBar: AppBar(
-        automaticallyImplyLeading: false,
-        leading: const AppBarBackButton(),
-        toolbarHeight: 130,
-        centerTitle: true,
-        title: Padding(
-          padding: const EdgeInsets.only(right: 32),
-          child: Column(
-            mainAxisAlignment: MainAxisAlignment.center,
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              AppSvgImage(
-                AppAssets.logo,
-                width: 40,
-                height: 40,
-              ),
-              const ProfileSetupPageIndicator(),
-              Padding(
-                padding: const EdgeInsets.only(top: 4, bottom: 2),
-                child: Text(
-                  "Personal Info".toUpperCase(),
-                  textAlign: TextAlign.center,
-                  style: context.textTheme.bodyLarge
-                      ?.copyWith(fontWeight: FontWeight.bold),
-                ),
-              ),
-              Text(
-                "Tell us more about you",
-                textAlign: TextAlign.center,
-                style: context.textTheme.bodySmall
-                    ?.copyWith(fontWeight: FontWeight.bold),
-              ),
-            ],
-          ),
-        ),
+      appBar: const ProfileSetupAppBar(
+        index: 0,
+        text: "Personal Info",
+        description: "Industry regulation requires us to collect this "
+            "information to verify your identity.",
       ),
       body: ListView(
         padding: const EdgeInsets.symmetric(horizontal: 16),

@@ -6,6 +6,11 @@ import "../../../../reuseable/components/app_svg_image.dart";
 import "../../../../reuseable/components/bottom_nav_for_buttons.dart";
 import "../../../../reuseable/components/buttons/app_elevated_button.dart";
 import "../../../../reuseable/utils/extensions/context.dart";
+import "../../../dashboard/base/views/base_screen.dart";
+import "../../account_type/views/account_type_screen.dart";
+import "../../business_details/views/business_details_screen.dart";
+import "../../bvn_validation/views/bvn_validation_screen.dart";
+import "../../next_of_kin_info/views/next_of_kin_info_screen.dart";
 import "../../personal_info/views/personal_info_screen.dart";
 import "components/profile_action_card.dart";
 
@@ -17,9 +22,10 @@ class CompleteYourProfileScreen extends StatelessWidget {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(automaticallyImplyLeading: false),
-      bottomNavigationBar: const BottomNavForButtons(
+      bottomNavigationBar: BottomNavForButtons(
         child: AppElevatedButton(
           text: "Go To Dashboard",
+          onPressed: () => navigator.pushNamed(BaseScreen.routeName),
         ),
       ),
       body: Padding(
@@ -49,24 +55,31 @@ class CompleteYourProfileScreen extends StatelessWidget {
               ),
             ),
             ProfileActionCard(
-              text: "Personal Info",
+              text: "Personal Details",
               onTap: () => navigator.pushNamed(PersonalInfoScreen.routeName),
             ),
-            const Padding(
-              padding: EdgeInsets.symmetric(vertical: 24),
+            Padding(
+              padding: const EdgeInsets.symmetric(vertical: 24),
               child: ProfileActionCard(
-                text: "Next of kin Info",
+                text: "Next of Kin",
+                onTap: () => navigator.pushNamed(NextOfKinInfoScreen.routeName),
               ),
             ),
-            const ProfileActionCard(
-              text: "Bank Info",
+            ProfileActionCard(
+              text: "BVN Validation",
+              onTap: () => navigator.pushNamed(BvnValidationScreen.routeName),
             ),
-            const Padding(
-              padding: EdgeInsets.symmetric(vertical: 24),
+            Padding(
+              padding: const EdgeInsets.symmetric(vertical: 24),
               child: ProfileActionCard(
-                text: "Add Documents",
-                statusText: "(0/4) Pending",
+                text: "Business Details",
+                onTap: () =>
+                    navigator.pushNamed(BusinessDetailsScreen.routeName),
               ),
+            ),
+            ProfileActionCard(
+              text: "Account Type",
+              onTap: () => navigator.pushNamed(AccountTypeScreen.routeName),
             ),
           ],
         ),
