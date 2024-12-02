@@ -30,11 +30,11 @@ class _BaseScreenState extends ConsumerState<BaseScreen> {
     return AppScaffold(
       body: IndexedStack(
         index: _selectedIndex,
-        children: const [
-          HomeView(),
+        children: [
+          const HomeView(),
           LoanView(),
-          InvestView(),
-          MoreView(),
+          const InvestView(),
+          const MoreView(),
         ],
       ),
       bottomNavigationBar: NavigationBar(

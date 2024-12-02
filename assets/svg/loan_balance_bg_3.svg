@@ -1,0 +1,31 @@
+<svg width="180" height="200" viewBox="0 0 180 200" fill="none" xmlns="http://www.w3.org/2000/svg">
+<g filter="url(#filter0_d_107_2495)">
+<g clip-path="url(#clip0_107_2495)">
+<rect x="10" y="11" width="150" height="170" rx="20" fill="#F7F7FC"/>
+<path d="M115 172C115 201.823 89.0325 226 57 226C24.9675 226 -1 201.823 -1 172C-1 142.177 24.9675 118 57 118C89.0325 118 115 142.177 115 172ZM8.24672 172C8.24672 197.069 30.0743 217.391 57 217.391C83.9257 217.391 105.753 197.069 105.753 172C105.753 146.931 83.9257 126.609 57 126.609C30.0743 126.609 8.24672 146.931 8.24672 172Z" fill="#B1E7D9"/>
+<g style="mix-blend-mode:hard-light">
+<path d="M149 181C149 210.823 123.033 235 91 235C58.9675 235 33 210.823 33 181C33 151.177 58.9675 127 91 127C123.033 127 149 151.177 149 181ZM44.538 181C44.538 204.891 65.3397 224.258 91 224.258C116.66 224.258 137.462 204.891 137.462 181C137.462 157.109 116.66 137.742 91 137.742C65.3397 137.742 44.538 157.109 44.538 181Z" fill="url(#paint0_linear_107_2495)"/>
+</g>
+</g>
+<rect x="10.5" y="11.5" width="149" height="169" rx="19.5" stroke="#F7F7FC"/>
+</g>
+<defs>
+<filter id="filter0_d_107_2495" x="0" y="0" width="180" height="200" filterUnits="userSpaceOnUse" color-interpolation-filters="sRGB">
+<feFlood flood-opacity="0" result="BackgroundImageFix"/>
+<feColorMatrix in="SourceAlpha" type="matrix" values="0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 127 0" result="hardAlpha"/>
+<feOffset dx="5" dy="4"/>
+<feGaussianBlur stdDeviation="7.5"/>
+<feComposite in2="hardAlpha" operator="out"/>
+<feColorMatrix type="matrix" values="0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0.25 0"/>
+<feBlend mode="normal" in2="BackgroundImageFix" result="effect1_dropShadow_107_2495"/>
+<feBlend mode="normal" in="SourceGraphic" in2="effect1_dropShadow_107_2495" result="shape"/>
+</filter>
+<linearGradient id="paint0_linear_107_2495" x1="91" y1="127" x2="91" y2="235" gradientUnits="userSpaceOnUse">
+<stop stop-color="#44AB3B"/>
+<stop offset="1" stop-color="#D8FF69" stop-opacity="0"/>
+</linearGradient>
+<clipPath id="clip0_107_2495">
+<rect x="10" y="11" width="150" height="170" rx="20" fill="white"/>
+</clipPath>
+</defs>
+</svg>

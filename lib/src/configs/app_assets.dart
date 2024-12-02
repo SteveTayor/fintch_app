@@ -42,6 +42,15 @@ abstract class AppAssets {
   static final buyDataShortcut = _svgPath("buy_data_shortcut");
   static final getLoanShortcut = _svgPath("get_loan_shortcut");
 
+  static final loanApprovedBox = _svgPath("loan_approved_box");
+  static final loanPaidBox = _svgPath("loan_paid_box");
+  static final loanPendingBox = _svgPath("loan_pending_box");
+  static final loanBalanceBg1 = _svgPath("loan_balance_bg_1");
+  static final loanBalanceBg2 = _svgPath("loan_balance_bg_2");
+  static final loanBalanceBg3 = _svgPath("loan_balance_bg_3");
+
+  static final loanViewEmptyState = _svgPath("loan_view_empty_state");
+
   static String _pngPath(String assetName) => "assets/png/$assetName.png";
   static String _svgPath(String assetName) => "assets/svg/$assetName.svg";
 }

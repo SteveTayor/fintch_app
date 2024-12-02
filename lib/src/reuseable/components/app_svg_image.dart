@@ -8,12 +8,14 @@ class AppSvgImage extends StatelessWidget {
     this.color,
     this.width,
     this.height,
+    this.fit = BoxFit.contain,
   });
 
   final String assetPath;
   final Color? color;
   final double? width;
   final double? height;
+  final BoxFit fit;
 
   @override
   Widget build(BuildContext context) {
@@ -21,6 +23,7 @@ class AppSvgImage extends StatelessWidget {
       assetPath,
       width: width,
       height: height,
+      fit: fit,
       colorFilter:
           color == null ? null : ColorFilter.mode(color!, BlendMode.srcIn),
     );

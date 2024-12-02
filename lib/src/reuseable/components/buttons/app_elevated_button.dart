@@ -3,6 +3,7 @@ import "package:flutter/material.dart";
 class AppElevatedButton extends StatelessWidget {
   const AppElevatedButton({
     required this.text,
+    this.fixedSize,
     this.onPressed,
     super.key,
     this.backgroundColor,
@@ -10,6 +11,7 @@ class AppElevatedButton extends StatelessWidget {
     this.shape,
   });
 
+  final Size? fixedSize;
   final Color? backgroundColor;
   final Color? foregroundColor;
   final String text;
@@ -20,6 +22,7 @@ class AppElevatedButton extends StatelessWidget {
   Widget build(BuildContext context) {
     return ElevatedButton(
       style: ElevatedButton.styleFrom(
+        fixedSize: fixedSize,
         backgroundColor: backgroundColor,
         foregroundColor: foregroundColor,
         shape: shape ??
