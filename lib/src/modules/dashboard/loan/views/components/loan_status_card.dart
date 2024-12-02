@@ -1,7 +1,8 @@
+import "package:flutter/material.dart";
+
 import "../../../../../configs/theme/app_colors.dart";
 import "../../../../../reuseable/components/app_svg_image.dart";
 import "../../../../../reuseable/utils/extensions/context.dart";
-import "package:flutter/material.dart";
 
 class LoanStatusCard extends StatelessWidget {
   const LoanStatusCard({

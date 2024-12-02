@@ -51,6 +51,11 @@ abstract class AppAssets {
 
   static final loanViewEmptyState = _svgPath("loan_view_empty_state");
 
+  static final investViewAesthetics1 = _svgPath("invest_view_aesthetics_1");
+  static final investViewAesthetics2 = _svgPath("invest_view_aesthetics_2");
+  static final investViewIcon1 = _svgPath("invest_view_icon_1");
+  static final investViewIcon2 = _svgPath("invest_view_icon_2");
+
   static String _pngPath(String assetName) => "assets/png/$assetName.png";
   static String _svgPath(String assetName) => "assets/svg/$assetName.svg";
 }
