@@ -1,51 +1,59 @@
+
 import "package:flutter/material.dart";
 import "package:flutter_riverpod/flutter_riverpod.dart";
 
+import "../../../../configs/app_assets.dart";
 import "../../../../configs/theme/app_colors.dart";
-import "../providers/home_provider.dart";
+import "../../../../reuseable/components/app_svg_image.dart";
 import "components/balance_card.dart";
 import "components/balance_card_page_indicator.dart";
+import "components/dashboard_payment_buttons.dart";
+import "components/dashboard_payment_chips.dart";
+import "components/dashboard_short_cuts.dart";
+import "components/dashboard_transaction_history_card.dart";
 import "components/home_app_bar.dart";
-import "components/quick_button.dart";
 
 class HomeView extends ConsumerWidget {
-  const HomeView({
-    super.key,
-  });
+  const HomeView({super.key});
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final provider = ref.read(homeProvider);
+    // final provider = ref.read(homeProvider);
+
     return Scaffold(
       appBar: const HomeAppBar(),
       body: ListView(
-        padding: const EdgeInsets.symmetric(horizontal: 16),
         children: [
           const BalanceCard(),
           const BalanceCardPageIndicator(),
+          const Text("Payments"),
+          const DashboardPaymentButtons(),
+          const DashboardPaymentChips(),
+          const Text("Shortcuts"),
+          const DashboardShortCuts(),
+          const DashboardTransactionHistoryCard(),
           DecoratedBox(
             decoration: BoxDecoration(
               color: AppColors.white,
-              borderRadius: BorderRadius.circular(20),
-              border: Border.all(color: const Color(0xFFEFF0F6)),
+              boxShadow: [
+                BoxShadow(
+                  offset: const Offset(0, 1),
+                  blurRadius: 4,
+                  color: AppColors.black.withOpacity(.2),
+                ),
+              ],
             ),
-            child: Padding(
-              padding: const EdgeInsets.all(8),
-              child: GridView.count(
-                crossAxisCount: 3,
-                childAspectRatio: 1.15,
-                shrinkWrap: true,
-                children: [
-                  for (final button in provider.buttons)
-                    QuickButton(
-                      color: button.color,
-                      text: button.text,
-                      icon: button.icon,
-                      iconColor: button.iconColor,
-                      onTap: button.onTap,
-                    ),
-                ],
-              ),
+            child: Row(
+              children: [
+                AppSvgImage(AppAssets.rewardIcon),
+                const Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text("Reward for referral"),
+                    Text("Invite friends to earn upto ₦5,000 cash"),
+                  ],
+                ),
+              ],
             ),
           ),
         ],

@@ -54,7 +54,7 @@ class BalanceCard extends StatelessWidget {
                   ],
                 ),
                 Text(
-                  "₦0.00 ",
+                  "₦120,000.00 ",
                   // textAlign: TextAlign.start,
                   style: context.textTheme.headlineLarge,
                 ),

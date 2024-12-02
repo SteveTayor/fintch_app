@@ -38,7 +38,9 @@ abstract class AppAssets {
   static final supportIcon = _svgPath("support_icon");
   static final transferIcon = _svgPath("transfer_icon");
   static final walletIcon = _svgPath("wallet_icon");
-  
+  static final buyAirtimeShortcut = _svgPath("buy_airtime_shortcut");
+  static final buyDataShortcut = _svgPath("buy_data_shortcut");
+  static final getLoanShortcut = _svgPath("get_loan_shortcut");
 
   static String _pngPath(String assetName) => "assets/png/$assetName.png";
   static String _svgPath(String assetName) => "assets/svg/$assetName.svg";
