@@ -75,6 +75,9 @@ abstract class AppAssets {
       _svgPath("security_transaction_pin_icon");
 
   static final resetPinPadlockIcon = _svgPath("reset_pin_padlock_icon");
+  
+  static final investChartIcon = _svgPath("invest_chart_icon");
+  static final investTrendIndicatorIcon = _svgPath("invest_trend_indicator");
 
   static String _pngPath(String assetName) => "assets/png/$assetName.png";
   static String _svgPath(String assetName) => "assets/svg/$assetName.svg";
