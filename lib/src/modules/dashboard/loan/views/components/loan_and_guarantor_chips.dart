@@ -1,4 +1,3 @@
-import "../loan_view.dart";
 import "package:flutter/material.dart";
 
 import "loan_action_chip.dart";

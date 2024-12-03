@@ -56,6 +56,17 @@ abstract class AppAssets {
   static final investViewIcon1 = _svgPath("invest_view_icon_1");
   static final investViewIcon2 = _svgPath("invest_view_icon_2");
 
+  static final logoutIcon = _svgPath("logout_icon");
+  static final moreProfileIcon = _svgPath("more_profile_icon");
+  static final moreSecurityIcon = _svgPath("more_security_icon");
+  static final moreSupportIcon = _svgPath("more_support_icon");
+  static final moreThemeIcon = _svgPath("more_theme_icon");
+  static final moreWalletIcon = _svgPath("more_wallet_icon");
+  static final headphoneIcon = _svgPath("headphone_icon");
+
+  static final walletLimitIcon = _svgPath("wallet_limit_icon");
+  static final walletUpgradeIcon = _svgPath("wallet_upgrade_icon");
+
   static String _pngPath(String assetName) => "assets/png/$assetName.png";
   static String _svgPath(String assetName) => "assets/svg/$assetName.svg";
 }

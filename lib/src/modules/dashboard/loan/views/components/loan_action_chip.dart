@@ -1,5 +1,6 @@
-import "../../../../../configs/theme/app_colors.dart";
 import "package:flutter/material.dart";
+
+import "../../../../../configs/theme/app_colors.dart";
 
 class LoanActionChip extends StatelessWidget {
   const LoanActionChip({

@@ -1,8 +1,9 @@
+import "package:flutter/material.dart";
+
 import "../../../../../configs/theme/app_colors.dart";
 import "../../../../../reuseable/components/app_svg_image.dart";
 import "../../../../../reuseable/components/buttons/app_elevated_button.dart";
 import "../../../../../reuseable/utils/extensions/context.dart";
-import "package:flutter/material.dart";
 
 class InvestmentBalanceCard extends StatelessWidget {
   const InvestmentBalanceCard({

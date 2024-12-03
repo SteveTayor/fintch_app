@@ -6,6 +6,7 @@ import "../modules/authentication/reset_password/views/reset_password_screen.dar
 import "../modules/authentication/sign_up/views/sign_up_screen.dart";
 import "../modules/authentication/verify_account/views/verify_account_screen.dart";
 import "../modules/dashboard/base/views/base_screen.dart";
+import "../modules/more/wallet_settings/views/wallet_settings_screen.dart";
 import "../modules/onboarding/views/onboarding_screen.dart";
 import "../modules/profiles/business_details/views/business_details_screen.dart";
 import "../modules/profiles/bvn_validation/views/bvn_validation_screen.dart";
@@ -52,5 +53,6 @@ class RouteConfig {
         BvnValidationScreen.routeName: (_) => const BvnValidationScreen(),
         BusinessDetailsScreen.routeName: (_) => const BusinessDetailsScreen(),
         BaseScreen.routeName: (_) => const BaseScreen(),
+        WalletSettingsScreen.routeName: (_) => const WalletSettingsScreen(),
       };
 }

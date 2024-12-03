@@ -19,7 +19,7 @@ class BaseScreen extends ConsumerStatefulWidget {
 }
 
 class _BaseScreenState extends ConsumerState<BaseScreen> {
-  int _selectedIndex = 0;
+  int _selectedIndex = 3;
 
   void onDestinationSelected(int index) {
     setState(() => _selectedIndex = index);
@@ -30,11 +30,11 @@ class _BaseScreenState extends ConsumerState<BaseScreen> {
     return AppScaffold(
       body: IndexedStack(
         index: _selectedIndex,
-        children: [
-          const HomeView(),
+        children: const [
+          HomeView(),
           LoanView(),
-          const InvestView(),
-          const MoreView(),
+          InvestView(),
+          MoreView(),
         ],
       ),
       bottomNavigationBar: NavigationBar(

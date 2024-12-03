@@ -1,6 +1,7 @@
+import "package:flutter/material.dart";
+
 import "../../../../../configs/app_assets.dart";
 import "dashboard_payment_chip.dart";
-import "package:flutter/material.dart";
 
 class DashboardPaymentChips extends StatelessWidget {
   const DashboardPaymentChips({

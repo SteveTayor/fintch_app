@@ -1,7 +1,8 @@
+import "package:flutter/material.dart";
+
 import "../../../../../configs/app_assets.dart";
 import "../../../../../configs/theme/app_colors.dart";
 import "investment_balance_card.dart";
-import "package:flutter/material.dart";
 
 class InvestViewBalanceCards extends StatelessWidget {
   const InvestViewBalanceCards({

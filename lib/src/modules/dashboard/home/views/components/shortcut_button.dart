@@ -1,7 +1,8 @@
+import "package:flutter/material.dart";
+
 import "../../../../../configs/app_assets.dart";
 import "../../../../../configs/theme/app_colors.dart";
 import "../../../../../reuseable/components/app_svg_image.dart";
-import "package:flutter/material.dart";
 
 class ShortcutButton extends StatelessWidget {
   const ShortcutButton({

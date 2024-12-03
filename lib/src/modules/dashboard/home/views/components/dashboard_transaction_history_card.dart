@@ -1,6 +1,8 @@
-import "../../../../../configs/theme/app_colors.dart";
 import "dart:math";
+
 import "package:flutter/material.dart";
+
+import "../../../../../configs/theme/app_colors.dart";
 
 class DashboardTransactionHistoryCard extends StatelessWidget {
   const DashboardTransactionHistoryCard({
