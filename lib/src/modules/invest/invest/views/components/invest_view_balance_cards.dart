@@ -1,7 +1,9 @@
 import "package:flutter/material.dart";
 
 import "../../../../../configs/app_assets.dart";
+import "../../../../../configs/route_config.dart";
 import "../../../../../configs/theme/app_colors.dart";
+import "../../../save_with_arm/views/save_with_arm_screen.dart";
 import "investment_balance_card.dart";
 
 class InvestViewBalanceCards extends StatelessWidget {
@@ -34,7 +36,7 @@ class InvestViewBalanceCards extends StatelessWidget {
             actionText: "Save Now",
             amount: "0.00",
             backgroundColor: const Color(0xFFD9DBE9),
-            onpressed: () {},
+            onpressed: () => navigator.pushNamed(SaveWithArmScreen.routeName),
           ),
         ],
       ),

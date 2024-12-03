@@ -5,7 +5,8 @@ import "../modules/authentication/login/views/login_screen.dart";
 import "../modules/authentication/reset_password/views/reset_password_screen.dart";
 import "../modules/authentication/sign_up/views/sign_up_screen.dart";
 import "../modules/authentication/verify_account/views/verify_account_screen.dart";
-import "../modules/dashboard/base/views/base_screen.dart";
+import "../modules/dashboard/views/dashboard_screen.dart";
+import "../modules/invest/save_with_arm/views/save_with_arm_screen.dart";
 import "../modules/more/security/views/security_screen.dart";
 import "../modules/more/transaction_pin/views/transaction_pin_screen.dart";
 import "../modules/more/wallet_settings/views/wallet_settings_screen.dart";
@@ -54,9 +55,10 @@ class RouteConfig {
         NextOfKinInfoScreen.routeName: (_) => const NextOfKinInfoScreen(),
         BvnValidationScreen.routeName: (_) => const BvnValidationScreen(),
         BusinessDetailsScreen.routeName: (_) => const BusinessDetailsScreen(),
-        BaseScreen.routeName: (_) => const BaseScreen(),
+        DashboardScreen.routeName: (_) => const DashboardScreen(),
         WalletSettingsScreen.routeName: (_) => const WalletSettingsScreen(),
         SecurityScreen.routeName: (_) => const SecurityScreen(),
         TransactionPinScreen.routeName: (_) => const TransactionPinScreen(),
+        SaveWithArmScreen.routeName: (_) => const SaveWithArmScreen(),
       };
 }

@@ -6,7 +6,7 @@ import "../../../../reuseable/components/app_svg_image.dart";
 import "../../../../reuseable/components/bottom_nav_for_buttons.dart";
 import "../../../../reuseable/components/buttons/app_elevated_button.dart";
 import "../../../../reuseable/utils/extensions/context.dart";
-import "../../../dashboard/base/views/base_screen.dart";
+import "../../../dashboard/views/dashboard_screen.dart";
 import "../../account_type/views/account_type_screen.dart";
 import "../../business_details/views/business_details_screen.dart";
 import "../../bvn_validation/views/bvn_validation_screen.dart";
@@ -25,7 +25,7 @@ class CompleteYourProfileScreen extends StatelessWidget {
       bottomNavigationBar: BottomNavForButtons(
         child: AppElevatedButton(
           text: "Go To Dashboard",
-          onPressed: () => navigator.pushNamed(BaseScreen.routeName),
+          onPressed: () => navigator.pushNamed(DashboardScreen.routeName),
         ),
       ),
       body: Padding(

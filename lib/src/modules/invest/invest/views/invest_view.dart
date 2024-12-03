@@ -6,9 +6,7 @@ import "../../../../reuseable/utils/extensions/context.dart";
 import "components/invest_view_balance_cards.dart";
 
 class InvestView extends StatefulWidget {
-  const InvestView({
-    super.key,
-  });
+  const InvestView({super.key});
 
   @override
   State<InvestView> createState() => _InvestViewState();

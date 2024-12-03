@@ -1,6 +1,6 @@
 import "package:flutter/material.dart";
 
-import "../../../../../reuseable/components/app_svg_image.dart";
+import "../../../../reuseable/components/app_svg_image.dart";
 
 class NavDest extends NavigationDestination {
   NavDest({

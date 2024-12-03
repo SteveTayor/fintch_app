@@ -4,8 +4,8 @@ import "../../../../configs/app_assets.dart";
 import "../../../../configs/route_config.dart";
 import "../../../../reuseable/components/app_svg_image.dart";
 import "../../../../reuseable/utils/extensions/context.dart";
-import "../../../more/security/views/security_screen.dart";
-import "../../../more/wallet_settings/views/wallet_settings_screen.dart";
+import "../../security/views/security_screen.dart";
+import "../../wallet_settings/views/wallet_settings_screen.dart";
 import "components/more_list_tile.dart";
 import "components/my_account_box.dart";
 

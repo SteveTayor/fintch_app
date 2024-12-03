@@ -1,24 +1,24 @@
 import "package:flutter/material.dart";
 import "package:flutter_riverpod/flutter_riverpod.dart";
 
-import "../../../../configs/app_assets.dart";
-import "../../../../reuseable/components/app_scaffold.dart";
-import "../../home/views/home_view.dart";
-import "../../invest/views/invest_view.dart";
-import "../../loan/views/loan_view.dart";
-import "../../more/views/more_view.dart";
+import "../../../configs/app_assets.dart";
+import "../../../reuseable/components/app_scaffold.dart";
+import "../../home/home/views/home_view.dart";
+import "../../invest/invest/views/invest_view.dart";
+import "../../loan/loan/views/loan_view.dart";
+import "../../more/more/views/more_view.dart";
 import "components/nav_dest.dart";
 
-class BaseScreen extends ConsumerStatefulWidget {
+class DashboardScreen extends ConsumerStatefulWidget {
   static const routeName = "/";
   // static const routeName = "/base";
-  const BaseScreen({super.key});
+  const DashboardScreen({super.key});
 
   @override
-  ConsumerState<BaseScreen> createState() => _BaseScreenState();
+  ConsumerState<DashboardScreen> createState() => _BaseScreenState();
 }
 
-class _BaseScreenState extends ConsumerState<BaseScreen> {
+class _BaseScreenState extends ConsumerState<DashboardScreen> {
   int _selectedIndex = 3;
 
   void onDestinationSelected(int index) {
