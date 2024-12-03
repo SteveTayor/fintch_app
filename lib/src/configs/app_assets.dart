@@ -67,6 +67,15 @@ abstract class AppAssets {
   static final walletLimitIcon = _svgPath("wallet_limit_icon");
   static final walletUpgradeIcon = _svgPath("wallet_upgrade_icon");
 
+  static final securityActivateBiometricsIcon =
+      _svgPath("security_activate_biometrics_icon");
+  static final securityChangePasswordIcon =
+      _svgPath("security_change_password_icon");
+  static final securityTransactionPinIcon =
+      _svgPath("security_transaction_pin_icon");
+
+  static final resetPinPadlockIcon = _svgPath("reset_pin_padlock_icon");
+
   static String _pngPath(String assetName) => "assets/png/$assetName.png";
   static String _svgPath(String assetName) => "assets/svg/$assetName.svg";
 }

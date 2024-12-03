@@ -17,7 +17,7 @@ class WalletSettingsListTile extends StatelessWidget {
 
   final String leadingIcon;
   final String text;
-  final String subtitle;
+  final String? subtitle;
   final Widget? trailing;
   final void Function() onTap;
 
@@ -54,13 +54,14 @@ class WalletSettingsListTile extends StatelessWidget {
                             fontWeight: FontWeight.bold,
                           ),
                         ),
-                        Padding(
-                          padding: const EdgeInsets.only(top: 4),
-                          child: Text(
-                            subtitle,
-                            style: context.textTheme.labelSmall,
+                        if (subtitle != null)
+                          Padding(
+                            padding: const EdgeInsets.only(top: 4),
+                            child: Text(
+                              subtitle!,
+                              style: context.textTheme.labelSmall,
+                            ),
                           ),
-                        ),
                       ],
                     ),
                   ],

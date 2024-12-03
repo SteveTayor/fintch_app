@@ -1,26 +1,76 @@
 import "package:flutter/material.dart";
-import "package:otp_pin_field/otp_pin_field.dart";
+import "package:pinput/pinput.dart";
 
-import "../../../configs/theme/app_colors.dart";
+import "../../utils/extensions/context.dart";
 
 class PinTextField extends StatelessWidget {
   const PinTextField({
+    this.controller,
+    this.validator,
+    this.onChanged,
     super.key,
+    this.label,
   });
+
+  final String? label;
+  final void Function(String)? onChanged;
+  final TextEditingController? controller;
+  final String? Function(String?)? validator;
 
   @override
   Widget build(BuildContext context) {
-    return OtpPinField(
-      otpPinFieldDecoration: OtpPinFieldDecoration.defaultPinBoxDecoration,
-      autoFocus: false,
-      otpPinFieldStyle: const OtpPinFieldStyle(
-        activeFieldBorderColor: AppColors.blue,
-        // fieldBorderRadius: 20,
-        fieldBorderWidth: 1,
-        fieldPadding: 20,
-      ),
-      onSubmit: (val) {},
-      onChange: (val) {},
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        if (label != null)
+          Padding(
+            padding: const EdgeInsets.only(bottom: 8),
+            child: Text(
+              label!,
+              textAlign: TextAlign.start,
+              style: context.textTheme.bodyLarge?.copyWith(
+                fontWeight: FontWeight.bold,
+              ),
+            ),
+          ),
+        Pinput(
+          controller: controller,
+          validator: validator,
+          defaultPinTheme: PinTheme(
+            width: 60,
+            height: 60,
+            decoration: BoxDecoration(
+              borderRadius: BorderRadius.circular(12),
+              border: Border.all(
+                color: const Color(0xFFC5C6CC),
+              ),
+            ),
+          ),
+          focusedPinTheme: PinTheme(
+            width: 60,
+            height: 60,
+            decoration: BoxDecoration(
+              borderRadius: BorderRadius.circular(12),
+              border: Border.all(
+                color: const Color(0xFF007AFF),
+                width: 1.5,
+              ),
+            ),
+          ),
+          errorPinTheme: PinTheme(
+            width: 60,
+            height: 60,
+            decoration: BoxDecoration(
+              borderRadius: BorderRadius.circular(12),
+              border: Border.all(
+                color: Colors.red,
+                width: 1.5,
+              ),
+            ),
+          ),
+        ),
+      ],
     );
   }
 }
