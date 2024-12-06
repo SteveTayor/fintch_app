@@ -1,9 +1,11 @@
 import "package:flutter/material.dart";
 
 import "../../../../../../configs/app_assets.dart";
+import "../../../../../../configs/route_config.dart";
 import "../../../../../../configs/theme/app_colors.dart";
 import "../../../../../../reuseable/utils/extensions/context.dart";
-import "../../../../../more/wallet_settings/views/components/wallet_seetings_list_tile.dart";
+import "../../../../../more/wallet_settings/views/components/wallet_settings_list_tile.dart";
+import "../../../../transaction_successful/views/transaction_successful_screen.dart";
 
 class PaymentMethodBottomSheet extends StatelessWidget {
   const PaymentMethodBottomSheet({super.key});
@@ -32,7 +34,8 @@ class PaymentMethodBottomSheet extends StatelessWidget {
           subtitle: "Make a payment with your debit card",
           backgroundColor: AppColors.white,
           padding: const EdgeInsets.all(8),
-          onTap: () {},
+          onTap: () =>
+              navigator.pushNamed(TransactionSuccessfulScreen.routeName),
         ),
         const Padding(
           padding: EdgeInsets.symmetric(horizontal: 16),
@@ -46,7 +49,8 @@ class PaymentMethodBottomSheet extends StatelessWidget {
             subtitle: "Make payment from your wallet",
             backgroundColor: AppColors.white,
             padding: const EdgeInsets.all(8),
-            onTap: () {},
+            onTap: () =>
+                navigator.pushNamed(TransactionSuccessfulScreen.routeName),
           ),
         ),
         const Padding(
@@ -59,7 +63,8 @@ class PaymentMethodBottomSheet extends StatelessWidget {
           subtitle: "Make a transfer from your bank account",
           backgroundColor: AppColors.white,
           padding: const EdgeInsets.all(8),
-          onTap: () {},
+          onTap: () =>
+              navigator.pushNamed(TransactionSuccessfulScreen.routeName),
         ),
       ],
     );

@@ -17,7 +17,7 @@ abstract class AppAssets {
   static final onboardingImg3Aesthetics =
       _svgPath("onboarding_img_3_aesthetics");
   static final profileIcon = _svgPath("profile_icon");
-  static final success = _svgPath("success_checkmark");
+  static final successCheckmark = _svgPath("success_checkmark");
   static final fullLogo = _svgPath("full_logo");
   static final nigerianFlagIcon = _svgPath("nigerian_flag_icon");
 

@@ -4,7 +4,7 @@ import "../../../../configs/app_assets.dart";
 import "../../../../reuseable/components/buttons/app_bar_back_button.dart";
 import "../../../../reuseable/utils/open_bottom_sheet.dart";
 import "../../../../reuseable/utils/show_lenda_dialog.dart";
-import "../../wallet_settings/views/components/wallet_seetings_list_tile.dart";
+import "../../wallet_settings/views/components/wallet_settings_list_tile.dart";
 import "bottom_sheets/change_transaction_pin_bottom_sheet.dart";
 import "bottom_sheets/set_transaction_pin_bottom_sheet.dart";
 import "dialogs/reset_transaction_pin_dialog.dart";

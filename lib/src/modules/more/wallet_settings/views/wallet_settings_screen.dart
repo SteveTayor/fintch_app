@@ -7,7 +7,7 @@ import "../../../../reuseable/components/buttons/app_bar_back_button.dart";
 import "../../../../reuseable/components/curved_box.dart";
 import "../../../../reuseable/utils/extensions/context.dart";
 import "../../../../reuseable/utils/show_lenda_dialog.dart";
-import "components/wallet_seetings_list_tile.dart";
+import "components/wallet_settings_list_tile.dart";
 import "dialogs/limit_increase_dialog.dart";
 
 class WalletSettingsScreen extends StatelessWidget {
