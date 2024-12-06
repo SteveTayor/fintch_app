@@ -32,6 +32,9 @@ class AppTextField extends StatefulWidget {
     this.suffix,
     this.maxLength,
     this.maxLengthEnforcement,
+    this.hasBorder = true,
+    this.onFieldSubmitted,
+    this.autoFocus = false,
   });
 
   final String? label;
@@ -44,10 +47,12 @@ class AppTextField extends StatefulWidget {
   final TextInputType? keyboardType;
   final TextInputAction? textInputAction;
   final bool obscureText;
+  final bool hasBorder;
   final TextStyle? style;
   final void Function()? onTap;
   final String? Function(String?)? validator;
   final void Function(String?)? onChanged;
+  final void Function(String)? onFieldSubmitted;
   final TextAlign textAlign;
   final double? errorFontSize;
   final TextCapitalization textCapitalization;
@@ -58,6 +63,7 @@ class AppTextField extends StatefulWidget {
   final List<TextInputFormatter>? inputFormatters;
   final int? maxLength;
   final MaxLengthEnforcement? maxLengthEnforcement;
+  final bool autoFocus;
 
   @override
   State<AppTextField> createState() => _AppTextFieldState();
@@ -93,7 +99,7 @@ class _AppTextFieldState extends State<AppTextField> {
           ),
         Card(
           color: AppColors.white,
-          elevation: .8,
+          elevation: widget.hasBorder ? .8 : 0,
           child: TextFormField(
             inputFormatters: widget.inputFormatters,
             key: widget.key,
@@ -101,11 +107,13 @@ class _AppTextFieldState extends State<AppTextField> {
             autovalidateMode: widget.autovalidateMode,
             validator: widget.validator,
             onChanged: widget.onChanged,
+            onFieldSubmitted: widget.onFieldSubmitted,
             obscureText: isVisible,
             keyboardType: widget.keyboardType,
             textInputAction: widget.textInputAction,
             textCapitalization: widget.textCapitalization,
             obscuringCharacter: "*",
+            autofocus: widget.autoFocus,
             readOnly: widget.readOnly,
             style: widget.style,
             textAlign: widget.textAlign,
@@ -130,17 +138,21 @@ class _AppTextFieldState extends State<AppTextField> {
                   : widget.suffixIcon,
               border: OutlineInputBorder(
                 borderRadius: BorderRadius.circular(12),
-                borderSide: const BorderSide(
-                  width: .9,
-                  color: Color(0xFFCED4DA),
-                ),
+                borderSide: !widget.hasBorder
+                    ? BorderSide.none
+                    : const BorderSide(
+                        width: .9,
+                        color: Color(0xFFCED4DA),
+                      ),
               ),
               enabledBorder: OutlineInputBorder(
                 borderRadius: BorderRadius.circular(12),
-                borderSide: const BorderSide(
-                  width: .9,
-                  color: Color(0xFFCED4DA),
-                ),
+                borderSide: !widget.hasBorder
+                    ? BorderSide.none
+                    : const BorderSide(
+                        width: .9,
+                        color: Color(0xFFCED4DA),
+                      ),
               ),
             ),
           ),

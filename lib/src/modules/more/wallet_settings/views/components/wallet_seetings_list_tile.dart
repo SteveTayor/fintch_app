@@ -11,28 +11,32 @@ class WalletSettingsListTile extends StatelessWidget {
     required this.text,
     required this.subtitle,
     required this.onTap,
+    this.padding = const EdgeInsets.all(16),
     super.key,
     this.trailing,
+    this.backgroundColor,
   });
 
   final String leadingIcon;
   final String text;
   final String? subtitle;
   final Widget? trailing;
+  final Color? backgroundColor;
+  final EdgeInsetsGeometry padding;
   final void Function() onTap;
 
   @override
   Widget build(BuildContext context) {
     return CurvedBox(
       textColor: AppColors.black,
-      backgroundColor: const Color(0xFFF7F7FC),
+      backgroundColor: backgroundColor ?? const Color(0xFFF7F7FC),
       child: Material(
         type: MaterialType.transparency,
         child: InkWell(
           borderRadius: BorderRadius.circular(12),
           onTap: onTap,
           child: Padding(
-            padding: const EdgeInsets.all(16),
+            padding: padding,
             child: Row(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [

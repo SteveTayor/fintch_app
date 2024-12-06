@@ -32,50 +32,44 @@ class SaveWithArmScreen extends StatelessWidget {
               ),
             ),
           ),
-          RecommendedProductItem(
+          const RecommendedProductItem(
             title: "Money Market Fund",
             subtitle: "17% ANNUAL",
             amount: "10,000.00",
-            onTap: () {},
           ),
-          Padding(
-            padding: const EdgeInsets.symmetric(vertical: 16),
+          const Padding(
+            padding: EdgeInsets.symmetric(vertical: 16),
             child: RecommendedProductItem(
               title: "Discovery Balanced Fund",
               subtitle: "17% ANNUAL",
               amount: "10,000.00",
-              onTap: () {},
             ),
           ),
-          RecommendedProductItem(
+          const RecommendedProductItem(
             title: "Aggressive Growth Fund",
             subtitle: "5% ANNUAL",
             amount: "10,000.00",
             trendDirectionisUp: false,
-            onTap: () {},
           ),
-          Padding(
-            padding: const EdgeInsets.symmetric(vertical: 16),
+          const Padding(
+            padding: EdgeInsets.symmetric(vertical: 16),
             child: RecommendedProductItem(
               title: "Eurobond Fund",
               subtitle: "5% ANNUAL",
               amount: "10,000.00",
-              onTap: () {},
             ),
           ),
-          RecommendedProductItem(
+          const RecommendedProductItem(
             title: "Fixed Income Fund",
             subtitle: "5% ANNUAL",
             amount: "10,000.00",
-            onTap: () {},
           ),
-          Padding(
-            padding: const EdgeInsets.symmetric(vertical: 16),
+          const Padding(
+            padding: EdgeInsets.symmetric(vertical: 16),
             child: RecommendedProductItem(
               title: "Short-Term Bond Fund",
               subtitle: "5% ANNUAL",
               amount: "10,000.00",
-              onTap: () {},
             ),
           ),
         ],

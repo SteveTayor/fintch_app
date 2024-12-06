@@ -1,3 +1,4 @@
+import "package:flutter/cupertino.dart";
 import "package:flutter/material.dart";
 
 extension ContextExtension on BuildContext {
@@ -10,6 +11,20 @@ extension ContextExtension on BuildContext {
   RouteSettings? get settings => ModalRoute.of(this)?.settings;
 
   Object? get args => ModalRoute.of(this)?.settings.arguments;
+
+  Future<T?> push<T extends Object?>(Widget route) {
+    return Navigator.of(this).push<T?>(
+      CupertinoPageRoute(builder: (_) => route),
+    );
+  }
+
+  Future<dynamic> pushReplacement<T extends Object?, TO extends Object?>(
+    Widget route,
+  ) {
+    return Navigator.of(this).pushReplacement<T?, TO?>(
+      CupertinoPageRoute(builder: (_) => route),
+    );
+  }
 
   double get _smallHeight => 640;
   double get _mediumHeight => 732;

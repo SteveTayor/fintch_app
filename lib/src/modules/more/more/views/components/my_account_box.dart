@@ -1,7 +1,8 @@
+import "package:flutter/material.dart";
+
 import "../../../../../configs/app_assets.dart";
 import "../../../../../reuseable/components/app_svg_image.dart";
 import "../../../../../reuseable/components/curved_box.dart";
-import "package:flutter/material.dart";
 
 class MyAccountBox extends StatelessWidget {
   const MyAccountBox({

@@ -6,6 +6,8 @@ import "../modules/authentication/reset_password/views/reset_password_screen.dar
 import "../modules/authentication/sign_up/views/sign_up_screen.dart";
 import "../modules/authentication/verify_account/views/verify_account_screen.dart";
 import "../modules/dashboard/views/dashboard_screen.dart";
+import "../modules/invest/enter_amount/views/enter_amount_screen.dart";
+import "../modules/invest/payment_summary/views/payment_summary_screen.dart";
 import "../modules/invest/save_with_arm/views/save_with_arm_screen.dart";
 import "../modules/more/security/views/security_screen.dart";
 import "../modules/more/transaction_pin/views/transaction_pin_screen.dart";
@@ -60,5 +62,7 @@ class RouteConfig {
         SecurityScreen.routeName: (_) => const SecurityScreen(),
         TransactionPinScreen.routeName: (_) => const TransactionPinScreen(),
         SaveWithArmScreen.routeName: (_) => const SaveWithArmScreen(),
+        EnterAmountScreen.routeName: (_) => const EnterAmountScreen(),
+        PaymentSummaryScreen.routeName: (_) => const PaymentSummaryScreen(),
       };
 }
