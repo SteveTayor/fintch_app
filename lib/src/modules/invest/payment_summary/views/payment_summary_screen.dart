@@ -40,7 +40,7 @@ class PaymentSummaryScreen extends StatelessWidget {
               text: "Confirm",
               onPressed: () => openBottomSheet(
                 sheet: const PaymentMethodBottomSheet(),
-                height: 450,
+                height: 390,
               ),
             ),
           ),

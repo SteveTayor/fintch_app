@@ -2,9 +2,14 @@ import "package:flutter/material.dart";
 import "package:flutter_riverpod/flutter_riverpod.dart";
 
 class ProfileSetupPageIndicator extends ConsumerWidget {
-  const ProfileSetupPageIndicator(this.index, {super.key});
+  const ProfileSetupPageIndicator(
+    this.currentIndex, {
+    this.total = 4,
+    super.key,
+  });
 
-  final int index;
+  final int currentIndex;
+  final int total;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -13,10 +18,10 @@ class ProfileSetupPageIndicator extends ConsumerWidget {
       child: Row(
         mainAxisAlignment: MainAxisAlignment.center,
         children: [
-          for (int i = 0; i < 4; i++)
+          for (int i = 0; i < total; i++)
             Padding(
               padding: const EdgeInsets.symmetric(horizontal: 2),
-              child: i == index
+              child: i == currentIndex
                   ? Container(
                       width: 30,
                       height: 5,

@@ -19,7 +19,7 @@ class DashboardScreen extends ConsumerStatefulWidget {
 }
 
 class _BaseScreenState extends ConsumerState<DashboardScreen> {
-  int _selectedIndex = 2;
+  int _selectedIndex = 1;
 
   void onDestinationSelected(int index) {
     setState(() => _selectedIndex = index);

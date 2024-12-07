@@ -1,6 +1,8 @@
 import "package:flutter/material.dart";
 
+import "../../../../../configs/route_config.dart";
 import "../../../../../reuseable/components/buttons/app_elevated_button.dart";
+import "../../../request_new_loan/views/request_new_loan_screen.dart";
 
 class GetLoanButton extends StatelessWidget {
   const GetLoanButton({
@@ -15,7 +17,7 @@ class GetLoanButton extends StatelessWidget {
         text: "Get Loan",
         shape: const StadiumBorder(),
         fixedSize: const Size.fromHeight(45),
-        onPressed: () {},
+        onPressed: () => navigator.pushNamed(RequestNewLoanScreen.routeName),
       ),
     );
   }
