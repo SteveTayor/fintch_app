@@ -4,9 +4,21 @@ import "package:flutter_riverpod/flutter_riverpod.dart";
 import "../../../../configs/app_assets.dart";
 import "../models/quick_button_model.dart";
 
-final homeProvider = Provider((ref) => HomeProvider());
+final homeProvider = ChangeNotifierProvider((ref) => HomeProvider());
 
-class HomeProvider {
+class HomeProvider extends ChangeNotifier {
+  HomeProvider() {
+    pageController.addListener(_listenToPageEvents);
+  }
+  int currentIndex = 0;
+
+  final pageController = PageController();
+
+  void _listenToPageEvents() {
+    currentIndex = pageController.page?.round() ?? 0;
+    notifyListeners();
+  }
+
   List<QuickButtonModel> buttons = [
     QuickButtonModel(
       color: const Color(0xFFD9D9D9),

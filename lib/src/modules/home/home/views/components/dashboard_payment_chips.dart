@@ -11,33 +11,36 @@ class DashboardPaymentChips extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Padding(
-      padding: const EdgeInsets.only(left: 16),
+      padding: const EdgeInsets.only(bottom: 16),
       child: SingleChildScrollView(
         scrollDirection: Axis.horizontal,
-        child: Row(
-          children: [
-            DashboardPaymentChip(
-              icon: AppAssets.investIcon,
-              text: "Save with ARM",
-              backgroundColor: const Color(0xFFE9A79B),
-              iconColor: const Color(0xFF6B1400),
-              onPressed: () {},
-            ),
-            DashboardPaymentChip(
-              icon: AppAssets.investIcon,
-              text: "Earn with us",
-              backgroundColor: const Color(0xFF85FBDD),
-              iconColor: const Color(0xFF06A77D),
-              onPressed: () {},
-            ),
-            DashboardPaymentChip(
-              icon: AppAssets.fileIcon,
-              text: "E Statment",
-              backgroundColor: const Color(0xFFD9D9D9),
-              iconColor: const Color(0xFF054B99),
-              onPressed: () {},
-            ),
-          ],
+        child: Padding(
+          padding: const EdgeInsets.only(left: 16),
+          child: Row(
+            children: [
+              DashboardPaymentChip(
+                icon: AppAssets.investIcon,
+                text: "Save with ARM",
+                backgroundColor: const Color(0xFFE9A79B),
+                iconColor: const Color(0xFF6B1400),
+                onPressed: () {},
+              ),
+              DashboardPaymentChip(
+                icon: AppAssets.investIcon,
+                text: "Earn with us",
+                backgroundColor: const Color(0xFF85FBDD),
+                iconColor: const Color(0xFF06A77D),
+                onPressed: () {},
+              ),
+              DashboardPaymentChip(
+                icon: AppAssets.fileIcon,
+                text: "E Statment",
+                backgroundColor: const Color(0xFFD9D9D9),
+                iconColor: const Color(0xFF054B99),
+                onPressed: () {},
+              ),
+            ],
+          ),
         ),
       ),
     );

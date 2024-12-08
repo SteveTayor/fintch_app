@@ -1,6 +1,7 @@
 import "package:flutter/material.dart";
 
 import "../../../../../configs/app_assets.dart";
+import "../../../../../reuseable/utils/extensions/context.dart";
 import "dashboard_payment_button.dart";
 
 class DashboardPaymentButtons extends StatelessWidget {
@@ -11,23 +12,38 @@ class DashboardPaymentButtons extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Padding(
-padding: const EdgeInsets.symmetric(horizontal: 16),      child: Row(
-        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+      padding: const EdgeInsets.symmetric(horizontal: 16),
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          DashboardPaymentButton(
-            icon: AppAssets.fundWalletIcon,
-            text: "Fund Wallet",
-            onPressed: () {},
+          Padding(
+            padding: const EdgeInsets.only(bottom: 8),
+            child: Text(
+              "Payments",
+              style: context.textTheme.titleMedium
+                  ?.copyWith(fontWeight: FontWeight.bold),
+            ),
           ),
-          DashboardPaymentButton(
-            icon: AppAssets.transferIcon,
-            text: "Make Transfer",
-            onPressed: () {},
-          ),
-          DashboardPaymentButton(
-            icon: AppAssets.billPaymentIcon,
-            text: "Bill Payment",
-            onPressed: () {},
+          Row(
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            children: [
+              DashboardPaymentButton(
+                icon: AppAssets.fundWalletIcon,
+                text: "Fund Wallet",
+                onPressed: () {},
+              ),
+              DashboardPaymentButton(
+                icon: AppAssets.transferIcon,
+                text: "Make Transfer",
+                onPressed: () {},
+              ),
+              DashboardPaymentButton(
+                icon: AppAssets.billPaymentIcon,
+                text: "Bill Payment",
+                onPressed: () {},
+              ),
+            ],
           ),
         ],
       ),

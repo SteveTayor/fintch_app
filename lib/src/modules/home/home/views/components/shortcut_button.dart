@@ -1,6 +1,5 @@
 import "package:flutter/material.dart";
 
-import "../../../../../configs/app_assets.dart";
 import "../../../../../configs/theme/app_colors.dart";
 import "../../../../../reuseable/components/app_svg_image.dart";
 
@@ -18,24 +17,37 @@ class ShortcutButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Column(
-      children: [
-        DecoratedBox(
-          decoration: BoxDecoration(
-            color: AppColors.white,
-            shape: BoxShape.circle,
-            boxShadow: [
-              BoxShadow(
-                offset: const Offset(3, 4),
-                blurRadius: 10,
-                color: AppColors.black.withOpacity(.2),
-              ),
-            ],
+    return Padding(
+      padding: const EdgeInsets.symmetric(horizontal: 16),
+      child: Column(
+        children: [
+          DecoratedBox(
+            decoration: BoxDecoration(
+              color: AppColors.white,
+              shape: BoxShape.circle,
+              boxShadow: [
+                BoxShadow(
+                  offset: const Offset(3, 4),
+                  blurRadius: 10,
+                  color: AppColors.black.withOpacity(.2),
+                ),
+              ],
+            ),
+            child: AppSvgImage(
+              icon,
+              width: 60,
+              height: 60,
+            ),
           ),
-          child: AppSvgImage(AppAssets.getLoanShortcut),
-        ),
-        Text(text),
-      ],
+          Padding(
+            padding: const EdgeInsets.only(top: 8),
+            child: Text(
+              text,
+              style: const TextStyle(color: Color(0xFF054B99)),
+            ),
+          ),
+        ],
+      ),
     );
   }
 }

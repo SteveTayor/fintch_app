@@ -81,6 +81,9 @@ abstract class AppAssets {
   static final graphImage = _svgPath("graph");
 
   static final loanBoxIcon = _svgPath("loan_box_icon");
+  static final loanBalanceAesthetics = _svgPath("loan_balance_aesthetics");
+  static final loanBalanceIcon = _svgPath("loan_balance_icon");
+  static final investmentBalanceIcon = _svgPath("investment_balance_icon");
 
   static String _pngPath(String assetName) => "assets/png/$assetName.png";
   static String _svgPath(String assetName) => "assets/svg/$assetName.svg";
