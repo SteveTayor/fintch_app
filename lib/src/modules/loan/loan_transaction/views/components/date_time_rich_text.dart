@@ -1,5 +1,6 @@
-import "../../../../../reuseable/utils/extensions/context.dart";
 import "package:flutter/material.dart";
+
+import "../../../../../reuseable/utils/extensions/context.dart";
 
 class DateTimeRichText extends StatelessWidget {
   const DateTimeRichText({super.key});

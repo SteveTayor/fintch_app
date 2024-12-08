@@ -2,6 +2,7 @@ import "package:flutter/material.dart";
 
 import "../../../../../configs/theme/app_colors.dart";
 import "../../../../../reuseable/components/app_svg_image.dart";
+import "../../../../../reuseable/utils/extensions/context.dart";
 
 class ShortcutButton extends StatelessWidget {
   const ShortcutButton({
@@ -43,7 +44,11 @@ class ShortcutButton extends StatelessWidget {
             padding: const EdgeInsets.only(top: 8),
             child: Text(
               text,
-              style: const TextStyle(color: Color(0xFF054B99)),
+              style: TextStyle(
+                // fontWeight: FontWeight.bold,
+                fontSize: context.textTheme.bodySmall!.fontSize!,
+                color: const Color(0xFF054B99),
+              ),
             ),
           ),
         ],

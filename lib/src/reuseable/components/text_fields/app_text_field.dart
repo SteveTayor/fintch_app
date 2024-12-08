@@ -35,9 +35,13 @@ class AppTextField extends StatefulWidget {
     this.hasBorder = true,
     this.onFieldSubmitted,
     this.autoFocus = false,
+    this.trailingLabel,
+    this.makeLabelBold = false,
   });
 
   final String? label;
+  final bool makeLabelBold;
+  final String? trailingLabel;
   final String? labelInfo;
   final String? hintText;
   final String? errorText;
@@ -91,10 +95,24 @@ class _AppTextFieldState extends State<AppTextField> {
         if (widget.label != null)
           Padding(
             padding: const EdgeInsets.only(left: 5, bottom: 4),
-            child: Text(
-              widget.label!,
-              textAlign: TextAlign.start,
-              style: context.textTheme.bodyLarge?.copyWith(),
+            child: Row(
+              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+              crossAxisAlignment: CrossAxisAlignment.end,
+              children: [
+                Text(
+                  widget.label!,
+                  textAlign: TextAlign.start,
+                  style: context.textTheme.bodyLarge?.copyWith(
+                    fontWeight: widget.makeLabelBold ? FontWeight.bold : null,
+                  ),
+                ),
+                if (widget.trailingLabel != null)
+                  Text(
+                    widget.trailingLabel!,
+                    textAlign: TextAlign.start,
+                    style: context.textTheme.bodySmall?.copyWith(),
+                  ),
+              ],
             ),
           ),
         Card(

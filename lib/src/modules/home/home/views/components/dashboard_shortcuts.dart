@@ -4,8 +4,8 @@ import "../../../../../configs/app_assets.dart";
 import "../../../../../reuseable/utils/extensions/context.dart";
 import "shortcut_button.dart";
 
-class DashboardShortCuts extends StatelessWidget {
-  const DashboardShortCuts({
+class DashboardShortcuts extends StatelessWidget {
+  const DashboardShortcuts({
     super.key,
   });
 

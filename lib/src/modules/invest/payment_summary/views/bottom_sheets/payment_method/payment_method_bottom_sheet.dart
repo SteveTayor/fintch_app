@@ -30,7 +30,7 @@ class PaymentMethodBottomSheet extends StatelessWidget {
         ),
         WalletSettingsListTile(
           leadingIcon: AppAssets.moreWalletIcon,
-          text: "Card Payment",
+          title: "Card Payment",
           subtitle: "Make a payment with your debit card",
           backgroundColor: AppColors.white,
           padding: const EdgeInsets.all(8),
@@ -45,7 +45,7 @@ class PaymentMethodBottomSheet extends StatelessWidget {
           padding: const EdgeInsets.symmetric(vertical: 4),
           child: WalletSettingsListTile(
             leadingIcon: AppAssets.moreWalletIcon,
-            text: "Pay With Wallet",
+            title: "Pay With Wallet",
             subtitle: "Make payment from your wallet",
             backgroundColor: AppColors.white,
             padding: const EdgeInsets.all(8),
@@ -59,7 +59,7 @@ class PaymentMethodBottomSheet extends StatelessWidget {
         ),
         WalletSettingsListTile(
           leadingIcon: AppAssets.moreWalletIcon,
-          text: "Pay with bank",
+          title: "Pay with bank",
           subtitle: "Make a transfer from your bank account",
           backgroundColor: AppColors.white,
           padding: const EdgeInsets.all(8),

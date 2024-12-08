@@ -3,6 +3,7 @@ import "package:flutter/material.dart";
 import "../../../../../configs/app_assets.dart";
 import "../../../../../configs/theme/app_colors.dart";
 import "../../../../../reuseable/components/app_svg_image.dart";
+import "../../../../../reuseable/components/buttons/app_dropdown_button.dart";
 import "../../../../../reuseable/components/buttons/app_elevated_button.dart";
 import "../../../../../reuseable/utils/extensions/context.dart";
 
@@ -12,6 +13,8 @@ class BalanceCard extends StatelessWidget {
     required this.amount,
     required this.icon,
     required this.actionText,
+    required this.onActionButtonPressed,
+    required this.onTransactionHistory,
     this.textColor = AppColors.black,
     this.backgroundColor = const Color(0xFFF7F7FC),
     this.hasGradient = false,
@@ -33,6 +36,8 @@ class BalanceCard extends StatelessWidget {
   final Color? actionTextColor;
   final bool hasGradient;
   final bool showAccountDetails;
+  final void Function() onActionButtonPressed;
+  final void Function() onTransactionHistory;
 
   @override
   Widget build(BuildContext context) {
@@ -111,7 +116,7 @@ class BalanceCard extends StatelessWidget {
                           mainAxisSize: MainAxisSize.min,
                           children: [
                             TextButton.icon(
-                              onPressed: () {},
+                              onPressed: onTransactionHistory,
                               icon: Icon(
                                 Icons.arrow_forward_ios,
                                 size: 10,
@@ -150,27 +155,16 @@ class BalanceCard extends StatelessWidget {
                           shape: const StadiumBorder(),
                           backgroundColor: buttonBackgroundColor,
                           foregroundColor: actionTextColor,
-                          onPressed: () {},
+                          onPressed: onActionButtonPressed,
                         ),
                         if (showAccountDetails)
                           Column(
                             mainAxisSize: MainAxisSize.min,
                             crossAxisAlignment: CrossAxisAlignment.end,
                             children: [
-                              DropdownButton<String>(
-                                underline: const SizedBox(),
-                                alignment: Alignment.centerRight,
-                                isDense: true,
+                              AppDropdownButton(
                                 value: "VFD",
-                                items: ["VFD", "9 Payment Service Bank"]
-                                    .map(
-                                      (e) => DropdownMenuItem(
-                                        alignment: AlignmentDirectional.center,
-                                        value: e,
-                                        child: Text(e),
-                                      ),
-                                    )
-                                    .toList(),
+                                items: const ["VFD", "9 Payment Service Bank"],
                                 onChanged: (v) {},
                               ),
                               Row(

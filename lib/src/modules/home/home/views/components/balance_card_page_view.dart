@@ -1,10 +1,13 @@
+import "package:flutter/material.dart";
+import "package:flutter_riverpod/flutter_riverpod.dart";
+
 import "../../../../../configs/app_assets.dart";
 import "../../../../../configs/theme/app_colors.dart";
 import "../../../../../reuseable/utils/extensions/context.dart";
+import "../../../../../reuseable/utils/show_lenda_dialog.dart";
 import "../../providers/home_provider.dart";
+import "../dialogs/fund_wallet_dialog.dart";
 import "balance_card.dart";
-import "package:flutter/material.dart";
-import "package:flutter_riverpod/flutter_riverpod.dart";
 
 class BalanceCardPageView extends ConsumerWidget {
   const BalanceCardPageView({super.key});
@@ -24,6 +27,9 @@ class BalanceCardPageView extends ConsumerWidget {
             amountColor: const Color(0xFF054B99),
             actionText: "Fund Wallet",
             showAccountDetails: true,
+            onActionButtonPressed: () =>
+                showLendaDialog(dialog: const FundWalletDialog()),
+            onTransactionHistory: () {},
           ),
           BalanceCard(
             title: "Loan Balance",
@@ -32,6 +38,8 @@ class BalanceCardPageView extends ConsumerWidget {
             textColor: AppColors.white,
             actionText: "View Loan",
             hasGradient: true,
+            onActionButtonPressed: () {},
+            onTransactionHistory: () {},
           ),
           BalanceCard(
             title: "My Investment",
@@ -42,6 +50,8 @@ class BalanceCardPageView extends ConsumerWidget {
             backgroundColor: const Color(0xFF06A77D),
             buttonBackgroundColor: AppColors.white,
             actionTextColor: AppColors.black,
+            onActionButtonPressed: () {},
+            onTransactionHistory: () {},
           ),
         ],
       ),

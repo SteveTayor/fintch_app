@@ -32,7 +32,7 @@ class SecurityScreen extends StatelessWidget {
         children: [
           WalletSettingsListTile(
             leadingIcon: AppAssets.securityTransactionPinIcon,
-            text: "Transaction PIN",
+            title: "Transaction PIN",
             subtitle: "Requires your PIN before every transaction",
             onTap: () => navigator.pushNamed(TransactionPinScreen.routeName),
           ),
@@ -40,14 +40,14 @@ class SecurityScreen extends StatelessWidget {
             padding: const EdgeInsets.symmetric(vertical: 16),
             child: WalletSettingsListTile(
               leadingIcon: AppAssets.securityChangePasswordIcon,
-              text: "Change Password",
+              title: "Change Password",
               subtitle: null,
               onTap: () {},
             ),
           ),
           WalletSettingsListTile(
             leadingIcon: AppAssets.securityActivateBiometricsIcon,
-            text: "Activate Biometrics",
+            title: "Activate Biometrics",
             subtitle: "Enable your fingerprint to open app",
             trailing: Switch(
               materialTapTargetSize: MaterialTapTargetSize.shrinkWrap,

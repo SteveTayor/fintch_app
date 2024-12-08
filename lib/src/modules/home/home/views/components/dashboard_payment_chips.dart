@@ -1,6 +1,8 @@
 import "package:flutter/material.dart";
 
 import "../../../../../configs/app_assets.dart";
+import "../../../../../reuseable/utils/show_lenda_dialog.dart";
+import "../dialogs/generate_wallet_dialog.dart";
 import "dashboard_payment_chip.dart";
 
 class DashboardPaymentChips extends StatelessWidget {
@@ -37,7 +39,8 @@ class DashboardPaymentChips extends StatelessWidget {
                 text: "E Statment",
                 backgroundColor: const Color(0xFFD9D9D9),
                 iconColor: const Color(0xFF054B99),
-                onPressed: () {},
+                onPressed: () =>
+                    showLendaDialog(dialog: const GenerateWalletDialog()),
               ),
             ],
           ),

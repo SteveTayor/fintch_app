@@ -1,15 +1,20 @@
-import "../../../../../reuseable/utils/extensions/context.dart";
 import "package:flutter/material.dart";
+
+import "../../../../../reuseable/utils/extensions/context.dart";
 
 class SummaryKeyValue extends StatelessWidget {
   const SummaryKeyValue(
     this.summaryKey,
     this.summaryValue, {
+    this.fontSize,
+    this.keyColor,
     super.key,
   });
 
   final String summaryKey;
   final String summaryValue;
+  final double? fontSize;
+  final Color? keyColor;
 
   @override
   Widget build(BuildContext context) {
@@ -22,13 +27,22 @@ class SummaryKeyValue extends StatelessWidget {
           mainAxisAlignment: MainAxisAlignment.spaceBetween,
           children: [
             Flexible(
-              child: Text(summaryKey),
+              child: Text(
+                summaryKey,
+                style: TextStyle(
+                  fontSize: fontSize,
+                  color: keyColor,
+                ),
+              ),
             ),
             Flexible(
               child: Text(
                 summaryValue,
                 textAlign: TextAlign.right,
-                style: const TextStyle(fontWeight: FontWeight.bold),
+                style: TextStyle(
+                  fontSize: fontSize,
+                  fontWeight: FontWeight.bold,
+                ),
               ),
             ),
           ],

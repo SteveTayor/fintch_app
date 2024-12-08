@@ -36,25 +36,33 @@ class DashboardPaymentButton extends StatelessWidget {
             ),
           ],
         ),
-        child: Column(
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: [
-            AppSvgImage(
-              icon,
-              width: base,
-              height: base,
-            ),
-            Padding(
-              padding: const EdgeInsets.only(top: 8),
-              child: Text(
-                "Fund Wallet",
-                style: context.textTheme.labelSmall?.copyWith(
-                  fontWeight: FontWeight.bold,
-                  color: const Color(0xFF054B99),
+        child: Material(
+          type: MaterialType.transparency,
+          child: InkWell(
+            borderRadius: BorderRadius.circular(10),
+            onTap: onPressed,
+            child: Column(
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                AppSvgImage(
+                  icon,
+                  width: base,
+                  height: base,
                 ),
-              ),
+                Padding(
+                  padding: const EdgeInsets.only(top: 8),
+                  child: Text(
+                    text,
+                    style: TextStyle(
+                      fontSize: context.textTheme.labelSmall!.fontSize! - 1,
+                      fontWeight: FontWeight.bold,
+                      color: const Color(0xFF054B99),
+                    ),
+                  ),
+                ),
+              ],
             ),
-          ],
+          ),
         ),
       ),
     );

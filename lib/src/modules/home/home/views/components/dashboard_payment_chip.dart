@@ -27,7 +27,7 @@ class DashboardPaymentChip extends StatelessWidget {
         shape: const StadiumBorder(),
         side: BorderSide.none,
         backgroundColor: backgroundColor,
-        onPressed: () {},
+        onPressed: onPressed,
         label: Row(
           mainAxisSize: MainAxisSize.min,
           children: [

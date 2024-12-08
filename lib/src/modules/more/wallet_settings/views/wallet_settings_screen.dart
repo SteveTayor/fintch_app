@@ -112,7 +112,7 @@ class WalletSettingsScreen extends StatelessWidget {
             padding: const EdgeInsets.only(top: 32),
             child: WalletSettingsListTile(
               leadingIcon: AppAssets.walletLimitIcon,
-              text: "Limit Increase",
+              title: "Limit Increase",
               subtitle: "Request for transaction limit increase",
               onTap: () => showLendaDialog(dialog: const LimitIncreaseDialog()),
             ),
@@ -121,7 +121,7 @@ class WalletSettingsScreen extends StatelessWidget {
             padding: const EdgeInsets.only(top: 32),
             child: WalletSettingsListTile(
               leadingIcon: AppAssets.walletUpgradeIcon,
-              text: "Upgrade For Business",
+              title: "Upgrade For Business",
               subtitle: "Upgrade for business or personal use",
               onTap: () {},
             ),

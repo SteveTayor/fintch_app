@@ -20,11 +20,13 @@ class AppTextFieldDropdown extends StatefulWidget {
     this.prefix,
     this.suffixIcon,
     this.errorFontSize,
+    this.makeLabelBold = false,
   });
 
   final String? value;
   final List<String> items;
   final String? label;
+  final bool makeLabelBold;
   final String? hintText;
   final String? errorText;
   final AutovalidateMode autovalidateMode;
@@ -67,7 +69,9 @@ class _AppTextFieldDropdownState extends State<AppTextFieldDropdown> {
             child: Text(
               widget.label!,
               textAlign: TextAlign.start,
-              style: context.textTheme.bodyLarge?.copyWith(),
+              style: context.textTheme.bodyLarge?.copyWith(
+                fontWeight: widget.makeLabelBold ? FontWeight.bold : null,
+              ),
             ),
           ),
         Card(
@@ -79,15 +83,18 @@ class _AppTextFieldDropdownState extends State<AppTextFieldDropdown> {
                 .map((i) => DropdownMenuItem(value: i, child: Text(i)))
                 .toList(),
             value: value,
+            hint: widget.hintText != null ? Text(widget.hintText!) : null,
             autovalidateMode: widget.autovalidateMode,
             validator: widget.validator,
             onChanged: widget.onChanged,
             style: widget.style,
             onTap: widget.onTap,
+            alignment: Alignment.centerLeft,
             decoration: InputDecoration(
+              // contentPadding: const EdgeInsets.only(),
               errorText: widget.errorText,
               errorStyle: TextStyle(fontSize: widget.errorFontSize),
-              hintText: widget.hintText,
+              // hintText: widget.hintText,
               prefix: widget.prefix,
               border: OutlineInputBorder(
                 borderRadius: BorderRadius.circular(12),

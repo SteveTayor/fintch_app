@@ -35,7 +35,7 @@ class TransactionPinScreen extends StatelessWidget {
         children: [
           WalletSettingsListTile(
             leadingIcon: AppAssets.securityTransactionPinIcon,
-            text: "Set Transaction Pin",
+            title: "Set Transaction Pin",
             subtitle: "Requires your PIN before every transaction",
             onTap: () => openBottomSheet(
               height: 450,
@@ -46,7 +46,7 @@ class TransactionPinScreen extends StatelessWidget {
             padding: const EdgeInsets.symmetric(vertical: 16),
             child: WalletSettingsListTile(
               leadingIcon: AppAssets.securityChangePasswordIcon,
-              text: "Change Transaction Pin",
+              title: "Change Transaction Pin",
               subtitle: "Requires your PIN before every transaction",
               onTap: () => openBottomSheet(
                 height: 580,
@@ -56,7 +56,7 @@ class TransactionPinScreen extends StatelessWidget {
           ),
           WalletSettingsListTile(
             leadingIcon: AppAssets.securityActivateBiometricsIcon,
-            text: "Reset Transaction Pin",
+            title: "Reset Transaction Pin",
             subtitle: "Enable your fingerprint to open app",
             onTap: () => showLendaDialog(
               dialog: const ResetTransactionPinDialog(),

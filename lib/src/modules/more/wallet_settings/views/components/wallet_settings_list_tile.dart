@@ -8,22 +8,26 @@ import "../../../../../reuseable/utils/extensions/context.dart";
 class WalletSettingsListTile extends StatelessWidget {
   const WalletSettingsListTile({
     required this.leadingIcon,
-    required this.text,
+    required this.title,
     required this.subtitle,
     required this.onTap,
     this.padding = const EdgeInsets.all(16),
     super.key,
     this.trailing,
     this.backgroundColor,
+    this.titleFontSize,
+    this.leadingPadding,
   });
 
   final String leadingIcon;
-  final String text;
+  final String title;
   final String? subtitle;
   final Widget? trailing;
   final Color? backgroundColor;
   final EdgeInsetsGeometry padding;
-  final void Function() onTap;
+  final EdgeInsetsGeometry? leadingPadding;
+  final double? titleFontSize;
+  final void Function()? onTap;
 
   @override
   Widget build(BuildContext context) {
@@ -44,7 +48,8 @@ class WalletSettingsListTile extends StatelessWidget {
                   mainAxisSize: MainAxisSize.min,
                   children: [
                     Padding(
-                      padding: const EdgeInsets.only(right: 12),
+                      padding:
+                          leadingPadding ?? const EdgeInsets.only(right: 12),
                       child: AppSvgImage(leadingIcon),
                     ),
                     Column(
@@ -52,9 +57,10 @@ class WalletSettingsListTile extends StatelessWidget {
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         Text(
-                          text,
+                          title,
                           style: TextStyle(
-                            fontSize: context.textTheme.bodyLarge!.fontSize,
+                            fontSize: titleFontSize ??
+                                context.textTheme.bodyLarge!.fontSize,
                             fontWeight: FontWeight.bold,
                           ),
                         ),
@@ -71,7 +77,12 @@ class WalletSettingsListTile extends StatelessWidget {
                   ],
                 ),
                 if (trailing != null)
-                  trailing!
+                  Expanded(
+                    child: Align(
+                      alignment: Alignment.centerRight,
+                      child: trailing!,
+                    ),
+                  )
                 else
                   const Icon(
                     Icons.arrow_forward_ios,
