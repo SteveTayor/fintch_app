@@ -2,9 +2,11 @@ import "package:flutter/material.dart";
 import "package:flutter_riverpod/flutter_riverpod.dart";
 
 import "../../../../../configs/app_assets.dart";
+import "../../../../../configs/route_config.dart";
 import "../../../../../configs/theme/app_colors.dart";
 import "../../../../../reuseable/utils/extensions/context.dart";
 import "../../../../../reuseable/utils/show_lenda_dialog.dart";
+import "../../../wallet_transaction_history/views/wallet_transaction_history_screen.dart";
 import "../../providers/home_provider.dart";
 import "../dialogs/fund_wallet_dialog.dart";
 import "balance_card.dart";
@@ -29,7 +31,8 @@ class BalanceCardPageView extends ConsumerWidget {
             showAccountDetails: true,
             onActionButtonPressed: () =>
                 showLendaDialog(dialog: const FundWalletDialog()),
-            onTransactionHistory: () {},
+            onTransactionHistory: () =>
+                navigator.pushNamed(WalletTransactionHistoryScreen.routeName),
           ),
           BalanceCard(
             title: "Loan Balance",

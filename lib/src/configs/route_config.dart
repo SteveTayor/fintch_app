@@ -10,6 +10,7 @@ import "../modules/home/pay_bills/views/pay_bills_screen.dart";
 import "../modules/home/transaction/views/transaction_screen.dart";
 import "../modules/home/transfer_funds/views/transfer_funds_screen.dart";
 import "../modules/home/transfer_summary/views/transfer_summary_screen.dart";
+import "../modules/home/wallet_transaction_history/views/wallet_transaction_history_screen.dart";
 import "../modules/invest/enter_amount/views/enter_amount_screen.dart";
 import "../modules/invest/payment_summary/views/payment_summary_screen.dart";
 import "../modules/invest/save_with_arm/views/save_with_arm_screen.dart";
@@ -79,5 +80,6 @@ class RouteConfig {
         PayBillsScreen.routeName: (_) => const PayBillsScreen(),
         TransferSummaryScreen.routeName: (_) => const TransferSummaryScreen(),
         TransactionScreen.routeName: (_) => const TransactionScreen(),
+        WalletTransactionHistoryScreen.routeName: (_) => const WalletTransactionHistoryScreen(),
       };
 }

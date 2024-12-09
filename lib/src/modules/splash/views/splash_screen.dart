@@ -11,7 +11,8 @@ import "../../../reuseable/utils/wait.dart";
 import "../../onboarding/views/onboarding_screen.dart";
 
 class SplashScreen extends StatefulWidget {
-  static const routeName = "/splash";
+  static const routeName = "/";
+  // static const routeName = "/splash";
   const SplashScreen({super.key});
 
   @override

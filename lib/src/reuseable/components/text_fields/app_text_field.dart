@@ -37,6 +37,9 @@ class AppTextField extends StatefulWidget {
     this.autoFocus = false,
     this.trailingLabel,
     this.makeLabelBold = false,
+    this.fillColor,
+    this.filled = false,
+    this.contentPadding,
   });
 
   final String? label;
@@ -68,6 +71,9 @@ class AppTextField extends StatefulWidget {
   final int? maxLength;
   final MaxLengthEnforcement? maxLengthEnforcement;
   final bool autoFocus;
+  final bool filled;
+  final Color? fillColor;
+  final EdgeInsetsGeometry? contentPadding;
 
   @override
   State<AppTextField> createState() => _AppTextFieldState();
@@ -141,6 +147,10 @@ class _AppTextFieldState extends State<AppTextField> {
             maxLength: widget.maxLength,
             maxLengthEnforcement: widget.maxLengthEnforcement,
             decoration: InputDecoration(
+              contentPadding: widget.contentPadding ??
+                  const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
+              filled: widget.filled,
+              fillColor: widget.fillColor,
               errorText: widget.errorText,
               errorStyle: TextStyle(fontSize: widget.errorFontSize),
               hintText: widget.hintText,
