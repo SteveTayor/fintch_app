@@ -1,7 +1,7 @@
 import "package:flutter/material.dart";
 
-import "code_text_field.dart";
 import "header_description_and_divider.dart";
+import "otp_code_text_field.dart";
 import "verify_account_button.dart";
 
 class VerifyYourAccountBox extends StatelessWidget {
@@ -26,7 +26,7 @@ class VerifyYourAccountBox extends StatelessWidget {
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             HeaderDescriptionAndDivider(),
-            CodeTextField(),
+            OtpCodeTextField(),
             VerifyAccountButton(),
           ],
         ),

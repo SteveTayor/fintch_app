@@ -1,9 +1,8 @@
 import "package:flutter/material.dart";
 
-import "../../../configs/theme/app_colors.dart";
 import "../../utils/extensions/context.dart";
 
-class AppTextFieldDropdown extends StatefulWidget {
+class AppTextFieldDropdown extends StatelessWidget {
   const AppTextFieldDropdown({
     required this.items,
     required this.onChanged,
@@ -21,6 +20,7 @@ class AppTextFieldDropdown extends StatefulWidget {
     this.suffixIcon,
     this.errorFontSize,
     this.makeLabelBold = false,
+    this.contentPadding,
   });
 
   final String? value;
@@ -38,24 +38,7 @@ class AppTextFieldDropdown extends StatefulWidget {
   final double? errorFontSize;
   final Widget? prefix;
   final Widget? suffixIcon;
-
-  @override
-  State<AppTextFieldDropdown> createState() => _AppTextFieldDropdownState();
-}
-
-class _AppTextFieldDropdownState extends State<AppTextFieldDropdown> {
-  String? value;
-
-  @override
-  void initState() {
-    value = widget.value;
-    super.initState();
-  }
-
-  void onChanged(String? value) {
-    setState(() => this.value = value);
-    widget.onChanged(value);
-  }
+  final EdgeInsetsGeometry? contentPadding;
 
   @override
   Widget build(BuildContext context) {
@@ -63,52 +46,49 @@ class _AppTextFieldDropdownState extends State<AppTextFieldDropdown> {
       crossAxisAlignment: CrossAxisAlignment.start,
       mainAxisSize: MainAxisSize.min,
       children: [
-        if (widget.label != null)
+        if (label != null)
           Padding(
             padding: const EdgeInsets.only(left: 5, bottom: 4),
             child: Text(
-              widget.label!,
+              label!,
               textAlign: TextAlign.start,
               style: context.textTheme.bodyLarge?.copyWith(
-                fontWeight: widget.makeLabelBold ? FontWeight.bold : null,
+                fontWeight: makeLabelBold ? FontWeight.bold : null,
               ),
             ),
           ),
-        Card(
-          color: AppColors.white,
-          elevation: .8,
-          child: DropdownButtonFormField<String>(
-            key: widget.key,
-            items: widget.items
-                .map((i) => DropdownMenuItem(value: i, child: Text(i)))
-                .toList(),
-            value: value,
-            hint: widget.hintText != null ? Text(widget.hintText!) : null,
-            autovalidateMode: widget.autovalidateMode,
-            validator: widget.validator,
-            onChanged: widget.onChanged,
-            style: widget.style,
-            onTap: widget.onTap,
-            alignment: Alignment.centerLeft,
-            decoration: InputDecoration(
-              // contentPadding: const EdgeInsets.only(),
-              errorText: widget.errorText,
-              errorStyle: TextStyle(fontSize: widget.errorFontSize),
-              // hintText: widget.hintText,
-              prefix: widget.prefix,
-              border: OutlineInputBorder(
-                borderRadius: BorderRadius.circular(12),
-                borderSide: const BorderSide(
-                  width: .9,
-                  color: Color(0xFFCED4DA),
-                ),
+        DropdownButtonFormField<String>(
+          // key: key,
+          items: items
+              .map((i) => DropdownMenuItem(value: i, child: Text(i)))
+              .toList(),
+          value: value,
+          hint: hintText != null ? Text(hintText!) : null,
+          autovalidateMode: autovalidateMode,
+          validator: validator,
+          onChanged: onChanged,
+          style: style,
+          onTap: onTap,
+          alignment: Alignment.centerLeft,
+          decoration: InputDecoration(
+            contentPadding: contentPadding ??
+                const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
+            errorText: errorText,
+            errorStyle: TextStyle(fontSize: errorFontSize),
+            // hintText: widget.hintText,
+            prefix: prefix,
+            border: OutlineInputBorder(
+              borderRadius: BorderRadius.circular(12),
+              borderSide: const BorderSide(
+                width: .9,
+                color: Color(0xFFCED4DA),
               ),
-              enabledBorder: OutlineInputBorder(
-                borderRadius: BorderRadius.circular(12),
-                borderSide: const BorderSide(
-                  width: .9,
-                  color: Color(0xFFCED4DA),
-                ),
+            ),
+            enabledBorder: OutlineInputBorder(
+              borderRadius: BorderRadius.circular(12),
+              borderSide: const BorderSide(
+                width: .9,
+                color: Color(0xFFCED4DA),
               ),
             ),
           ),

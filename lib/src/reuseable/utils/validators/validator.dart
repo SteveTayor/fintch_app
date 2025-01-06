@@ -8,8 +8,62 @@ class Validator {
     "support",
     "root",
     "system",
-    "japaflex",
   ];
+
+  String? validateNigerianPhoneNumber(String? value) {
+    if (value == null || value.isEmpty) {
+      return "required";
+    }
+    num? number = int.tryParse(value);
+    if (number == null) {
+      return "input a valid Nigerian phone number";
+    }
+    if (value.startsWith("0") && value.length != 11) {
+      return "must be 11 digits";
+    }
+    if (!value.startsWith("0") && value.length != 10) {
+      return "must be 10 digits";
+    }
+    return null;
+  }
+
+  String? validateBvn(String? value) {
+    if (value == null || value.isEmpty) return "required";
+
+    num? number = int.tryParse(value);
+    if (number == null) return "input a valid BVN";
+
+    if (value.length != 11) return "must be 11 digits";
+
+    return null;
+  }
+
+  String? validateNumber(String? value) {
+    if (value == null || value.isEmpty) return "required";
+
+    num? number = int.tryParse(value);
+    if (number == null) return "must be a number";
+
+    return null;
+  }
+
+  String? vaildateString(String? val) {
+    if (val == null || val.isEmpty) return "required";
+    if (val.length < 2) return "invalid";
+    return null;
+  }
+
+  String? vaildateAddress(String? val) {
+    if (val == null || val.isEmpty) return "required";
+    if (val.length < 5) return "not long enough";
+    return null;
+  }
+
+  String? vaildateName(String? val) {
+    if (val == null || val.isEmpty) return "required";
+    if (val.length < 3) return "Input your name as it appears in your id";
+    return null;
+  }
 
   String? validateUsername(String? value) {
     if (value == null || value.isEmpty) {
@@ -47,7 +101,13 @@ class Validator {
       r"^[a-zA-Z0-9.a-zA-Z0-9.!#$%&'*+-/=?^_`{|}~]+@[a-zA-Z0-9]+\.[a-zA-Z]+",
     );
     var isEmailValid = emailRegex.hasMatch(value);
-    if (!isEmailValid) return "invalid email";
+    if (!isEmailValid) return "input a valid email";
+    return null;
+  }
+
+  String? validateConfirmPassword(String? value, String password) {
+    if (value == null || value.isEmpty) return "required";
+    if (value != password) return "must be the same password";
     return null;
   }
 

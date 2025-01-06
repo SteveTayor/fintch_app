@@ -5,6 +5,7 @@ import "../../utils/extensions/context.dart";
 
 class PinTextField extends StatelessWidget {
   const PinTextField({
+    this.length = 4,
     this.controller,
     this.validator,
     this.onChanged,
@@ -12,6 +13,7 @@ class PinTextField extends StatelessWidget {
     this.label,
   });
 
+  final int length;
   final String? label;
   final void Function(String)? onChanged;
   final TextEditingController? controller;
@@ -35,8 +37,10 @@ class PinTextField extends StatelessWidget {
             ),
           ),
         Pinput(
+          length: length,
           controller: controller,
           validator: validator,
+          onChanged: onChanged,
           defaultPinTheme: PinTheme(
             width: 60,
             height: 60,

@@ -1,17 +1,27 @@
 import "package:flutter/material.dart";
+import "package:flutter_riverpod/flutter_riverpod.dart";
 
 import "../../../../../reuseable/components/text_fields/app_text_field.dart";
+import "../../../../../reuseable/utils/validators/validator.dart";
+import "../../providers/sign_up_provider.dart";
 
-class FirstNameTextField extends StatelessWidget {
-  const FirstNameTextField({
-    super.key,
-  });
+class FirstNameTextField extends ConsumerWidget {
+  const FirstNameTextField({super.key});
 
   @override
-  Widget build(BuildContext context) {
-    return const Padding(
-      padding: EdgeInsets.fromLTRB(16, 32, 16, 16),
-      child: AppTextField(label: "First Name"),
+  Widget build(BuildContext context, WidgetRef ref) {
+    final provider = ref.read(signUpProvider);
+
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(16, 8, 16, 8),
+      child: AppTextField(
+        label: "First Name",
+        keyboardType: TextInputType.name,
+        textCapitalization: TextCapitalization.words,
+        textInputAction: TextInputAction.next,
+        validator: Validator.instance.vaildateName,
+        controller: provider.firstNameCtrl,
+      ),
     );
   }
 }

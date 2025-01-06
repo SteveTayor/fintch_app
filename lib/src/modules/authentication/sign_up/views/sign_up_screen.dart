@@ -1,6 +1,7 @@
 import "package:flutter/material.dart";
 import "package:flutter_riverpod/flutter_riverpod.dart";
 
+import "../providers/sign_up_provider.dart";
 import "components/email_address_text_field.dart";
 import "components/first_name_text_field.dart";
 import "components/last_name_text_field.dart";
@@ -19,22 +20,27 @@ class SignUpScreen extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    final provider = ref.read(signUpProvider);
+
     return Scaffold(
       appBar: const TradeLendaLogoAppBar(),
-      body: ListView(
-        children: const [
-          SignUpAndGetStartedHeaderText(),
-          FirstNameTextField(),
-          LastNameTextField(),
-          EmailAddressTextField(),
-          MobileNumberTextField(),
-          PasswordTextField(),
-          ReferralCodeTextField(),
-          TermsAndConditionsCheckBox(),
-          SignUpButton(),
-          LoginTextButton(),
-          SizedBox(height: 50),
-        ],
+      body: Form(
+        key: provider.formKey,
+        child: ListView(
+          children: const [
+            SignUpAndGetStartedHeaderText(),
+            FirstNameTextField(),
+            LastNameTextField(),
+            EmailAddressTextField(),
+            MobileNumberTextField(),
+            PasswordTextField(),
+            ReferralCodeTextField(),
+            TermsAndConditionsCheckBox(),
+            SignUpButton(),
+            LoginTextButton(),
+            SizedBox(height: 50),
+          ],
+        ),
       ),
     );
   }

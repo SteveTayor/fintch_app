@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "38247084528",
+    "project_id": "tradelenda--staging",
+    "storage_bucket": "tradelenda--staging.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:38247084528:android:572f195949bb206af82d35",
+        "android_client_info": {
+          "package_name": "com.tradelenda.mobile.dev"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyB_5tZpPjcGpffqtizLny_baQXKZ6LAn3Y"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

@@ -12,6 +12,7 @@ class VisibilityToggler extends StatelessWidget {
       icon: Icon(isVisible ? Icons.visibility_off : Icons.visibility),
       color: const Color(0xff8F9098),
       iconSize: 23,
+      focusNode: FocusNode(skipTraversal: true),
       onPressed: onToggle,
     );
   }

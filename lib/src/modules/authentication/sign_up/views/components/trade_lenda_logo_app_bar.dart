@@ -35,10 +35,10 @@ class TradeLendaLogoAppBar extends StatelessWidget
       ),
       centerTitle: true,
       automaticallyImplyLeading: false,
-      toolbarHeight: toolBarHeight ?? 120,
+      toolbarHeight: toolBarHeight ?? 80,
     );
   }
 
   @override
-  Size get preferredSize => const Size.fromHeight(120);
+  Size get preferredSize => const Size.fromHeight(80);
 }

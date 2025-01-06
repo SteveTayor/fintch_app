@@ -10,7 +10,7 @@ class ReferralCodeTextField extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return const Padding(
-      padding: EdgeInsets.fromLTRB(16, 0, 16, 16),
+      padding: EdgeInsets.fromLTRB(16, 0, 16, 8),
       child: AppTextField(label: "Referral code"),
     );
   }

@@ -1,26 +1,30 @@
 import "package:flutter/gestures.dart";
 import "package:flutter/material.dart";
+import "package:flutter_riverpod/flutter_riverpod.dart";
 
 import "../../../../../reuseable/utils/show_text.dart";
+import "../../providers/sign_up_provider.dart";
 
-class TermsAndConditionsCheckBox extends StatelessWidget {
+class TermsAndConditionsCheckBox extends ConsumerWidget {
   const TermsAndConditionsCheckBox({
     super.key,
   });
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
+    final provider = ref.watch(signUpProvider);
+
     return Padding(
-      padding: const EdgeInsets.fromLTRB(4, 0, 16, 16),
+      padding: const EdgeInsets.fromLTRB(4, 0, 16, 8),
       child: Row(
         children: [
           Checkbox(
-            value: false,
+            value: provider.hasReadTAndC,
             side: const BorderSide(color: Color(0xFFADB5BD)),
             shape: const RoundedRectangleBorder(
               borderRadius: BorderRadius.all(Radius.circular(6)),
             ),
-            onChanged: (v) {},
+            onChanged: provider.onTAndCChanged,
           ),
           Flexible(
             child: Text.rich(

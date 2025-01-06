@@ -1,7 +1,6 @@
 import "package:flutter/material.dart";
 
 import "../../configs/app_assets.dart";
-import "../../modules/profiles/personal_info/views/components/profile_setup_page_indicator.dart";
 import "../utils/extensions/context.dart";
 import "app_svg_image.dart";
 import "buttons/app_bar_back_button.dart";
@@ -14,12 +13,14 @@ class ProfileSetupAppBar extends StatelessWidget
     required this.description,
     super.key,
     this.toolBarHeight,
+    this.onBackPressed,
   });
 
   final int index;
   final String text;
   final String description;
   final double? toolBarHeight;
+  final void Function()? onBackPressed;
 
   @override
   Size get preferredSize => Size.fromHeight(toolBarHeight ?? 130);
@@ -28,7 +29,10 @@ class ProfileSetupAppBar extends StatelessWidget
   Widget build(BuildContext context) {
     return AppBar(
       automaticallyImplyLeading: false,
-      leading: const AppBarBackButton(),
+      leading: const AppBarBackButton(
+        alignment: Alignment.topRight,
+        
+      ),
       toolbarHeight: toolBarHeight ?? 130,
       centerTitle: true,
       title: Padding(
@@ -42,7 +46,7 @@ class ProfileSetupAppBar extends StatelessWidget
               width: 40,
               height: 40,
             ),
-            ProfileSetupPageIndicator(index),
+            // ProfileSetupPageIndicator(index),
             Padding(
               padding: const EdgeInsets.only(top: 4, bottom: 2),
               child: Text(

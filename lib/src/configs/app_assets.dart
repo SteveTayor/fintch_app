@@ -10,6 +10,7 @@ abstract class AppAssets {
   static final logoPng = _pngPath("logo_png");
 
   // Onboarding svg images
+  static final errorIcon = _svgPath("error_icon");
   static final onboardingLogo = _svgPath("onboarding_logo");
   static final failed = _svgPath("failed");
   static final loginAesthetics = _svgPath("login_aesthetics");

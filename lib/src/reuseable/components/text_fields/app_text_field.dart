@@ -1,7 +1,6 @@
 import "package:flutter/material.dart";
 import "package:flutter/services.dart";
 
-import "../../../configs/theme/app_colors.dart";
 import "../../utils/extensions/context.dart";
 import "../visibility_toggler.dart";
 
@@ -121,67 +120,63 @@ class _AppTextFieldState extends State<AppTextField> {
               ],
             ),
           ),
-        Card(
-          color: AppColors.white,
-          elevation: widget.hasBorder ? .8 : 0,
-          child: TextFormField(
-            inputFormatters: widget.inputFormatters,
-            key: widget.key,
-            controller: widget.controller,
-            autovalidateMode: widget.autovalidateMode,
-            validator: widget.validator,
-            onChanged: widget.onChanged,
-            onFieldSubmitted: widget.onFieldSubmitted,
-            obscureText: isVisible,
-            keyboardType: widget.keyboardType,
-            textInputAction: widget.textInputAction,
-            textCapitalization: widget.textCapitalization,
-            obscuringCharacter: "*",
-            autofocus: widget.autoFocus,
-            readOnly: widget.readOnly,
-            style: widget.style,
-            textAlign: widget.textAlign,
-            onTap: widget.onTap,
-            onTapOutside: (event) =>
-                FocusManager.instance.primaryFocus?.unfocus(),
-            maxLength: widget.maxLength,
-            maxLengthEnforcement: widget.maxLengthEnforcement,
-            decoration: InputDecoration(
-              contentPadding: widget.contentPadding ??
-                  const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
-              filled: widget.filled,
-              fillColor: widget.fillColor,
-              errorText: widget.errorText,
-              errorStyle: TextStyle(fontSize: widget.errorFontSize),
-              hintText: widget.hintText,
-              hintStyle: const TextStyle(color: Color(0xFF8F9098)),
-              prefix: widget.prefix,
-              prefixIcon: widget.prefixIcon,
-              suffix: widget.suffix,
-              suffixIcon: widget.obscureText
-                  ? VisibilityToggler(
-                      isVisible,
-                      onToggle: toggleVisibility,
-                    )
-                  : widget.suffixIcon,
-              border: OutlineInputBorder(
-                borderRadius: BorderRadius.circular(12),
-                borderSide: !widget.hasBorder
-                    ? BorderSide.none
-                    : const BorderSide(
-                        width: .9,
-                        color: Color(0xFFCED4DA),
-                      ),
-              ),
-              enabledBorder: OutlineInputBorder(
-                borderRadius: BorderRadius.circular(12),
-                borderSide: !widget.hasBorder
-                    ? BorderSide.none
-                    : const BorderSide(
-                        width: .9,
-                        color: Color(0xFFCED4DA),
-                      ),
-              ),
+        TextFormField(
+          inputFormatters: widget.inputFormatters,
+          key: widget.key,
+          controller: widget.controller,
+          autovalidateMode: widget.autovalidateMode,
+          validator: widget.validator,
+          onChanged: widget.onChanged,
+          onFieldSubmitted: widget.onFieldSubmitted,
+          obscureText: isVisible,
+          keyboardType: widget.keyboardType,
+          textInputAction: widget.textInputAction,
+          textCapitalization: widget.textCapitalization,
+          obscuringCharacter: "*",
+          autofocus: widget.autoFocus,
+          readOnly: widget.readOnly,
+          style: widget.style,
+          textAlign: widget.textAlign,
+          onTap: widget.onTap,
+          onTapOutside: (event) =>
+              FocusManager.instance.primaryFocus?.unfocus(),
+          maxLength: widget.maxLength,
+          maxLengthEnforcement: widget.maxLengthEnforcement,
+          decoration: InputDecoration(
+            contentPadding: widget.contentPadding ??
+                const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
+            filled: widget.filled,
+            fillColor: widget.fillColor,
+            errorText: widget.errorText,
+            errorStyle: TextStyle(fontSize: widget.errorFontSize),
+            hintText: widget.hintText,
+            hintStyle: const TextStyle(color: Color(0xFF8F9098)),
+            prefix: widget.prefix,
+            prefixIcon: widget.prefixIcon,
+            suffix: widget.suffix,
+            suffixIcon: widget.obscureText
+                ? VisibilityToggler(
+                    isVisible,
+                    onToggle: toggleVisibility,
+                  )
+                : widget.suffixIcon,
+            border: OutlineInputBorder(
+              borderRadius: BorderRadius.circular(12),
+              borderSide: !widget.hasBorder
+                  ? BorderSide.none
+                  : const BorderSide(
+                      width: .9,
+                      color: Color(0xFFCED4DA),
+                    ),
+            ),
+            enabledBorder: OutlineInputBorder(
+              borderRadius: BorderRadius.circular(12),
+              borderSide: !widget.hasBorder
+                  ? BorderSide.none
+                  : const BorderSide(
+                      width: .9,
+                      color: Color(0xFFCED4DA),
+                    ),
             ),
           ),
         ),
