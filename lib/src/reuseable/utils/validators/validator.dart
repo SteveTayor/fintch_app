@@ -49,7 +49,6 @@ class Validator {
 
   String? vaildateString(String? val) {
     if (val == null || val.isEmpty) return "required";
-    if (val.length < 2) return "invalid";
     return null;
   }
 

@@ -20,7 +20,6 @@ class CreateProfileRequest {
   final String? maritalStatus;
   final int? noOfDependents;
   final String? wdymtta;
-  final String? yearYouMovedToCurrentAddress;
   final String? eduLevel;
   final String? referredByCode;
   final String? signedOnDevice;
@@ -48,7 +47,6 @@ class CreateProfileRequest {
     required this.maritalStatus,
     required this.noOfDependents,
     required this.wdymtta,
-    required this.yearYouMovedToCurrentAddress,
     required this.eduLevel,
     required this.referredByCode,
     required this.signedOnDevice,
@@ -83,7 +81,6 @@ class CreateProfileRequest {
         maritalStatus: json["maritalStatus"],
         noOfDependents: json["NoOfDependents"],
         wdymtta: json["wdymtta"],
-        yearYouMovedToCurrentAddress: json["yearYouMovedToCurrentAddress"],
         eduLevel: json["eduLevel"],
         referredByCode: json["referredByCode"],
         signedOnDevice: json["signedOnDevice"],
@@ -112,7 +109,6 @@ class CreateProfileRequest {
         "maritalStatus": maritalStatus,
         "NoOfDependents": noOfDependents,
         "wdymtta": wdymtta,
-        "yearYouMovedToCurrentAddress": yearYouMovedToCurrentAddress,
         "eduLevel": eduLevel,
         "referredByCode": referredByCode,
         "signedOnDevice": signedOnDevice,

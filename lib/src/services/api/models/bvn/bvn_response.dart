@@ -1,12 +1,14 @@
 import "dart:convert";
 
 class BvnResponse {
-  final BvnData validBvnResult;
+  final BvnData? validBvnResult;
   final bool error;
+  final String? message;
 
   BvnResponse({
     required this.validBvnResult,
     required this.error,
+    required this.message,
   });
 
   factory BvnResponse.fromRawJson(String str) =>
@@ -15,13 +17,17 @@ class BvnResponse {
   String toRawJson() => json.encode(toJson());
 
   factory BvnResponse.fromJson(Map<String, dynamic> json) => BvnResponse(
-        validBvnResult: BvnData.fromJson(json["validateBvnResult"]),
+        validBvnResult: json["validateBvnResult"] == null
+            ? null
+            : BvnData.fromJson(json["validateBvnResult"]),
         error: json["error"],
+        message: json["message"],
       );
 
   Map<String, dynamic> toJson() => {
-        "validateBvnResult": validBvnResult.toJson(),
+        "validateBvnResult": validBvnResult?.toJson(),
         "error": error,
+        "message": message,
       };
 }
 

@@ -37,6 +37,22 @@ class FirebaseService {
     }
   }
 
+  Future<UserCredential> login({
+    required String email,
+    required String password,
+  }) async {
+    try {
+      var user = await auth.signInWithEmailAndPassword(
+        email: email,
+        password: password,
+      );
+
+      return user;
+    } on FirebaseAuthException catch (e) {
+      throw TradeLendaException.fromFirebaseAuth(e);
+    }
+  }
+
   Future<void> updateDisplayName(String name) async {
     try {
       await auth.currentUser!.updateDisplayName(name);
@@ -44,4 +60,6 @@ class FirebaseService {
       throw TradeLendaException(e.toString());
     }
   }
+
+  
 }

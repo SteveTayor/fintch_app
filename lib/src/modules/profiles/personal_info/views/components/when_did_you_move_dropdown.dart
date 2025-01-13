@@ -20,7 +20,7 @@ class WhenDidYouMoveDropdown extends ConsumerWidget {
         label: "When did you move to that address?",
         hintText: "Select the range",
         validator: Validator.instance.vaildateString,
-        value: provider.whenDidYouMove,
+        value: provider.wdymtta,
         items: const [
           "0-1 years",
           "1-3 years",

@@ -14,12 +14,14 @@ class ProfileSetupAppBar extends StatelessWidget
     super.key,
     this.toolBarHeight,
     this.onBackPressed,
+    this.leading,
   });
 
   final int index;
   final String text;
   final String description;
   final double? toolBarHeight;
+  final Widget? leading;
   final void Function()? onBackPressed;
 
   @override
@@ -29,10 +31,10 @@ class ProfileSetupAppBar extends StatelessWidget
   Widget build(BuildContext context) {
     return AppBar(
       automaticallyImplyLeading: false,
-      leading: const AppBarBackButton(
-        alignment: Alignment.topRight,
-        
-      ),
+      leading: leading ??
+          const AppBarBackButton(
+            alignment: Alignment.topRight,
+          ),
       toolbarHeight: toolBarHeight ?? 130,
       centerTitle: true,
       title: Padding(

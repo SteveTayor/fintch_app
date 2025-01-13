@@ -18,6 +18,7 @@ class PasswordTextField extends ConsumerWidget {
       padding: const EdgeInsets.fromLTRB(16, 0, 16, 8),
       child: AppTextField(
         label: "Password",
+        hintText: "**********",
         obscureText: true,
         keyboardType: TextInputType.visiblePassword,
         textInputAction: TextInputAction.next,

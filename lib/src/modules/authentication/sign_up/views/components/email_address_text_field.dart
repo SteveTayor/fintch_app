@@ -18,6 +18,7 @@ class EmailAddressTextField extends ConsumerWidget {
       padding: const EdgeInsets.fromLTRB(16, 0, 16, 8),
       child: AppTextField(
         label: "Email address",
+        hintText: "example@email.com",
         keyboardType: TextInputType.emailAddress,
         textInputAction: TextInputAction.next,
         validator: Validator.instance.validateEmail,

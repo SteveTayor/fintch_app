@@ -7,9 +7,7 @@ import "../../../../../reuseable/utils/validators/validator.dart";
 import "../../providers/personal_info_provider.dart";
 
 class NinTextField extends ConsumerWidget {
-  const NinTextField({
-    super.key,
-  });
+  const NinTextField({super.key});
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {

@@ -41,7 +41,6 @@ class AccountTypeScreen extends ConsumerWidget {
               items: const [
                 "Personal",
                 "Business",
-                "Merchant",
               ],
             ),
           ),

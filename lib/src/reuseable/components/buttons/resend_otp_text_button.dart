@@ -2,7 +2,7 @@ import "package:flutter/material.dart";
 
 class ResendOtpTextButton extends StatefulWidget {
   const ResendOtpTextButton(
-      {required this.text, required this.onResend, super.key});
+      {required this.text, required this.onResend, super.key,});
 
   final String text;
   final void Function() onResend;

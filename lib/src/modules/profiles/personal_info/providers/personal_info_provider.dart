@@ -1,17 +1,20 @@
 import "dart:async";
+import "dart:io";
 
 import "package:flutter/material.dart";
 import "package:flutter_riverpod/flutter_riverpod.dart";
 
 import "../../../../configs/route_config.dart";
+import "../../../../reuseable/components/loading/show_loading.dart";
 import "../../../../reuseable/utils/show_error.dart";
 import "../../../../reuseable/utils/show_text.dart";
 import "../../../../reuseable/utils/state_and_lgas.dart";
 import "../../../../services/api/api_service.dart";
-import "../../../../services/api/models/create_profile/create_profile_request.dart";
+import "../../../../services/api/models/profile/create_profile_request.dart";
 import "../../../../services/firebase/firebase_service.dart";
-import "../../../more/transaction_pin/views/transaction_pin_screen.dart";
+import "../../../more/set_transaction_pin/views/set_transaction_pin_screen.dart";
 import "../../account_type/providers/account_type_provider.dart";
+import "../../business_details/views/business_details_screen.dart";
 import "../../bvn_validation/providers/bvn_validation_provider.dart";
 
 final personalInfoProvider = ChangeNotifierProvider(
@@ -40,7 +43,9 @@ class PersonalInfoProvider extends ChangeNotifier {
   String? state;
   String? city;
   String? residentialStatus;
-  String? whenDidYouMove;
+
+  /// when did you move to that address
+  String? wdymtta;
   String? maritalStatus;
   String? educationalLevel;
   String? howDidYouHear;
@@ -66,6 +71,12 @@ class PersonalInfoProvider extends ChangeNotifier {
   List<String> cities = [];
 
   double answerOpacity = 0;
+
+  String get _phoneNumber {
+    var phone = phoneCtrl.text;
+    var cutPhone = phone.substring(1, phone.length);
+    return "+234$cutPhone";
+  }
 
   void updateCities() {
     if (state == null) {
@@ -106,7 +117,7 @@ class PersonalInfoProvider extends ChangeNotifier {
 
   void onWhenDidYouMoveChanged(String? value) {
     if (value == null) return;
-    whenDidYouMove = value;
+    wdymtta = value;
     notifyListeners();
   }
 
@@ -134,11 +145,13 @@ class PersonalInfoProvider extends ChangeNotifier {
     bool isValid = formKey.currentState?.validate() ?? false;
     if (!isValid) return showErrorText("All fields are required");
     try {
+      var accountType = _ref.read(accountTypeProvider).accountType;
+      showLoading("Creating your profile");
       await _service.createProfile(
         CreateProfileRequest(
           title: title!,
           email: emailCtrl.text,
-          phoneNumber: phoneCtrl.text,
+          phoneNumber: _phoneNumber,
           firstName: firstNameCtrl.text,
           lastName: lastNameCtrl.text,
           avatar: null,
@@ -152,19 +165,33 @@ class PersonalInfoProvider extends ChangeNotifier {
           residentialStatus: residentialStatus,
           maritalStatus: maritalStatus,
           noOfDependents: int.tryParse(numberofDependantsCtrl.text),
-          wdymtta: null,
-          yearYouMovedToCurrentAddress: whenDidYouMove,
+          wdymtta: wdymtta,
           eduLevel: educationalLevel,
           referredByCode: howDidYouHear,
-          signedOnDevice: "ios",
+          signedOnDevice: Platform.isAndroid ? "android" : "ios",
           gender: genderCtrl.text,
           referredByAnswer: answerCtrl.text,
           referredByOption: howDidYouHear,
-          accountType: _ref.read(accountTypeProvider).accountType,
+          accountType: accountType,
           bvnData: _ref.read(bvnValidationProvider).bvnDetails,
         ),
       );
-      unawaited(navigator.pushReplacementNamed(TransactionPinScreen.routeName));
+      showText("Profile created successfully");
+      if (accountType == "Business") {
+        unawaited(
+          navigator.pushNamedAndRemoveUntil(
+            BusinessDetailsScreen.routeName,
+            (_) => false,
+          ),
+        );
+        return;
+      }
+      unawaited(
+        navigator.pushNamedAndRemoveUntil(
+          SetTransactionPinScreen.routeName,
+          (_) => false,
+        ),
+      );
     } catch (e) {
       showError(e);
     }

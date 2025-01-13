@@ -18,6 +18,7 @@ import "../modules/invest/transaction_successful/views/transaction_successful_sc
 import "../modules/loan/loan_transaction/views/loan_transaction_screen.dart";
 import "../modules/loan/request_new_loan/views/request_new_loan_screen.dart";
 import "../modules/more/security/views/security_screen.dart";
+import "../modules/more/set_transaction_pin/views/set_transaction_pin_screen.dart";
 import "../modules/more/transaction_pin/views/transaction_pin_screen.dart";
 import "../modules/more/wallet_settings/views/wallet_settings_screen.dart";
 import "../modules/onboarding/views/onboarding_screen.dart";
@@ -84,5 +85,7 @@ class RouteConfig {
         WalletTransactionHistoryScreen.routeName: (_) =>
             const WalletTransactionHistoryScreen(),
         AccountTypeScreen.routeName: (_) => const AccountTypeScreen(),
+        SetTransactionPinScreen.routeName: (_) =>
+            const SetTransactionPinScreen(),
       };
 }

@@ -52,7 +52,7 @@ class AppTextFieldDropdown extends StatelessWidget {
             child: Text(
               label!,
               textAlign: TextAlign.start,
-              style: context.textTheme.bodyLarge?.copyWith(
+              style: context.textTheme.bodyMedium?.copyWith(
                 fontWeight: makeLabelBold ? FontWeight.bold : null,
               ),
             ),

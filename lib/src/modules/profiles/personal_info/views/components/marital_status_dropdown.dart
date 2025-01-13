@@ -17,6 +17,7 @@ class MaritalStatusDropdown extends ConsumerWidget {
     return AppTextFieldDropdown(
       label: "Marital Status",
       hintText: "Select your marital status",
+      value: provider.maritalStatus,
       validator: Validator.instance.vaildateString,
       items: const [
         "Single",

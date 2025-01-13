@@ -5,6 +5,7 @@ import "package:flutter_riverpod/flutter_riverpod.dart";
 
 import "../../../../configs/route_config.dart";
 import "../../../../reuseable/components/loading/show_loading.dart";
+import "../../../../reuseable/utils/exceptions/trade_lenda_exception.dart";
 import "../../../../reuseable/utils/show_error.dart";
 import "../../../../services/api/api_service.dart";
 import "../../../../services/api/models/bvn/bvn_response.dart";
@@ -24,20 +25,34 @@ class BvnValidationProvider {
 
   late BvnData bvnDetails;
 
+  bool _hasValidated = false;
+
   void onChanged(String? bvn) {
     if (bvn == null) return;
-    if (bvn.length == 11) onValidate();
+    if (bvn.length == 11) {
+      FocusManager.instance.primaryFocus?.unfocus();
+      onValidate();
+    }
+  }
+
+  void _moveToProfileScreen() {
+    unawaited(navigator.pushNamed(PersonalInfoScreen.routeName));
   }
 
   Future<void> onValidate() async {
     bool isValid = formKey.currentState?.validate() ?? false;
     if (!isValid) return;
 
+    if (_hasValidated) return _moveToProfileScreen();
+
     try {
       showLoading("Validating");
       var res = await _service.validateBvn(bvnCtrl.text.trim());
-      bvnDetails = res.validBvnResult;
-      unawaited(navigator.pushNamed(PersonalInfoScreen.routeName));
+      if (res.error) throw TradeLendaException(res.message!);
+      bvnDetails = res.validBvnResult!;
+
+      _hasValidated = true;
+      _moveToProfileScreen();
     } catch (e) {
       showError(e);
     }

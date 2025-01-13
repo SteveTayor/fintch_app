@@ -2,12 +2,19 @@ import "package:dio/dio.dart";
 import "package:retrofit/retrofit.dart";
 
 import "../../../configs/prefs/app_prefs.dart";
+import "../models/business_profile/get_business_profile_response.dart";
 import "../models/bvn/bvn_request.dart";
 import "../models/bvn/bvn_response.dart";
-import "../models/create_profile/create_profile_request.dart";
+import "../models/business_profile/create_business_profile_request.dart";
+import "../models/transaction_pin/check_pin_response.dart";
+import "../models/transaction_pin/create_pin_request.dart";
+import "../models/transaction_pin/create_pin_response.dart";
+import "../models/profile/create_profile_request.dart";
 import "../models/get_dashbord_balance_response.dart";
 import "../models/increase_user_limit/increase_user_transaction_limit_request.dart";
+import "../models/profile/get_profile_response.dart";
 import "../models/send_otp/send_otp_request.dart";
+import "../models/send_otp/send_otp_response.dart";
 import "../models/update_firebase_phone/update_firebase_phone_request.dart";
 import "../models/update_firebase_phone/update_firebase_phone_response.dart";
 import "../models/verify_otp/verify_otp_request.dart";
@@ -28,7 +35,7 @@ abstract class ApiDefinition {
   );
 
   @POST("/api/v1/users/send-otp")
-  Future<void> sendOtp(
+  Future<SendOtpResponse> sendOtp(
     @Header(_authorization) String token,
     @Body() SendOtpRequest body,
   );
@@ -52,7 +59,12 @@ abstract class ApiDefinition {
   );
 
   @GET("/api/v1/users/get-profile")
-  Future<void> getProfile(
+  Future<GetProfileResponse> getProfile(
+    @Header(_authorization) String token,
+  );
+
+  @GET("/api/v1/users/get-profile")
+  Future<GetBusinessProfileResponse> getBusinessProfile(
     @Header(_authorization) String token,
   );
 
@@ -77,5 +89,22 @@ abstract class ApiDefinition {
   @GET("/api/v1/users/dashboard-balances")
   Future<GetDashboardBalancesResponse> getDashboardBalances(
     @Header(_authorization) String token,
+  );
+
+  @POST("/api/v1/transaction-pin/create-pin")
+  Future<CreatePinResponse> createTransactionPin(
+    @Header(_authorization) String token,
+    @Body() CreatePinRequest body,
+  );
+
+  @GET("/api/v1/transaction-pin/check-pin")
+  Future<CheckPinResponse> checkTransactionPin(
+    @Header(_authorization) String token,
+  );
+
+  @POST("/api/v1/loan-details/create/organization")
+  Future<void> createBusinessProfile(
+    @Header(_authorization) String token,
+    @Body() CreateBusinessProfileRequest body,
   );
 }

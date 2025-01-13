@@ -107,7 +107,7 @@ class _AppTextFieldState extends State<AppTextField> {
                 Text(
                   widget.label!,
                   textAlign: TextAlign.start,
-                  style: context.textTheme.bodyLarge?.copyWith(
+                  style: context.textTheme.bodyMedium?.copyWith(
                     fontWeight: widget.makeLabelBold ? FontWeight.bold : null,
                   ),
                 ),

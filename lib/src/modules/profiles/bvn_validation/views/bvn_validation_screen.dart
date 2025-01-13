@@ -8,7 +8,6 @@ import "../../../../reuseable/components/profile_setup_app_bar.dart";
 import "../../../../reuseable/components/text_fields/app_text_field.dart";
 import "../../../../reuseable/utils/validators/phone_number_formatter.dart";
 import "../../../../reuseable/utils/validators/validator.dart";
-import "../../personal_info/providers/personal_info_provider.dart";
 import "../providers/bvn_validation_provider.dart";
 
 class BvnValidationScreen extends ConsumerWidget {
