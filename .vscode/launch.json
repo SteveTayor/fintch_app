@@ -11,8 +11,6 @@
             "flutterMode": "debug",
             "program": "lib/mains/main_dev.dart",
             "args": [
-                "--flavor",
-                "dev",
                 "--dart-define-from-file",
                 "env_dev.json"
             ]
