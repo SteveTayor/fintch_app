@@ -7,25 +7,7 @@
   "client": [
     {
       "client_info": {
-        "mobilesdk_app_id": "1:38247084528:android:88f67dab7fe19d2df82d35",
-        "android_client_info": {
-          "package_name": "com.tradelenda.dev"
-        }
-      },
-      "oauth_client": [],
-      "api_key": [
-        {
-          "current_key": "AIzaSyB_5tZpPjcGpffqtizLny_baQXKZ6LAn3Y"
-        }
-      ],
-      "services": {
-        "appinvite_service": {
-          "other_platform_oauth_client": []
-        }
-      }
-    },
-    {
-      "client_info": {
+
         "mobilesdk_app_id": "1:38247084528:android:572f195949bb206af82d35",
         "android_client_info": {
           "package_name": "com.tradelenda.mobile.dev"
