@@ -1,6 +1,7 @@
+import "package:flutter/material.dart";
+
 import "../../../../../configs/route_config.dart";
 import "../../../forgot_password/views/forgot_password_screen.dart";
-import "package:flutter/material.dart";
 
 class RememberMeCheckbox extends StatelessWidget {
   const RememberMeCheckbox({

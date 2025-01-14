@@ -8,6 +8,7 @@ import "../../../../reuseable/components/loading/show_loading.dart";
 import "../../../../reuseable/utils/show_error.dart";
 import "../../../../services/api/api_service.dart";
 import "../../../../services/firebase/firebase_service.dart";
+import "../../../dashboard/views/dashboard_screen.dart";
 import "../../../more/set_transaction_pin/views/set_transaction_pin_screen.dart";
 import "../../../profiles/account_type/views/account_type_screen.dart";
 import "../../../profiles/business_details/views/business_details_screen.dart";
@@ -69,8 +70,13 @@ class LoginProvider extends ChangeNotifier {
       }
 
       // get wallet balances
+
+      // go to dashboard
+      unawaited(navigator.pushNamed(DashboardScreen.routeName));
     } on Exception catch (e) {
       showError(e);
     }
   }
 }
+// email: bamideleefunnuga@gmail.com
+// password: Janewonka@0055

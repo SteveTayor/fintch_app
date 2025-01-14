@@ -1,8 +1,9 @@
+import "package:flutter/material.dart";
+import "package:flutter_riverpod/flutter_riverpod.dart";
+
 import "../../../../../reuseable/components/text_fields/app_text_field.dart";
 import "../../../../../reuseable/utils/validators/validator.dart";
 import "../../providers/login_provider.dart";
-import "package:flutter/material.dart";
-import "package:flutter_riverpod/flutter_riverpod.dart";
 
 class LoginEmailTextField extends ConsumerWidget {
   const LoginEmailTextField({super.key});
