@@ -10,7 +10,7 @@ import "reuseable/utils/set_preferred_orientations.dart";
 class TradeLendaApp extends ConsumerStatefulWidget {
   const TradeLendaApp(this.config, {super.key});
 
-  final FlavorConfig config;
+  final FlavorConfig config; // will need to get rid of this
 
   @override
   ConsumerState<TradeLendaApp> createState() => _TradeLendaAppState();
