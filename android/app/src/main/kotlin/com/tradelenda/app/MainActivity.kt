@@ -1,4 +1,4 @@
-package com.tradelenda.dev
+package com.tradelenda.app
 
 import io.flutter.embedding.android.FlutterActivity
 
