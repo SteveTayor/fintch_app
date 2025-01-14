@@ -51,7 +51,7 @@ class DefaultFirebaseOptions {
 
   static const FirebaseOptions android = FirebaseOptions(
     apiKey: 'AIzaSyB_5tZpPjcGpffqtizLny_baQXKZ6LAn3Y',
-    appId: '1:38247084528:android:572f195949bb206af82d35',
+    appId: '1:38247084528:android:88f67dab7fe19d2df82d35',
     messagingSenderId: '38247084528',
     projectId: 'tradelenda--staging',
     storageBucket: 'tradelenda--staging.firebasestorage.app',
@@ -59,11 +59,11 @@ class DefaultFirebaseOptions {
 
   static const FirebaseOptions ios = FirebaseOptions(
     apiKey: 'AIzaSyCdtJGQMYb2gGCz9rbV9QJdBr_VFZWd8bk',
-    appId: '1:38247084528:ios:f4c28328754a3308f82d35',
+    appId: '1:38247084528:ios:2f154f534e20ebaef82d35',
     messagingSenderId: '38247084528',
     projectId: 'tradelenda--staging',
     storageBucket: 'tradelenda--staging.firebasestorage.app',
-    iosBundleId: 'com.tradelenda.mobile',
+    iosBundleId: 'com.tradelenda.dev',
   );
 
 }
