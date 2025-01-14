@@ -9,10 +9,10 @@
             "request": "launch",
             "type": "dart",
             "flutterMode": "debug",
-            "program": "lib/mains/main_dev.dart",
+            "program": "lib/main.dart",
             "args": [
                 "--dart-define-from-file",
-                "env_dev.json"
+                "env.json"
             ]
         },
         {
@@ -20,12 +20,10 @@
             "request": "launch",
             "type": "dart",
             "flutterMode": "profile",
-            "program": "lib/mains/main_dev.dart",
+            "program": "lib/main.dart",
             "args": [
-                "--flavor",
-                "dev",
                 "--dart-define-from-file",
-                "env_dev.json"
+                "env.json"
             ]
         },
         {
@@ -33,90 +31,10 @@
             "request": "launch",
             "type": "dart",
             "flutterMode": "release",
-            "program": "lib/mains/main_dev.dart",
+            "program": "lib/main.dart",
             "args": [
-                "--flavor",
-                "dev",
                 "--dart-define-from-file",
-                "env_dev.json"
-            ]
-        },
-        {
-            "name": "trade_lenda_staging (debug)",
-            "request": "launch",
-            "type": "dart",
-            "flutterMode": "debug",
-            "program": "lib/mains/main_staging.dart",
-            "args": [
-                "--flavor",
-                "staging",
-                "--dart-define-from-file",
-                "env_staging.json"
-            ]
-        },
-        {
-            "name": "trade_lenda_staging (profile)",
-            "request": "launch",
-            "type": "dart",
-            "flutterMode": "profile",
-            "program": "lib/mains/main_staging.dart",
-            "args": [
-                "--flavor",
-                "staging",
-                "--dart-define-from-file",
-                "env_staging.json"
-            ]
-        },
-        {
-            "name": "trade_lenda_staging (release)",
-            "request": "launch",
-            "type": "dart",
-            "flutterMode": "release",
-            "program": "lib/mains/main_staging.dart",
-            "args": [
-                "--flavor",
-                "staging",
-                "--dart-define-from-file",
-                "env_staging.json"
-            ]
-        },
-        {
-            "name": "trade_lenda_prod (debug)",
-            "request": "launch",
-            "type": "dart",
-            "flutterMode": "debug",
-            "program": "lib/mains/main_prod.dart",
-            "args": [
-                "--flavor",
-                "prod",
-                "--dart-define-from-file",
-                "env_prod.json"
-            ]
-        },
-        {
-            "name": "trade_lenda_prod (profile)",
-            "request": "launch",
-            "type": "dart",
-            "flutterMode": "profile",
-            "program": "lib/mains/main_prod.dart",
-            "args": [
-                "--flavor",
-                "prod",
-                "--dart-define-from-file",
-                "env_prod.json"
-            ]
-        },
-        {
-            "name": "trade_lenda_prod (release)",
-            "request": "launch",
-            "type": "dart",
-            "flutterMode": "release",
-            "program": "lib/mains/main_prod.dart",
-            "args": [
-                "--flavor",
-                "prod",
-                "--dart-define-from-file",
-                "env_prod.json"
+                "env.json"
             ]
         },
     ]

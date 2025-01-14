@@ -9,6 +9,7 @@
 .history
 .svn/
 migrate_working_dir/
+env.json
 env_dev.json
 env_staging.json
 env_prod.json
