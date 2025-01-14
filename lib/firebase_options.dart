@@ -68,5 +68,4 @@ class DefaultFirebaseOptions {
     iosClientId: '24130547176-nri7revciq49vksuq51d95pi84i162ci.apps.googleusercontent.com',
     iosBundleId: 'com.tradelenda.ios',
   );
-
 }
