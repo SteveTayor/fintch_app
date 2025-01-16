@@ -20,6 +20,7 @@ class BalanceCard extends StatelessWidget {
     this.hasGradient = false,
     super.key,
     this.showAccountDetails = false,
+    this.accountNumber,
     this.amountColor,
     this.buttonBackgroundColor,
     this.actionTextColor,
@@ -36,6 +37,7 @@ class BalanceCard extends StatelessWidget {
   final Color? actionTextColor;
   final bool hasGradient;
   final bool showAccountDetails;
+  final String? accountNumber;
   final void Function() onActionButtonPressed;
   final void Function() onTransactionHistory;
 
@@ -173,7 +175,7 @@ class BalanceCard extends StatelessWidget {
                                   Padding(
                                     padding: const EdgeInsets.only(right: 8),
                                     child: Text(
-                                      "0123456789",
+                                      accountNumber!,
                                       style: TextStyle(
                                         color: textColor,
                                       ),

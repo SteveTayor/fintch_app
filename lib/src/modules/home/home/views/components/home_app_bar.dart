@@ -1,16 +1,20 @@
 import "package:flutter/material.dart";
+import "package:flutter_riverpod/flutter_riverpod.dart";
 
 import "../../../../../configs/app_assets.dart";
 import "../../../../../reuseable/components/app_svg_image.dart";
+import "../../providers/home_provider.dart";
 
-class HomeAppBar extends StatelessWidget implements PreferredSizeWidget {
+class HomeAppBar extends ConsumerWidget implements PreferredSizeWidget {
   const HomeAppBar({super.key});
 
   @override
   Size get preferredSize => const Size.fromHeight(kToolbarHeight);
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
+    final provider = ref.read(homeProvider);
+
     return AppBar(
       leading: Center(
         child: Padding(
@@ -23,9 +27,9 @@ class HomeAppBar extends StatelessWidget implements PreferredSizeWidget {
           ),
         ),
       ),
-      title: const Text(
-        "Hello Zion!",
-        style: TextStyle(fontWeight: FontWeight.bold),
+      title: Text(
+        "Hello ${provider.userProfile.firstName}!",
+        style: const TextStyle(fontWeight: FontWeight.bold),
       ),
       actions: [
         IconButton(

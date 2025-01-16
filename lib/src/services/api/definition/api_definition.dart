@@ -7,6 +7,7 @@ import "../models/business_profile/get_business_profile_response.dart";
 import "../models/bvn/bvn_request.dart";
 import "../models/bvn/bvn_response.dart";
 import "../models/get_dashbord_balance_response.dart";
+import "../models/get_wallet_response.dart";
 import "../models/increase_user_limit/increase_user_transaction_limit_request.dart";
 import "../models/profile/create_profile_request.dart";
 import "../models/profile/get_profile_response.dart";
@@ -106,5 +107,17 @@ abstract class ApiDefinition {
   Future<void> createBusinessProfile(
     @Header(_authorization) String token,
     @Body() CreateBusinessProfileRequest body,
+  );
+
+  @GET("/api/v1/loan-wallet/get-wallet")
+  Future<void> createWallet(
+    @Header(_authorization) String token,
+    @Header("cf-cache-status-check") String cfCacheStatusCheck,
+  );
+
+  @GET("/api/v1/loan-wallet/get-wallet")
+  Future<GetWalletResponse> getWallet(
+    @Header(_authorization) String token,
+    @Header("cf-cache-status-check") String cfCacheStatusCheck,
   );
 }

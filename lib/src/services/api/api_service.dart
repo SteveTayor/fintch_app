@@ -1,4 +1,4 @@
-// ignore_for_file: avoid_dynamic_calls
+// ignore_for_file: avoid_dynamic_calls, do_not_use_environment
 
 import "dart:developer";
 
@@ -14,6 +14,7 @@ import "models/business_profile/get_business_profile_response.dart";
 import "models/bvn/bvn_request.dart";
 import "models/bvn/bvn_response.dart";
 import "models/error_model.dart";
+import "models/get_wallet_response.dart";
 import "models/profile/create_profile_request.dart";
 import "models/profile/get_profile_response.dart";
 import "models/send_otp/send_otp_request.dart";
@@ -40,6 +41,8 @@ class ApiService {
 
   Future<String> get _token async =>
       "Bearer ${await FirebaseService.instance.token}";
+
+  String get _sterilizer => const String.fromEnvironment("STERILIZER_TOKEN");
 
   Future<T> _guard<T>(Future<T> Function() future) async {
     try {
@@ -169,6 +172,22 @@ class ApiService {
       var response = await _apiDefinition.createBusinessProfile(
         await _token,
         request,
+      );
+      return response;
+    });
+  }
+
+  Future<void> createWallet() async {
+    return _guard<void>(() async {
+      await _apiDefinition.createWallet(await _token, _sterilizer);
+    });
+  }
+
+  Future<GetWalletResponse> getWallet() async {
+    return _guard<GetWalletResponse>(() async {
+      var response = await _apiDefinition.getWallet(
+        await _token,
+        _sterilizer,
       );
       return response;
     });

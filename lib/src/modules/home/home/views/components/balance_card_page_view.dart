@@ -17,6 +17,7 @@ class BalanceCardPageView extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final provider = ref.read(homeProvider);
+
     return SizedBox(
       height: context.height * .27,
       child: PageView(
@@ -24,11 +25,12 @@ class BalanceCardPageView extends ConsumerWidget {
         children: [
           BalanceCard(
             title: "Wallet Balance",
-            amount: "120,000.00",
+            amount: provider.wallet.data!.wallet.availableBalance,
             icon: AppAssets.walletIcon,
             amountColor: const Color(0xFF054B99),
             actionText: "Fund Wallet",
             showAccountDetails: true,
+            accountNumber: provider.wallet.data!.wallet.walletIdAccountNumber,
             onActionButtonPressed: () =>
                 showLendaDialog(dialog: const FundWalletDialog()),
             onTransactionHistory: () =>
@@ -49,7 +51,7 @@ class BalanceCardPageView extends ConsumerWidget {
             amount: "135,000.00",
             icon: AppAssets.investmentBalanceIcon,
             textColor: AppColors.white,
-            actionText: "View Loan",
+            actionText: "View Investment",
             backgroundColor: const Color(0xFF06A77D),
             buttonBackgroundColor: AppColors.white,
             actionTextColor: AppColors.black,

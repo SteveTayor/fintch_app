@@ -2,6 +2,9 @@ import "package:flutter/material.dart";
 import "package:flutter_riverpod/flutter_riverpod.dart";
 
 import "../../../../configs/app_assets.dart";
+import "../../../../services/api/models/business_profile/get_business_profile_response.dart";
+import "../../../../services/api/models/get_wallet_response.dart";
+import "../../../../services/api/models/profile/get_profile_response.dart";
 import "../models/quick_button_model.dart";
 
 final homeProvider = ChangeNotifierProvider((ref) => HomeProvider());
@@ -11,6 +14,10 @@ class HomeProvider extends ChangeNotifier {
     pageController.addListener(_listenToPageEvents);
   }
   int currentIndex = 0;
+
+  late GetProfileResponse userProfile;
+  late GetBusinessProfileResponse businessProfile;
+  late GetWalletResponse wallet;
 
   final pageController = PageController();
 

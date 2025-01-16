@@ -15,6 +15,7 @@ class TinTextField extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final provider = ref.read(businessDetailsProvider);
 
+    // TODO(Mitchel): Make this optional
     return AppTextField(
       label: "TIN",
       hintText: "Input your TIN",
