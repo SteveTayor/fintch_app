@@ -5,34 +5,79 @@
     "version": "0.2.0",
     "configurations": [
         {
-            "name": "trade_lenda_dev (debug)",
+            "name": "trade_lenda_staging (debug)",
             "request": "launch",
             "type": "dart",
             "flutterMode": "debug",
-            "program": "lib/main.dart",
+            "program": "lib/mains/main_staging.dart",
             "args": [
+                "--flavor",
+                "staging",
                 "--dart-define-from-file",
                 "env.json"
             ]
         },
         {
-            "name": "trade_lenda_dev (profile)",
+            "name": "trade_lenda_staging (profile)",
             "request": "launch",
             "type": "dart",
             "flutterMode": "profile",
-            "program": "lib/main.dart",
+            "program": "lib/mains/main_staging.dart",
             "args": [
+                "--flavor",
+                "staging",
                 "--dart-define-from-file",
                 "env.json"
             ]
         },
         {
-            "name": "trade_lenda_dev (release)",
+            "name": "trade_lenda_staging (release)",
             "request": "launch",
             "type": "dart",
             "flutterMode": "release",
-            "program": "lib/main.dart",
+            "program": "lib/mains/main_staging.dart",
             "args": [
+                "--flavor",
+                "staging",
+                "--dart-define-from-file",
+                "env.json"
+            ]
+        },
+        {
+            "name": "trade_lenda_prod (debug)",
+            "request": "launch",
+            "type": "dart",
+            "flutterMode": "debug",
+            "program": "lib/mains/main_prod.dart",
+            "args": [
+                "--flavor",
+                "prod",
+                "--dart-define-from-file",
+                "env.json"
+            ]
+        },
+        {
+            "name": "trade_lenda_prod (profile)",
+            "request": "launch",
+            "type": "dart",
+            "flutterMode": "profile",
+            "program": "lib/mains/main_prod.dart",
+            "args": [
+                "--flavor",
+                "prod",
+                "--dart-define-from-file",
+                "env.json"
+            ]
+        },
+        {
+            "name": "trade_lenda_prod (release)",
+            "request": "launch",
+            "type": "dart",
+            "flutterMode": "release",
+            "program": "lib/mains/main_prod.dart",
+            "args": [
+                "--flavor",
+                "prod",
                 "--dart-define-from-file",
                 "env.json"
             ]

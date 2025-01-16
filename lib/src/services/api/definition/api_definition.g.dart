@@ -14,7 +14,7 @@ class _ApiDefinition implements ApiDefinition {
     this.baseUrl,
     this.errorLogger,
   }) {
-    baseUrl ??= 'https://eywxitmij3.us-east-1.awsapprunner.com';
+    baseUrl ??= 'https://prime.tradelenda.com';
   }
 
   final Dio _dio;
