@@ -44,13 +44,17 @@ class SetTransactionProvider {
             "Please contact support@tradelenda.com for assistance.");
       }
       var _ = _ref.refresh(homeProvider);
+      await wait(350);
       _ref.read(homeProvider).wallet = walletRes;
       unawaited(
-        navigator.pushNamedAndRemoveUntil(
-          DashboardScreen.routeName,
-          (_) => false,
-        ),
+        navigator.pushNamed(DashboardScreen.routeName),
       );
+      // unawaited(
+      //   navigator.pushNamedAndRemoveUntil(
+      //     DashboardScreen.routeName,
+      //     (_) => false,
+      //   ),
+      // );
     } catch (e) {
       showError(e);
     }

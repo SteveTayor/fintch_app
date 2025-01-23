@@ -10,7 +10,6 @@ import "../../more/more/views/more_view.dart";
 import "components/nav_dest.dart";
 
 class DashboardScreen extends ConsumerStatefulWidget {
-  // static const routeName = "/";
   static const routeName = "/base";
   const DashboardScreen({super.key});
 

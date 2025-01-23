@@ -16,6 +16,7 @@ env_prod.json
 tradelenda--staging-service-account.jsonc
 tradelenda--staging-service-account.json
 tradelenda--staging-service-account.js
+interview_questions.md
 
 # IntelliJ related
 *.iml

@@ -1,15 +1,15 @@
 import "package:flutter/material.dart";
+import "package:flutter_riverpod/flutter_riverpod.dart";
 
-import "../../../../../configs/route_config.dart";
-import "../../../forgot_password/views/forgot_password_screen.dart";
+import "../../providers/login_provider.dart";
 
-class RememberMeCheckbox extends StatelessWidget {
-  const RememberMeCheckbox({
-    super.key,
-  });
+class RememberMeCheckbox extends ConsumerWidget {
+  const RememberMeCheckbox({super.key});
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
+    final provider = ref.watch(loginProvider);
+
     return Padding(
       padding: const EdgeInsets.only(left: 4, right: 8),
       child: Row(
@@ -18,13 +18,15 @@ class RememberMeCheckbox extends StatelessWidget {
           Row(
             mainAxisSize: MainAxisSize.min,
             children: [
-              Checkbox(value: false, onChanged: (v) {}),
+              Checkbox(
+                value: provider.rememberMe,
+                onChanged: provider.onRememberMeChanged,
+              ),
               const Text("Remember me"),
             ],
           ),
           TextButton(
-            onPressed: () =>
-                navigator.pushNamed(ForgotPasswordScreen.routeName),
+            onPressed: provider.onForgotPassword,
             child: const Text("Forgot Pssword"),
           ),
         ],

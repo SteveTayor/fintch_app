@@ -3,7 +3,7 @@ import "dart:convert";
 class GetWalletResponse {
   final String message;
   final bool error;
-  final Data data;
+  final Data? data;
 
   GetWalletResponse({
     required this.message,
@@ -20,13 +20,13 @@ class GetWalletResponse {
       GetWalletResponse(
         message: json["message"],
         error: json["error"],
-        data: Data.fromJson(json["data"]),
+        data: json["data"] == null ? null : Data.fromJson(json["data"]),
       );
 
   Map<String, dynamic> toJson() => {
         "message": message,
         "error": error,
-        "data": data.toJson(),
+        "data": data?.toJson(),
       };
 }
 

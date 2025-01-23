@@ -3,7 +3,7 @@ import "package:flutter/material.dart";
 import "../../../../../configs/theme/app_colors.dart";
 import "../../../../../reuseable/components/app_svg_image.dart";
 import "../../../../../reuseable/components/curved_box.dart";
-import "../../../../../reuseable/utils/extensions/context.dart";
+import "../../../../../reuseable/utils/extensions/context_extension.dart";
 
 class WalletSettingsListTile extends StatelessWidget {
   const WalletSettingsListTile({

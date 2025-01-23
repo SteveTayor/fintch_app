@@ -4,7 +4,8 @@ import "package:flutter_riverpod/flutter_riverpod.dart";
 import "../../../../../configs/app_assets.dart";
 import "../../../../../configs/route_config.dart";
 import "../../../../../configs/theme/app_colors.dart";
-import "../../../../../reuseable/utils/extensions/context.dart";
+import "../../../../../reuseable/utils/extensions/context_extension.dart";
+import "../../../../../reuseable/utils/extensions/string_extension.dart";
 import "../../../../../reuseable/utils/show_lenda_dialog.dart";
 import "../../../wallet_transaction_history/views/wallet_transaction_history_screen.dart";
 import "../../providers/home_provider.dart";
@@ -25,14 +26,17 @@ class BalanceCardPageView extends ConsumerWidget {
         children: [
           BalanceCard(
             title: "Wallet Balance",
-            amount: provider.wallet.data!.wallet.availableBalance,
+            amount: provider.wallet.data!.wallet.availableBalance.formatMoney,
             icon: AppAssets.walletIcon,
             amountColor: const Color(0xFF054B99),
             actionText: "Fund Wallet",
             showAccountDetails: true,
             accountNumber: provider.wallet.data!.wallet.walletIdAccountNumber,
-            onActionButtonPressed: () =>
-                showLendaDialog(dialog: const FundWalletDialog()),
+            onActionButtonPressed: () => showLendaDialog(
+              dialog: FundWalletDialog(
+                provider.wallet.data!.wallet.walletIdAccountNumber,
+              ),
+            ),
             onTransactionHistory: () =>
                 navigator.pushNamed(WalletTransactionHistoryScreen.routeName),
           ),

@@ -5,7 +5,7 @@ import "../../../../reuseable/components/buttons/app_bar_back_button.dart";
 import "../../../../reuseable/components/buttons/app_elevated_button.dart";
 import "../../../../reuseable/components/text_fields/app_text_field.dart";
 import "../../../../reuseable/components/text_fields/app_text_field_dropdown.dart";
-import "../../../../reuseable/utils/extensions/context.dart";
+import "../../../../reuseable/utils/extensions/context_extension.dart";
 import "../../transfer_summary/views/transfer_summary_screen.dart";
 
 class TransferFundsScreen extends StatelessWidget {

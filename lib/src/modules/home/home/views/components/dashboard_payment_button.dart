@@ -2,7 +2,7 @@ import "package:flutter/material.dart";
 
 import "../../../../../configs/theme/app_colors.dart";
 import "../../../../../reuseable/components/app_svg_image.dart";
-import "../../../../../reuseable/utils/extensions/context.dart";
+import "../../../../../reuseable/utils/extensions/context_extension.dart";
 
 class DashboardPaymentButton extends StatelessWidget {
   const DashboardPaymentButton({

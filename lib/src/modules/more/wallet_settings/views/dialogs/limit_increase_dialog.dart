@@ -3,7 +3,7 @@ import "package:flutter/material.dart";
 import "../../../../../reuseable/components/buttons/app_elevated_button.dart";
 import "../../../../../reuseable/components/buttons/app_text_button.dart";
 import "../../../../../reuseable/components/text_fields/app_text_field_dropdown.dart";
-import "../../../../../reuseable/utils/extensions/context.dart";
+import "../../../../../reuseable/utils/extensions/context_extension.dart";
 
 class LimitIncreaseDialog extends StatelessWidget {
   const LimitIncreaseDialog({super.key});

@@ -5,7 +5,7 @@ import "../../../../configs/route_config.dart";
 import "../../../../reuseable/components/app_svg_image.dart";
 import "../../../../reuseable/components/bottom_nav_for_buttons.dart";
 import "../../../../reuseable/components/buttons/app_elevated_button.dart";
-import "../../../../reuseable/utils/extensions/context.dart";
+import "../../../../reuseable/utils/extensions/context_extension.dart";
 import "../../../dashboard/views/dashboard_screen.dart";
 import "../../account_type/views/account_type_screen.dart";
 import "../../business_details/views/business_details_screen.dart";

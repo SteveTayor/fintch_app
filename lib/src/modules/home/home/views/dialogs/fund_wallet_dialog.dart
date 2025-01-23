@@ -1,12 +1,13 @@
 import "package:flutter/material.dart";
 
 import "../../../../../configs/app_assets.dart";
-import "../../../../../reuseable/components/buttons/app_dropdown_button.dart";
-import "../../../../../reuseable/utils/extensions/context.dart";
+import "../../../../../reuseable/utils/extensions/context_extension.dart";
 import "../../../../more/wallet_settings/views/components/wallet_settings_list_tile.dart";
 
 class FundWalletDialog extends StatelessWidget {
-  const FundWalletDialog({super.key});
+  const FundWalletDialog(this.accountNumber, {super.key});
+
+  final String accountNumber;
 
   @override
   Widget build(BuildContext context) {
@@ -41,12 +42,9 @@ class FundWalletDialog extends StatelessWidget {
             subtitle: null,
             leadingPadding: EdgeInsets.zero,
             titleFontSize: context.textTheme.bodyMedium!.fontSize,
-            trailing: AppDropdownButton(
-              value: "VFD",
-              items: const ["VFD", "9 Payment Service Bank"],
-              onChanged: (v) {},
-              style: context.textTheme.bodySmall
-                  ?.copyWith(fontWeight: FontWeight.bold),
+            trailing: Text(
+              "VFD",
+              style: context.textTheme.bodyMedium,
             ),
             onTap: null,
           ),
@@ -54,14 +52,13 @@ class FundWalletDialog extends StatelessWidget {
           WalletSettingsListTile(
             padding: EdgeInsets.zero,
             leadingIcon: AppAssets.accountIcon,
-            title: "Bank Name:",
+            title: "Account Number:",
             subtitle: null,
             leadingPadding: EdgeInsets.zero,
             titleFontSize: context.textTheme.bodyMedium!.fontSize,
             trailing: Text(
-              "0123456789",
-              style: context.textTheme.bodySmall
-                  ?.copyWith(fontWeight: FontWeight.bold),
+              accountNumber,
+              style: context.textTheme.bodyMedium,
             ),
             onTap: null,
           ),

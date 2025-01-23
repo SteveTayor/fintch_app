@@ -3,7 +3,7 @@ import "package:flutter/material.dart";
 import "../../../../configs/route_config.dart";
 import "../../../../reuseable/components/buttons/app_bar_back_button.dart";
 import "../../../../reuseable/components/text_fields/app_text_field.dart";
-import "../../../../reuseable/utils/extensions/context.dart";
+import "../../../../reuseable/utils/extensions/context_extension.dart";
 import "../../payment_summary/views/payment_summary_screen.dart";
 
 class EnterAmountScreen extends StatelessWidget {

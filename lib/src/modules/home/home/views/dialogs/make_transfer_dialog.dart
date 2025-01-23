@@ -2,7 +2,7 @@ import "package:flutter/material.dart";
 
 import "../../../../../configs/app_assets.dart";
 import "../../../../../configs/route_config.dart";
-import "../../../../../reuseable/utils/extensions/context.dart";
+import "../../../../../reuseable/utils/extensions/context_extension.dart";
 import "../../../../more/wallet_settings/views/components/wallet_settings_list_tile.dart";
 import "../../../transfer_funds/views/transfer_funds_screen.dart";
 

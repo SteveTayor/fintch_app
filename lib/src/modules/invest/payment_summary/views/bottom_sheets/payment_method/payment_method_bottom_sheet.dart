@@ -3,7 +3,7 @@ import "package:flutter/material.dart";
 import "../../../../../../configs/app_assets.dart";
 import "../../../../../../configs/route_config.dart";
 import "../../../../../../configs/theme/app_colors.dart";
-import "../../../../../../reuseable/utils/extensions/context.dart";
+import "../../../../../../reuseable/utils/extensions/context_extension.dart";
 import "../../../../../more/wallet_settings/views/components/wallet_settings_list_tile.dart";
 import "../../../../transaction_successful/views/transaction_successful_screen.dart";
 

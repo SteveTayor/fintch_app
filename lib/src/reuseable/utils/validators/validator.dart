@@ -132,6 +132,23 @@ class Validator {
     return null;
   }
 
+  String? validateLoginPassword(String? password) {
+    if (password == null || password.isEmpty) return "required";
+    var hasUpperCase =
+        _matchRegex(pattern: r"[A-Z]", password: password); // has upper case
+    var hasLowerCase =
+        _matchRegex(pattern: r"[a-z]", password: password); // has lower case
+    var hasNumber =
+        _matchRegex(pattern: r"[0-9]", password: password); // has number
+    var isLongEnough = _matchRegex(pattern: r".{8,}", password: password);
+
+    if (!hasUpperCase) return "must contain an upper case character";
+    if (!hasLowerCase) return "must contain a lower case character";
+    if (!hasNumber) return "must contain a number";
+    if (!isLongEnough) return "must be at least 8 characters long";
+    return null;
+  }
+
   bool _matchRegex({required String pattern, required String password}) =>
       RegExp(pattern).hasMatch(password);
 }

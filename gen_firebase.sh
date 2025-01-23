@@ -2,6 +2,7 @@
 
 # Staging
 flutterfire configure \
+  --yes \
   --project=tradelenda--staging \
   --android-package-name=com.tradelenda.app.staging \
   --ios-bundle-id=com.tradelenda.ios.staging \
@@ -13,6 +14,7 @@ flutterfire configure \
 
 # Production
 flutterfire configure \
+  --yes \
   --project=tradelenda-app \
   --android-package-name=com.tradelenda.app \
   --ios-bundle-id=com.tradelenda.ios \

@@ -5,7 +5,7 @@ import "../../../../configs/route_config.dart";
 import "../../../../reuseable/components/app_svg_image.dart";
 import "../../../../reuseable/components/buttons/app_bar_back_button.dart";
 import "../../../../reuseable/components/buttons/app_elevated_button.dart";
-import "../../../../reuseable/utils/extensions/context.dart";
+import "../../../../reuseable/utils/extensions/context_extension.dart";
 import "../../enter_amount/views/enter_amount_screen.dart";
 import "components/bullet_text.dart";
 import "components/price_text.dart";

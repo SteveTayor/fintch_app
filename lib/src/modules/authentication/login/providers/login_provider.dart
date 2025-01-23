@@ -3,12 +3,16 @@ import "dart:async";
 import "package:flutter/material.dart";
 import "package:flutter_riverpod/flutter_riverpod.dart";
 
+import "../../../../configs/prefs/user_prefs.dart";
 import "../../../../configs/route_config.dart";
 import "../../../../reuseable/components/loading/show_loading.dart";
 import "../../../../reuseable/utils/exceptions/trade_lenda_exception.dart";
 import "../../../../reuseable/utils/show_error.dart";
+import "../../../../reuseable/utils/wait.dart";
 import "../../../../services/api/api_service.dart";
+import "../../../../services/api/models/business_profile/get_business_profile_response.dart";
 import "../../../../services/firebase/firebase_service.dart";
+import "../../../../services/storage/key_value_storage.dart";
 import "../../../dashboard/views/dashboard_screen.dart";
 import "../../../home/home/providers/home_provider.dart";
 import "../../../more/set_transaction_pin/views/set_transaction_pin_screen.dart";
@@ -22,7 +26,12 @@ final loginProvider = ChangeNotifierProvider(
 class LoginProvider extends ChangeNotifier {
   final ApiService _service;
   final Ref _ref;
-  LoginProvider(this._service, this._ref);
+  LoginProvider(this._service, this._ref) {
+    rememberMe = KeyValueStorage.instance.read(UserPrefs.rememberMe) ?? false;
+    if (rememberMe) {
+      emailCtrl.text = KeyValueStorage.instance.read(UserPrefs.email) ?? "";
+    }
+  }
 
   final formKey = GlobalKey<FormState>();
 
@@ -34,9 +43,18 @@ class LoginProvider extends ChangeNotifier {
   String get _email => emailCtrl.text.trim();
   String get _password => passwordCtrl.text.trim();
 
+  GetBusinessProfileResponse? businessRes;
+
   void onForgotPassword() {}
 
   void onSignUp() {}
+
+  void onRememberMeChanged(bool? value) {
+    if (value == null) return;
+    rememberMe = value;
+    notifyListeners();
+    KeyValueStorage.instance.write(UserPrefs.rememberMe, value);
+  }
 
   Future<void> onLogin() async {
     bool isValid = formKey.currentState?.validate() ?? false;
@@ -49,6 +67,10 @@ class LoginProvider extends ChangeNotifier {
       showLoading("Logging in");
       await FirebaseService.instance.login(email: _email, password: _password);
 
+      if (rememberMe) {
+        unawaited(KeyValueStorage.instance.write(UserPrefs.email, _email));
+      }
+
       // get user profle
       showLoading("Fetching your profile");
       var profileRes = await _service.getProfile();
@@ -60,13 +82,12 @@ class LoginProvider extends ChangeNotifier {
       // get buisness profile
       if (profileRes.accountType == "Business") {
         showLoading("Fetching your business profile");
-        var businessRes = await _service.getBusinessProfile();
-        if (businessRes.id == null) {
+        businessRes = await _service.getBusinessProfile();
+        if (businessRes!.id == null) {
           return unawaited(
             navigator.pushNamed(BusinessDetailsScreen.routeName),
           );
         }
-        provider.businessProfile = businessRes;
       }
 
       // check if user has pin
@@ -87,11 +108,22 @@ class LoginProvider extends ChangeNotifier {
           "Please contact support@tradelenda.com for assistance",
         );
       }
+      var _ = _ref.refresh(homeProvider);
+      await wait(350);
+      if (profileRes.accountType == "Business") {
+        _ref.read(homeProvider).businessProfile = businessRes!;
+      }
+      _ref.read(homeProvider).userProfile = profileRes;
       _ref.read(homeProvider).wallet = walletRes;
 
       // go to dashboard
-      // TODO(Mitchel): Make this a pushReplacement
       unawaited(navigator.pushNamed(DashboardScreen.routeName));
+      // unawaited(
+      //   navigator.pushNamedAndRemoveUntil(
+      //     DashboardScreen.routeName,
+      //     (_) => false,
+      //   ),
+      // );
     } on Exception catch (e) {
       showError(e);
     }

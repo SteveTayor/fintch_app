@@ -3,6 +3,7 @@ import "package:flutter_riverpod/flutter_riverpod.dart";
 
 import "../../../../../configs/app_assets.dart";
 import "../../../../../reuseable/components/app_svg_image.dart";
+import "../../../../../reuseable/utils/extensions/string_extension.dart";
 import "../../providers/home_provider.dart";
 
 class HomeAppBar extends ConsumerWidget implements PreferredSizeWidget {
@@ -28,7 +29,7 @@ class HomeAppBar extends ConsumerWidget implements PreferredSizeWidget {
         ),
       ),
       title: Text(
-        "Hello ${provider.userProfile.firstName}!",
+        "Hello ${provider.userProfile.firstName!.capitalizeFirstLetter}!",
         style: const TextStyle(fontWeight: FontWeight.bold),
       ),
       actions: [

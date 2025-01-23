@@ -1,6 +1,6 @@
 import "package:flutter/material.dart";
 
-import "../../../../../reuseable/utils/extensions/context.dart";
+import "../../../../../reuseable/utils/extensions/context_extension.dart";
 import "status_chip.dart";
 
 class ProfileActionCard extends StatelessWidget {

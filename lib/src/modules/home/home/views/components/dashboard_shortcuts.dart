@@ -1,7 +1,7 @@
 import "package:flutter/material.dart";
 
 import "../../../../../configs/app_assets.dart";
-import "../../../../../reuseable/utils/extensions/context.dart";
+import "../../../../../reuseable/utils/extensions/context_extension.dart";
 import "shortcut_button.dart";
 
 class DashboardShortcuts extends StatelessWidget {

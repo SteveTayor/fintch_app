@@ -2,7 +2,7 @@ import "package:flutter/material.dart";
 
 import "../../../../reuseable/components/app_asset_image.dart";
 import "../../../../reuseable/components/app_svg_image.dart";
-import "../../../../reuseable/utils/extensions/context.dart";
+import "../../../../reuseable/utils/extensions/context_extension.dart";
 import "../../models/onboarding_model.dart";
 
 class OnboardingPage extends StatelessWidget {

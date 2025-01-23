@@ -4,7 +4,7 @@ import "../../../../configs/app_assets.dart";
 import "../../../../configs/theme/app_colors.dart";
 import "../../../../reuseable/components/app_svg_image.dart";
 import "../../../../reuseable/components/buttons/app_bar_back_button.dart";
-import "../../../../reuseable/utils/extensions/context.dart";
+import "../../../../reuseable/utils/extensions/context_extension.dart";
 import "../../../invest/payment_summary/views/components/summary_key_value.dart";
 
 class TransactionScreen extends StatelessWidget {

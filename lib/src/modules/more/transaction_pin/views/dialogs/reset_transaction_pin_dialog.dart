@@ -3,7 +3,7 @@ import "package:flutter/material.dart";
 import "../../../../../configs/app_assets.dart";
 import "../../../../../reuseable/components/app_svg_image.dart";
 import "../../../../../reuseable/components/buttons/app_elevated_button.dart";
-import "../../../../../reuseable/utils/extensions/context.dart";
+import "../../../../../reuseable/utils/extensions/context_extension.dart";
 
 class ResetTransactionPinDialog extends StatelessWidget {
   const ResetTransactionPinDialog({super.key});

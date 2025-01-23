@@ -1,7 +1,7 @@
 import "package:flutter/material.dart";
 import "package:flutter/services.dart";
 
-import "../../utils/extensions/context.dart";
+import "../../utils/extensions/context_extension.dart";
 import "../visibility_toggler.dart";
 
 class AppTextField extends StatefulWidget {

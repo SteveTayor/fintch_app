@@ -6,7 +6,7 @@ import "package:loading_progress_indicator/loading_progress_indicator.dart";
 import "package:loading_progress_indicator/progress_indicator/ball_spin_fade_loader_progress_indicator.dart";
 
 import "../../../configs/theme/app_colors.dart";
-import "../../utils/extensions/context.dart";
+import "../../utils/extensions/context_extension.dart";
 
 class AppLoadingIndicator extends ConsumerWidget {
   final Color? color;

@@ -3,7 +3,7 @@ import "dart:math";
 import "package:flutter/material.dart";
 
 import "../../configs/theme/app_colors.dart";
-import "../utils/extensions/context.dart";
+import "../utils/extensions/context_extension.dart";
 
 class TransactionHistoryTile extends StatelessWidget {
   const TransactionHistoryTile({

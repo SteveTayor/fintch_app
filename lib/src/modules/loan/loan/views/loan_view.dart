@@ -2,7 +2,7 @@ import "package:flutter/material.dart";
 
 import "../../../../configs/app_assets.dart";
 import "../../../../reuseable/components/app_svg_image.dart";
-import "../../../../reuseable/utils/extensions/context.dart";
+import "../../../../reuseable/utils/extensions/context_extension.dart";
 import "components/get_loan_button.dart";
 import "components/loan_and_guarantor_chips.dart";
 import "components/loan_status_cards.dart";
