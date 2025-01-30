@@ -27,7 +27,7 @@ class TransferFundsProvider extends ChangeNotifier {
   BeneficiaryAccount? beneficiaryAccount;
 
   String? bank;
-  String? _bankCode;
+  String? bankCode;
 
   bool transferIsIntra = true;
   bool saveBeneficiary = false;
@@ -51,7 +51,7 @@ class TransferFundsProvider extends ChangeNotifier {
   void _updateBankCode() {
     var banks = _ref.read(globalProvider).banks.value!;
     var bank = banks.firstWhere((bank) => bank.name == this.bank);
-    _bankCode = bank.code;
+    bankCode = bank.code;
   }
 
   void onBankChanged(String? bank) {
@@ -61,7 +61,7 @@ class TransferFundsProvider extends ChangeNotifier {
     if (transferIsIntra && accountNumberCtrl.text.length == 10) {
       getBeneficiaryDetails();
     }
-    if (accountNumberCtrl.text.length == 10 && _bankCode != null) {
+    if (accountNumberCtrl.text.length == 10 && bankCode != null) {
       getBeneficiaryDetails();
     }
     notifyListeners();
@@ -72,7 +72,7 @@ class TransferFundsProvider extends ChangeNotifier {
     if (transferIsIntra && accountNumber.length == 10) {
       getBeneficiaryDetails();
     }
-    if (!transferIsIntra && accountNumber.length == 10 && _bankCode != null) {
+    if (!transferIsIntra && accountNumber.length == 10 && bankCode != null) {
       getBeneficiaryDetails();
     }
   }
@@ -88,7 +88,7 @@ class TransferFundsProvider extends ChangeNotifier {
       _updateAccountNameLoading(true);
       var res = await _service.getBeneficiaryAccount(
         accountNumber: accountNumberCtrl.text.trim(),
-        bankCode: transferIsIntra ? "" : _bankCode!,
+        bankCode: transferIsIntra ? "" : bankCode!,
         transferType: transferIsIntra ? "intra" : "inter",
       );
       if (res.data == null) {

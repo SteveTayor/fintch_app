@@ -75,14 +75,16 @@ class TransferSummaryProvider {
           fromClient: senderDetails.client,
           fromSavingsId: senderDetails.accountId,
           fromBvn: "",
-          toClientId: benficiaryDetails.clientId,
+          toClientId:
+              fundsProvider.transferIsIntra ? benficiaryDetails.clientId : "",
           toClient: benficiaryDetails.name,
           toSavingsId: benficiaryDetails.account.id,
           toSession: benficiaryDetails.account.id,
-          toBvn: "",
+          toBvn: benficiaryDetails.bvn,
           toAccount: benficiaryDetails.account.number,
-          toBank:
-              fundsProvider.transferIsIntra ? "999999" : fundsProvider.bank!,
+          toBank: fundsProvider.transferIsIntra
+              ? "999999"
+              : fundsProvider.bankCode!,
           amount: fundsProvider.amountCtrl.text.replaceAll(",", ""),
           remark: fundsProvider.narrationCtrl.text.trim(),
           transferType: fundsProvider.transferIsIntra ? "intra" : "inter",
