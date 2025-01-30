@@ -1,0 +1,39 @@
+import "package:flutter/material.dart";
+import "package:flutter_riverpod/flutter_riverpod.dart";
+
+import "app_error_state.dart";
+
+class AppFutureBuilder<T> extends StatelessWidget {
+  const AppFutureBuilder({
+    required this.state,
+    required this.loading,
+    required this.empty,
+    required this.onData,
+    this.onRefreshOrTryAgain,
+    super.key,
+  });
+
+  final AsyncValue<T> state;
+  final Widget loading;
+  final Widget empty;
+  final Widget Function(T) onData;
+  final void Function()? onRefreshOrTryAgain;
+
+  @override
+  Widget build(BuildContext context) {
+    return SizedBox(
+      child: state.when(
+        loading: () => loading,
+        error: (error, stackTrace) => AppErrorState(
+          errorMsg: error.toString(),
+          onTryAgain: onRefreshOrTryAgain ?? () {},
+        ),
+        data: (data) {
+          if (data == null || (data is List && data.isEmpty)) return empty;
+
+          return onData(data);
+        },
+      ),
+    );
+  }
+}

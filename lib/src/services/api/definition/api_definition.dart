@@ -6,7 +6,12 @@ import "../models/business_profile/create_business_profile_request.dart";
 import "../models/business_profile/get_business_profile_response.dart";
 import "../models/bvn/bvn_request.dart";
 import "../models/bvn/bvn_response.dart";
+import "../models/get_banks_response.dart";
+import "../models/get_beneficiary_account_response.dart";
 import "../models/get_dashbord_balance_response.dart";
+import "../models/get_loan_balance_response.dart";
+import "../models/get_sender_account_response.dart";
+import "../models/get_wallet_balance_response.dart";
 import "../models/get_wallet_response.dart";
 import "../models/increase_user_limit/increase_user_transaction_limit_request.dart";
 import "../models/profile/create_profile_request.dart";
@@ -16,6 +21,8 @@ import "../models/send_otp/send_otp_response.dart";
 import "../models/transaction_pin/check_pin_response.dart";
 import "../models/transaction_pin/create_pin_request.dart";
 import "../models/transaction_pin/create_pin_response.dart";
+import "../models/transfer/transfer_request.dart";
+import "../models/transfer/transfer_response.dart";
 import "../models/update_firebase_phone/update_firebase_phone_request.dart";
 import "../models/update_firebase_phone/update_firebase_phone_response.dart";
 import "../models/verify_otp/verify_otp_request.dart";
@@ -29,94 +36,134 @@ abstract class ApiDefinition {
 
   static const _authorization = "Authorization";
 
-  @POST("/api/v1/users/update-firebase-phone")
+  @POST("/users/update-firebase-phone")
   Future<UpdateFirebasePhoneRespnse> updateFirebasePhone(
     @Header(_authorization) String token,
     @Body() UpdateFirebasePhoneRequest body,
   );
 
-  @POST("/api/v1/users/send-otp")
+  @POST("/users/send-otp")
   Future<SendOtpResponse> sendOtp(
     @Header(_authorization) String token,
     @Body() SendOtpRequest body,
   );
 
-  @POST("/api/v1/users/verify-otp")
+  @POST("/users/verify-otp")
   Future<VerifyOtpResponse> verifyOtp(
     @Header(_authorization) String token,
     @Body() VerifyOtpRequest body,
   );
 
-  @POST("/api/v1/users/validate-bvn")
+  @POST("/users/validate-bvn")
   Future<BvnResponse> validateBvn(
     @Header(_authorization) String token,
     @Body() BvnRequest body,
   );
 
-  @POST("/api/v1/users/create-profile-web")
+  @POST("/users/create-profile-web")
   Future<void> createProfile(
     @Header(_authorization) String token,
     @Body() CreateProfileRequest body,
   );
 
-  @GET("/api/v1/users/get-profile")
+  @GET("/users/get-profile")
   Future<GetProfileResponse> getProfile(
     @Header(_authorization) String token,
   );
 
-  @GET("/api/v1/users/get-profile")
+  @GET("/users/get-profile")
   Future<GetBusinessProfileResponse> getBusinessProfile(
     @Header(_authorization) String token,
   );
 
-  @PUT("/api/v1/users/update")
+  @PUT("/users/update")
   Future<void> updateProfile(
     @Header(_authorization) String token,
     @Body() CreateProfileRequest body,
   );
 
-  @DELETE("/api/v1/users/delete/{id}")
+  @DELETE("/users/delete/{id}")
   Future<void> deleteProfile(
     @Header(_authorization) String token,
     @Path("id") String id,
   );
 
-  @POST("/api/v1/users/user-limit-increase-request")
+  @POST("/users/user-limit-increase-request")
   Future<void> increaseUserTransactionLimit(
     @Header(_authorization) String token,
     @Body() IncreaseUserTransactionLimitRequest body,
   );
 
-  @GET("/api/v1/users/dashboard-balances")
+  @GET("/users/dashboard-balances")
   Future<GetDashboardBalancesResponse> getDashboardBalances(
     @Header(_authorization) String token,
   );
 
-  @POST("/api/v1/transaction-pin/create-pin")
+  @POST("/transaction-pin/create-pin")
   Future<CreatePinResponse> createTransactionPin(
     @Header(_authorization) String token,
     @Body() CreatePinRequest body,
   );
 
-  @GET("/api/v1/transaction-pin/check-pin")
+  @GET("/transaction-pin/check-pin")
   Future<CheckPinResponse> checkTransactionPin(
     @Header(_authorization) String token,
   );
 
-  @POST("/api/v1/loan-details/create/organization")
+  @POST("/loan-details/create/organization")
   Future<void> createBusinessProfile(
     @Header(_authorization) String token,
     @Body() CreateBusinessProfileRequest body,
   );
 
-  @GET("/api/v1/loan-wallet/get-wallet")
+  // this is the same as get wallet,
+  @GET("/loan-wallet/get-wallet")
   Future<void> createWallet(
     @Header(_authorization) String token,
     @Header("cf-cache-status-check") String cfCacheStatusCheck,
   );
 
-  @GET("/api/v1/loan-wallet/get-wallet")
+  @GET("/loan-wallet/get-wallet")
   Future<GetWalletResponse> getWallet(
+    @Header(_authorization) String token,
+    @Header("cf-cache-status-check") String cfCacheStatusCheck,
+  );
+
+  @GET("/loan-wallet/vfd-wallet-balance/{accountNumber}")
+  Future<GetWalletBalanceResponse> getWalletBalance(
+    @Header(_authorization) String token,
+    @Header("cf-cache-status-check") String cfCacheStatusCheck,
+    @Path("accountNumber") String accountNumber,
+  );
+
+  @GET("/vfd-nip/banks")
+  Future<GetBanksResponse> getBanks();
+
+  @GET("/vfd-nip/user-account-enquiry")
+  Future<GetSenderAccountResponse> getSenderAccount(
+    @Header(_authorization) String token,
+    @Header("cf-cache-status-check") String cfCacheStatusCheck,
+    @Query("accountNumber") String accountNumber,
+  );
+
+  @GET("/vfd-nip/beneficiary-account-enquiry")
+  Future<GetBeneficiaryAccountResponse> getBeneficiaryAccount(
+    @Header(_authorization) String token,
+    @Header("cf-cache-status-check") String cfCacheStatusCheck,
+    @Query("accountnumber") String accountNumber,
+    @Query("bankcode") String bankcode,
+    @Query("transfer_type") String transferType,
+  );
+
+  @POST("/vfd-nip/transfer")
+  Future<TransferResponse> transfer(
+    @Header(_authorization) String token,
+    @Header("cf-cache-status-check") String cfCacheStatusCheck,
+    @Body() TransferRequest body,
+  );
+
+  @POST("/users/dashboard-balances")
+  Future<GetLoanBalanceResponse> getLoanBalance(
     @Header(_authorization) String token,
     @Header("cf-cache-status-check") String cfCacheStatusCheck,
   );

@@ -43,7 +43,7 @@ class AppTextField extends StatefulWidget {
 
   final String? label;
   final bool makeLabelBold;
-  final String? trailingLabel;
+  final Widget? trailingLabel;
   final String? labelInfo;
   final String? hintText;
   final String? errorText;
@@ -112,10 +112,10 @@ class _AppTextFieldState extends State<AppTextField> {
                   ),
                 ),
                 if (widget.trailingLabel != null)
-                  Text(
-                    widget.trailingLabel!,
+                  DefaultTextStyle(
+                    style: context.textTheme.bodySmall!.copyWith(),
                     textAlign: TextAlign.start,
-                    style: context.textTheme.bodySmall?.copyWith(),
+                    child: widget.trailingLabel!,
                   ),
               ],
             ),
@@ -154,6 +154,10 @@ class _AppTextFieldState extends State<AppTextField> {
             prefix: widget.prefix,
             prefixIcon: widget.prefixIcon,
             suffix: widget.suffix,
+            suffixIconConstraints: const BoxConstraints(
+              minWidth: 15, // Adjust to your needs
+              minHeight: 15,
+            ),
             suffixIcon: widget.obscureText
                 ? VisibilityToggler(
                     isVisible,

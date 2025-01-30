@@ -1,18 +1,22 @@
 import "package:flutter/material.dart";
+import "package:flutter_riverpod/flutter_riverpod.dart";
 
-import "../../../../configs/route_config.dart";
 import "../../../../reuseable/components/bottom_nav_for_buttons.dart";
 import "../../../../reuseable/components/buttons/app_bar_back_button.dart";
 import "../../../../reuseable/components/buttons/app_elevated_button.dart";
 import "../../../invest/payment_summary/views/components/summary_key_value.dart";
-import "../../transaction/views/transaction_screen.dart";
+import "../../transfer_funds/providers/transfer_funds_provider.dart";
+import "../transfer_summary_provider.dart";
 
-class TransferSummaryScreen extends StatelessWidget {
+class TransferSummaryScreen extends ConsumerWidget {
   static const routeName = "/transfer_summary";
   const TransferSummaryScreen({super.key});
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
+    final tfProvider = ref.read(transferFundsProvider);
+    final provider = ref.read(transferSummaryProvider);
+
     return Scaffold(
       appBar: AppBar(
         leading: const AppBarBackButton(),
@@ -26,19 +30,19 @@ class TransferSummaryScreen extends StatelessWidget {
         height: 100,
         child: AppElevatedButton(
           text: "Proceed",
-          onPressed: () => navigator.pushNamed(TransactionScreen.routeName),
+          onPressed: provider.onProceed,
         ),
       ),
       body: ListView(
-        children: const [
-          SummaryKeyValue("Account Number", "0123456789"),
-          SummaryKeyValue("Account Name", "ADUROJA OLUWAKEMI"),
-          SummaryKeyValue("Amount", "₦20,000.00"),
-          SummaryKeyValue("Transaction fee", "₦0.00"),
-          SummaryKeyValue("Note", "Gift"),
-          Divider(),
-          SummaryKeyValue("Total", "₦20,000.00"),
-          Divider(),
+        children: [
+          SummaryKeyValue("Account Number", tfProvider.accountNumberCtrl.text),
+          SummaryKeyValue("Account Name", tfProvider.accountNameCtrl.text),
+          SummaryKeyValue("Amount", "₦${tfProvider.amountCtrl.text}"),
+          const SummaryKeyValue("Transaction fee", "₦0.00"),
+          SummaryKeyValue("Note", tfProvider.narrationCtrl.text),
+          const Divider(),
+          SummaryKeyValue("Total", "₦${tfProvider.amountCtrl.text}"),
+          const Divider(),
         ],
       ),
     );

@@ -29,6 +29,11 @@ class SetTransactionProvider {
   String get _confrimNewPin => confirmNewPinCtrl.text;
 
   Future<void> onCreateNewPin() async {
+    if (_newPin.isEmpty) return showErrorText("Input your pin first");
+    if (_confrimNewPin.isEmpty) return showErrorText("Input your pin again");
+    if (_newPin.length != 4 && _confrimNewPin.length != 4) {
+      return showErrorText("Your pin must a 4 digits");
+    }
     if (_newPin != _confrimNewPin) return showErrorText("Your pins must match");
 
     try {

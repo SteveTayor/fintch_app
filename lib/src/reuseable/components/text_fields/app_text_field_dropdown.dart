@@ -58,7 +58,7 @@ class AppTextFieldDropdown extends StatelessWidget {
             ),
           ),
         DropdownButtonFormField<String>(
-          // key: key,
+          isExpanded: true,
           items: items
               .map((i) => DropdownMenuItem(value: i, child: Text(i)))
               .toList(),

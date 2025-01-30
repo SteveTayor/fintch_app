@@ -14,7 +14,7 @@ class _ApiDefinition implements ApiDefinition {
     this.baseUrl,
     this.errorLogger,
   }) {
-    baseUrl ??= 'https://prime.tradelenda.com';
+    baseUrl ??= 'https://prime.tradelenda.com/api/v1';
   }
 
   final Dio _dio;
@@ -41,7 +41,7 @@ class _ApiDefinition implements ApiDefinition {
     )
         .compose(
           _dio.options,
-          '/api/v1/users/update-firebase-phone',
+          '/users/update-firebase-phone',
           queryParameters: queryParameters,
           data: _data,
         )
@@ -79,7 +79,7 @@ class _ApiDefinition implements ApiDefinition {
     )
         .compose(
           _dio.options,
-          '/api/v1/users/send-otp',
+          '/users/send-otp',
           queryParameters: queryParameters,
           data: _data,
         )
@@ -117,7 +117,7 @@ class _ApiDefinition implements ApiDefinition {
     )
         .compose(
           _dio.options,
-          '/api/v1/users/verify-otp',
+          '/users/verify-otp',
           queryParameters: queryParameters,
           data: _data,
         )
@@ -155,7 +155,7 @@ class _ApiDefinition implements ApiDefinition {
     )
         .compose(
           _dio.options,
-          '/api/v1/users/validate-bvn',
+          '/users/validate-bvn',
           queryParameters: queryParameters,
           data: _data,
         )
@@ -193,7 +193,7 @@ class _ApiDefinition implements ApiDefinition {
     )
         .compose(
           _dio.options,
-          '/api/v1/users/create-profile-web',
+          '/users/create-profile-web',
           queryParameters: queryParameters,
           data: _data,
         )
@@ -219,7 +219,7 @@ class _ApiDefinition implements ApiDefinition {
     )
         .compose(
           _dio.options,
-          '/api/v1/users/get-profile',
+          '/users/get-profile',
           queryParameters: queryParameters,
           data: _data,
         )
@@ -253,7 +253,7 @@ class _ApiDefinition implements ApiDefinition {
     )
         .compose(
           _dio.options,
-          '/api/v1/users/get-profile',
+          '/users/get-profile',
           queryParameters: queryParameters,
           data: _data,
         )
@@ -291,7 +291,7 @@ class _ApiDefinition implements ApiDefinition {
     )
         .compose(
           _dio.options,
-          '/api/v1/users/update',
+          '/users/update',
           queryParameters: queryParameters,
           data: _data,
         )
@@ -320,7 +320,7 @@ class _ApiDefinition implements ApiDefinition {
     )
         .compose(
           _dio.options,
-          '/api/v1/users/delete/${id}',
+          '/users/delete/${id}',
           queryParameters: queryParameters,
           data: _data,
         )
@@ -350,7 +350,7 @@ class _ApiDefinition implements ApiDefinition {
     )
         .compose(
           _dio.options,
-          '/api/v1/users/user-limit-increase-request',
+          '/users/user-limit-increase-request',
           queryParameters: queryParameters,
           data: _data,
         )
@@ -377,7 +377,7 @@ class _ApiDefinition implements ApiDefinition {
     )
         .compose(
           _dio.options,
-          '/api/v1/users/dashboard-balances',
+          '/users/dashboard-balances',
           queryParameters: queryParameters,
           data: _data,
         )
@@ -415,7 +415,7 @@ class _ApiDefinition implements ApiDefinition {
     )
         .compose(
           _dio.options,
-          '/api/v1/transaction-pin/create-pin',
+          '/transaction-pin/create-pin',
           queryParameters: queryParameters,
           data: _data,
         )
@@ -449,7 +449,7 @@ class _ApiDefinition implements ApiDefinition {
     )
         .compose(
           _dio.options,
-          '/api/v1/transaction-pin/check-pin',
+          '/transaction-pin/check-pin',
           queryParameters: queryParameters,
           data: _data,
         )
@@ -487,7 +487,7 @@ class _ApiDefinition implements ApiDefinition {
     )
         .compose(
           _dio.options,
-          '/api/v1/loan-details/create/organization',
+          '/loan-details/create/organization',
           queryParameters: queryParameters,
           data: _data,
         )
@@ -519,7 +519,7 @@ class _ApiDefinition implements ApiDefinition {
     )
         .compose(
           _dio.options,
-          '/api/v1/loan-wallet/get-wallet',
+          '/loan-wallet/get-wallet',
           queryParameters: queryParameters,
           data: _data,
         )
@@ -551,7 +551,7 @@ class _ApiDefinition implements ApiDefinition {
     )
         .compose(
           _dio.options,
-          '/api/v1/loan-wallet/get-wallet',
+          '/loan-wallet/get-wallet',
           queryParameters: queryParameters,
           data: _data,
         )
@@ -564,6 +564,250 @@ class _ApiDefinition implements ApiDefinition {
     late GetWalletResponse _value;
     try {
       _value = GetWalletResponse.fromJson(_result.data!);
+    } on Object catch (e, s) {
+      errorLogger?.logError(e, s, _options);
+      rethrow;
+    }
+    return _value;
+  }
+
+  @override
+  Future<GetWalletBalanceResponse> getWalletBalance(
+    String token,
+    String cfCacheStatusCheck,
+    String accountNumber,
+  ) async {
+    final _extra = <String, dynamic>{};
+    final queryParameters = <String, dynamic>{};
+    final _headers = <String, dynamic>{
+      r'Authorization': token,
+      r'cf-cache-status-check': cfCacheStatusCheck,
+    };
+    _headers.removeWhere((k, v) => v == null);
+    const Map<String, dynamic>? _data = null;
+    final _options = _setStreamType<GetWalletBalanceResponse>(Options(
+      method: 'GET',
+      headers: _headers,
+      extra: _extra,
+    )
+        .compose(
+          _dio.options,
+          '/loan-wallet/vfd-wallet-balance/${accountNumber}',
+          queryParameters: queryParameters,
+          data: _data,
+        )
+        .copyWith(
+            baseUrl: _combineBaseUrls(
+          _dio.options.baseUrl,
+          baseUrl,
+        )));
+    final _result = await _dio.fetch<Map<String, dynamic>>(_options);
+    late GetWalletBalanceResponse _value;
+    try {
+      _value = GetWalletBalanceResponse.fromJson(_result.data!);
+    } on Object catch (e, s) {
+      errorLogger?.logError(e, s, _options);
+      rethrow;
+    }
+    return _value;
+  }
+
+  @override
+  Future<GetBanksResponse> getBanks() async {
+    final _extra = <String, dynamic>{};
+    final queryParameters = <String, dynamic>{};
+    final _headers = <String, dynamic>{};
+    const Map<String, dynamic>? _data = null;
+    final _options = _setStreamType<GetBanksResponse>(Options(
+      method: 'GET',
+      headers: _headers,
+      extra: _extra,
+    )
+        .compose(
+          _dio.options,
+          '/vfd-nip/banks',
+          queryParameters: queryParameters,
+          data: _data,
+        )
+        .copyWith(
+            baseUrl: _combineBaseUrls(
+          _dio.options.baseUrl,
+          baseUrl,
+        )));
+    final _result = await _dio.fetch<Map<String, dynamic>>(_options);
+    late GetBanksResponse _value;
+    try {
+      _value = GetBanksResponse.fromJson(_result.data!);
+    } on Object catch (e, s) {
+      errorLogger?.logError(e, s, _options);
+      rethrow;
+    }
+    return _value;
+  }
+
+  @override
+  Future<GetSenderAccountResponse> getSenderAccount(
+    String token,
+    String cfCacheStatusCheck,
+    String accountNumber,
+  ) async {
+    final _extra = <String, dynamic>{};
+    final queryParameters = <String, dynamic>{r'accountNumber': accountNumber};
+    final _headers = <String, dynamic>{
+      r'Authorization': token,
+      r'cf-cache-status-check': cfCacheStatusCheck,
+    };
+    _headers.removeWhere((k, v) => v == null);
+    const Map<String, dynamic>? _data = null;
+    final _options = _setStreamType<GetSenderAccountResponse>(Options(
+      method: 'GET',
+      headers: _headers,
+      extra: _extra,
+    )
+        .compose(
+          _dio.options,
+          '/vfd-nip/user-account-enquiry',
+          queryParameters: queryParameters,
+          data: _data,
+        )
+        .copyWith(
+            baseUrl: _combineBaseUrls(
+          _dio.options.baseUrl,
+          baseUrl,
+        )));
+    final _result = await _dio.fetch<Map<String, dynamic>>(_options);
+    late GetSenderAccountResponse _value;
+    try {
+      _value = GetSenderAccountResponse.fromJson(_result.data!);
+    } on Object catch (e, s) {
+      errorLogger?.logError(e, s, _options);
+      rethrow;
+    }
+    return _value;
+  }
+
+  @override
+  Future<GetBeneficiaryAccountResponse> getBeneficiaryAccount(
+    String token,
+    String cfCacheStatusCheck,
+    String accountNumber,
+    String bankcode,
+    String transferType,
+  ) async {
+    final _extra = <String, dynamic>{};
+    final queryParameters = <String, dynamic>{
+      r'accountnumber': accountNumber,
+      r'bankcode': bankcode,
+      r'transfer_type': transferType,
+    };
+    final _headers = <String, dynamic>{
+      r'Authorization': token,
+      r'cf-cache-status-check': cfCacheStatusCheck,
+    };
+    _headers.removeWhere((k, v) => v == null);
+    const Map<String, dynamic>? _data = null;
+    final _options = _setStreamType<GetBeneficiaryAccountResponse>(Options(
+      method: 'GET',
+      headers: _headers,
+      extra: _extra,
+    )
+        .compose(
+          _dio.options,
+          '/vfd-nip/beneficiary-account-enquiry',
+          queryParameters: queryParameters,
+          data: _data,
+        )
+        .copyWith(
+            baseUrl: _combineBaseUrls(
+          _dio.options.baseUrl,
+          baseUrl,
+        )));
+    final _result = await _dio.fetch<Map<String, dynamic>>(_options);
+    late GetBeneficiaryAccountResponse _value;
+    try {
+      _value = GetBeneficiaryAccountResponse.fromJson(_result.data!);
+    } on Object catch (e, s) {
+      errorLogger?.logError(e, s, _options);
+      rethrow;
+    }
+    return _value;
+  }
+
+  @override
+  Future<TransferResponse> transfer(
+    String token,
+    String cfCacheStatusCheck,
+    TransferRequest body,
+  ) async {
+    final _extra = <String, dynamic>{};
+    final queryParameters = <String, dynamic>{};
+    final _headers = <String, dynamic>{
+      r'Authorization': token,
+      r'cf-cache-status-check': cfCacheStatusCheck,
+    };
+    _headers.removeWhere((k, v) => v == null);
+    final _data = <String, dynamic>{};
+    _data.addAll(body.toJson());
+    final _options = _setStreamType<TransferResponse>(Options(
+      method: 'POST',
+      headers: _headers,
+      extra: _extra,
+    )
+        .compose(
+          _dio.options,
+          '/vfd-nip/transfer',
+          queryParameters: queryParameters,
+          data: _data,
+        )
+        .copyWith(
+            baseUrl: _combineBaseUrls(
+          _dio.options.baseUrl,
+          baseUrl,
+        )));
+    final _result = await _dio.fetch<Map<String, dynamic>>(_options);
+    late TransferResponse _value;
+    try {
+      _value = TransferResponse.fromJson(_result.data!);
+    } on Object catch (e, s) {
+      errorLogger?.logError(e, s, _options);
+      rethrow;
+    }
+    return _value;
+  }
+
+  @override
+  Future<GetLoanBalanceResponse> getLoanBalance(
+    String token,
+    String cfCacheStatusCheck,
+  ) async {
+    final _extra = <String, dynamic>{};
+    final queryParameters = <String, dynamic>{};
+    final _headers = <String, dynamic>{
+      r'Authorization': token,
+      r'cf-cache-status-check': cfCacheStatusCheck,
+    };
+    _headers.removeWhere((k, v) => v == null);
+    const Map<String, dynamic>? _data = null;
+    final _options = _setStreamType<GetLoanBalanceResponse>(Options(
+      method: 'POST',
+      headers: _headers,
+      extra: _extra,
+    )
+        .compose(
+          _dio.options,
+          '/users/dashboard-balances',
+          queryParameters: queryParameters,
+          data: _data,
+        )
+        .copyWith(
+            baseUrl: _combineBaseUrls(
+          _dio.options.baseUrl,
+          baseUrl,
+        )));
+    final _result = await _dio.fetch<Map<String, dynamic>>(_options);
+    late GetLoanBalanceResponse _value;
+    try {
+      _value = GetLoanBalanceResponse.fromJson(_result.data!);
     } on Object catch (e, s) {
       errorLogger?.logError(e, s, _options);
       rethrow;

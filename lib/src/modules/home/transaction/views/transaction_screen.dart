@@ -7,9 +7,9 @@ import "../../../../reuseable/components/buttons/app_bar_back_button.dart";
 import "../../../../reuseable/utils/extensions/context_extension.dart";
 import "../../../invest/payment_summary/views/components/summary_key_value.dart";
 
-class TransactionScreen extends StatelessWidget {
+class TransactionReceiptScreen extends StatelessWidget {
   static const routeName = "/transaction";
-  const TransactionScreen({super.key});
+  const TransactionReceiptScreen({super.key});
 
   @override
   Widget build(BuildContext context) {

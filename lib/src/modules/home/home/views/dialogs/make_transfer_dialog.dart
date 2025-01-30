@@ -1,16 +1,18 @@
 import "package:flutter/material.dart";
+import "package:flutter_riverpod/flutter_riverpod.dart";
 
 import "../../../../../configs/app_assets.dart";
-import "../../../../../configs/route_config.dart";
 import "../../../../../reuseable/utils/extensions/context_extension.dart";
 import "../../../../more/wallet_settings/views/components/wallet_settings_list_tile.dart";
-import "../../../transfer_funds/views/transfer_funds_screen.dart";
+import "../../providers/home_provider.dart";
 
-class MakeTransferDialog extends StatelessWidget {
+class MakeTransferDialog extends ConsumerWidget {
   const MakeTransferDialog({super.key});
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
+    final provider = ref.read(homeProvider);
+
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 16),
       child: Column(
@@ -33,7 +35,7 @@ class MakeTransferDialog extends StatelessWidget {
             subtitle: "Make transfer to other trade Lenda wallets",
             leadingPadding: EdgeInsets.zero,
             titleFontSize: context.textTheme.bodyMedium!.fontSize,
-            onTap: () => navigator.pushNamed(TransferFundsScreen.routeName),
+            onTap: () => provider.onTransferToBank(isIntra: true),
           ),
           const Divider(),
           WalletSettingsListTile(
@@ -43,7 +45,7 @@ class MakeTransferDialog extends StatelessWidget {
             subtitle: "Make transfer to other bank accounts",
             leadingPadding: EdgeInsets.zero,
             titleFontSize: context.textTheme.bodyMedium!.fontSize,
-            onTap: () => navigator.pushNamed(TransferFundsScreen.routeName),
+            onTap: () => provider.onTransferToBank(isIntra: false),
           ),
         ],
       ),

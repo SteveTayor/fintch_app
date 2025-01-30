@@ -81,7 +81,8 @@ class RouteConfig {
         TransferFundsScreen.routeName: (_) => const TransferFundsScreen(),
         PayBillsScreen.routeName: (_) => const PayBillsScreen(),
         TransferSummaryScreen.routeName: (_) => const TransferSummaryScreen(),
-        TransactionScreen.routeName: (_) => const TransactionScreen(),
+        TransactionReceiptScreen.routeName: (_) =>
+            const TransactionReceiptScreen(),
         WalletTransactionHistoryScreen.routeName: (_) =>
             const WalletTransactionHistoryScreen(),
         AccountTypeScreen.routeName: (_) => const AccountTypeScreen(),

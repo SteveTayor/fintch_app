@@ -38,6 +38,17 @@ class Validator {
     return null;
   }
 
+  String? validateAccoountNumber(String? value) {
+    if (value == null || value.isEmpty) return "required";
+
+    num? number = int.tryParse(value);
+    if (number == null) return "input a valid account number";
+
+    if (value.length != 10) return "must be 10 digits";
+
+    return null;
+  }
+
   String? validateNumber(String? value) {
     if (value == null || value.isEmpty) return "required";
 
@@ -146,6 +157,21 @@ class Validator {
     if (!hasLowerCase) return "must contain a lower case character";
     if (!hasNumber) return "must contain a number";
     if (!isLongEnough) return "must be at least 8 characters long";
+    return null;
+  }
+
+  String? validateAmount(String? amount, double currentBalance) {
+    if (amount == null || amount.isEmpty) return "required";
+
+    amount = amount.replaceAll(",", "");
+
+    var a = double.tryParse(amount);
+    if (a == null) return "invalid amount";
+
+    if (a < 50) return "the minimum amount is ₦50";
+
+    if (a > currentBalance) return "You don't have up to that amount";
+
     return null;
   }
 

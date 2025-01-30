@@ -14,6 +14,11 @@ import "models/business_profile/get_business_profile_response.dart";
 import "models/bvn/bvn_request.dart";
 import "models/bvn/bvn_response.dart";
 import "models/error_model.dart";
+import "models/get_banks_response.dart";
+import "models/get_beneficiary_account_response.dart";
+import "models/get_loan_balance_response.dart";
+import "models/get_sender_account_response.dart";
+import "models/get_wallet_balance_response.dart";
 import "models/get_wallet_response.dart";
 import "models/profile/create_profile_request.dart";
 import "models/profile/get_profile_response.dart";
@@ -22,6 +27,8 @@ import "models/send_otp/send_otp_response.dart";
 import "models/transaction_pin/check_pin_response.dart";
 import "models/transaction_pin/create_pin_request.dart";
 import "models/transaction_pin/create_pin_response.dart";
+import "models/transfer/transfer_request.dart";
+import "models/transfer/transfer_response.dart";
 import "models/update_firebase_phone/update_firebase_phone_request.dart";
 import "models/update_firebase_phone/update_firebase_phone_response.dart";
 import "models/verify_otp/verify_otp_request.dart";
@@ -44,7 +51,7 @@ class ApiService {
 
   String get _sterilizer => const String.fromEnvironment("STERILIZER_TOKEN");
 
-  Future<T> _guard<T>(Future<T> Function() future) async {
+  Future<T> _guard<T>(Future<T> Function() future, [String? errorMsg]) async {
     try {
       return await future();
     } on DioException catch (error, stackTrace) {
@@ -54,28 +61,32 @@ class ApiService {
       if (res is String) {
         var d = ErrorModel.fromRawJson(res);
         log(d.toString());
-        throw TradeLendaException(d.message);
+        throw TradeLendaException(errorMsg ?? d.message);
         // throw Exception(res);
       } else {
-        throw TradeLendaException(res["message"]);
+        throw TradeLendaException(errorMsg ?? res["message"]);
       }
     } catch (error, stackTrace) {
       log(error.toString(), stackTrace: stackTrace);
-      throw TradeLendaException("An Unexpected Error Occured");
+      throw TradeLendaException(errorMsg ?? "An Unexpected Error Occured");
     }
   }
 
   Future<UpdateFirebasePhoneRespnse> updateFirebasePhone(
     String phoneNumber,
-    String uuid,
-  ) async {
-    return _guard<UpdateFirebasePhoneRespnse>(() async {
-      var response = await _apiDefinition.updateFirebasePhone(
-        await _token,
-        UpdateFirebasePhoneRequest(phoneNumber: phoneNumber, uuid: uuid),
-      );
-      return response;
-    });
+    String uuid, {
+    String? errorMsg,
+  }) async {
+    return _guard<UpdateFirebasePhoneRespnse>(
+      () async {
+        var response = await _apiDefinition.updateFirebasePhone(
+          await _token,
+          UpdateFirebasePhoneRequest(phoneNumber: phoneNumber, uuid: uuid),
+        );
+        return response;
+      },
+      errorMsg,
+    );
   }
 
   Future<SendOtpResponse> sendOtp({
@@ -83,113 +94,249 @@ class ApiService {
     required String firstName,
     required String phoneNumber,
     required String uuid,
+    String? errorMsg,
   }) async {
-    return _guard<SendOtpResponse>(() async {
-      var response = await _apiDefinition.sendOtp(
-        await _token,
-        SendOtpRequest(
-          email: email,
-          firstName: firstName,
-          phoneNumber: phoneNumber,
-          uuid: uuid,
-        ),
-      );
-      return response;
-    });
+    return _guard<SendOtpResponse>(
+      () async {
+        var response = await _apiDefinition.sendOtp(
+          await _token,
+          SendOtpRequest(
+            email: email,
+            firstName: firstName,
+            phoneNumber: phoneNumber,
+            uuid: uuid,
+          ),
+        );
+        return response;
+      },
+      errorMsg,
+    );
   }
 
   Future<VerifyOtpResponse> verifyOtp({
     required String otpCode,
     required String uuid,
+    String? errorMsg,
   }) async {
-    return _guard<VerifyOtpResponse>(() async {
-      var response = await _apiDefinition.verifyOtp(
-        await _token,
-        VerifyOtpRequest(
-          otpCode: otpCode,
-          uuid: uuid,
-        ),
-      );
-      return response;
-    });
+    return _guard<VerifyOtpResponse>(
+      () async {
+        var response = await _apiDefinition.verifyOtp(
+          await _token,
+          VerifyOtpRequest(
+            otpCode: otpCode,
+            uuid: uuid,
+          ),
+        );
+        return response;
+      },
+      errorMsg,
+    );
   }
 
-  Future<BvnResponse> validateBvn(String bvn) async {
-    return _guard<BvnResponse>(() async {
-      var response = await _apiDefinition.validateBvn(
-        await _token,
-        BvnRequest(bvn: bvn),
-      );
-      return response;
-    });
+  Future<BvnResponse> validateBvn(String bvn, {String? errorMsg}) async {
+    return _guard<BvnResponse>(
+      () async {
+        var response = await _apiDefinition.validateBvn(
+          await _token,
+          BvnRequest(bvn: bvn),
+        );
+        return response;
+      },
+      errorMsg,
+    );
   }
 
-  Future<void> createProfile(CreateProfileRequest profile) async {
-    return _guard<void>(() async {
-      var response = await _apiDefinition.createProfile(
-        await _token,
-        profile,
-      );
-      return response;
-    });
+  Future<void> createProfile(
+    CreateProfileRequest profile, {
+    String? errorMsg,
+  }) async {
+    return _guard<void>(
+      () async {
+        var response = await _apiDefinition.createProfile(
+          await _token,
+          profile,
+        );
+        return response;
+      },
+      errorMsg,
+    );
   }
 
-  Future<GetProfileResponse> getProfile() async {
-    return _guard<GetProfileResponse>(() async {
-      var response = await _apiDefinition.getProfile(await _token);
-      return response;
-    });
+  Future<GetProfileResponse> getProfile({String? errorMsg}) async {
+    return _guard<GetProfileResponse>(
+      () async {
+        var response = await _apiDefinition.getProfile(await _token);
+        return response;
+      },
+      errorMsg,
+    );
   }
 
-  Future<GetBusinessProfileResponse> getBusinessProfile() async {
-    return _guard<GetBusinessProfileResponse>(() async {
-      var response = await _apiDefinition.getBusinessProfile(await _token);
-      return response;
-    });
+  Future<GetBusinessProfileResponse> getBusinessProfile({
+    String? errorMsg,
+  }) async {
+    return _guard<GetBusinessProfileResponse>(
+      () async {
+        var response = await _apiDefinition.getBusinessProfile(await _token);
+        return response;
+      },
+      errorMsg,
+    );
   }
 
-  Future<CreatePinResponse> createTransactionPin(String pin) async {
-    return _guard<CreatePinResponse>(() async {
-      var response = await _apiDefinition.createTransactionPin(
-        await _token,
-        CreatePinRequest(newPin: pin, confirmPin: pin),
-      );
-      return response;
-    });
+  Future<CreatePinResponse> createTransactionPin(
+    String pin, {
+    String? errorMsg,
+  }) async {
+    return _guard<CreatePinResponse>(
+      () async {
+        var response = await _apiDefinition.createTransactionPin(
+          await _token,
+          CreatePinRequest(newPin: pin, confirmPin: pin),
+        );
+        return response;
+      },
+      errorMsg,
+    );
   }
 
-  Future<CheckPinResponse> checkTransactionPin() async {
-    return _guard<CheckPinResponse>(() async {
-      var response = await _apiDefinition.checkTransactionPin(await _token);
-      return response;
-    });
+  Future<CheckPinResponse> checkTransactionPin({String? errorMsg}) async {
+    return _guard<CheckPinResponse>(
+      () async {
+        var response = await _apiDefinition.checkTransactionPin(await _token);
+        return response;
+      },
+      errorMsg,
+    );
   }
 
   Future<void> createBusinessProfile(
-    CreateBusinessProfileRequest request,
-  ) async {
-    return _guard<void>(() async {
-      var response = await _apiDefinition.createBusinessProfile(
-        await _token,
-        request,
-      );
-      return response;
-    });
+    CreateBusinessProfileRequest request, {
+    String? errorMsg,
+  }) async {
+    return _guard<void>(
+      () async {
+        var response = await _apiDefinition.createBusinessProfile(
+          await _token,
+          request,
+        );
+        return response;
+      },
+      errorMsg,
+    );
   }
 
-  Future<void> createWallet() async {
-    return _guard<void>(() async {
-      await _apiDefinition.createWallet(await _token, _sterilizer);
-    });
+  Future<void> createWallet({String? errorMsg}) async {
+    return _guard<void>(
+      () async {
+        await _apiDefinition.createWallet(await _token, _sterilizer);
+      },
+      errorMsg,
+    );
   }
 
-  Future<GetWalletResponse> getWallet() async {
-    return _guard<GetWalletResponse>(() async {
-      var response = await _apiDefinition.getWallet(
-        await _token,
-        _sterilizer,
-      );
-      return response;
-    });
+  Future<GetWalletResponse> getWallet({String? errorMsg}) async {
+    return _guard<GetWalletResponse>(
+      () async {
+        var response = await _apiDefinition.getWallet(
+          await _token,
+          _sterilizer,
+        );
+        return response;
+      },
+      errorMsg,
+    );
+  }
+
+  Future<GetWalletBalanceResponse> getWalletBalance(
+    String accountNumber, {
+    String? errorMsg,
+  }) async {
+    return _guard<GetWalletBalanceResponse>(
+      () async {
+        var response = await _apiDefinition.getWalletBalance(
+          await _token,
+          _sterilizer,
+          accountNumber,
+        );
+        return response;
+      },
+      errorMsg,
+    );
+  }
+
+  Future<GetBanksResponse> getBanks({String? errorMsg}) async {
+    return _guard<GetBanksResponse>(
+      () async {
+        var response = await _apiDefinition.getBanks();
+        return response;
+      },
+      errorMsg,
+    );
+  }
+
+  Future<GetSenderAccountResponse> getSenderAccount(
+    String accountNumber, {
+    String? errorMsg,
+  }) async {
+    return _guard<GetSenderAccountResponse>(
+      () async {
+        var response = await _apiDefinition.getSenderAccount(
+          await _token,
+          _sterilizer,
+          accountNumber,
+        );
+        return response;
+      },
+      errorMsg,
+    );
+  }
+
+  Future<GetBeneficiaryAccountResponse> getBeneficiaryAccount({
+    required String accountNumber,
+    required String bankCode,
+    required String transferType,
+    String? errorMsg,
+  }) async {
+    return _guard<GetBeneficiaryAccountResponse>(
+      () async {
+        var response = await _apiDefinition.getBeneficiaryAccount(
+          await _token,
+          _sterilizer,
+          accountNumber,
+          bankCode,
+          transferType,
+        );
+        return response;
+      },
+      errorMsg,
+    );
+  }
+
+  Future<TransferResponse> transfer(
+    TransferRequest request, {
+    String? errorMsg,
+  }) async {
+    return _guard<TransferResponse>(
+      () async {
+        var response =
+            await _apiDefinition.transfer(await _token, _sterilizer, request);
+        return response;
+      },
+      errorMsg,
+    );
+  }
+
+  Future<GetLoanBalanceResponse> getLoanBalance({String? errorMsg}) async {
+    return _guard<GetLoanBalanceResponse>(
+      () async {
+        var response = await _apiDefinition.getLoanBalance(
+          await _token,
+          _sterilizer,
+        );
+        return response;
+      },
+      errorMsg,
+    );
   }
 }
