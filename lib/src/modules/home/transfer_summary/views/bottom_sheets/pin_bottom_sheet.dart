@@ -26,6 +26,7 @@ class PinBottomSheet extends ConsumerWidget {
             label: "Input your Pin",
             onChanged: provider.onChanged,
             controller: provider.pinCtrl,
+            autoFocus: true,
           ),
         ),
       ],

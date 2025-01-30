@@ -43,7 +43,8 @@ class HomeProvider extends ChangeNotifier {
   }
 
   void onTransferToBank({required bool isIntra}) {
-    _ref.read(transferFundsProvider).transferIsIntra = isIntra;
+    var provider = _ref.refresh(transferFundsProvider);
+    provider.transferIsIntra = isIntra;
     navigator.pushNamed(TransferFundsScreen.routeName);
   }
 

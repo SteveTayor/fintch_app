@@ -1,3 +1,5 @@
+// ignore_for_file: avoid_dynamic_calls
+
 import "dart:async";
 import "dart:math";
 
@@ -12,8 +14,8 @@ import "../../../reuseable/utils/show_error.dart";
 import "../../../reuseable/utils/show_text.dart";
 import "../../../services/api/api_service.dart";
 import "../../../services/api/models/transfer/transfer_request.dart";
-import "../../invest/transaction_successful/views/transaction_successful_screen.dart";
 import "../home/providers/home_provider.dart";
+import "../transaction/views/transaction_screen.dart";
 import "../transfer_funds/providers/transfer_funds_provider.dart";
 import "views/bottom_sheets/pin_bottom_sheet.dart";
 
@@ -36,6 +38,7 @@ class TransferSummaryProvider {
   }
 
   void onProceed() {
+    pinCtrl.clear();
     openBottomSheet(sheet: const PinBottomSheet(), height: 270);
   }
 
@@ -56,6 +59,7 @@ class TransferSummaryProvider {
 
   Future<void> makeTransfer() async {
     try {
+      navigator.pop();
       showLoading("verifying");
       var fundsProvider = _ref.read(transferFundsProvider);
       var benficiaryDetails = fundsProvider.beneficiaryAccount!;
@@ -94,10 +98,14 @@ class TransferSummaryProvider {
             transactionPin: pinCtrl.text,
           ),
         ),
-        errorMsg: "There was an issue with the transfer, please try again",
       );
-      if (res.error) throw TradeLendaException(res.message);
-      unawaited(navigator.pushNamed(TransactionSuccessfulScreen.routeName));
+      // this check is because the backend is sending
+      // error as a bool or a string... not so good
+      if ((res.error.runtimeType == bool && res.error) ||
+          (res.error.runtimeType == String)) {
+        throw TradeLendaException(res.message);
+      }
+      unawaited(navigator.pushNamed(TransactionReceiptScreen.routeName));
     } catch (e) {
       showError(e);
     }

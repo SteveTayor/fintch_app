@@ -2,7 +2,7 @@ import "dart:convert";
 
 class TransferResponse {
   final String message;
-  final bool error;
+  final dynamic error;
   final TransferResponseData? transferResponseData;
 
   TransferResponse({
