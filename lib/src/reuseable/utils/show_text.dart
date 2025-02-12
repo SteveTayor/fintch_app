@@ -8,7 +8,7 @@ void showText(String text) {
 void showErrorText(String text) {
   BotToast.showText(
     text: text,
-    contentColor: Colors.red.withOpacity(.9),
+    contentColor: Colors.red.withValues(alpha: .9),
     textStyle: const TextStyle(
       fontWeight: FontWeight.bold,
       color: Colors.white,

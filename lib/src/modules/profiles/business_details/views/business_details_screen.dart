@@ -46,6 +46,7 @@ class BusinessDetailsScreen extends ConsumerWidget {
       onPopInvokedWithResult: onPop,
       appBar: const ProfileSetupAppBar(
         leading: SizedBox.shrink(),
+        // leading: AppBarBackButton(),
         index: 3,
         text: "Business Details",
         description:

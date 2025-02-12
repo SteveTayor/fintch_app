@@ -9,6 +9,7 @@ import "package:flutter_riverpod/flutter_riverpod.dart";
 import "../../../configs/route_config.dart";
 import "../../../reuseable/components/loading/show_loading.dart";
 import "../../../reuseable/utils/exceptions/trade_lenda_exception.dart";
+import "../../../reuseable/utils/extensions/context_extension.dart";
 import "../../../reuseable/utils/open_bottom_sheet.dart";
 import "../../../reuseable/utils/show_error.dart";
 import "../../../reuseable/utils/show_text.dart";
@@ -69,35 +70,40 @@ class TransferSummaryProvider {
 
       var senderAcctRes = await _service.getSenderAccount(senderAcctNo);
       var senderDetails = senderAcctRes.data;
+      if (senderDetails == null) {
+        throw TradeLendaException(
+          "Unable to get your details. Try loggin in again",
+        );
+      }
 
       showLoading("making transfer");
-      var res = await _service.transfer(
-        TransferRequest(
-          fromAccount: senderAcctNo,
-          uniqueSenderAccountId: senderDetails.accountId,
-          fromClientId: senderDetails.clientId,
-          fromClient: senderDetails.client,
-          fromSavingsId: senderDetails.accountId,
-          fromBvn: "",
-          toClientId:
-              fundsProvider.transferIsIntra ? benficiaryDetails.clientId : "",
-          toClient: benficiaryDetails.name,
-          toSavingsId: benficiaryDetails.account.id,
-          toSession: benficiaryDetails.account.id,
-          toBvn: benficiaryDetails.bvn,
-          toAccount: benficiaryDetails.account.number,
-          toBank: fundsProvider.transferIsIntra
-              ? "999999"
-              : fundsProvider.bankCode!,
-          amount: fundsProvider.amountCtrl.text.replaceAll(",", ""),
-          remark: fundsProvider.narrationCtrl.text.trim(),
-          transferType: fundsProvider.transferIsIntra ? "intra" : "inter",
-          reference: generatePaymentReference(),
-          metaData: TransferMetadata(
-            userId: userDetails.wallet.data!.accountDetails.userId,
-            transactionPin: pinCtrl.text,
-          ),
+      var transferRequest = TransferRequest(
+        fromAccount: senderAcctNo,
+        uniqueSenderAccountId: senderDetails.accountId,
+        fromClientId: senderDetails.clientId,
+        fromClient: senderDetails.client,
+        fromSavingsId: senderDetails.accountId,
+        fromBvn: "",
+        toClientId:
+            fundsProvider.transferIsIntra ? benficiaryDetails.clientId : "",
+        toClient: benficiaryDetails.name,
+        toSavingsId: benficiaryDetails.account.id,
+        toSession: benficiaryDetails.account.id,
+        toBvn: benficiaryDetails.bvn,
+        toAccount: benficiaryDetails.account.number,
+        toBank:
+            fundsProvider.transferIsIntra ? "999999" : fundsProvider.bankCode!,
+        amount: fundsProvider.amountCtrl.text.replaceAll(",", ""),
+        remark: fundsProvider.narrationCtrl.text.trim(),
+        transferType: fundsProvider.transferIsIntra ? "intra" : "inter",
+        reference: generatePaymentReference(),
+        metaData: TransferMetadata(
+          userId: userDetails.wallet.data!.accountDetails.userId,
+          transactionPin: pinCtrl.text,
         ),
+      );
+      var res = await _service.transfer(
+        transferRequest,
       );
       // this check is because the backend is sending
       // error as a bool or a string... not so good
@@ -105,7 +111,15 @@ class TransferSummaryProvider {
           (res.error.runtimeType == String)) {
         throw TradeLendaException(res.message);
       }
-      unawaited(navigator.pushNamed(TransactionReceiptScreen.routeName));
+
+      unawaited(
+        // ignore: use_build_context_synchronously
+        navigator.context.push(
+          TransactionReceiptScreen(
+            transferRequest: transferRequest,
+          ),
+        ),
+      );
     } catch (e) {
       showError(e);
     }
@@ -113,4 +127,4 @@ class TransferSummaryProvider {
 }
 
 // TODO(Mitchel): Add checks for the success of GetBanks in multiple places
-// consider caching it. 
+// consider caching it.

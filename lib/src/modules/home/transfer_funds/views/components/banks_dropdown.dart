@@ -1,7 +1,7 @@
 import "package:flutter/material.dart";
 import "package:flutter_riverpod/flutter_riverpod.dart";
 
-import "../../../../../reuseable/components/text_fields/app_text_field_dropdown.dart";
+import "../../../../../reuseable/components/text_fields/app_text_field.dart";
 import "../../providers/transfer_funds_provider.dart";
 
 class BanksDropdown extends ConsumerWidget {
@@ -15,12 +15,20 @@ class BanksDropdown extends ConsumerWidget {
 
     if (provider.transferIsIntra) return const SizedBox.shrink();
 
-    return AppTextFieldDropdown(
+    return AppTextField(
       label: "Bank",
       hintText: "Select Bank",
-      value: provider.bank,
+      controller: provider.bankCtrl,
+      suffixIcon: const Padding(
+        padding: EdgeInsets.only(right: 8),
+        child: Icon(
+          Icons.arrow_drop_down,
+          color: Colors.grey,
+        ),
+      ),
       makeLabelBold: true,
-      items: provider.banks,
+      readOnly: true,
+      onTap: provider.onBankTapped,
       onChanged: provider.onBankChanged,
     );
   }

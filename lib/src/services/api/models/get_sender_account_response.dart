@@ -1,9 +1,9 @@
 import "dart:convert";
 
 class GetSenderAccountResponse {
-  final String status;
+  final String? status;
   final String message;
-  final SenderAccount data;
+  final SenderAccount? data;
 
   GetSenderAccountResponse({
     required this.status,
@@ -20,13 +20,14 @@ class GetSenderAccountResponse {
       GetSenderAccountResponse(
         status: json["status"],
         message: json["message"],
-        data: SenderAccount.fromJson(json["data"]),
+        data:
+            json["data"] == null ? null : SenderAccount.fromJson(json["data"]),
       );
 
   Map<String, dynamic> toJson() => {
         "status": status,
         "message": message,
-        "data": data.toJson(),
+        "data": data?.toJson(),
       };
 }
 

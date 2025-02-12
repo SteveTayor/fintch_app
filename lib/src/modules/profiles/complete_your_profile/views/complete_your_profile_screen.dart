@@ -54,33 +54,32 @@ class CompleteYourProfileScreen extends StatelessWidget {
                 ),
               ),
             ),
+            // ProfileActionCard(
+            //   text: "Account Type",
+            //   onTap: () => navigator.pushNamed(AccountTypeScreen.routeName),
+            // ),
+            Padding(
+              padding: const EdgeInsets.symmetric(vertical: 16),
+              child: ProfileActionCard(
+                text: "Personal Details",
+                onTap: () => navigator.pushNamed(PersonalInfoScreen.routeName),
+              ),
+            ),
             ProfileActionCard(
-              text: "Personal Details",
-              onTap: () => navigator.pushNamed(PersonalInfoScreen.routeName),
+              text: "Business Details",
+              onTap: () => navigator.pushNamed(BusinessDetailsScreen.routeName),
             ),
             Padding(
-              padding: const EdgeInsets.symmetric(vertical: 24),
+              padding: const EdgeInsets.symmetric(vertical: 16),
               child: ProfileActionCard(
                 text: "Next of Kin",
                 onTap: () => navigator.pushNamed(NextOfKinInfoScreen.routeName),
               ),
             ),
-            ProfileActionCard(
-              text: "BVN Validation",
-              onTap: () => navigator.pushNamed(BvnValidationScreen.routeName),
-            ),
-            Padding(
-              padding: const EdgeInsets.symmetric(vertical: 24),
-              child: ProfileActionCard(
-                text: "Business Details",
-                onTap: () =>
-                    navigator.pushNamed(BusinessDetailsScreen.routeName),
-              ),
-            ),
-            ProfileActionCard(
-              text: "Account Type",
-              onTap: () => navigator.pushNamed(AccountTypeScreen.routeName),
-            ),
+            // ProfileActionCard(
+            //   text: "BVN Validation",
+            //   onTap: () => navigator.pushNamed(BvnValidationScreen.routeName),
+            // ),
           ],
         ),
       ),

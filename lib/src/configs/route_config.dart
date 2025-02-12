@@ -7,7 +7,6 @@ import "../modules/authentication/sign_up/views/sign_up_screen.dart";
 import "../modules/authentication/verify_account/views/verify_account_screen.dart";
 import "../modules/dashboard/views/dashboard_screen.dart";
 import "../modules/home/pay_bills/views/pay_bills_screen.dart";
-import "../modules/home/transaction/views/transaction_screen.dart";
 import "../modules/home/transfer_funds/views/transfer_funds_screen.dart";
 import "../modules/home/transfer_summary/views/transfer_summary_screen.dart";
 import "../modules/home/wallet_transaction_history/views/wallet_transaction_history_screen.dart";
@@ -81,8 +80,8 @@ class RouteConfig {
         TransferFundsScreen.routeName: (_) => const TransferFundsScreen(),
         PayBillsScreen.routeName: (_) => const PayBillsScreen(),
         TransferSummaryScreen.routeName: (_) => const TransferSummaryScreen(),
-        TransactionReceiptScreen.routeName: (_) =>
-            const TransactionReceiptScreen(),
+        // TransactionReceiptScreen.routeName: (_) =>
+        //     const TransactionReceiptScreen(),
         WalletTransactionHistoryScreen.routeName: (_) =>
             const WalletTransactionHistoryScreen(),
         AccountTypeScreen.routeName: (_) => const AccountTypeScreen(),
