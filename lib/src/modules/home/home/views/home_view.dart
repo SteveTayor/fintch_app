@@ -1,9 +1,7 @@
 import "package:flutter/material.dart";
 import "package:flutter_riverpod/flutter_riverpod.dart";
 
-import "../../../../reuseable/components/buttons/app_elevated_button.dart";
 import "../../../../reuseable/components/buttons/app_text_button.dart";
-import "../../../../reuseable/providers/global_provider.dart";
 import "../providers/home_provider.dart";
 import "components/balance_card_page_indicator.dart";
 import "components/balance_card_page_view.dart";
@@ -22,12 +20,6 @@ class HomeView extends ConsumerStatefulWidget {
 }
 
 class _HomeViewState extends ConsumerState<HomeView> {
-  @override
-  void initState() {
-    ref.read(globalProvider.notifier).repeatedlyCallBalance();
-    super.initState();
-  }
-
   @override
   Widget build(BuildContext context) {
     return Scaffold(
@@ -64,7 +56,8 @@ class CompleteProfileButton extends ConsumerWidget {
         mainAxisAlignment: MainAxisAlignment.spaceBetween,
         children: [
           Text(
-            "Your profile is ${provider.userProfile.profileProgress!}% complete",
+            "Your profile is ${provider.userProfile.profileProgress!}% "
+            "complete",
           ),
           AppTextButton(
             text: "Complete Profile",

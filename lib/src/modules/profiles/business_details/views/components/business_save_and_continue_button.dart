@@ -12,11 +12,12 @@ class BusinessSaveAndContinueButton extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final provider = ref.read(businessDetailsProvider);
-    
+    bool shouldUpdate = provider.shouldUpdate;
+
     return Padding(
       padding: const EdgeInsets.only(top: 24),
       child: AppElevatedButton(
-        text: "Save & Continue",
+        text: shouldUpdate ? "Update" : "Save & Continue",
         onPressed: provider.onBusinessSaveAndContinue,
       ),
     );

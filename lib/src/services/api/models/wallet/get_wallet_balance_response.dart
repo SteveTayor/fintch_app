@@ -1,7 +1,7 @@
 import "dart:convert";
 
 class GetWalletBalanceResponse {
-  final String status;
+  final String? status;
   final String message;
   final WalletBalance? walletBalance;
 

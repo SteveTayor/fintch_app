@@ -29,7 +29,7 @@ class AppLoadingIndicator extends ConsumerWidget {
           DecoratedBox(
             decoration: BoxDecoration(
               shape: BoxShape.circle,
-              color: color ?? AppColors.white.withOpacity(.8),
+              color: color ?? AppColors.white.withValues(alpha: .8),
             ),
             child: const Padding(
               padding: EdgeInsets.all(10),

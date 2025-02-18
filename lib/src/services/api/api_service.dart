@@ -5,6 +5,7 @@ import "dart:developer";
 import "package:dio/dio.dart";
 import "package:flutter_riverpod/flutter_riverpod.dart";
 
+import "../../reuseable/models/error_model.dart";
 import "../../reuseable/utils/exceptions/trade_lenda_exception.dart";
 import "../firebase/firebase_service.dart";
 import "definition/api_definition.dart";
@@ -13,26 +14,29 @@ import "models/business_profile/create_business_profile_request.dart";
 import "models/business_profile/get_business_profile_response.dart";
 import "models/bvn/bvn_request.dart";
 import "models/bvn/bvn_response.dart";
-import "models/error_model.dart";
 import "models/get_banks_response.dart";
-import "models/get_beneficiary_account_response.dart";
-import "models/get_loan_balance_response.dart";
-import "models/get_sender_account_response.dart";
-import "models/get_wallet_balance_response.dart";
-import "models/get_wallet_response.dart";
+import "models/loan/get_loan_balance_response.dart";
+import "models/loan/get_loan_details_response.dart";
+import "models/profile/add_bank_details_request.dart";
+import "models/profile/create_next_of_kin_request.dart";
 import "models/profile/create_profile_request.dart";
 import "models/profile/get_profile_response.dart";
+import "models/profile/update_profile_request.dart";
 import "models/send_otp/send_otp_request.dart";
 import "models/send_otp/send_otp_response.dart";
 import "models/transaction_pin/check_pin_response.dart";
 import "models/transaction_pin/create_pin_request.dart";
 import "models/transaction_pin/create_pin_response.dart";
+import "models/transfer/get_beneficiary_account_response.dart";
+import "models/transfer/get_sender_account_response.dart";
 import "models/transfer/transfer_request.dart";
 import "models/transfer/transfer_response.dart";
 import "models/update_firebase_phone/update_firebase_phone_request.dart";
 import "models/update_firebase_phone/update_firebase_phone_response.dart";
 import "models/verify_otp/verify_otp_request.dart";
 import "models/verify_otp/verify_otp_response.dart";
+import "models/wallet/get_wallet_balance_response.dart";
+import "models/wallet/get_wallet_response.dart";
 
 final apiServiceProvider = Provider<ApiService>(
   (ref) {
@@ -155,6 +159,38 @@ class ApiService {
         var response = await _apiDefinition.createProfile(
           await _token,
           profile,
+        );
+        return response;
+      },
+      errorMsg,
+    );
+  }
+
+  Future<void> updateProfile(
+    UpdateProfileRequest profile, {
+    String? errorMsg,
+  }) async {
+    return _guard<void>(
+      () async {
+        var response = await _apiDefinition.updateProfile(
+          await _token,
+          profile,
+        );
+        return response;
+      },
+      errorMsg,
+    );
+  }
+
+  Future<void> createNextOfKin(
+    CreateNextOfKinRequest nextOfKin, {
+    String? errorMsg,
+  }) async {
+    return _guard<void>(
+      () async {
+        var response = await _apiDefinition.createNextOfKin(
+          await _token,
+          nextOfKin,
         );
         return response;
       },
@@ -335,6 +371,33 @@ class ApiService {
           _sterilizer,
         );
         return response;
+      },
+      errorMsg,
+    );
+  }
+
+  Future<GetLoanDetailsResponse?> getLoanDetails({String? errorMsg}) async {
+    return _guard<GetLoanDetailsResponse?>(
+      () async {
+        var response = await _apiDefinition.getLoanDetails(
+          await _token,
+          _sterilizer,
+        );
+        return response;
+      },
+      errorMsg,
+    );
+  }
+
+  Future<void> addBankDetails(
+      {required AddBankDetailsRequest body, String? errorMsg,}) async {
+    return _guard<void>(
+      () async {
+        await _apiDefinition.addBankDetails(
+          await _token,
+          _sterilizer,
+          body,
+        );
       },
       errorMsg,
     );

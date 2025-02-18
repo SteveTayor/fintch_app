@@ -3,6 +3,7 @@ import "package:flutter_riverpod/flutter_riverpod.dart";
 
 import "../../../configs/app_assets.dart";
 import "../../../reuseable/components/app_scaffold.dart";
+import "../../../reuseable/providers/global_provider.dart";
 import "../../home/home/views/home_view.dart";
 import "../../invest/invest/views/invest_view.dart";
 import "../../loan/loan/views/loan_view.dart";
@@ -19,6 +20,16 @@ class DashboardScreen extends ConsumerStatefulWidget {
 
 class _BaseScreenState extends ConsumerState<DashboardScreen> {
   int _selectedIndex = 0;
+
+  @override
+  void initState() {
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      final provider = ref.read(globalProvider.notifier);
+      provider.repeatedlyCallBalance();
+      provider.getLoanDetails();
+    });
+    super.initState();
+  }
 
   void onDestinationSelected(int index) {
     setState(() => _selectedIndex = index);

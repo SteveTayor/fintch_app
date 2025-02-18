@@ -5,6 +5,7 @@ import "package:flutter_riverpod/flutter_riverpod.dart";
 
 import "../../../../configs/route_config.dart";
 import "../../../../reuseable/components/loading/show_loading.dart";
+import "../../../../reuseable/providers/global_provider.dart";
 import "../../../../reuseable/utils/extensions/date_time_extension.dart";
 import "../../../../reuseable/utils/show_error.dart";
 import "../../../../reuseable/utils/show_text.dart";
@@ -27,6 +28,7 @@ class BusinessDetailsProvider extends ChangeNotifier {
   BusinessDetailsProvider(this._service, this._ref);
 
   final formKey = GlobalKey<FormState>();
+  bool shouldUpdate = false;
 
   final businessNameCtrl = TextEditingController();
   final positionInOrgCtrl = TextEditingController();
@@ -55,8 +57,8 @@ class BusinessDetailsProvider extends ChangeNotifier {
   bool? isShariaCom;
   bool? isRegistered;
 
-  DateTime? _pickedEstablishmentDate;
-  DateTime? _pickedWhenDidYouMoveDate;
+  DateTime? pickedEstablishmentDate;
+  DateTime? pickedWhenDidYouMoveDate;
 
   List<String> businessCities = [];
 
@@ -70,7 +72,7 @@ class BusinessDetailsProvider extends ChangeNotifier {
     notifyListeners();
   }
 
-  void _updateCities() {
+  void updateBusinessCities() {
     if (businessState == null) {
       businessCities = [];
       return;
@@ -85,7 +87,7 @@ class BusinessDetailsProvider extends ChangeNotifier {
     businessState = value;
     businessCity = null;
     notifyListeners();
-    _updateCities();
+    updateBusinessCities();
     notifyListeners();
   }
 
@@ -138,28 +140,28 @@ class BusinessDetailsProvider extends ChangeNotifier {
   }
 
   Future<void> onEstablishmentDateTapped() async {
-    _pickedEstablishmentDate = await showDatePicker(
+    pickedEstablishmentDate = await showDatePicker(
       initialDatePickerMode: DatePickerMode.year,
       context: navigator.context,
       firstDate: DateTime(1950),
       lastDate: DateTime.now(),
-      currentDate: _pickedEstablishmentDate,
+      currentDate: pickedEstablishmentDate,
     );
-    if (_pickedEstablishmentDate != null) {
-      establishmentCtrl.text = _pickedEstablishmentDate!.formatDateForUser;
+    if (pickedEstablishmentDate != null) {
+      establishmentCtrl.text = pickedEstablishmentDate!.formatDateForUser;
     }
   }
 
   Future<void> onWhenDidYouMoveTapped() async {
-    _pickedWhenDidYouMoveDate = await showDatePicker(
+    pickedWhenDidYouMoveDate = await showDatePicker(
       initialDatePickerMode: DatePickerMode.year,
       context: navigator.context,
       firstDate: DateTime(1950),
       lastDate: DateTime.now(),
-      currentDate: _pickedWhenDidYouMoveDate,
+      currentDate: pickedWhenDidYouMoveDate,
     );
-    if (_pickedWhenDidYouMoveDate != null) {
-      whenDidYouMoveCtrl.text = _pickedWhenDidYouMoveDate!.formatDateForUser;
+    if (pickedWhenDidYouMoveDate != null) {
+      whenDidYouMoveCtrl.text = pickedWhenDidYouMoveDate!.formatDateForUser;
     }
   }
 
@@ -190,7 +192,7 @@ class BusinessDetailsProvider extends ChangeNotifier {
           positionInOrg: positionInOrgCtrl.text.trim(),
           shareInOrg: shareInOrgCtrl.text.trim(),
           rcNum: rcNumberCtrl.text.trim(),
-          establishmentDate: _pickedEstablishmentDate!.formatDateForServer,
+          establishmentDate: pickedEstablishmentDate!.formatDateForServer,
           businessAddress: businessAddressCtrl.text.trim(),
           country: countryCtrl.text.trim(),
           state: businessState!,
@@ -209,9 +211,14 @@ class BusinessDetailsProvider extends ChangeNotifier {
           registered: isRegistered!,
           mamert: mamertCtrl.text.trim(),
           whenDidYouMoveToThisBusinessLocation:
-              _pickedWhenDidYouMoveDate!.formatDateForServer,
+              pickedWhenDidYouMoveDate!.formatDateForServer,
         ),
       );
+      if (shouldUpdate) {
+        await _ref.read(globalProvider.notifier).getLoanDetails();
+        showText("Business details updated successfully");
+        return navigator.pop();
+      }
       unawaited(
         navigator.pushNamedAndRemoveUntil(
           SetTransactionPinScreen.routeName,

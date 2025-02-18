@@ -24,14 +24,14 @@ class TransactionHistoryTile extends StatelessWidget {
       decoration: BoxDecoration(
         color: AppColors.white,
         borderRadius: BorderRadius.circular(20),
-        border: Border.all(color: Colors.grey.withOpacity(.2)),
+        border: Border.all(color: Colors.grey.withValues(alpha: .2)),
         boxShadow: !addShadow
             ? null
             : [
                 BoxShadow(
                   offset: const Offset(0, 1),
                   blurRadius: 4,
-                  color: AppColors.black.withOpacity(.2),
+                  color: AppColors.black.withValues(alpha: .2),
                 ),
               ],
       ),
@@ -51,7 +51,7 @@ class TransactionHistoryTile extends StatelessWidget {
                     child: CircleAvatar(
                       backgroundColor: isCredit
                           ? const Color(0xFF06A77D)
-                          : const Color(0xFFED2E39).withOpacity(.88),
+                          : const Color(0xFFED2E39).withValues(alpha: .88),
                       radius: 20,
                       child: Transform.rotate(
                         angle: isCredit ? -(pi * .75) : (pi * .25),

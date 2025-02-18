@@ -38,7 +38,7 @@ class Validator {
     return null;
   }
 
-  String? validateAccoountNumber(String? value) {
+  String? validateAccountNumber(String? value) {
     if (value == null || value.isEmpty) return "required";
 
     num? number = int.tryParse(value);

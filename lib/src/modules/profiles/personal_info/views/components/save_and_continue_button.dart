@@ -16,8 +16,10 @@ class SaveAndContinueButton extends ConsumerWidget {
     return Padding(
       padding: const EdgeInsets.only(top: 24),
       child: AppElevatedButton(
-        text: "Save & Continue",
-        onPressed: provider.onSaveAndContinue,
+        text: provider.shouldUpdate ? "Update" : "Save & Continue",
+        onPressed: provider.shouldUpdate
+            ? provider.onUpdate
+            : provider.onSaveAndContinue,
       ),
     );
   }

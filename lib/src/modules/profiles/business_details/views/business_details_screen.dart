@@ -2,6 +2,7 @@ import "package:flutter/material.dart";
 import "package:flutter_riverpod/flutter_riverpod.dart";
 
 import "../../../../reuseable/components/app_scaffold.dart";
+import "../../../../reuseable/components/buttons/app_bar_back_button.dart";
 import "../../../../reuseable/components/profile_setup_app_bar.dart";
 import "../../../../reuseable/utils/pop_scope_manager.dart";
 import "../providers/business_details_provider.dart";
@@ -40,13 +41,14 @@ class BusinessDetailsScreen extends ConsumerWidget {
     final provider = ref.watch(businessDetailsProvider);
     final canPop = ref.watch(popScopeProvider);
     final onPop = ref.read(popScopeProvider.notifier).onPopInvokedWithResult;
+    bool shouldUpdate = provider.shouldUpdate;
 
     return AppScaffold(
-      canPop: canPop,
-      onPopInvokedWithResult: onPop,
-      appBar: const ProfileSetupAppBar(
-        leading: SizedBox.shrink(),
-        // leading: AppBarBackButton(),
+      canPop: shouldUpdate || canPop,
+      onPopInvokedWithResult: shouldUpdate ? null : onPop,
+      appBar: ProfileSetupAppBar(
+        leading:
+            shouldUpdate ? const AppBarBackButton() : const SizedBox.shrink(),
         index: 3,
         text: "Business Details",
         description:

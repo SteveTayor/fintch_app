@@ -7,26 +7,30 @@ import "../models/business_profile/get_business_profile_response.dart";
 import "../models/bvn/bvn_request.dart";
 import "../models/bvn/bvn_response.dart";
 import "../models/get_banks_response.dart";
-import "../models/get_beneficiary_account_response.dart";
-import "../models/get_dashbord_balance_response.dart";
-import "../models/get_loan_balance_response.dart";
-import "../models/get_sender_account_response.dart";
-import "../models/get_wallet_balance_response.dart";
-import "../models/get_wallet_response.dart";
 import "../models/increase_user_limit/increase_user_transaction_limit_request.dart";
+import "../models/loan/get_loan_balance_response.dart";
+import "../models/loan/get_loan_details_response.dart";
+import "../models/profile/add_bank_details_request.dart";
+import "../models/profile/create_next_of_kin_request.dart";
 import "../models/profile/create_profile_request.dart";
 import "../models/profile/get_profile_response.dart";
+import "../models/profile/update_profile_request.dart";
 import "../models/send_otp/send_otp_request.dart";
 import "../models/send_otp/send_otp_response.dart";
 import "../models/transaction_pin/check_pin_response.dart";
 import "../models/transaction_pin/create_pin_request.dart";
 import "../models/transaction_pin/create_pin_response.dart";
+import "../models/transfer/get_beneficiary_account_response.dart";
+import "../models/transfer/get_sender_account_response.dart";
 import "../models/transfer/transfer_request.dart";
 import "../models/transfer/transfer_response.dart";
 import "../models/update_firebase_phone/update_firebase_phone_request.dart";
 import "../models/update_firebase_phone/update_firebase_phone_response.dart";
 import "../models/verify_otp/verify_otp_request.dart";
 import "../models/verify_otp/verify_otp_response.dart";
+import "../models/wallet/get_dashbord_balance_response.dart";
+import "../models/wallet/get_wallet_balance_response.dart";
+import "../models/wallet/get_wallet_response.dart";
 
 part "api_definition.g.dart";
 
@@ -71,6 +75,7 @@ abstract class ApiDefinition {
     @Header(_authorization) String token,
   );
 
+  // TODO(Mitchel): this is the same as get profile
   @GET("/users/get-profile")
   Future<GetBusinessProfileResponse> getBusinessProfile(
     @Header(_authorization) String token,
@@ -79,7 +84,13 @@ abstract class ApiDefinition {
   @PUT("/users/update")
   Future<void> updateProfile(
     @Header(_authorization) String token,
-    @Body() CreateProfileRequest body,
+    @Body() UpdateProfileRequest body,
+  );
+
+  @POST("/loan-details/create/next-of-kin")
+  Future<void> createNextOfKin(
+    @Header(_authorization) String token,
+    @Body() CreateNextOfKinRequest body,
   );
 
   @DELETE("/users/delete/{id}")
@@ -166,5 +177,18 @@ abstract class ApiDefinition {
   Future<GetLoanBalanceResponse> getLoanBalance(
     @Header(_authorization) String token,
     @Header("cf-cache-status-check") String cfCacheStatusCheck,
+  );
+
+  @GET("/loan-details/loan-details")
+  Future<GetLoanDetailsResponse?> getLoanDetails(
+    @Header(_authorization) String token,
+    @Header("cf-cache-status-check") String cfCacheStatusCheck,
+  );
+
+  @POST("/loan-details/create/bank-details")
+  Future<void> addBankDetails(
+    @Header(_authorization) String token,
+    @Header("cf-cache-status-check") String cfCacheStatusCheck,
+    @Body() AddBankDetailsRequest body,
   );
 }

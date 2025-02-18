@@ -17,7 +17,7 @@ class AddressTextField extends ConsumerWidget {
     return AppTextField(
       label: "Address",
       hintText: "Input your address",
-      keyboardType: TextInputType.name,
+      keyboardType: TextInputType.streetAddress,
       textCapitalization: TextCapitalization.sentences,
       textInputAction: TextInputAction.next,
       validator: Validator.instance.vaildateAddress,

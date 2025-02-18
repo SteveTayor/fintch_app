@@ -33,14 +33,14 @@ class InvestmentBalanceCard extends StatelessWidget {
       width: 154,
       height: 200,
       decoration: BoxDecoration(
-        color: backgroundColor.withOpacity(.7),
+        color: backgroundColor.withValues(alpha: .7),
         border: Border.all(color: const Color(0xFFFCFCFC)),
         borderRadius: BorderRadius.circular(20),
         boxShadow: [
           BoxShadow(
             offset: const Offset(5, 4),
             blurRadius: 15,
-            color: AppColors.black.withOpacity(.2),
+            color: AppColors.black.withValues(alpha: .2),
           ),
         ],
       ),

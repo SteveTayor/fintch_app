@@ -4,8 +4,8 @@ import "package:flutter_riverpod/flutter_riverpod.dart";
 import "../../../../configs/route_config.dart";
 import "../../../../reuseable/utils/show_lenda_dialog.dart";
 import "../../../../services/api/models/business_profile/get_business_profile_response.dart";
-import "../../../../services/api/models/get_wallet_response.dart";
 import "../../../../services/api/models/profile/get_profile_response.dart";
+import "../../../../services/api/models/wallet/get_wallet_response.dart";
 import "../../../profiles/complete_your_profile/views/complete_your_profile_screen.dart";
 import "../../pay_bills/views/pay_bills_screen.dart";
 import "../../transfer_funds/providers/transfer_funds_provider.dart";
@@ -53,7 +53,7 @@ class HomeProvider extends ChangeNotifier {
     navigator.pushNamed(PayBillsScreen.routeName);
   }
 
-  void onCompleteProfile() {
-    navigator.pushNamed(CompleteYourProfileScreen.routeName);
+  Future<void> onCompleteProfile() async {
+    await navigator.pushNamed(CompleteYourProfileScreen.routeName);
   }
 }

@@ -36,7 +36,8 @@ class LoginProvider extends ChangeNotifier {
   final formKey = GlobalKey<FormState>();
 
   final emailCtrl = TextEditingController();
-  final passwordCtrl = TextEditingController();
+  // final passwordCtrl = TextEditingController();
+  final passwordCtrl = TextEditingController(text: "Password!3");
 
   bool rememberMe = false;
 
@@ -82,6 +83,7 @@ class LoginProvider extends ChangeNotifier {
       // get buisness profile
       if (profileRes.accountType == "Business") {
         showLoading("Fetching your business profile");
+        // TODO(Mitchel): you're actually calling the wrong endpoint
         businessRes = await _service.getBusinessProfile();
         if (businessRes!.id == null) {
           return unawaited(

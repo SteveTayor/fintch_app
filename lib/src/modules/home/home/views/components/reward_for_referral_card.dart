@@ -22,7 +22,7 @@ class RewardForReferralCard extends StatelessWidget {
             BoxShadow(
               offset: const Offset(0, 1),
               blurRadius: 4,
-              color: AppColors.black.withOpacity(.2),
+              color: AppColors.black.withValues(alpha: .2),
             ),
           ],
         ),

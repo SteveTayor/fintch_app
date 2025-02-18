@@ -32,7 +32,7 @@ class SaveWithArmDetailScreen extends StatelessWidget {
             materialTapTargetSize: MaterialTapTargetSize.shrinkWrap,
             shape: const StadiumBorder(),
             side: BorderSide.none,
-            backgroundColor: const Color(0xFFED2E7E).withOpacity(.1),
+            backgroundColor: const Color(0xFFED2E7E).withValues(alpha: .1),
             label: const Text("HIGH RISK"),
             labelStyle: context.textTheme.labelSmall?.copyWith(
               color: const Color(0xFFED2E7E),

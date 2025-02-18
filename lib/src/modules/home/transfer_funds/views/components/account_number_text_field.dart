@@ -24,7 +24,7 @@ class AccountNumberTextField extends ConsumerWidget {
         controller: provider.accountNumberCtrl,
         keyboardType: TextInputType.number,
         textInputAction: TextInputAction.next,
-        validator: Validator.instance.validateAccoountNumber,
+        validator: Validator.instance.validateAccountNumber,
         onChanged: provider.onAccountNumberChanged,
       ),
     );

@@ -10,7 +10,7 @@ import "../../../../reuseable/utils/open_bottom_sheet.dart";
 import "../../../../reuseable/utils/show_error.dart";
 import "../../../../reuseable/utils/show_text.dart";
 import "../../../../services/api/api_service.dart";
-import "../../../../services/api/models/get_beneficiary_account_response.dart";
+import "../../../../services/api/models/transfer/get_beneficiary_account_response.dart";
 import "../../transfer_summary/views/transfer_summary_screen.dart";
 import "../views/bottom_sheets/select_bank_bottom_sheet.dart";
 

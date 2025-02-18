@@ -30,7 +30,7 @@ class ShortcutButton extends StatelessWidget {
                 BoxShadow(
                   offset: const Offset(3, 4),
                   blurRadius: 10,
-                  color: AppColors.black.withOpacity(.2),
+                  color: AppColors.black.withValues(alpha: .2),
                 ),
               ],
             ),
