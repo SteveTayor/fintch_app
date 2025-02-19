@@ -11,26 +11,14 @@ import "../../business_details/views/business_details_screen.dart";
 import "../../next_of_kin_info/views/next_of_kin_info_screen.dart";
 import "../../personal_info/providers/personal_info_provider.dart";
 import "../../personal_info/views/personal_info_screen.dart";
-import "../models/complete_profile_state.dart";
 
-final completeProfileProvider =
-    StateNotifierProvider<CompleteProfileProvider, CompleteProfileState>(
-  (ref) => CompleteProfileProvider(
-    ref,
-    CompleteProfileState(
-      isProfileComplete: true,
-      isBusinessDetailsComplete: false,
-      isNextOfKinComplete: false,
-      isBankDetailsComplete: false,
-      isLoanDetailsComplete: false,
-      isArmBankDetailsComplete: false,
-    ),
-  ),
+final completeProfileProvider = Provider<CompleteProfileProvider>(
+  (ref) => CompleteProfileProvider(ref),
 );
 
-class CompleteProfileProvider extends StateNotifier<CompleteProfileState> {
+class CompleteProfileProvider {
   final Ref _ref;
-  CompleteProfileProvider(this._ref, super._state);
+  CompleteProfileProvider(this._ref);
 
   void onPersonalDetails() {
     _populatePersonalDetails();

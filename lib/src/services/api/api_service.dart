@@ -1,6 +1,7 @@
 // ignore_for_file: avoid_dynamic_calls, do_not_use_environment
 
 import "dart:developer";
+import "dart:io";
 
 import "package:dio/dio.dart";
 import "package:flutter_riverpod/flutter_riverpod.dart";
@@ -18,6 +19,7 @@ import "models/get_banks_response.dart";
 import "models/loan/get_loan_balance_response.dart";
 import "models/loan/get_loan_details_response.dart";
 import "models/profile/add_bank_details_request.dart";
+import "models/profile/add_documents_request.dart";
 import "models/profile/create_next_of_kin_request.dart";
 import "models/profile/create_profile_request.dart";
 import "models/profile/get_profile_response.dart";
@@ -389,8 +391,10 @@ class ApiService {
     );
   }
 
-  Future<void> addBankDetails(
-      {required AddBankDetailsRequest body, String? errorMsg,}) async {
+  Future<void> addBankDetails({
+    required AddBankDetailsRequest body,
+    String? errorMsg,
+  }) async {
     return _guard<void>(
       () async {
         await _apiDefinition.addBankDetails(
@@ -398,6 +402,106 @@ class ApiService {
           _sterilizer,
           body,
         );
+      },
+      errorMsg,
+    );
+  }
+
+  Future<String> uploadJpegDocument({
+    required String docType,
+    required File file,
+    String? errorMsg,
+  }) async {
+    return _guard<String>(
+      () async {
+        var response = await _apiDefinition.uploadJpegDocument(
+          await _token,
+          _sterilizer,
+          docType: docType,
+          file: file,
+        );
+        return response.data == null
+            // ignore: only_throw_errors
+            ? throw response.message
+            : response.data!.url;
+      },
+      errorMsg,
+    );
+  }
+
+  Future<String> uploadJpgDocument({
+    required String docType,
+    required File file,
+    String? errorMsg,
+  }) async {
+    return _guard<String>(
+      () async {
+        var response = await _apiDefinition.uploadJpgDocument(
+          await _token,
+          _sterilizer,
+          docType: docType,
+          file: file,
+        );
+        return response.data == null
+            // ignore: only_throw_errors
+            ? throw response.message
+            : response.data!.url;
+      },
+      errorMsg,
+    );
+  }
+
+  Future<String> uploadPngDocument({
+    required String docType,
+    required File file,
+    String? errorMsg,
+  }) async {
+    return _guard<String>(
+      () async {
+        var response = await _apiDefinition.uploadPngDocument(
+          await _token,
+          _sterilizer,
+          docType: docType,
+          file: file,
+        );
+        return response.data == null
+            // ignore: only_throw_errors
+            ? throw response.message
+            : response.data!.url;
+      },
+      errorMsg,
+    );
+  }
+
+  Future<String> uploadPdfDocument({
+    required String docType,
+    required File file,
+    String? errorMsg,
+  }) async {
+    return _guard<String>(
+      () async {
+        var response = await _apiDefinition.uploadPdfDocument(
+          await _token,
+          _sterilizer,
+          docType: docType,
+          file: file,
+        );
+        return response.data == null
+            // ignore: only_throw_errors
+            ? throw response.message
+            : response.data!.url;
+      },
+      errorMsg,
+    );
+  }
+
+  Future<void> saveDocuments(
+    AddDocumentsRequest body, {
+    String? errorMsg,
+  }) async {
+    return _guard<void>(
+      () async {
+        await _apiDefinition.saveDocuments(await _token, _sterilizer, body);
       },
       errorMsg,
     );

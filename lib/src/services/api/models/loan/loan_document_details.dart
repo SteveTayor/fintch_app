@@ -1,18 +1,18 @@
 import "dart:convert";
 
 class LoanDocumentDetails {
-  final String validIdentificationType;
-  final String validIdentification;
-  final String utilityBill;
-  final String signature;
-  final String passport;
-  final String bankStatement;
-  final String seal;
-  final String cacCertificate;
-  final String othersName;
-  final String others;
-  final String personalPhoto;
-  final String identityCard;
+  final String? validIdentificationType;
+  final String? validIdentification;
+  final String? utilityBill;
+  final String? signature;
+  final String? passport;
+  final String? bankStatement;
+  final String? seal;
+  final String? cacCertificate;
+  final String? othersName;
+  final String? others;
+  final String? personalPhoto;
+  final String? identityCard;
 
   LoanDocumentDetails({
     required this.validIdentificationType,

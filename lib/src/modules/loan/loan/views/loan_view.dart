@@ -4,7 +4,6 @@ import "../../../../configs/app_assets.dart";
 import "../../../../reuseable/components/app_svg_image.dart";
 import "../../../../reuseable/utils/extensions/context_extension.dart";
 import "components/get_loan_button.dart";
-import "components/loan_and_guarantor_chips.dart";
 import "components/loan_status_cards.dart";
 import "components/loan_view_tab_bar.dart";
 
@@ -31,14 +30,17 @@ class _LoanViewState extends State<LoanView>
     return Scaffold(
       appBar: PreferredSize(
         preferredSize: const Size.fromHeight(350),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            const LoanAndGuarantorChips(),
-            const LoanStatusCards(),
-            const GetLoanButton(),
-            LoanViewTabBar(controller: controller),
-          ],
+        child: Padding(
+          padding: const EdgeInsets.only(top: 70),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              // const LoanAndGuarantorChips(),
+              const LoanStatusCards(),
+              const GetLoanButton(),
+              LoanViewTabBar(controller: controller),
+            ],
+          ),
         ),
       ),
       body: Center(

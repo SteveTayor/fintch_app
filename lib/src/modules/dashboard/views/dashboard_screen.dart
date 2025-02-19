@@ -27,6 +27,7 @@ class _BaseScreenState extends ConsumerState<DashboardScreen> {
       final provider = ref.read(globalProvider.notifier);
       provider.repeatedlyCallBalance();
       provider.getLoanDetails();
+      provider.getGuarantors();
     });
     super.initState();
   }

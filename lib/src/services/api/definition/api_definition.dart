@@ -1,3 +1,5 @@
+import "dart:io";
+
 import "package:dio/dio.dart";
 import "package:retrofit/retrofit.dart";
 
@@ -11,10 +13,12 @@ import "../models/increase_user_limit/increase_user_transaction_limit_request.da
 import "../models/loan/get_loan_balance_response.dart";
 import "../models/loan/get_loan_details_response.dart";
 import "../models/profile/add_bank_details_request.dart";
+import "../models/profile/add_documents_request.dart";
 import "../models/profile/create_next_of_kin_request.dart";
 import "../models/profile/create_profile_request.dart";
 import "../models/profile/get_profile_response.dart";
 import "../models/profile/update_profile_request.dart";
+import "../models/profile/upload_single_doc_response.dart";
 import "../models/send_otp/send_otp_request.dart";
 import "../models/send_otp/send_otp_response.dart";
 import "../models/transaction_pin/check_pin_response.dart";
@@ -190,5 +194,44 @@ abstract class ApiDefinition {
     @Header(_authorization) String token,
     @Header("cf-cache-status-check") String cfCacheStatusCheck,
     @Body() AddBankDetailsRequest body,
+  );
+
+  @POST("/loan-details/upload/{type}")
+  Future<UploadSingleDocResponse> uploadJpegDocument(
+    @Header(_authorization) String token,
+    @Header("cf-cache-status-check") String cfCacheStatusCheck, {
+    @Path("type") required String docType,
+    @Part(name: "file", contentType: "image/jpeg") required File file,
+  });
+
+  @POST("/loan-details/upload/{type}")
+  Future<UploadSingleDocResponse> uploadJpgDocument(
+    @Header(_authorization) String token,
+    @Header("cf-cache-status-check") String cfCacheStatusCheck, {
+    @Path("type") required String docType,
+    @Part(name: "file", contentType: "image/jpg") required File file,
+  });
+
+  @POST("/loan-details/upload/{type}")
+  Future<UploadSingleDocResponse> uploadPngDocument(
+    @Header(_authorization) String token,
+    @Header("cf-cache-status-check") String cfCacheStatusCheck, {
+    @Path("type") required String docType,
+    @Part(name: "file", contentType: "image/png") required File file,
+  });
+
+  @POST("/loan-details/upload/{type}")
+  Future<UploadSingleDocResponse> uploadPdfDocument(
+    @Header(_authorization) String token,
+    @Header("cf-cache-status-check") String cfCacheStatusCheck, {
+    @Path("type") required String docType,
+    @Part(name: "file", contentType: "application/pdf") required File file,
+  });
+
+  @POST("/loan-details/save-documents")
+  Future<void> saveDocuments(
+    @Header(_authorization) String token,
+    @Header("cf-cache-status-check") String cfCacheStatusCheck,
+    @Body() AddDocumentsRequest body,
   );
 }

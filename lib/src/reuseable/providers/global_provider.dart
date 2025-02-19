@@ -52,6 +52,15 @@ class GlobalProvider extends StateNotifier<GlobalState> {
     }
   }
 
+  Future<void> getGuarantors() async {
+    try {
+      var res = await _service.getLoanDetails();
+      state = state.copyWith(loanDetails: AsyncData(res!));
+    } catch (e, s) {
+      state = state.copyWith(loanDetails: AsyncError(e, s));
+    }
+  }
+
   Future<void> getBanks() async {
     try {
       state = state.copyWith(banks: const AsyncLoading());

@@ -28,6 +28,7 @@ abstract class AppAssets {
   static final dashboardProfileIcon = _svgPath("dashboard_profile_icon");
   static final debitIcon = _svgPath("debit_icon");
   static final fileIcon = _svgPath("file_icon");
+  static final closeCircleIcon = _svgPath("close_circle_icon");
   static final fundWalletIcon = _svgPath("fund_wallet_icon");
   static final investIcon = _svgPath("invest_icon");
   static final homeTabIcon = _svgPath("home_tab_icon");

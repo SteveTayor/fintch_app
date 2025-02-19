@@ -5,6 +5,7 @@ import "../../../../configs/app_assets.dart";
 import "../../../../reuseable/components/app_svg_image.dart";
 import "../../../../reuseable/components/async_value/app_empty_state.dart";
 import "../../../../reuseable/components/async_value/app_future_builder.dart";
+import "../../../../reuseable/components/buttons/app_bar_back_button.dart";
 import "../../../../reuseable/providers/global_provider.dart";
 import "../../../../reuseable/utils/extensions/context_extension.dart";
 import "../providers/complete_profile_provider.dart";
@@ -18,10 +19,12 @@ class CompleteYourProfileScreen extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final gs = ref.watch(globalProvider);
     final gp = ref.read(globalProvider.notifier);
-    final provider = ref.read(completeProfileProvider.notifier);
+    final provider = ref.read(completeProfileProvider);
 
     return Scaffold(
-      appBar: AppBar(automaticallyImplyLeading: false),
+      appBar: AppBar(
+        leading: const AppBarBackButton(),
+      ),
       // bottomNavigationBar: const BottomNavForButtons(
       //   child: AppElevatedButton(
       //     text: "Go To Dashboard",
