@@ -10,8 +10,13 @@ import "../models/bvn/bvn_request.dart";
 import "../models/bvn/bvn_response.dart";
 import "../models/get_banks_response.dart";
 import "../models/increase_user_limit/increase_user_transaction_limit_request.dart";
+import "../models/loan/create_guarantor_request.dart";
 import "../models/loan/get_loan_balance_response.dart";
+import "../models/loan/get_loan_by_id_response.dart";
 import "../models/loan/get_loan_details_response.dart";
+import "../models/loan/get_loan_statistics_response.dart";
+import "../models/loan/guarantor_model.dart";
+import "../models/loan/loan_record_model.dart";
 import "../models/profile/add_bank_details_request.dart";
 import "../models/profile/add_documents_request.dart";
 import "../models/profile/create_next_of_kin_request.dart";
@@ -233,5 +238,44 @@ abstract class ApiDefinition {
     @Header(_authorization) String token,
     @Header("cf-cache-status-check") String cfCacheStatusCheck,
     @Body() AddDocumentsRequest body,
+  );
+
+  @GET("/sureties")
+  Future<List<GuarantorModel>> getGuarantors(
+    @Header(_authorization) String token,
+    @Header("cf-cache-status-check") String cfCacheStatusCheck,
+  );
+
+  @POST("/sureties/create")
+  Future<void> createGuarantors(
+    @Header(_authorization) String token,
+    @Header("cf-cache-status-check") String cfCacheStatusCheck,
+    @Body() CreateGuarantorRequest body,
+  );
+
+  @GET("/loans/loan-statistics")
+  Future<GetLoanStatisticsResponse> getLoanStatistics(
+    @Header(_authorization) String token,
+    @Header("cf-cache-status-check") String cfCacheStatusCheck,
+  );
+
+  @GET("/loans/get-loans")
+  Future<List<LoanRecordModel>> getLoans(
+    @Header(_authorization) String token,
+    @Header("cf-cache-status-check") String cfCacheStatusCheck,
+  );
+
+  @GET("/loans/get-loan/{id}")
+  Future<GetLoanByIdResponse?> getLoanById(
+    @Header(_authorization) String token,
+    @Header("cf-cache-status-check") String cfCacheStatusCheck,
+    @Path("id") String id,
+  );
+
+  @GET("/loans/accept-offer/{id}")
+  Future<void> acceptLoanOffer(
+    @Header(_authorization) String token,
+    @Header("cf-cache-status-check") String cfCacheStatusCheck,
+    @Path("id") String id,
   );
 }

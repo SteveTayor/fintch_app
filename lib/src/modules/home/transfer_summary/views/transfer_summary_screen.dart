@@ -6,7 +6,7 @@ import "../../../../reuseable/components/buttons/app_bar_back_button.dart";
 import "../../../../reuseable/components/buttons/app_elevated_button.dart";
 import "../../../invest/payment_summary/views/components/summary_key_value.dart";
 import "../../transfer_funds/providers/transfer_funds_provider.dart";
-import "../transfer_summary_provider.dart";
+import "../providers/transfer_summary_provider.dart";
 
 class TransferSummaryScreen extends ConsumerWidget {
   static const routeName = "/transfer_summary";

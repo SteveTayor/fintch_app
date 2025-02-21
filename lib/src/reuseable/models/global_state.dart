@@ -2,16 +2,22 @@ import "package:flutter_riverpod/flutter_riverpod.dart";
 
 import "../../services/api/models/get_banks_response.dart";
 import "../../services/api/models/loan/get_loan_details_response.dart";
+import "../../services/api/models/loan/guarantor_model.dart";
+import "../../services/api/models/loan/loan_record_model.dart";
 import "../../services/api/models/wallet/get_wallet_balance_response.dart";
 
 class GlobalState {
   final AsyncValue<WalletBalance?> walletBalance;
-  final AsyncValue<GetLoanDetailsResponse?> loanDetails;
-  final AsyncValue<List<Banks>> banks;
+  final AsyncValue<GetLoanDetailsResponse?> profileDetails;
+  final AsyncValue<List<GuarantorModel>> guarantors;
+  final AsyncValue<List<LoanRecordModel>> loans;
+  final AsyncValue<List<Bank>> banks;
 
   GlobalState({
     required this.walletBalance,
-    required this.loanDetails,
+    required this.profileDetails,
+    required this.guarantors,
+    required this.loans,
     required this.banks,
   });
 
@@ -21,22 +27,32 @@ class GlobalState {
 
     return other is GlobalState &&
         other.walletBalance == walletBalance &&
-        other.loanDetails == loanDetails &&
+        other.profileDetails == profileDetails &&
+        other.guarantors == guarantors &&
+        other.loans == loans &&
         other.banks == banks;
   }
 
   @override
   int get hashCode =>
-      walletBalance.hashCode ^ loanDetails.hashCode ^ banks.hashCode;
+      walletBalance.hashCode ^
+      profileDetails.hashCode ^
+      guarantors.hashCode ^
+      loans.hashCode ^
+      banks.hashCode;
 
   GlobalState copyWith({
     AsyncValue<WalletBalance?>? walletBalance,
-    AsyncValue<GetLoanDetailsResponse?>? loanDetails,
-    AsyncValue<List<Banks>>? banks,
+    AsyncValue<GetLoanDetailsResponse?>? profileDetails,
+    AsyncValue<List<GuarantorModel>>? guarantors,
+    AsyncValue<List<LoanRecordModel>>? loans,
+    AsyncValue<List<Bank>>? banks,
   }) {
     return GlobalState(
       walletBalance: walletBalance ?? this.walletBalance,
-      loanDetails: loanDetails ?? this.loanDetails,
+      profileDetails: profileDetails ?? this.profileDetails,
+      guarantors: guarantors ?? this.guarantors,
+      loans: loans ?? this.loans,
       banks: banks ?? this.banks,
     );
   }

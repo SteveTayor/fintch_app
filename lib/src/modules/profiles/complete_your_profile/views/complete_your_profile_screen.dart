@@ -34,7 +34,7 @@ class CompleteYourProfileScreen extends ConsumerWidget {
       body: Padding(
         padding: const EdgeInsets.symmetric(horizontal: 24),
         child: AppFutureBuilder(
-          state: gs.loanDetails,
+          state: gs.profileDetails,
           loading: const Center(child: CircularProgressIndicator()),
           onRefreshOrTryAgain: gp.getLoanDetails,
           empty: AppEmptyState(

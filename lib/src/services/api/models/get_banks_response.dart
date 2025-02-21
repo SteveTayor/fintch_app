@@ -5,7 +5,7 @@ import "dart:convert";
 class GetBanksResponse {
   final String message;
   final bool error;
-  final List<Banks>? banks;
+  final List<Bank>? banks;
 
   GetBanksResponse({
     required this.message,
@@ -24,7 +24,7 @@ class GetBanksResponse {
         error: json["error"],
         banks: json["data"] == null
             ? []
-            : List<Banks>.from(json["data"].map((x) => Banks.fromJson(x))),
+            : List<Bank>.from(json["data"].map((x) => Bank.fromJson(x))),
       );
 
   Map<String, dynamic> toJson() => {
@@ -36,14 +36,14 @@ class GetBanksResponse {
       };
 }
 
-class Banks {
+class Bank {
   final int id;
   final String code;
   final String name;
   final String logo;
   final DateTime created;
 
-  Banks({
+  Bank({
     required this.id,
     required this.code,
     required this.name,
@@ -51,11 +51,11 @@ class Banks {
     required this.created,
   });
 
-  factory Banks.fromRawJson(String str) => Banks.fromJson(json.decode(str));
+  factory Bank.fromRawJson(String str) => Bank.fromJson(json.decode(str));
 
   String toRawJson() => json.encode(toJson());
 
-  factory Banks.fromJson(Map<String, dynamic> json) => Banks(
+  factory Bank.fromJson(Map<String, dynamic> json) => Bank(
         id: json["id"],
         code: json["code"],
         name: json["name"],

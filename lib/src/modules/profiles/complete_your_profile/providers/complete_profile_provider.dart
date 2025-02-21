@@ -74,7 +74,7 @@ class CompleteProfileProvider {
   }
 
   void _populateBusinessDetails() {
-    var loanDetails = _ref.read(globalProvider).loanDetails.value;
+    var loanDetails = _ref.read(globalProvider).profileDetails.value;
     if (loanDetails == null) return;
 
     var business = loanDetails.organizationDetails;

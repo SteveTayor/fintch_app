@@ -6,6 +6,8 @@ import "../modules/authentication/reset_password/views/reset_password_screen.dar
 import "../modules/authentication/sign_up/views/sign_up_screen.dart";
 import "../modules/authentication/verify_account/views/verify_account_screen.dart";
 import "../modules/dashboard/views/dashboard_screen.dart";
+import "../modules/guarantor/add_guarantors/views/add_guarantors_screen.dart";
+import "../modules/guarantor/guarantors/views/guarantors_screen.dart";
 import "../modules/home/pay_bills/views/pay_bills_screen.dart";
 import "../modules/home/transfer_funds/views/transfer_funds_screen.dart";
 import "../modules/home/transfer_summary/views/transfer_summary_screen.dart";
@@ -91,5 +93,7 @@ class RouteConfig {
             const SetTransactionPinScreen(),
         BankDetailsScreen.routeName: (_) => const BankDetailsScreen(),
         AddDocumentsScreen.routeName: (_) => const AddDocumentsScreen(),
+        GuarantorsScreen.routeName: (_) => const GuarantorsScreen(),
+        AddGuarantorsScreen.routeName: (_) => const AddGuarantorsScreen(),
       };
 }

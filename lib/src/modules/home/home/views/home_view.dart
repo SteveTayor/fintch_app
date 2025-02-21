@@ -1,8 +1,6 @@
 import "package:flutter/material.dart";
 import "package:flutter_riverpod/flutter_riverpod.dart";
 
-import "../../../../reuseable/components/buttons/app_text_button.dart";
-import "../providers/home_provider.dart";
 import "components/balance_card_page_indicator.dart";
 import "components/balance_card_page_view.dart";
 import "components/complete_profile_button.dart";

@@ -16,8 +16,13 @@ import "models/business_profile/get_business_profile_response.dart";
 import "models/bvn/bvn_request.dart";
 import "models/bvn/bvn_response.dart";
 import "models/get_banks_response.dart";
+import "models/loan/create_guarantor_request.dart";
 import "models/loan/get_loan_balance_response.dart";
+import "models/loan/get_loan_by_id_response.dart";
 import "models/loan/get_loan_details_response.dart";
+import "models/loan/get_loan_statistics_response.dart";
+import "models/loan/guarantor_model.dart";
+import "models/loan/loan_record_model.dart";
 import "models/profile/add_bank_details_request.dart";
 import "models/profile/add_documents_request.dart";
 import "models/profile/create_next_of_kin_request.dart";
@@ -502,6 +507,73 @@ class ApiService {
     return _guard<void>(
       () async {
         await _apiDefinition.saveDocuments(await _token, _sterilizer, body);
+      },
+      errorMsg,
+    );
+  }
+
+  Future<List<GuarantorModel>> getGuarantors({String? errorMsg}) async {
+    return _guard<List<GuarantorModel>>(
+      () async {
+        return _apiDefinition.getGuarantors(await _token, _sterilizer);
+      },
+      errorMsg,
+    );
+  }
+
+  Future<void> createGuarantors(
+    CreateGuarantorRequest body, {
+    String? errorMsg,
+  }) async {
+    return _guard<void>(
+      () async {
+        return _apiDefinition.createGuarantors(await _token, _sterilizer, body);
+      },
+      errorMsg,
+    );
+  }
+
+  Future<GetLoanStatisticsResponse> getLoanStatistics({
+    String? errorMsg,
+  }) async {
+    return _guard<GetLoanStatisticsResponse>(
+      () async {
+        return _apiDefinition.getLoanStatistics(await _token, _sterilizer);
+      },
+      errorMsg,
+    );
+  }
+
+  Future<List<LoanRecordModel>> getLoans({
+    String? errorMsg,
+  }) async {
+    return _guard<List<LoanRecordModel>>(
+      () async {
+        return _apiDefinition.getLoans(await _token, _sterilizer);
+      },
+      errorMsg,
+    );
+  }
+
+  Future<GetLoanByIdResponse?> getLoanById(
+    String id, {
+    String? errorMsg,
+  }) async {
+    return _guard<GetLoanByIdResponse?>(
+      () async {
+        return _apiDefinition.getLoanById(await _token, _sterilizer, id);
+      },
+      errorMsg,
+    );
+  }
+
+  Future<void> acceptLoanOffer(
+    String id, {
+    String? errorMsg,
+  }) async {
+    return _guard<void>(
+      () async {
+        return _apiDefinition.acceptLoanOffer(await _token, _sterilizer, id);
       },
       errorMsg,
     );

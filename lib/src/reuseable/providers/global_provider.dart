@@ -10,7 +10,9 @@ final globalProvider = StateNotifierProvider<GlobalProvider, GlobalState>(
   (ref) => GlobalProvider(
     GlobalState(
       walletBalance: const AsyncData(null),
-      loanDetails: const AsyncData(null),
+      profileDetails: const AsyncData(null),
+      guarantors: const AsyncData([]),
+      loans: const AsyncData([]),
       banks: const AsyncData([]),
     ),
     ref.read(apiServiceProvider),
@@ -46,18 +48,29 @@ class GlobalProvider extends StateNotifier<GlobalState> {
   Future<void> getLoanDetails() async {
     try {
       var res = await _service.getLoanDetails();
-      state = state.copyWith(loanDetails: AsyncData(res!));
+      state = state.copyWith(profileDetails: AsyncData(res!));
     } catch (e, s) {
-      state = state.copyWith(loanDetails: AsyncError(e, s));
+      state = state.copyWith(profileDetails: AsyncError(e, s));
     }
   }
 
   Future<void> getGuarantors() async {
     try {
-      var res = await _service.getLoanDetails();
-      state = state.copyWith(loanDetails: AsyncData(res!));
+      state = state.copyWith(guarantors: const AsyncLoading());
+      var res = await _service.getGuarantors();
+      state = state.copyWith(guarantors: AsyncData(res));
     } catch (e, s) {
-      state = state.copyWith(loanDetails: AsyncError(e, s));
+      state = state.copyWith(guarantors: AsyncError(e, s));
+    }
+  }
+
+  Future<void> getLoans() async {
+    try {
+      state = state.copyWith(loans: const AsyncLoading());
+      var res = await _service.getLoans();
+      state = state.copyWith(loans: AsyncData(res));
+    } catch (e, s) {
+      state = state.copyWith(loans: AsyncError(e, s));
     }
   }
 

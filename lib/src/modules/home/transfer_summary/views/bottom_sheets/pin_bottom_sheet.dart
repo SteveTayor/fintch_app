@@ -2,7 +2,7 @@ import "package:flutter/material.dart";
 import "package:flutter_riverpod/flutter_riverpod.dart";
 
 import "../../../../../reuseable/components/text_fields/pin_text_field.dart";
-import "../../transfer_summary_provider.dart";
+import "../../providers/transfer_summary_provider.dart";
 
 class PinBottomSheet extends ConsumerWidget {
   const PinBottomSheet({super.key});

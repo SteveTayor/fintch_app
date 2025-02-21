@@ -3,7 +3,7 @@
 # Staging
 flutterfire configure \
   --yes \
-  --project=tradelenda--staging \
+  --project=tradelenda-app \
   --android-package-name=com.tradelenda.app.staging \
   --ios-bundle-id=com.tradelenda.ios.staging \
   --ios-build-config="Debug-Staging" \
@@ -11,6 +11,7 @@ flutterfire configure \
   --android-out=android/app/src/staging/google-services.json \
   --ios-out=ios/config/staging/GoogleService-Info.plist \
   --platforms=android,ios
+  # --project=tradelenda--staging \
 
 # Production
 flutterfire configure \

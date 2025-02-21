@@ -9,6 +9,7 @@ class AppFutureBuilder<T> extends StatelessWidget {
     required this.loading,
     required this.empty,
     required this.onData,
+    this.onError,
     this.onRefreshOrTryAgain,
     super.key,
   });
@@ -17,6 +18,7 @@ class AppFutureBuilder<T> extends StatelessWidget {
   final Widget loading;
   final Widget empty;
   final Widget Function(T) onData;
+  final Widget? Function(Object, StackTrace)? onError;
   final void Function()? onRefreshOrTryAgain;
 
   @override
@@ -24,10 +26,11 @@ class AppFutureBuilder<T> extends StatelessWidget {
     return SizedBox(
       child: state.when(
         loading: () => loading,
-        error: (error, stackTrace) => AppErrorState(
-          errorMsg: error.toString(),
-          onTryAgain: onRefreshOrTryAgain ?? () {},
-        ),
+        error: onError ??
+            (error, stackTrace) => AppErrorState(
+                  errorMsg: error.toString(),
+                  onTryAgain: onRefreshOrTryAgain ?? () {},
+                ),
         data: (data) {
           if (data == null || (data is List && data.isEmpty)) return empty;
 

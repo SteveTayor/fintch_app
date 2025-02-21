@@ -50,19 +50,23 @@ class DefaultFirebaseOptions {
   }
 
   static const FirebaseOptions android = FirebaseOptions(
-    apiKey: 'AIzaSyB_5tZpPjcGpffqtizLny_baQXKZ6LAn3Y',
-    appId: '1:38247084528:android:61e5bcbef5ebd27af82d35',
-    messagingSenderId: '38247084528',
-    projectId: 'tradelenda--staging',
-    storageBucket: 'tradelenda--staging.firebasestorage.app',
+    apiKey: 'AIzaSyA3bQfyS42dumJR1gkdYQvToDPZiYzMhQ8',
+    appId: '1:24130547176:android:08eb58e152d02db41cc85d',
+    messagingSenderId: '24130547176',
+    projectId: 'tradelenda-app',
+    databaseURL: 'https://tradelenda-app-default-rtdb.europe-west1.firebasedatabase.app',
+    storageBucket: 'tradelenda-app.firebasestorage.app',
   );
 
   static const FirebaseOptions ios = FirebaseOptions(
-    apiKey: 'AIzaSyCdtJGQMYb2gGCz9rbV9QJdBr_VFZWd8bk',
-    appId: '1:38247084528:ios:d491ce7c30e8cd43f82d35',
-    messagingSenderId: '38247084528',
-    projectId: 'tradelenda--staging',
-    storageBucket: 'tradelenda--staging.firebasestorage.app',
+    apiKey: 'AIzaSyDzxLODDUfGnB_upgDtqzOxNQNR4oUwPxs',
+    appId: '1:24130547176:ios:03193f6a7668fb3c1cc85d',
+    messagingSenderId: '24130547176',
+    projectId: 'tradelenda-app',
+    databaseURL: 'https://tradelenda-app-default-rtdb.europe-west1.firebasedatabase.app',
+    storageBucket: 'tradelenda-app.firebasestorage.app',
+    iosClientId: '24130547176-k10a4g5006dtcpu1srpnhenu2lehm0q4.apps.googleusercontent.com',
     iosBundleId: 'com.tradelenda.ios.staging',
   );
+
 }

@@ -6,9 +6,11 @@ class AppEmptyState extends StatelessWidget {
   const AppEmptyState({
     required this.explanation,
     required this.onRefresh,
+    this.image,
     super.key,
   });
 
+  final Widget? image;
   final String explanation;
   final void Function() onRefresh;
 
@@ -21,10 +23,7 @@ class AppEmptyState extends StatelessWidget {
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            // AppSvgImage(
-            //   AppAssets.empty,
-            //   // height: AppConstant.onBuddyStateHeight,
-            // ),
+            if (image != null) image!,
             Padding(
               padding: const EdgeInsets.only(top: 8),
               child: Text(

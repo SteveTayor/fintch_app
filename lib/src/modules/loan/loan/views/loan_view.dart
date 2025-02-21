@@ -1,22 +1,27 @@
 import "package:flutter/material.dart";
+import "package:flutter_riverpod/flutter_riverpod.dart";
 
 import "../../../../configs/app_assets.dart";
 import "../../../../reuseable/components/app_svg_image.dart";
-import "../../../../reuseable/utils/extensions/context_extension.dart";
+import "../../../../reuseable/components/async_value/app_empty_state.dart";
+import "../../../../reuseable/components/async_value/app_future_builder.dart";
+import "../../../../reuseable/providers/global_provider.dart";
+import "components/all_loans_view.dart";
+import "components/approved_loans_view.dart";
 import "components/get_loan_button.dart";
 import "components/loan_status_cards.dart";
 import "components/loan_view_tab_bar.dart";
 
-class LoanView extends StatefulWidget {
+class LoanView extends ConsumerStatefulWidget {
   const LoanView({
     super.key,
   });
 
   @override
-  State<LoanView> createState() => _LoanViewState();
+  ConsumerState<LoanView> createState() => _LoanViewState();
 }
 
-class _LoanViewState extends State<LoanView>
+class _LoanViewState extends ConsumerState<LoanView>
     with SingleTickerProviderStateMixin {
   late TabController controller;
   @override
@@ -27,9 +32,13 @@ class _LoanViewState extends State<LoanView>
 
   @override
   Widget build(BuildContext context) {
+    final state = ref.watch(globalProvider);
+    final gp = ref.read(globalProvider.notifier);
+    // final provider = ref.read(rovider);
+
     return Scaffold(
       appBar: PreferredSize(
-        preferredSize: const Size.fromHeight(350),
+        preferredSize: const Size.fromHeight(310),
         child: Padding(
           padding: const EdgeInsets.only(top: 70),
           child: Column(
@@ -43,28 +52,32 @@ class _LoanViewState extends State<LoanView>
           ),
         ),
       ),
-      body: Center(
-        child: Padding(
-          padding: const EdgeInsets.only(bottom: 56),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              AppSvgImage(
-                AppAssets.loanViewEmptyState,
-                width: 200,
-                height: 200,
-              ),
-              Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 16),
-                child: Text(
-                  "Get a loan to boost your business",
-                  textAlign: TextAlign.center,
-                  style: context.textTheme.headlineSmall,
-                ),
-              ),
-            ],
+      body: AppFutureBuilder(
+        state: state.loans,
+        loading: const Center(child: CircularProgressIndicator()),
+        empty: AppEmptyState(
+          image: AppSvgImage(
+            AppAssets.loanViewEmptyState,
+            width: 200,
+            height: 200,
           ),
+          explanation: "Get a loan to boost your business",
+          onRefresh: gp.getLoans,
         ),
+        onData: (loanRecords) {
+          var activeLoans =
+              loanRecords.where((r) => r.approvalStatus == "approved").toList();
+
+          return TabBarView(
+            controller: controller,
+            children: [
+              AllLoansView(loanRecords),
+              ApprovedLoansView(activeLoans: activeLoans),
+              const Center(child: Text("Paid Loans")),
+              const Center(child: Text("Unpaid Loans")),
+            ],
+          );
+        },
       ),
     );
   }

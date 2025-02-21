@@ -20,7 +20,7 @@ class MobileNumberTextField extends ConsumerWidget {
       padding: const EdgeInsets.fromLTRB(16, 0, 16, 8),
       child: AppTextField(
         label: "Mobile Number",
-        hintText: "8012345678",
+        hintText: "08012345678",
         prefixIcon: const PhonePrefixIcon(),
         keyboardType: TextInputType.number,
         textInputAction: TextInputAction.next,

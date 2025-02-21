@@ -1,83 +1,82 @@
 {
   "project_info": {
-    "project_number": "38247084528",
-    "project_id": "tradelenda--staging",
-    "storage_bucket": "tradelenda--staging.firebasestorage.app"
+    "project_number": "24130547176",
+    "firebase_url": "https://tradelenda-app-default-rtdb.europe-west1.firebasedatabase.app",
+    "project_id": "tradelenda-app",
+    "storage_bucket": "tradelenda-app.firebasestorage.app"
   },
   "client": [
     {
       "client_info": {
-        "mobilesdk_app_id": "1:38247084528:android:9f4fcccb68a493d3f82d35",
+        "mobilesdk_app_id": "1:24130547176:android:7f09da39545b4a0f1cc85d",
         "android_client_info": {
           "package_name": "com.tradelenda.app"
         }
       },
-      "oauth_client": [],
+      "oauth_client": [
+        {
+          "client_id": "24130547176-7v8e92ivld438dkh8snm39dm6b13u25k.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
       "api_key": [
         {
-          "current_key": "AIzaSyB_5tZpPjcGpffqtizLny_baQXKZ6LAn3Y"
+          "current_key": "AIzaSyA3bQfyS42dumJR1gkdYQvToDPZiYzMhQ8"
         }
       ],
       "services": {
         "appinvite_service": {
-          "other_platform_oauth_client": []
+          "other_platform_oauth_client": [
+            {
+              "client_id": "24130547176-7v8e92ivld438dkh8snm39dm6b13u25k.apps.googleusercontent.com",
+              "client_type": 3
+            },
+            {
+              "client_id": "24130547176-nri7revciq49vksuq51d95pi84i162ci.apps.googleusercontent.com",
+              "client_type": 2,
+              "ios_info": {
+                "bundle_id": "com.tradelenda.ios",
+                "app_store_id": "6447363171"
+              }
+            }
+          ]
         }
       }
     },
     {
       "client_info": {
-        "mobilesdk_app_id": "1:38247084528:android:61e5bcbef5ebd27af82d35",
+        "mobilesdk_app_id": "1:24130547176:android:08eb58e152d02db41cc85d",
         "android_client_info": {
           "package_name": "com.tradelenda.app.staging"
         }
       },
-      "oauth_client": [],
+      "oauth_client": [
+        {
+          "client_id": "24130547176-7v8e92ivld438dkh8snm39dm6b13u25k.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
       "api_key": [
         {
-          "current_key": "AIzaSyB_5tZpPjcGpffqtizLny_baQXKZ6LAn3Y"
+          "current_key": "AIzaSyA3bQfyS42dumJR1gkdYQvToDPZiYzMhQ8"
         }
       ],
       "services": {
         "appinvite_service": {
-          "other_platform_oauth_client": []
-        }
-      }
-    },
-    {
-      "client_info": {
-        "mobilesdk_app_id": "1:38247084528:android:88f67dab7fe19d2df82d35",
-        "android_client_info": {
-          "package_name": "com.tradelenda.dev"
-        }
-      },
-      "oauth_client": [],
-      "api_key": [
-        {
-          "current_key": "AIzaSyB_5tZpPjcGpffqtizLny_baQXKZ6LAn3Y"
-        }
-      ],
-      "services": {
-        "appinvite_service": {
-          "other_platform_oauth_client": []
-        }
-      }
-    },
-    {
-      "client_info": {
-        "mobilesdk_app_id": "1:38247084528:android:572f195949bb206af82d35",
-        "android_client_info": {
-          "package_name": "com.tradelenda.mobile.dev"
-        }
-      },
-      "oauth_client": [],
-      "api_key": [
-        {
-          "current_key": "AIzaSyB_5tZpPjcGpffqtizLny_baQXKZ6LAn3Y"
-        }
-      ],
-      "services": {
-        "appinvite_service": {
-          "other_platform_oauth_client": []
+          "other_platform_oauth_client": [
+            {
+              "client_id": "24130547176-7v8e92ivld438dkh8snm39dm6b13u25k.apps.googleusercontent.com",
+              "client_type": 3
+            },
+            {
+              "client_id": "24130547176-nri7revciq49vksuq51d95pi84i162ci.apps.googleusercontent.com",
+              "client_type": 2,
+              "ios_info": {
+                "bundle_id": "com.tradelenda.ios",
+                "app_store_id": "6447363171"
+              }
+            }
+          ]
         }
       }
     }
