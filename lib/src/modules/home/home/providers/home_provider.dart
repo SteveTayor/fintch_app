@@ -3,14 +3,17 @@ import "package:flutter_riverpod/flutter_riverpod.dart";
 
 import "../../../../configs/route_config.dart";
 import "../../../../reuseable/utils/show_lenda_dialog.dart";
+import "../../../../reuseable/utils/show_text.dart";
 import "../../../../services/api/models/business_profile/get_business_profile_response.dart";
 import "../../../../services/api/models/profile/get_profile_response.dart";
 import "../../../../services/api/models/wallet/get_wallet_response.dart";
+import "../../../dashboard/providers/dashboard_provider.dart";
+import "../../../invest/save_with_arm/views/save_with_arm_screen.dart";
 import "../../../profiles/complete_your_profile/views/complete_your_profile_screen.dart";
-import "../../pay_bills/views/pay_bills_screen.dart";
 import "../../transfer_funds/providers/transfer_funds_provider.dart";
 import "../../transfer_funds/views/transfer_funds_screen.dart";
 import "../views/dialogs/fund_wallet_dialog.dart";
+import "../views/dialogs/generate_wallet_dialog.dart";
 import "../views/dialogs/make_transfer_dialog.dart";
 
 final homeProvider = ChangeNotifierProvider((ref) => HomeProvider(ref));
@@ -21,6 +24,7 @@ class HomeProvider extends ChangeNotifier {
     pageController.addListener(_listenToPageEvents);
   }
   int currentIndex = 0;
+  bool showBalance = false;
 
   late GetProfileResponse userProfile;
   late GetBusinessProfileResponse businessProfile;
@@ -50,10 +54,38 @@ class HomeProvider extends ChangeNotifier {
   }
 
   void onBillPayment() {
-    navigator.pushNamed(PayBillsScreen.routeName);
+    showText("Coming in next release");
+    // navigator.pushNamed(PayBillsScreen.routeName);
   }
 
   Future<void> onCompleteProfile() async {
     await navigator.pushNamed(CompleteYourProfileScreen.routeName);
+  }
+
+  void onSaveWithArm() {
+    navigator.pushNamed(SaveWithArmScreen.routeName);
+  }
+
+  void onEarnWithUs() {
+    _ref.read(dashboardProvider).onDestinationSelected(2);
+  }
+
+  void onEstatement() {
+    showLendaDialog(dialog: const GenerateWalletDialog());
+  }
+
+  void toggleBalanceVisibility() {
+    showBalance = !showBalance;
+    notifyListeners();
+  }
+
+  void onGetLoan() {}
+
+  void onBuyAirtime() {
+    showText("Coming in next release");
+  }
+
+  void onBuyData() {
+    showText("Coming in next release");
   }
 }

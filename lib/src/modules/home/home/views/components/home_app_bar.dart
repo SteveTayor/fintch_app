@@ -3,6 +3,7 @@ import "package:flutter_riverpod/flutter_riverpod.dart";
 
 import "../../../../../configs/app_assets.dart";
 import "../../../../../reuseable/components/app_svg_image.dart";
+import "../../../../../reuseable/utils/extensions/context_extension.dart";
 import "../../../../../reuseable/utils/extensions/string_extension.dart";
 import "../../providers/home_provider.dart";
 
@@ -28,9 +29,14 @@ class HomeAppBar extends ConsumerWidget implements PreferredSizeWidget {
           ),
         ),
       ),
-      title: Text(
-        "Hello ${provider.userProfile.firstName!.capitalizeFirstLetter}!",
-        style: const TextStyle(fontWeight: FontWeight.bold),
+      title: FittedBox(
+        child: Text(
+          "Hello ${provider.userProfile.firstName!.capitalizeFirstLetter}!",
+          style: TextStyle(
+            fontWeight: FontWeight.bold,
+            fontSize: context.textTheme.bodyLarge!.fontSize! + 2,
+          ),
+        ),
       ),
       actions: [
         IconButton(

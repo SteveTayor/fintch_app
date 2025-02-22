@@ -16,6 +16,7 @@ class WalletSettingsListTile extends StatelessWidget {
     this.trailing,
     this.backgroundColor,
     this.titleFontSize,
+    this.subtitleFontSize,
     this.leadingPadding,
   });
 
@@ -27,6 +28,7 @@ class WalletSettingsListTile extends StatelessWidget {
   final EdgeInsetsGeometry padding;
   final EdgeInsetsGeometry? leadingPadding;
   final double? titleFontSize;
+  final double? subtitleFontSize;
   final void Function()? onTap;
 
   @override
@@ -69,7 +71,10 @@ class WalletSettingsListTile extends StatelessWidget {
                             padding: const EdgeInsets.only(top: 4),
                             child: Text(
                               subtitle!,
-                              style: context.textTheme.labelSmall,
+                              style: TextStyle(
+                                fontSize: subtitleFontSize ??
+                                    context.textTheme.labelSmall!.fontSize,
+                              ),
                             ),
                           ),
                       ],

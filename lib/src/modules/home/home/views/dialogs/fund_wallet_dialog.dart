@@ -1,7 +1,9 @@
 import "package:flutter/material.dart";
+import "package:flutter/services.dart";
 
 import "../../../../../configs/app_assets.dart";
 import "../../../../../reuseable/utils/extensions/context_extension.dart";
+import "../../../../../reuseable/utils/show_text.dart";
 import "../../../../more/wallet_settings/views/components/wallet_settings_list_tile.dart";
 
 class FundWalletDialog extends StatelessWidget {
@@ -41,10 +43,13 @@ class FundWalletDialog extends StatelessWidget {
             title: "Bank Name:",
             subtitle: null,
             leadingPadding: EdgeInsets.zero,
-            titleFontSize: context.textTheme.bodyMedium!.fontSize,
-            trailing: Text(
-              "VFD",
-              style: context.textTheme.bodyMedium,
+            titleFontSize: context.textTheme.bodySmall!.fontSize,
+            trailing: Padding(
+              padding: const EdgeInsets.only(right: 8),
+              child: Text(
+                "VFD",
+                style: context.textTheme.bodyMedium,
+              ),
             ),
             onTap: null,
           ),
@@ -55,10 +60,22 @@ class FundWalletDialog extends StatelessWidget {
             title: "Account Number:",
             subtitle: null,
             leadingPadding: EdgeInsets.zero,
-            titleFontSize: context.textTheme.bodyMedium!.fontSize,
-            trailing: Text(
-              accountNumber,
-              style: context.textTheme.bodyMedium,
+            titleFontSize: context.textTheme.bodySmall!.fontSize,
+            trailing: Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Text(
+                  accountNumber,
+                  style: context.textTheme.bodyMedium,
+                ),
+                IconButton(
+                  onPressed: () async {
+                    await Clipboard.setData(ClipboardData(text: accountNumber));
+                    showText("Copied");
+                  },
+                  icon: const Icon(Icons.copy_outlined),
+                ),
+              ],
             ),
             onTap: null,
           ),

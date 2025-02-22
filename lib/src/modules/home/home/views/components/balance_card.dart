@@ -14,6 +14,7 @@ class BalanceCard extends StatelessWidget {
     required this.amount,
     required this.icon,
     required this.actionText,
+    required this.onToggleBalanceVisibility,
     required this.onActionButtonPressed,
     required this.onTransactionHistory,
     this.textColor = AppColors.black,
@@ -39,6 +40,7 @@ class BalanceCard extends StatelessWidget {
   final bool hasGradient;
   final bool showAccountDetails;
   final String? accountNumber;
+  final void Function() onToggleBalanceVisibility;
   final void Function() onActionButtonPressed;
   final void Function() onTransactionHistory;
 
@@ -109,7 +111,7 @@ class BalanceCard extends StatelessWidget {
                             Transform.flip(
                               flipX: true,
                               child: IconButton(
-                                onPressed: () {},
+                                onPressed: onToggleBalanceVisibility,
                                 visualDensity: VisualDensity.compact,
                                 icon: const Icon(
                                   Icons.visibility_off_outlined,

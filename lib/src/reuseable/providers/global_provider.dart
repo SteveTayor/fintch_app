@@ -1,4 +1,5 @@
 import "dart:async";
+import "dart:developer";
 
 import "package:flutter_riverpod/flutter_riverpod.dart";
 
@@ -40,8 +41,9 @@ class GlobalProvider extends StateNotifier<GlobalState> {
           _ref.read(homeProvider).wallet.data!.wallet.walletIdAccountNumber;
       var res = await _service.getWalletBalance(accountNumber);
       state = state.copyWith(walletBalance: AsyncData(res.walletBalance));
-    } catch (e, s) {
-      state = state.copyWith(walletBalance: AsyncError(e, s));
+    } catch (e) {
+      log("Error from fetching balance $e");
+      // state = state.copyWith(walletBalance: AsyncError(e, s));
     }
   }
 

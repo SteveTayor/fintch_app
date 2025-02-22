@@ -35,6 +35,7 @@ class MakeTransferDialog extends ConsumerWidget {
             subtitle: "Make transfer to other trade Lenda wallets",
             leadingPadding: EdgeInsets.zero,
             titleFontSize: context.textTheme.bodyMedium!.fontSize,
+            subtitleFontSize: context.textTheme.bodySmall!.fontSize! - 2,
             onTap: () => provider.onTransferToBank(isIntra: true),
           ),
           const Divider(),

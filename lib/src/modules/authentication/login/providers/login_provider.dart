@@ -36,8 +36,8 @@ class LoginProvider extends ChangeNotifier {
   final formKey = GlobalKey<FormState>();
 
   final emailCtrl = TextEditingController();
-  // final passwordCtrl = TextEditingController();
-  final passwordCtrl = TextEditingController(text: "Password!3");
+  final passwordCtrl = TextEditingController();
+  // final passwordCtrl = TextEditingController(text: "Password!3");
 
   bool rememberMe = false;
 

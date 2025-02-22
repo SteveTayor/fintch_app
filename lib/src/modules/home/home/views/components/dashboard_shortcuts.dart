@@ -1,16 +1,20 @@
 import "package:flutter/material.dart";
+import "package:flutter_riverpod/flutter_riverpod.dart";
 
 import "../../../../../configs/app_assets.dart";
 import "../../../../../reuseable/utils/extensions/context_extension.dart";
+import "../../providers/home_provider.dart";
 import "shortcut_button.dart";
 
-class DashboardShortcuts extends StatelessWidget {
+class DashboardShortcuts extends ConsumerWidget {
   const DashboardShortcuts({
     super.key,
   });
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
+    final provider = ref.read(homeProvider);
+
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: 16),
       child: Column(
@@ -30,17 +34,17 @@ class DashboardShortcuts extends StatelessWidget {
               ShortcutButton(
                 text: "Get Loan",
                 icon: AppAssets.getLoanShortcut,
-                onTap: () {},
+                onTap: provider.onGetLoan,
               ),
               ShortcutButton(
                 text: "Buy Airtime",
                 icon: AppAssets.buyAirtimeShortcut,
-                onTap: () {},
+                onTap: provider.onBuyAirtime,
               ),
               ShortcutButton(
                 text: "Buy Data",
                 icon: AppAssets.buyDataShortcut,
-                onTap: () {},
+                onTap: provider.onBuyData,
               ),
             ],
           ),

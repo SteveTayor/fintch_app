@@ -5,6 +5,7 @@ import "../../../../../reuseable/components/buttons/app_elevated_button.dart";
 import "../../../../../reuseable/components/buttons/app_text_button.dart";
 import "../../../../../reuseable/components/text_fields/app_text_field.dart";
 import "../../../../../reuseable/utils/extensions/context_extension.dart";
+import "../../../../../reuseable/utils/show_text.dart";
 
 class GenerateWalletDialog extends StatelessWidget {
   const GenerateWalletDialog({super.key});
@@ -73,14 +74,17 @@ class GenerateWalletDialog extends StatelessWidget {
               AppTextButton(
                 text: "Cancel",
                 foregroundColor: const Color(0xFF6E7191),
-                onPressed: () {},
+                onPressed: () => navigator.pop(),
               ),
               Padding(
                 padding: const EdgeInsets.only(left: 12, right: 16),
                 child: AppElevatedButton(
                   text: "Send Statement",
                   shape: const StadiumBorder(),
-                  onPressed: () {},
+                  onPressed: () {
+                    showText("sending e-statement");
+                    navigator.pop();
+                  },
                 ),
               ),
             ],

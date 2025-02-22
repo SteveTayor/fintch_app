@@ -1,17 +1,19 @@
 import "package:flutter/material.dart";
+import "package:flutter_riverpod/flutter_riverpod.dart";
 
 import "../../../../../configs/app_assets.dart";
-import "../../../../../reuseable/utils/show_lenda_dialog.dart";
-import "../dialogs/generate_wallet_dialog.dart";
+import "../../providers/home_provider.dart";
 import "dashboard_payment_chip.dart";
 
-class DashboardPaymentChips extends StatelessWidget {
+class DashboardPaymentChips extends ConsumerWidget {
   const DashboardPaymentChips({
     super.key,
   });
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
+    final provider = ref.read(homeProvider);
+    
     return Padding(
       padding: const EdgeInsets.only(bottom: 16),
       child: SingleChildScrollView(
@@ -25,22 +27,21 @@ class DashboardPaymentChips extends StatelessWidget {
                 text: "Save with ARM",
                 backgroundColor: const Color(0xFFE9A79B),
                 iconColor: const Color(0xFF6B1400),
-                onPressed: () {},
+                onPressed: provider.onSaveWithArm,
               ),
               DashboardPaymentChip(
                 icon: AppAssets.investIcon,
                 text: "Earn with us",
                 backgroundColor: const Color(0xFF85FBDD),
                 iconColor: const Color(0xFF06A77D),
-                onPressed: () {},
+                onPressed: provider.onEarnWithUs,
               ),
               DashboardPaymentChip(
                 icon: AppAssets.fileIcon,
                 text: "E Statment",
                 backgroundColor: const Color(0xFFD9D9D9),
                 iconColor: const Color(0xFF054B99),
-                onPressed: () =>
-                    showLendaDialog(dialog: const GenerateWalletDialog()),
+                onPressed: provider.onEstatement,
               ),
             ],
           ),
