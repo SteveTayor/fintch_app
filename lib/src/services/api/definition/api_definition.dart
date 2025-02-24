@@ -10,11 +10,14 @@ import "../models/bvn/bvn_request.dart";
 import "../models/bvn/bvn_response.dart";
 import "../models/get_banks_response.dart";
 import "../models/increase_user_limit/increase_user_transaction_limit_request.dart";
+import "../models/loan/apply_for_loan_request.dart";
+import "../models/loan/apply_for_loan_response.dart";
 import "../models/loan/create_guarantor_request.dart";
 import "../models/loan/get_loan_balance_response.dart";
 import "../models/loan/get_loan_by_id_response.dart";
 import "../models/loan/get_loan_details_response.dart";
 import "../models/loan/get_loan_statistics_response.dart";
+import "../models/loan/get_loan_summary_response.dart";
 import "../models/loan/guarantor_model.dart";
 import "../models/loan/loan_record_model.dart";
 import "../models/profile/add_bank_details_request.dart";
@@ -31,6 +34,7 @@ import "../models/transaction_pin/create_pin_request.dart";
 import "../models/transaction_pin/create_pin_response.dart";
 import "../models/transfer/get_beneficiary_account_response.dart";
 import "../models/transfer/get_sender_account_response.dart";
+import "../models/transfer/get_transfer_transaction_history_response.dart";
 import "../models/transfer/transfer_request.dart";
 import "../models/transfer/transfer_response.dart";
 import "../models/update_firebase_phone/update_firebase_phone_request.dart";
@@ -272,10 +276,35 @@ abstract class ApiDefinition {
     @Path("id") String id,
   );
 
+  // TODO(Mitchel): Remember to call this endpoint
   @GET("/loans/accept-offer/{id}")
   Future<void> acceptLoanOffer(
     @Header(_authorization) String token,
     @Header("cf-cache-status-check") String cfCacheStatusCheck,
     @Path("id") String id,
+  );
+
+  @GET("/loan-wallet/paginated-all-transactions")
+  Future<GetTransferTransactionHistoryResponse> getTransferTransactionHistory(
+    @Header(_authorization) String token,
+    @Header("cf-cache-status-check") String cfCacheStatusCheck,
+    @Query("page") int? page,
+    @Query("limit") int? limit,
+  );
+
+  @POST("/loans/create-loan-web")
+  Future<ApplyForLoanResponse?> applyForLoan(
+    @Header(_authorization) String token,
+    @Header("cf-cache-status-check") String cfCacheStatusCheck,
+    @Body() ApplyForLoanRequest body,
+  );
+
+  @GET("/loans/details-web")
+  Future<GetLoanSummaryResponse> getLoanSummary(
+    @Header(_authorization) String token,
+    @Header("cf-cache-status-check") String cfCacheStatusCheck,
+    @Query("amount") String amount,
+    @Query("tenor") String tenor,
+    @Query("type") String type,
   );
 }

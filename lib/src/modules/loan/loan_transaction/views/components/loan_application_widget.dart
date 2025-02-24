@@ -12,7 +12,7 @@ class LoanApplicationWidget extends StatelessWidget {
     return Center(
       child: Container(
         width: context.width * .7,
-        height: context.height * .15,
+        height: context.height * .17,
         decoration: BoxDecoration(
           // color: Colors.pink,
           border: Border.all(color: Colors.grey.shade300),

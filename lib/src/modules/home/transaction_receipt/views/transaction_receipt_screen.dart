@@ -1,26 +1,32 @@
 import "package:flutter/material.dart";
 
 import "../../../../configs/app_assets.dart";
+import "../../../../configs/route_config.dart";
 import "../../../../configs/theme/app_colors.dart";
+import "../../../../reuseable/components/app_scaffold.dart";
 import "../../../../reuseable/components/app_svg_image.dart";
-import "../../../../reuseable/components/buttons/app_bar_back_button.dart";
 import "../../../../reuseable/utils/extensions/context_extension.dart";
 import "../../../../reuseable/utils/extensions/date_time_extension.dart";
 import "../../../../reuseable/utils/extensions/string_extension.dart";
 import "../../../../services/api/models/transfer/transfer_request.dart";
+import "../../../dashboard/views/dashboard_screen.dart";
 import "../../../invest/payment_summary/views/components/summary_key_value.dart";
 
 class TransactionReceiptScreen extends StatelessWidget {
-  static const routeName = "/transaction";
+  static const routeName = "/transaction_receipt";
   const TransactionReceiptScreen({required this.transferRequest, super.key});
 
   final TransferRequest transferRequest;
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
+    return AppScaffold(
+      canPop: false,
+      onPopInvokedWithResult: (_, __) => navigator.pushNamedAndRemoveUntil(
+        DashboardScreen.routeName,
+        (route) => false,
+      ),
       appBar: AppBar(
-        leading: const AppBarBackButton(),
         centerTitle: true,
         title: const Text(
           "Transaction",
@@ -162,9 +168,23 @@ class TransactionReceiptScreen extends StatelessWidget {
                       ),
                     ),
                     Row(
-                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                      mainAxisAlignment: MainAxisAlignment.spaceEvenly,
                       children: [
+                        OutlinedButton(
+                          onPressed: () => navigator.pushNamedAndRemoveUntil(
+                            DashboardScreen.routeName,
+                            (_) => false,
+                          ),
+                          style: OutlinedButton.styleFrom(
+                            shape: const StadiumBorder(),
+                            textStyle: context.textTheme.bodySmall?.copyWith(
+                              fontWeight: FontWeight.bold,
+                            ),
+                          ),
+                          child: const Text("Complete"),
+                        ),
                         ElevatedButton.icon(
+                          // TODO(Mitchel): implement share receipt
                           onPressed: () {},
                           style: ElevatedButton.styleFrom(
                             foregroundColor: Colors.white,
@@ -181,20 +201,6 @@ class TransactionReceiptScreen extends StatelessWidget {
                               color: Colors.white,
                             ),
                           ),
-                        ),
-                        OutlinedButton.icon(
-                          onPressed: () {},
-                          style: OutlinedButton.styleFrom(
-                            shape: const StadiumBorder(),
-                            textStyle: context.textTheme.bodySmall?.copyWith(
-                              fontWeight: FontWeight.bold,
-                            ),
-                          ),
-                          icon: const Icon(
-                            Icons.warning_rounded,
-                            color: Color(0xFFED2E39),
-                          ),
-                          label: const Text("Report an issue"),
                         ),
                       ],
                     ),

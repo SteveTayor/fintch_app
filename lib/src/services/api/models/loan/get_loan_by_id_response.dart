@@ -7,19 +7,19 @@ class GetLoanByIdResponse {
   final String email;
   final String reason;
   final String loanType;
-  final int amount;
+  final num amount;
   final String loanTenor;
-  final int interest;
+  final num interest;
   final String status;
   final String approvalStatus;
   final String note;
   final String userId;
   final dynamic disbursedBy;
-  final List<dynamic> repaymentScheduleDates;
+  final List<dynamic>? repaymentScheduleDates;
   final bool oldUser;
   final dynamic oldId;
-  final String approvedBy;
-  final String paystackStatus;
+  final String? approvedBy;
+  final String? paystackStatus;
   final dynamic transferCode;
   final dynamic referenceCode;
   final dynamic merchantBusinessName;
@@ -30,16 +30,16 @@ class GetLoanByIdResponse {
   final dynamic merchantAccountNumber;
   final dynamic merchantEmail;
   final dynamic merchantPhoneNumber;
-  final String customId;
+  final String? customId;
   final DateTime createdAt;
-  final DateTime updatedAt;
+  final DateTime? updatedAt;
   final int v;
   final DateTime? dateOfApproval;
-  final int monthlyRepaymentAmount;
-  final int numberOfRepayments;
+  final num? monthlyRepaymentAmount;
+  final num? numberOfRepayments;
   final DateTime? paybackDate;
-  final int totalInterestAmount;
-  final int totalrepaymentAmount;
+  final num? totalInterestAmount;
+  final num? totalrepaymentAmount;
   final String? underwriterNote;
   final bool? acceptLoanOffer;
   final DateTime? acceptLoanOfferDate;
@@ -106,8 +106,9 @@ class GetLoanByIdResponse {
         note: json["note"],
         userId: json["userId"],
         disbursedBy: json["disbursedBy"],
-        repaymentScheduleDates:
-            List<dynamic>.from(json["repaymentScheduleDates"].map((x) => x)),
+        repaymentScheduleDates: json["repaymentScheduleDates"] == null
+            ? null
+            : List<dynamic>.from(json["repaymentScheduleDates"].map((x) => x)),
         oldUser: json["oldUser"],
         oldId: json["oldId"],
         approvedBy: json["approvedBy"],
@@ -124,7 +125,9 @@ class GetLoanByIdResponse {
         merchantPhoneNumber: json["merchantPhoneNumber"],
         customId: json["customId"],
         createdAt: DateTime.parse(json["createdAt"]),
-        updatedAt: DateTime.parse(json["updatedAt"]),
+        updatedAt: json["updatedAt"] == null
+            ? null
+            : DateTime.parse(json["updatedAt"]),
         v: json["__v"],
         dateOfApproval: json["dateOfApproval"] == null
             ? null
@@ -156,8 +159,9 @@ class GetLoanByIdResponse {
         "note": note,
         "userId": userId,
         "disbursedBy": disbursedBy,
-        "repaymentScheduleDates":
-            List<dynamic>.from(repaymentScheduleDates.map((x) => x)),
+        "repaymentScheduleDates": repaymentScheduleDates == null
+            ? null
+            : List<dynamic>.from(repaymentScheduleDates!.map((x) => x)),
         "oldUser": oldUser,
         "oldId": oldId,
         "approvedBy": approvedBy,
@@ -174,7 +178,7 @@ class GetLoanByIdResponse {
         "merchantPhoneNumber": merchantPhoneNumber,
         "customId": customId,
         "createdAt": createdAt.toIso8601String(),
-        "updatedAt": updatedAt.toIso8601String(),
+        "updatedAt": updatedAt?.toIso8601String(),
         "__v": v,
         "dateOfApproval": dateOfApproval?.toIso8601String(),
         "monthlyRepaymentAmount": monthlyRepaymentAmount,

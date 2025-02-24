@@ -9,13 +9,7 @@ import "../models/global_state.dart";
 
 final globalProvider = StateNotifierProvider<GlobalProvider, GlobalState>(
   (ref) => GlobalProvider(
-    GlobalState(
-      walletBalance: const AsyncData(null),
-      profileDetails: const AsyncData(null),
-      guarantors: const AsyncData([]),
-      loans: const AsyncData([]),
-      banks: const AsyncData([]),
-    ),
+    GlobalState(),
     ref.read(apiServiceProvider),
     ref,
   ),
@@ -73,6 +67,25 @@ class GlobalProvider extends StateNotifier<GlobalState> {
       state = state.copyWith(loans: AsyncData(res));
     } catch (e, s) {
       state = state.copyWith(loans: AsyncError(e, s));
+    }
+  }
+
+  Future<void> getPendingLoans() async {
+    try {
+      var res = await _service.getLoans();
+      state = state.copyWith(pendingLoans: AsyncData(res));
+      state = state.copyWith(loans: AsyncData(res));
+    } catch (e, s) {
+      state = state.copyWith(pendingLoans: AsyncError(e, s));
+    }
+  }
+
+  Future<void> getLoanBalances() async {
+    try {
+      var res = await _service.getLoanStatistics();
+      state = state.copyWith(loanBalances: AsyncData(res));
+    } catch (e, s) {
+      state = state.copyWith(loanBalances: AsyncError(e, s));
     }
   }
 

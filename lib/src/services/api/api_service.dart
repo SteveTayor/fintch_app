@@ -16,11 +16,14 @@ import "models/business_profile/get_business_profile_response.dart";
 import "models/bvn/bvn_request.dart";
 import "models/bvn/bvn_response.dart";
 import "models/get_banks_response.dart";
+import "models/loan/apply_for_loan_request.dart";
+import "models/loan/apply_for_loan_response.dart";
 import "models/loan/create_guarantor_request.dart";
 import "models/loan/get_loan_balance_response.dart";
 import "models/loan/get_loan_by_id_response.dart";
 import "models/loan/get_loan_details_response.dart";
 import "models/loan/get_loan_statistics_response.dart";
+import "models/loan/get_loan_summary_response.dart";
 import "models/loan/guarantor_model.dart";
 import "models/loan/loan_record_model.dart";
 import "models/profile/add_bank_details_request.dart";
@@ -36,6 +39,7 @@ import "models/transaction_pin/create_pin_request.dart";
 import "models/transaction_pin/create_pin_response.dart";
 import "models/transfer/get_beneficiary_account_response.dart";
 import "models/transfer/get_sender_account_response.dart";
+import "models/transfer/get_transfer_transaction_history_response.dart";
 import "models/transfer/transfer_request.dart";
 import "models/transfer/transfer_response.dart";
 import "models/update_firebase_phone/update_firebase_phone_request.dart";
@@ -574,6 +578,63 @@ class ApiService {
     return _guard<void>(
       () async {
         return _apiDefinition.acceptLoanOffer(await _token, _sterilizer, id);
+      },
+      errorMsg,
+    );
+  }
+
+  Future<TransferTransactions> getTransferTransactionHistory({
+    int page = 0,
+    int limit = 10,
+    String? errorMsg,
+  }) async {
+    return _guard<TransferTransactions>(
+      () async {
+        var res = await _apiDefinition.getTransferTransactionHistory(
+          await _token,
+          _sterilizer,
+          page,
+          limit,
+        );
+        return res.transactions;
+      },
+      errorMsg,
+    );
+  }
+
+  Future<ApplyForLoanResponse> applyForLoan(
+    ApplyForLoanRequest body, {
+    String? errorMsg,
+  }) async {
+    return _guard<ApplyForLoanResponse>(
+      () async {
+        var res = await _apiDefinition.applyForLoan(
+          await _token,
+          _sterilizer,
+          body,
+        );
+        return res!;
+      },
+      errorMsg,
+    );
+  }
+
+  Future<GetLoanSummaryResponse> getLoanSummary({
+    required String amount,
+    required String tenor,
+    required String type,
+    String? errorMsg,
+  }) async {
+    return _guard<GetLoanSummaryResponse>(
+      () async {
+        var res = await _apiDefinition.getLoanSummary(
+          await _token,
+          _sterilizer,
+          amount,
+          tenor,
+          type,
+        );
+        return res;
       },
       errorMsg,
     );

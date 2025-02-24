@@ -30,6 +30,7 @@ class AppTextField extends StatefulWidget {
     this.inputFormatters,
     this.suffix,
     this.maxLength,
+    this.maxLines = 1,
     this.maxLengthEnforcement,
     this.hasBorder = true,
     this.onFieldSubmitted,
@@ -68,6 +69,7 @@ class AppTextField extends StatefulWidget {
   final Widget? suffix;
   final List<TextInputFormatter>? inputFormatters;
   final int? maxLength;
+  final int maxLines;
   final MaxLengthEnforcement? maxLengthEnforcement;
   final bool autoFocus;
   final bool filled;
@@ -140,6 +142,7 @@ class _AppTextFieldState extends State<AppTextField> {
           onTap: widget.onTap,
           onTapOutside: (event) =>
               FocusManager.instance.primaryFocus?.unfocus(),
+          maxLines: widget.maxLines,
           maxLength: widget.maxLength,
           maxLengthEnforcement: widget.maxLengthEnforcement,
           decoration: InputDecoration(

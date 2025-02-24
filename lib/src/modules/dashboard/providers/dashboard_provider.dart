@@ -20,6 +20,7 @@ class DashboardProvider  extends ChangeNotifier{
       provider.getLoanDetails();
       provider.getGuarantors();
       provider.getLoans();
+      provider.getLoanBalances();
     });
   }
 

@@ -11,6 +11,8 @@ import "components/approved_loans_view.dart";
 import "components/get_loan_button.dart";
 import "components/loan_status_cards.dart";
 import "components/loan_view_tab_bar.dart";
+import "components/paid_loans_view.dart";
+import "components/pending_loans_view.dart";
 
 class LoanView extends ConsumerStatefulWidget {
   const LoanView({
@@ -67,14 +69,17 @@ class _LoanViewState extends ConsumerState<LoanView>
         onData: (loanRecords) {
           var activeLoans =
               loanRecords.where((r) => r.approvalStatus == "approved").toList();
+          var pendingLoans =
+              loanRecords.where((r) => r.approvalStatus == "pending").toList();
+          var paidLoans = loanRecords.where((r) => r.status == "paid").toList();
 
           return TabBarView(
             controller: controller,
             children: [
-              AllLoansView(loanRecords),
-              ApprovedLoansView(activeLoans: activeLoans),
-              const Center(child: Text("Paid Loans")),
-              const Center(child: Text("Unpaid Loans")),
+              AllLoansView(loanRecords, gp.getLoans),
+              ApprovedLoansView(activeLoans, gp.getLoans),
+              PendingLoansView(pendingLoans, gp.getLoans),
+              PaidLoansView(paidLoans, gp.getLoans),
             ],
           );
         },

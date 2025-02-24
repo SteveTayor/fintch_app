@@ -79,7 +79,9 @@ class HomeProvider extends ChangeNotifier {
     notifyListeners();
   }
 
-  void onGetLoan() {}
+  void onGetLoan() {
+    _ref.read(dashboardProvider).onDestinationSelected(1);
+  }
 
   void onBuyAirtime() {
     showText("Coming in next release");

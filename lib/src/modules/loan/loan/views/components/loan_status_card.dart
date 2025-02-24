@@ -59,8 +59,8 @@ class LoanStatusCard extends StatelessWidget {
                     child: Text(
                       "₦$amount",
                       style: TextStyle(
-                        fontSize:
-                            context.textTheme.headlineSmall!.fontSize! - 3,
+                        fontSize: context.textTheme.bodyMedium!.fontSize!,
+                        fontWeight: FontWeight.bold,
                       ),
                     ),
                   ),

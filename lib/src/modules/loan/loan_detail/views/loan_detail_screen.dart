@@ -8,25 +8,23 @@ import "../../../../reuseable/components/async_value/app_future_builder.dart";
 import "../../../../reuseable/components/bottom_nav_for_buttons.dart";
 import "../../../../reuseable/components/buttons/app_bar_back_button.dart";
 import "../../../../reuseable/components/buttons/app_outlined_button.dart";
-import "../../../../reuseable/utils/extensions/context_extension.dart";
 import "../../../../reuseable/utils/extensions/date_time_extension.dart";
 import "../../../../reuseable/utils/extensions/num_extension.dart";
 import "../../../../services/api/models/loan/loan_record_model.dart";
 import "../../../invest/payment_summary/views/components/summary_key_value.dart";
-import "../../offer_letter/views/offer_letter_screen.dart";
 import "../providers/loan_detail_provider.dart";
 
-class LoanDetailsScreen extends ConsumerStatefulWidget {
+class LoanDetailScreen extends ConsumerStatefulWidget {
   static const routeName = "/loan_details";
-  const LoanDetailsScreen(this.record, {super.key});
+  const LoanDetailScreen(this.record, {super.key});
 
   final LoanRecordModel record;
 
   @override
-  ConsumerState<LoanDetailsScreen> createState() => _LoanDetailsScreenState();
+  ConsumerState<LoanDetailScreen> createState() => _LoanDetailsScreenState();
 }
 
-class _LoanDetailsScreenState extends ConsumerState<LoanDetailsScreen> {
+class _LoanDetailsScreenState extends ConsumerState<LoanDetailScreen> {
   @override
   void initState() {
     super.initState();
@@ -51,12 +49,12 @@ class _LoanDetailsScreenState extends ConsumerState<LoanDetailsScreen> {
         loading: const SizedBox.shrink(),
         empty: const SizedBox.shrink(),
         onData: (record) => SizedBox(
-          child: record?.approvalStatus != "approved"
+          child: record?.status != "pending_disburse"
               ? null
               : BottomNavForButtons(
                   child: AppOutlinedButton(
                     text: "View offer letter",
-                    onPressed: () => context.push(OfferLetterScreen(record!)),
+                    onPressed: () => provider.onViewOfferLetter(record!),
                   ),
                 ),
         ),
@@ -94,7 +92,9 @@ class _LoanDetailsScreenState extends ConsumerState<LoanDetailsScreen> {
             ),
             SummaryKeyValue(
               "Total Repayment Amount",
-              "₦${record.totalrepaymentAmount.toMoneyFormat}",
+              record.totalrepaymentAmount?.toMoneyFormat == null
+                  ? "Not available"
+                  : "₦${record.totalrepaymentAmount?.toMoneyFormat}",
             ),
           ],
         ),

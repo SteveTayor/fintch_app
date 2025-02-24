@@ -39,24 +39,27 @@ class GuarantorsScreen extends ConsumerWidget {
           onRefresh: gp.getGuarantors,
         ),
         onData: (guarantors) {
-          return ListView.builder(
-            padding: const EdgeInsets.symmetric(horizontal: 16),
-            itemCount: guarantors.length,
-            itemBuilder: (context, index) {
-              var guarantor = guarantors[index];
-              return ListTile(
-                title: Text(
-                  "${guarantor.firstName} ${guarantor.lastName}",
-                  style: const TextStyle(fontWeight: FontWeight.bold),
-                ),
-                subtitle: Text(guarantor.status),
-                trailing: const Icon(
-                  Icons.arrow_forward_ios,
-                  size: 18,
-                ),
-                onTap: () => provider.onGuarantorTapped(guarantor),
-              );
-            },
+          return RefreshIndicator(
+            onRefresh: gp.getGuarantors,
+            child: ListView.builder(
+              padding: const EdgeInsets.symmetric(horizontal: 16),
+              itemCount: guarantors.length,
+              itemBuilder: (context, index) {
+                var guarantor = guarantors[index];
+                return ListTile(
+                  title: Text(
+                    "${guarantor.firstName} ${guarantor.lastName}",
+                    style: const TextStyle(fontWeight: FontWeight.bold),
+                  ),
+                  subtitle: Text(guarantor.status),
+                  trailing: const Icon(
+                    Icons.arrow_forward_ios,
+                    size: 18,
+                  ),
+                  onTap: () => provider.onGuarantorTapped(guarantor),
+                );
+              },
+            ),
           );
         },
       ),

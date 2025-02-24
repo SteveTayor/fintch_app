@@ -16,7 +16,7 @@ import "../../../../reuseable/utils/show_text.dart";
 import "../../../../services/api/api_service.dart";
 import "../../../../services/api/models/transfer/transfer_request.dart";
 import "../../home/providers/home_provider.dart";
-import "../../transaction/views/transaction_screen.dart";
+import "../../transaction_receipt/views/transaction_receipt_screen.dart";
 import "../../transfer_funds/providers/transfer_funds_provider.dart";
 import "../views/bottom_sheets/pin_bottom_sheet.dart";
 
