@@ -2,7 +2,7 @@ import "package:flutter/material.dart";
 
 import "../../../../../configs/theme/app_colors.dart";
 import "../../../../../reuseable/components/app_svg_image.dart";
-import "../../../../../reuseable/utils/extensions/context.dart";
+import "../../../../../reuseable/utils/extensions/context_extension.dart";
 
 class DashboardPaymentButton extends StatelessWidget {
   const DashboardPaymentButton({
@@ -32,7 +32,7 @@ class DashboardPaymentButton extends StatelessWidget {
             BoxShadow(
               offset: const Offset(3, 3),
               blurRadius: 10,
-              color: AppColors.black.withOpacity(.2),
+              color: AppColors.black.withValues(alpha:.2),
             ),
           ],
         ),

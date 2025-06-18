@@ -2,7 +2,7 @@ import "package:flutter/material.dart";
 
 import "../../../../configs/app_assets.dart";
 import "../../../../reuseable/components/app_svg_image.dart";
-import "../../../../reuseable/utils/extensions/context.dart";
+import "../../../../reuseable/utils/extensions/context_extension.dart";
 import "components/invest_view_balance_cards.dart";
 
 class InvestView extends StatefulWidget {

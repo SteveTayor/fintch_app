@@ -1,16 +1,34 @@
 import "package:flutter/material.dart";
 import "package:flutter_riverpod/flutter_riverpod.dart";
 
-import "../../../../configs/app_assets.dart";
-import "../models/quick_button_model.dart";
+import "../../../../configs/route_config.dart";
+import "../../../../reuseable/utils/show_lenda_dialog.dart";
+import "../../../../reuseable/utils/show_text.dart";
+import "../../../../services/api/models/business_profile/get_business_profile_response.dart";
+import "../../../../services/api/models/profile/get_profile_response.dart";
+import "../../../../services/api/models/wallet/get_wallet_response.dart";
+import "../../../dashboard/providers/dashboard_provider.dart";
+import "../../../invest/save_with_arm/views/save_with_arm_screen.dart";
+import "../../../profiles/complete_your_profile/views/complete_your_profile_screen.dart";
+import "../../transfer_funds/providers/transfer_funds_provider.dart";
+import "../../transfer_funds/views/transfer_funds_screen.dart";
+import "../views/dialogs/fund_wallet_dialog.dart";
+import "../views/dialogs/generate_wallet_dialog.dart";
+import "../views/dialogs/make_transfer_dialog.dart";
 
-final homeProvider = ChangeNotifierProvider((ref) => HomeProvider());
+final homeProvider = ChangeNotifierProvider((ref) => HomeProvider(ref));
 
 class HomeProvider extends ChangeNotifier {
-  HomeProvider() {
+  final Ref _ref;
+  HomeProvider(this._ref) {
     pageController.addListener(_listenToPageEvents);
   }
   int currentIndex = 0;
+  bool showBalance = false;
+
+  late GetProfileResponse userProfile;
+  late GetBusinessProfileResponse businessProfile;
+  late GetWalletResponse wallet;
 
   final pageController = PageController();
 
@@ -19,62 +37,57 @@ class HomeProvider extends ChangeNotifier {
     notifyListeners();
   }
 
-  List<QuickButtonModel> buttons = [
-    QuickButtonModel(
-      color: const Color(0xFFD9D9D9),
-      text: "Fund Wallet",
-      icon: AppAssets.fundWalletIcon,
-      iconColor: const Color(0xFF054B99),
-    ),
-    QuickButtonModel(
-      color: const Color(0xFFFCE1AF),
-      text: "Make Transfer",
-      icon: AppAssets.transferIcon,
-      iconColor: const Color(0xFFEA8D18),
-    ),
-    QuickButtonModel(
-      color: const Color(0xFF85FBBD),
-      text: "Bill Payment",
-      icon: AppAssets.billPaymentIcon,
-      iconColor: const Color(0xFF06A77D),
-    ),
-    //
-    QuickButtonModel(
-      color: const Color(0xFFE9A79B),
-      text: "Save with ARM",
-      icon: AppAssets.investIcon,
-      iconColor: const Color(0xFF6B1400),
-    ),
-    QuickButtonModel(
-      color: const Color(0xFF85FBBD),
-      text: "Earn with Us",
-      icon: AppAssets.investIcon,
-      iconColor: const Color(0xFF06A77D),
-    ),
-    QuickButtonModel(
-      color: const Color(0xFFD9D9D9),
-      text: "Get Loan",
-      icon: AppAssets.lendaTabIcon,
-      iconColor: const Color(0xFF0384FF),
-    ),
-    //
-    QuickButtonModel(
-      color: const Color(0xFFE9A79B),
-      text: "ARM\neStatement",
-      icon: AppAssets.fileIcon,
-      iconColor: const Color(0xFF6B1400),
-    ),
-    QuickButtonModel(
-      color: const Color(0xFF85FBBD),
-      text: "Earn with Us\neStatement",
-      icon: AppAssets.fileIcon,
-      iconColor: const Color(0xFF06A77D),
-    ),
-    QuickButtonModel(
-      color: const Color(0xFFD9D9D9),
-      text: "Wallet\neStatement",
-      icon: AppAssets.fileIcon,
-      iconColor: const Color(0xFF054B99),
-    ),
-  ];
+  void onFundWallet() {
+    showLendaDialog(
+      dialog: FundWalletDialog(wallet.data!.wallet.walletIdAccountNumber),
+    );
+  }
+
+  void onMakeTransfer() {
+    showLendaDialog(dialog: const MakeTransferDialog());
+  }
+
+  void onTransferToBank({required bool isIntra}) {
+    var provider = _ref.refresh(transferFundsProvider);
+    provider.transferIsIntra = isIntra;
+    navigator.pushNamed(TransferFundsScreen.routeName);
+  }
+
+  void onBillPayment() {
+    showText("Coming in next release");
+    // navigator.pushNamed(PayBillsScreen.routeName);
+  }
+
+  Future<void> onCompleteProfile() async {
+    await navigator.pushNamed(CompleteYourProfileScreen.routeName);
+  }
+
+  void onSaveWithArm() {
+    navigator.pushNamed(SaveWithArmScreen.routeName);
+  }
+
+  void onEarnWithUs() {
+    _ref.read(dashboardProvider).onDestinationSelected(2);
+  }
+
+  void onEstatement() {
+    showLendaDialog(dialog: const GenerateWalletDialog());
+  }
+
+  void toggleBalanceVisibility() {
+    showBalance = !showBalance;
+    notifyListeners();
+  }
+
+  void onGetLoan() {
+    _ref.read(dashboardProvider).onDestinationSelected(1);
+  }
+
+  void onBuyAirtime() {
+    showText("Coming in next release");
+  }
+
+  void onBuyData() {
+    showText("Coming in next release");
+  }
 }

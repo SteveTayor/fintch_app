@@ -33,6 +33,7 @@ class PersonalInfoScreen extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final provider = ref.read(personalInfoProvider);
+    bool shouldUpdate = provider.shouldUpdate;
 
     return AppScaffold(
       appBar: const ProfileSetupAppBar(
@@ -43,32 +44,32 @@ class PersonalInfoScreen extends ConsumerWidget {
       ),
       body: Form(
         key: provider.formKey,
-        child: const SingleChildScrollView(
-          padding: EdgeInsets.symmetric(horizontal: 16),
+        child: SingleChildScrollView(
+          padding: const EdgeInsets.symmetric(horizontal: 16),
           child: Column(
             children: [
-              TitleDropdown(),
-              FirstNameTextField(),
-              LastNameTextField(),
-              PersonalInfoEmailTextField(),
-              PersonalInfoPhoneTextField(),
-              GenderTextField(),
-              BvnTextField(),
-              NinTextField(),
-              DateOfBirthTextField(),
-              AddressTextField(),
-              CountryTextField(),
-              StateDropdown(),
-              CityDropdown(),
-              ResidentialAddressDropdown(),
-              WhenDidYouMoveDropdown(),
-              MaritalStatusDropdown(),
-              EducationalLevelDropdown(),
-              NumberOfDependantsTextField(),
-              HowDidYouHearDropdown(),
-              HowDidYouHearAnswer(),
-              SaveAndContinueButton(),
-              SizedBox(height: 50),
+              const TitleDropdown(),
+              const FirstNameTextField(),
+              const LastNameTextField(),
+              const PersonalInfoEmailTextField(),
+              const PersonalInfoPhoneTextField(),
+              const GenderTextField(),
+              const BvnTextField(),
+              const NinTextField(),
+              const DateOfBirthTextField(),
+              const AddressTextField(),
+              const CountryTextField(),
+              const StateDropdown(),
+              const CityDropdown(),
+              if (!shouldUpdate) const ResidentialAddressDropdown(),
+              const WhenDidYouMoveDropdown(),
+              const MaritalStatusDropdown(),
+              const EducationalLevelDropdown(),
+              const NumberOfDependantsTextField(),
+              if (!shouldUpdate) const HowDidYouHearDropdown(),
+              if (!shouldUpdate) const HowDidYouHearAnswer(),
+              const SaveAndContinueButton(),
+              const SizedBox(height: 50),
             ],
           ),
         ),

@@ -26,12 +26,14 @@ class LoginScreen extends ConsumerWidget {
         key: provider.formKey,
         child: Container(
           constraints: const BoxConstraints.expand(),
-          child: const Stack(
-            children: [
-              LoginHeaderText(),
-              LoginAesthetics(),
-              LoginCredentialsBox(),
-            ],
+          child: const SingleChildScrollView(
+            child: Stack(
+              children: [
+                LoginHeaderText(),
+                LoginAesthetics(),
+                LoginCredentialsBox(),
+              ],
+            ),
           ),
         ),
       ),

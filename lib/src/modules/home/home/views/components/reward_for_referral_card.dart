@@ -3,7 +3,7 @@ import "package:flutter/material.dart";
 import "../../../../../configs/app_assets.dart";
 import "../../../../../configs/theme/app_colors.dart";
 import "../../../../../reuseable/components/app_svg_image.dart";
-import "../../../../../reuseable/utils/extensions/context.dart";
+import "../../../../../reuseable/utils/extensions/context_extension.dart";
 
 class RewardForReferralCard extends StatelessWidget {
   const RewardForReferralCard({
@@ -22,7 +22,7 @@ class RewardForReferralCard extends StatelessWidget {
             BoxShadow(
               offset: const Offset(0, 1),
               blurRadius: 4,
-              color: AppColors.black.withOpacity(.2),
+              color: AppColors.black.withValues(alpha: .2),
             ),
           ],
         ),

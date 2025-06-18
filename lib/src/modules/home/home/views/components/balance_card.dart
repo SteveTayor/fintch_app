@@ -1,11 +1,12 @@
 import "package:flutter/material.dart";
+import "package:flutter/services.dart";
 
 import "../../../../../configs/app_assets.dart";
 import "../../../../../configs/theme/app_colors.dart";
 import "../../../../../reuseable/components/app_svg_image.dart";
-import "../../../../../reuseable/components/buttons/app_dropdown_button.dart";
 import "../../../../../reuseable/components/buttons/app_elevated_button.dart";
-import "../../../../../reuseable/utils/extensions/context.dart";
+import "../../../../../reuseable/utils/extensions/context_extension.dart";
+import "../../../../../reuseable/utils/show_text.dart";
 
 class BalanceCard extends StatelessWidget {
   const BalanceCard({
@@ -13,6 +14,7 @@ class BalanceCard extends StatelessWidget {
     required this.amount,
     required this.icon,
     required this.actionText,
+    required this.onToggleBalanceVisibility,
     required this.onActionButtonPressed,
     required this.onTransactionHistory,
     this.textColor = AppColors.black,
@@ -20,6 +22,7 @@ class BalanceCard extends StatelessWidget {
     this.hasGradient = false,
     super.key,
     this.showAccountDetails = false,
+    this.accountNumber,
     this.amountColor,
     this.buttonBackgroundColor,
     this.actionTextColor,
@@ -36,8 +39,15 @@ class BalanceCard extends StatelessWidget {
   final Color? actionTextColor;
   final bool hasGradient;
   final bool showAccountDetails;
+  final String? accountNumber;
+  final void Function() onToggleBalanceVisibility;
   final void Function() onActionButtonPressed;
   final void Function() onTransactionHistory;
+
+  Future<void> _copyAccountNumber() async {
+    await Clipboard.setData(ClipboardData(text: accountNumber!));
+    showText("Copied!");
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -101,7 +111,7 @@ class BalanceCard extends StatelessWidget {
                             Transform.flip(
                               flipX: true,
                               child: IconButton(
-                                onPressed: () {},
+                                onPressed: onToggleBalanceVisibility,
                                 visualDensity: VisualDensity.compact,
                                 icon: const Icon(
                                   Icons.visibility_off_outlined,
@@ -158,33 +168,49 @@ class BalanceCard extends StatelessWidget {
                           onPressed: onActionButtonPressed,
                         ),
                         if (showAccountDetails)
-                          Column(
-                            mainAxisSize: MainAxisSize.min,
+                          Row(
                             crossAxisAlignment: CrossAxisAlignment.end,
+                            mainAxisSize: MainAxisSize.min,
                             children: [
-                              AppDropdownButton(
-                                value: "VFD",
-                                items: const ["VFD", "9 Payment Service Bank"],
-                                onChanged: (v) {},
-                              ),
-                              Row(
+                              Column(
                                 mainAxisSize: MainAxisSize.min,
+                                crossAxisAlignment: CrossAxisAlignment.end,
                                 children: [
+                                  Padding(
+                                    padding: const EdgeInsets.only(
+                                      right: 8,
+                                      bottom: 8,
+                                    ),
+                                    child: Text(
+                                      "VFD",
+                                      style: TextStyle(color: textColor),
+                                    ),
+                                  ),
                                   Padding(
                                     padding: const EdgeInsets.only(right: 8),
                                     child: Text(
-                                      "0123456789",
+                                      accountNumber!,
                                       style: TextStyle(
                                         color: textColor,
                                       ),
                                     ),
                                   ),
-                                  const Icon(
-                                    Icons.copy,
-                                    color: Color(0xFF054B99),
-                                    size: 20,
-                                  ),
                                 ],
+                              ),
+                              Material(
+                                type: MaterialType.transparency,
+                                child: InkWell(
+                                  onTap: _copyAccountNumber,
+                                  borderRadius: BorderRadius.circular(4),
+                                  child: const Padding(
+                                    padding: EdgeInsets.all(2),
+                                    child: Icon(
+                                      Icons.copy,
+                                      color: Color(0xFF054B99),
+                                      size: 20,
+                                    ),
+                                  ),
+                                ),
                               ),
                             ],
                           ),

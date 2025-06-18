@@ -1,7 +1,7 @@
 import "package:flutter/material.dart";
 import "package:flutter/services.dart";
 
-import "../../utils/extensions/context.dart";
+import "../../utils/extensions/context_extension.dart";
 import "../visibility_toggler.dart";
 
 class AppTextField extends StatefulWidget {
@@ -30,6 +30,7 @@ class AppTextField extends StatefulWidget {
     this.inputFormatters,
     this.suffix,
     this.maxLength,
+    this.maxLines = 1,
     this.maxLengthEnforcement,
     this.hasBorder = true,
     this.onFieldSubmitted,
@@ -43,7 +44,7 @@ class AppTextField extends StatefulWidget {
 
   final String? label;
   final bool makeLabelBold;
-  final String? trailingLabel;
+  final Widget? trailingLabel;
   final String? labelInfo;
   final String? hintText;
   final String? errorText;
@@ -68,6 +69,7 @@ class AppTextField extends StatefulWidget {
   final Widget? suffix;
   final List<TextInputFormatter>? inputFormatters;
   final int? maxLength;
+  final int maxLines;
   final MaxLengthEnforcement? maxLengthEnforcement;
   final bool autoFocus;
   final bool filled;
@@ -112,10 +114,10 @@ class _AppTextFieldState extends State<AppTextField> {
                   ),
                 ),
                 if (widget.trailingLabel != null)
-                  Text(
-                    widget.trailingLabel!,
+                  DefaultTextStyle(
+                    style: context.textTheme.bodySmall!.copyWith(),
                     textAlign: TextAlign.start,
-                    style: context.textTheme.bodySmall?.copyWith(),
+                    child: widget.trailingLabel!,
                   ),
               ],
             ),
@@ -140,6 +142,7 @@ class _AppTextFieldState extends State<AppTextField> {
           onTap: widget.onTap,
           onTapOutside: (event) =>
               FocusManager.instance.primaryFocus?.unfocus(),
+          maxLines: widget.maxLines,
           maxLength: widget.maxLength,
           maxLengthEnforcement: widget.maxLengthEnforcement,
           decoration: InputDecoration(
@@ -154,6 +157,10 @@ class _AppTextFieldState extends State<AppTextField> {
             prefix: widget.prefix,
             prefixIcon: widget.prefixIcon,
             suffix: widget.suffix,
+            suffixIconConstraints: const BoxConstraints(
+              minWidth: 15, // Adjust to your needs
+              minHeight: 15,
+            ),
             suffixIcon: widget.obscureText
                 ? VisibilityToggler(
                     isVisible,

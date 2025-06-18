@@ -6,8 +6,9 @@ import "../modules/authentication/reset_password/views/reset_password_screen.dar
 import "../modules/authentication/sign_up/views/sign_up_screen.dart";
 import "../modules/authentication/verify_account/views/verify_account_screen.dart";
 import "../modules/dashboard/views/dashboard_screen.dart";
+import "../modules/guarantor/add_guarantors/views/add_guarantors_screen.dart";
+import "../modules/guarantor/guarantors/views/guarantors_screen.dart";
 import "../modules/home/pay_bills/views/pay_bills_screen.dart";
-import "../modules/home/transaction/views/transaction_screen.dart";
 import "../modules/home/transfer_funds/views/transfer_funds_screen.dart";
 import "../modules/home/transfer_summary/views/transfer_summary_screen.dart";
 import "../modules/home/wallet_transaction_history/views/wallet_transaction_history_screen.dart";
@@ -23,6 +24,8 @@ import "../modules/more/transaction_pin/views/transaction_pin_screen.dart";
 import "../modules/more/wallet_settings/views/wallet_settings_screen.dart";
 import "../modules/onboarding/views/onboarding_screen.dart";
 import "../modules/profiles/account_type/views/account_type_screen.dart";
+import "../modules/profiles/add_documents/views/add_documents_screen.dart";
+import "../modules/profiles/bank_details/views/bank_details_screen.dart";
 import "../modules/profiles/business_details/views/business_details_screen.dart";
 import "../modules/profiles/bvn_validation/views/bvn_validation_screen.dart";
 import "../modules/profiles/complete_your_profile/views/complete_your_profile_screen.dart";
@@ -81,11 +84,16 @@ class RouteConfig {
         TransferFundsScreen.routeName: (_) => const TransferFundsScreen(),
         PayBillsScreen.routeName: (_) => const PayBillsScreen(),
         TransferSummaryScreen.routeName: (_) => const TransferSummaryScreen(),
-        TransactionScreen.routeName: (_) => const TransactionScreen(),
+        // TransactionReceiptScreen.routeName: (_) =>
+        //     const TransactionReceiptScreen(),
         WalletTransactionHistoryScreen.routeName: (_) =>
             const WalletTransactionHistoryScreen(),
         AccountTypeScreen.routeName: (_) => const AccountTypeScreen(),
         SetTransactionPinScreen.routeName: (_) =>
             const SetTransactionPinScreen(),
+        BankDetailsScreen.routeName: (_) => const BankDetailsScreen(),
+        AddDocumentsScreen.routeName: (_) => const AddDocumentsScreen(),
+        GuarantorsScreen.routeName: (_) => const GuarantorsScreen(),
+        AddGuarantorsScreen.routeName: (_) => const AddGuarantorsScreen(),
       };
 }

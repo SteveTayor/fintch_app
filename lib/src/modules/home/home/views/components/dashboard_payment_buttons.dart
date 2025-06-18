@@ -1,21 +1,20 @@
 import "package:flutter/material.dart";
+import "package:flutter_riverpod/flutter_riverpod.dart";
 
 import "../../../../../configs/app_assets.dart";
-import "../../../../../configs/route_config.dart";
-import "../../../../../reuseable/utils/extensions/context.dart";
-import "../../../../../reuseable/utils/show_lenda_dialog.dart";
-import "../../../pay_bills/views/pay_bills_screen.dart";
-import "../dialogs/fund_wallet_dialog.dart";
-import "../dialogs/make_transfer_dialog.dart";
+import "../../../../../reuseable/utils/extensions/context_extension.dart";
+import "../../providers/home_provider.dart";
 import "dashboard_payment_button.dart";
 
-class DashboardPaymentButtons extends StatelessWidget {
+class DashboardPaymentButtons extends ConsumerWidget {
   const DashboardPaymentButtons({
     super.key,
   });
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
+    final provider = ref.read(homeProvider);
+
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: 16),
       child: Column(
@@ -36,19 +35,17 @@ class DashboardPaymentButtons extends StatelessWidget {
               DashboardPaymentButton(
                 icon: AppAssets.fundWalletIcon,
                 text: "Fund Wallet",
-                onPressed: () =>
-                    showLendaDialog(dialog: const FundWalletDialog()),
+                onPressed: provider.onFundWallet,
               ),
               DashboardPaymentButton(
                 icon: AppAssets.transferIcon,
                 text: "Make Transfer",
-                onPressed: () =>
-                    showLendaDialog(dialog: const MakeTransferDialog()),
+                onPressed: provider.onMakeTransfer,
               ),
               DashboardPaymentButton(
                 icon: AppAssets.billPaymentIcon,
                 text: "Bill Payment",
-                onPressed: () => navigator.pushNamed(PayBillsScreen.routeName),
+                onPressed: provider.onBillPayment,
               ),
             ],
           ),
