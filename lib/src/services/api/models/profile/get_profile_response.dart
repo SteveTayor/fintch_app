@@ -115,7 +115,9 @@ class GetProfileResponse {
         referredByAnswer: json["referredByAnswer"],
         referredByOption: json["referredByOption"],
         accountType: json["accountType"],
-        bvnData: BvnData.fromJson(json["bvnData"]),
+        bvnData: json["bvnData"] == null
+            ? null
+            : BvnData.fromJson(json["bvnData"] as Map<String, dynamic>),
         createdAt: DateTime.parse(json["createdAt"]),
         updatedAt: DateTime.parse(json["updatedAt"]),
         v: json["__v"],
