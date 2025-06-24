@@ -36,7 +36,8 @@ class WalletTransactionHistoryScreen extends StatelessWidget {
                         contentPadding: const EdgeInsets.all(2),
                         hintText: "Search by transaction type",
                         filled: true,
-                        fillColor: const Color(0xFFD9DBE9).withOpacity(.5),
+                        fillColor:
+                            const Color(0xFFD9DBE9).withValues(alpha: .5),
                         prefixIcon: const Icon(Icons.search),
                       ),
                     ),

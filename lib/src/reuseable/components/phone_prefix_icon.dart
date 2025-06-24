@@ -19,7 +19,7 @@ class PhonePrefixIcon extends StatelessWidget {
         Container(
           height: 15,
           width: 2,
-          color: Colors.grey.withOpacity(.8),
+          color: Colors.grey.withValues(alpha: .8),
         ),
         const Text("  "),
       ],

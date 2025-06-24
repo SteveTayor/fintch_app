@@ -5,7 +5,7 @@ import "../../../../configs/route_config.dart";
 import "../../../../reuseable/components/app_svg_image.dart";
 import "../../../../reuseable/components/buttons/app_bar_back_button.dart";
 import "../../../../reuseable/components/buttons/app_elevated_button.dart";
-import "../../../../reuseable/utils/extensions/context.dart";
+import "../../../../reuseable/utils/extensions/context_extension.dart";
 import "../../enter_amount/views/enter_amount_screen.dart";
 import "components/bullet_text.dart";
 import "components/price_text.dart";
@@ -32,7 +32,7 @@ class SaveWithArmDetailScreen extends StatelessWidget {
             materialTapTargetSize: MaterialTapTargetSize.shrinkWrap,
             shape: const StadiumBorder(),
             side: BorderSide.none,
-            backgroundColor: const Color(0xFFED2E7E).withOpacity(.1),
+            backgroundColor: const Color(0xFFED2E7E).withValues(alpha: .1),
             label: const Text("HIGH RISK"),
             labelStyle: context.textTheme.labelSmall?.copyWith(
               color: const Color(0xFFED2E7E),

@@ -20,7 +20,7 @@ class LoginPasswodTextField extends ConsumerWidget {
         obscureText: true,
         keyboardType: TextInputType.visiblePassword,
         textInputAction: TextInputAction.next,
-        validator: Validator.instance.validatePassword,
+        validator: Validator.instance.validateLoginPassword,
         controller: provider.passwordCtrl,
       ),
     );

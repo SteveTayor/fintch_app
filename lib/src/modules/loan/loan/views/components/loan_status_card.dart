@@ -2,7 +2,7 @@ import "package:flutter/material.dart";
 
 import "../../../../../configs/theme/app_colors.dart";
 import "../../../../../reuseable/components/app_svg_image.dart";
-import "../../../../../reuseable/utils/extensions/context.dart";
+import "../../../../../reuseable/utils/extensions/context_extension.dart";
 
 class LoanStatusCard extends StatelessWidget {
   const LoanStatusCard({
@@ -59,8 +59,8 @@ class LoanStatusCard extends StatelessWidget {
                     child: Text(
                       "₦$amount",
                       style: TextStyle(
-                        fontSize:
-                            context.textTheme.headlineSmall!.fontSize! - 3,
+                        fontSize: context.textTheme.bodyMedium!.fontSize!,
+                        fontWeight: FontWeight.bold,
                       ),
                     ),
                   ),

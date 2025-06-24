@@ -3,6 +3,7 @@ import "package:flutter_riverpod/flutter_riverpod.dart";
 
 import "components/balance_card_page_indicator.dart";
 import "components/balance_card_page_view.dart";
+import "components/complete_profile_button.dart";
 import "components/dashboard_payment_buttons.dart";
 import "components/dashboard_payment_chips.dart";
 import "components/dashboard_shortcuts.dart";
@@ -10,19 +11,23 @@ import "components/dashboard_transaction_history_card.dart";
 import "components/home_app_bar.dart";
 import "components/reward_for_referral_card.dart";
 
-class HomeView extends ConsumerWidget {
+class HomeView extends ConsumerStatefulWidget {
   const HomeView({super.key});
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    // final provider = ref.read(homeProvider);
+  ConsumerState<HomeView> createState() => _HomeViewState();
+}
 
+class _HomeViewState extends ConsumerState<HomeView> {
+  @override
+  Widget build(BuildContext context) {
     return Scaffold(
       appBar: const HomeAppBar(),
       body: ListView(
         children: const [
           BalanceCardPageView(),
           BalanceCardPageIndicator(),
+          CompleteProfileButton(),
           DashboardPaymentButtons(),
           DashboardPaymentChips(),
           DashboardShortcuts(),

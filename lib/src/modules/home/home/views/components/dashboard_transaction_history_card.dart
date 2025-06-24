@@ -1,7 +1,7 @@
 import "package:flutter/material.dart";
 
 import "../../../../../reuseable/components/transaction_history_tile.dart";
-import "../../../../../reuseable/utils/extensions/context.dart";
+import "../../../../../reuseable/utils/extensions/context_extension.dart";
 
 class DashboardTransactionHistoryCard extends StatelessWidget {
   const DashboardTransactionHistoryCard({

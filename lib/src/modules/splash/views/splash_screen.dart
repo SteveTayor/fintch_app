@@ -1,34 +1,26 @@
-import "dart:async";
-
 import "package:flutter/material.dart";
+import "package:flutter_riverpod/flutter_riverpod.dart";
 
 import "../../../configs/app_assets.dart";
-import "../../../configs/route_config.dart";
 import "../../../configs/theme/app_colors.dart";
 import "../../../reuseable/components/app_asset_image.dart";
 import "../../../reuseable/components/app_scaffold.dart";
-import "../../../reuseable/utils/wait.dart";
-import "../../onboarding/views/onboarding_screen.dart";
+import "../providers/splash_provider.dart";
 
-class SplashScreen extends StatefulWidget {
+class SplashScreen extends ConsumerStatefulWidget {
   static const routeName = "/";
   // static const routeName = "/splash";
   const SplashScreen({super.key});
 
   @override
-  State<SplashScreen> createState() => _SplashScreenState();
+  ConsumerState<SplashScreen> createState() => _SplashScreenState();
 }
 
-class _SplashScreenState extends State<SplashScreen> {
+class _SplashScreenState extends ConsumerState<SplashScreen> {
   @override
   void initState() {
     super.initState();
-    _goToNextPage();
-  }
-
-  Future<void> _goToNextPage() async {
-    await wait(2500);
-    unawaited(navigator.pushNamed(OnboardingScreen.routeName));
+    ref.read(splashProvider).goToNextPage();
   }
 
   @override

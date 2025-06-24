@@ -1,0 +1,117 @@
+import "dart:async";
+
+import "package:flutter/material.dart";
+import "package:flutter_riverpod/flutter_riverpod.dart";
+
+import "../../../../configs/route_config.dart";
+import "../../../../reuseable/components/loading/show_loading.dart";
+import "../../../../reuseable/providers/global_provider.dart";
+import "../../../../reuseable/utils/show_error.dart";
+import "../../../../reuseable/utils/show_text.dart";
+import "../../../../services/api/api_service.dart";
+import "../../../../services/api/models/loan/apply_for_loan_request.dart";
+import "../models/request_new_loan_state.dart";
+
+final requestNewLoanProvider =
+    StateNotifierProvider<RequestNewLoanProvider, RequestNewLoanState>(
+  (ref) => RequestNewLoanProvider(
+    ref.read(apiServiceProvider),
+    ref,
+    RequestNewLoanState(),
+  ),
+);
+
+class RequestNewLoanProvider extends StateNotifier<RequestNewLoanState> {
+  final ApiService _service;
+  final Ref _ref;
+  RequestNewLoanProvider(this._service, this._ref, super._state) {
+    pageController.addListener(() {
+      currentPage = pageController.page?.toInt() ?? 0;
+      state = state.copyWith(canPop: currentPage == 0);
+    });
+  }
+
+  final formKey = GlobalKey<FormState>();
+
+  final pageController = PageController();
+  int currentPage = 0;
+
+  final emailCtrl = TextEditingController();
+  final amountCtrl = TextEditingController();
+  final noteCtrl = TextEditingController();
+
+  void onLoanTypeChanged(String? value) {
+    if (value == null) return;
+    state = state.copyWith(loanType: value);
+  }
+
+  void onLoanDurationChanged(String? value) {
+    if (value == null) return;
+    state = state.copyWith(loanDuration: value);
+  }
+
+  void onReasonChanged(String? value) {
+    if (value == null) return;
+    state = state.copyWith(reason: value);
+  }
+
+  Future<void> onBackPressed() async {
+    if (currentPage == 1) {
+      return pageController.previousPage(
+        duration: Durations.medium4,
+        curve: Curves.fastLinearToSlowEaseIn,
+      );
+    }
+    navigator.pop();
+  }
+
+  Future<void> onContinue() async {
+    bool isValid = formKey.currentState?.validate() ?? false;
+    if (!isValid) return;
+
+    unawaited(getSummary());
+    await pageController.nextPage(
+      duration: Durations.medium4,
+      curve: Curves.fastLinearToSlowEaseIn,
+    );
+  }
+
+  Future<void> getSummary() async {
+    try {
+      state = state.copyWith(summary: const AsyncLoading());
+      var res = await _service.getLoanSummary(
+        amount: amountCtrl.text.replaceAll(",", ""),
+        tenor: state.loanDuration!,
+        type: state.loanType!,
+      );
+      state = state.copyWith(summary: AsyncData(res));
+    } catch (e, s) {
+      state = state.copyWith(summary: AsyncError(e, s));
+    }
+  }
+
+  Future<void> onApply() async {
+    try {
+      showLoading("Applying for loan");
+      await _service.applyForLoan(
+        ApplyForLoanRequest(
+          amount: double.parse(amountCtrl.text.replaceAll(",", "")),
+          email: emailCtrl.text,
+          loanTenor: state.loanDuration!,
+          loanType: state.loanType!,
+          reason: state.reason!,
+          note: noteCtrl.text,
+        ),
+      );
+      await _ref.read(globalProvider.notifier).getLoans();
+      showText("Your application will be reviewed shortly");
+      navigator.pop();
+    } catch (e) {
+      showError(e);
+    }
+  }
+
+  void onTermsAndConditions() {
+    showText("Open Terms and Conditions");
+  }
+}

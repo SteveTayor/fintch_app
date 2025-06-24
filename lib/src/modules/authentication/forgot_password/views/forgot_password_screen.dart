@@ -7,7 +7,7 @@ import "../../../../reuseable/components/app_scaffold.dart";
 import "../../../../reuseable/components/buttons/app_bar_back_button.dart";
 import "../../../../reuseable/components/buttons/app_elevated_button.dart";
 import "../../../../reuseable/components/text_fields/app_text_field.dart";
-import "../../../../reuseable/utils/extensions/context.dart";
+import "../../../../reuseable/utils/extensions/context_extension.dart";
 import "../../reset_password/views/reset_password_screen.dart";
 import "../../sign_up/views/components/trade_lenda_logo_app_bar.dart";
 

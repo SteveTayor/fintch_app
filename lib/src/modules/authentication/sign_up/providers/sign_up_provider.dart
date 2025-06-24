@@ -37,7 +37,7 @@ class SignUpProvider extends ChangeNotifier {
 
   String get _firstName => firstNameCtrl.text;
   String get _lastName => lastNameCtrl.text;
-  String get _email => emailCtrl.text;
+  // String get _email => emailCtrl.text;
   String get _phoneNumber {
     var phone = phoneCtrl.text.trim();
     if (phone.startsWith("0")) {

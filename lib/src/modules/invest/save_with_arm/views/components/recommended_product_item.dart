@@ -2,7 +2,7 @@ import "package:flutter/material.dart";
 
 import "../../../../../configs/app_assets.dart";
 import "../../../../../reuseable/components/app_svg_image.dart";
-import "../../../../../reuseable/utils/extensions/context.dart";
+import "../../../../../reuseable/utils/extensions/context_extension.dart";
 import "../../../save_with_arm_detail/views/save_with_arm_detail_screen.dart";
 
 class RecommendedProductItem extends StatelessWidget {

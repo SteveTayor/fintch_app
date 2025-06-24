@@ -7,10 +7,10 @@ import "../../home/home/views/home_view.dart";
 import "../../invest/invest/views/invest_view.dart";
 import "../../loan/loan/views/loan_view.dart";
 import "../../more/more/views/more_view.dart";
+import "../providers/dashboard_provider.dart";
 import "components/nav_dest.dart";
 
 class DashboardScreen extends ConsumerStatefulWidget {
-  // static const routeName = "/";
   static const routeName = "/base";
   const DashboardScreen({super.key});
 
@@ -19,17 +19,19 @@ class DashboardScreen extends ConsumerStatefulWidget {
 }
 
 class _BaseScreenState extends ConsumerState<DashboardScreen> {
-  int _selectedIndex = 0;
-
-  void onDestinationSelected(int index) {
-    setState(() => _selectedIndex = index);
+  @override
+  void initState() {
+    super.initState();
+    ref.read(dashboardProvider).init();
   }
 
   @override
   Widget build(BuildContext context) {
+    final provider = ref.watch(dashboardProvider);
+
     return AppScaffold(
       body: IndexedStack(
-        index: _selectedIndex,
+        index: provider.selectedIndex,
         children: const [
           HomeView(),
           LoanView(),
@@ -38,8 +40,8 @@ class _BaseScreenState extends ConsumerState<DashboardScreen> {
         ],
       ),
       bottomNavigationBar: NavigationBar(
-        selectedIndex: _selectedIndex,
-        onDestinationSelected: onDestinationSelected,
+        selectedIndex: provider.selectedIndex,
+        onDestinationSelected: provider.onDestinationSelected,
         height: 70,
         destinations: [
           NavDest(icon: AppAssets.homeTabIcon, label: "Home"),

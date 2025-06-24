@@ -33,6 +33,20 @@ android {
         versionName = flutter.versionName
     }
 
+    flavorDimensions "app"
+    productFlavors {
+
+        staging {
+            dimension "app"
+            applicationIdSuffix ".staging"
+            versionNameSuffix "-staging"
+        }
+        
+        prod {
+            dimension "app"
+        }
+    }
+
     buildTypes {
          debug {
             // <-- add this:
@@ -44,6 +58,19 @@ android {
             signingConfig = signingConfigs.debug
             minifyEnabled true
             proguardFiles getDefaultProguardFile('proguard-android.txt'), 'proguard-rules.pro'
+        }
+    }
+
+    sourceSets {
+        staging {
+            res.srcDirs += 'src/staging/res'
+            // assets.srcDirs += 'src/staging/assets'
+            // jniLibs.srcDirs += 'src/staging/jniLibs'
+        }
+        prod {
+            res.srcDirs += 'src/prod/res'
+            // assets.srcDirs += 'src/prod/assets'
+            // jniLibs.srcDirs += 'src/prod/jniLibs'
         }
     }
 }

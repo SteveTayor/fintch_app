@@ -1,24 +1,18 @@
 import "package:flutter/material.dart";
 
-import "../../../../../reuseable/utils/extensions/context.dart";
+import "../../../../../reuseable/utils/extensions/context_extension.dart";
 import "status_chip.dart";
 
 class ProfileActionCard extends StatelessWidget {
   const ProfileActionCard({
     required this.text,
+    required this.isCompleted,
     super.key,
-    this.statusText,
-    this.statusBackgroundColor,
-    this.statusBorderColor,
-    this.statusTextColor,
     this.onTap,
   });
 
   final String text;
-  final String? statusText;
-  final Color? statusBackgroundColor;
-  final Color? statusBorderColor;
-  final Color? statusTextColor;
+  final bool isCompleted;
   final void Function()? onTap;
 
   @override
@@ -53,12 +47,12 @@ class ProfileActionCard extends StatelessWidget {
                 ),
                 Expanded(
                   flex: 2,
-                  child: Row(
-                    children: [
-                      StatusChip(
-                        text: statusText,
-                      ),
-                    ],
+                  child: StatusChip(
+                    borderColor: isCompleted ? const Color(0xFF8ADBC6) : null,
+                    backgroundColor:
+                        isCompleted ? const Color(0xFFEBF9F6) : null,
+                    textColor: isCompleted ? const Color(0xFF00BA88) : null,
+                    text: isCompleted ? "Done" : "Pending",
                   ),
                 ),
                 const Icon(

@@ -2,7 +2,7 @@ import "package:flutter/material.dart";
 
 import "../../../../../configs/app_assets.dart";
 import "../../../../../reuseable/components/app_svg_image.dart";
-import "../../../../../reuseable/utils/extensions/context.dart";
+import "../../../../../reuseable/utils/extensions/context_extension.dart";
 
 class LoanApplicationWidget extends StatelessWidget {
   const LoanApplicationWidget({super.key});
@@ -12,7 +12,7 @@ class LoanApplicationWidget extends StatelessWidget {
     return Center(
       child: Container(
         width: context.width * .7,
-        height: context.height * .15,
+        height: context.height * .17,
         decoration: BoxDecoration(
           // color: Colors.pink,
           border: Border.all(color: Colors.grey.shade300),

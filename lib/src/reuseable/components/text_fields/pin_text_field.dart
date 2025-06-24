@@ -1,7 +1,7 @@
 import "package:flutter/material.dart";
 import "package:pinput/pinput.dart";
 
-import "../../utils/extensions/context.dart";
+import "../../utils/extensions/context_extension.dart";
 
 class PinTextField extends StatelessWidget {
   const PinTextField({
@@ -12,6 +12,8 @@ class PinTextField extends StatelessWidget {
     super.key,
     this.label,
     this.textAlign = TextAlign.start,
+    this.obscureText = true,
+    this.autoFocus = false,
   });
 
   final int length;
@@ -20,6 +22,8 @@ class PinTextField extends StatelessWidget {
   final TextEditingController? controller;
   final String? Function(String?)? validator;
   final TextAlign textAlign;
+  final bool obscureText;
+  final bool autoFocus;
 
   @override
   Widget build(BuildContext context) {
@@ -46,6 +50,15 @@ class PinTextField extends StatelessWidget {
             controller: controller,
             validator: validator,
             onChanged: onChanged,
+            obscureText: obscureText,
+            autofocus: autoFocus,
+            obscuringWidget: const Text(
+              "*",
+              style: TextStyle(
+                fontWeight: FontWeight.bold,
+                fontSize: 22,
+              ),
+            ),
             defaultPinTheme: PinTheme(
               width: 60,
               height: 60,

@@ -6,11 +6,13 @@ import "package:flutter_riverpod/flutter_riverpod.dart";
 
 import "../../../../configs/route_config.dart";
 import "../../../../reuseable/components/loading/show_loading.dart";
+import "../../../../reuseable/providers/global_provider.dart";
 import "../../../../reuseable/utils/show_error.dart";
 import "../../../../reuseable/utils/show_text.dart";
 import "../../../../reuseable/utils/state_and_lgas.dart";
 import "../../../../services/api/api_service.dart";
 import "../../../../services/api/models/profile/create_profile_request.dart";
+import "../../../../services/api/models/profile/update_profile_request.dart";
 import "../../../../services/firebase/firebase_service.dart";
 import "../../../more/set_transaction_pin/views/set_transaction_pin_screen.dart";
 import "../../account_type/providers/account_type_provider.dart";
@@ -27,17 +29,21 @@ class PersonalInfoProvider extends ChangeNotifier {
   PersonalInfoProvider(this._service, this._ref) {
     var bvnDetails = _ref.read(bvnValidationProvider).bvnDetails;
     var email = FirebaseService.instance.auth.currentUser!.email;
-    firstNameCtrl = TextEditingController(text: bvnDetails.firstName);
-    lastNameCtrl = TextEditingController(text: bvnDetails.lastName);
+    firstNameCtrl = TextEditingController(text: bvnDetails?.firstName ?? "");
+    lastNameCtrl = TextEditingController(text: bvnDetails?.lastName ?? "");
     emailCtrl = TextEditingController(text: email);
-    phoneCtrl = TextEditingController(text: bvnDetails.phoneNumber);
-    genderCtrl = TextEditingController(text: bvnDetails.gender);
-    bvnCtrl = TextEditingController(text: bvnDetails.bvn);
-    dateOfBirthCtrl = TextEditingController(text: bvnDetails.dateOfBirth);
+    phoneCtrl = TextEditingController(text: bvnDetails?.phoneNumber ?? "");
+    genderCtrl = TextEditingController(text: bvnDetails?.gender ?? "");
+    bvnCtrl = TextEditingController(text: bvnDetails?.bvn ?? "");
+    dateOfBirthCtrl =
+        TextEditingController(text: bvnDetails?.dateOfBirth ?? "");
     countryCtrl = TextEditingController(text: "Nigeria");
   }
 
   final formKey = GlobalKey<FormState>();
+
+  bool shouldUpdate = false;
+  String? accountType;
 
   String? title;
   String? state;
@@ -139,6 +145,40 @@ class PersonalInfoProvider extends ChangeNotifier {
     answerCtrl.clear();
     answerOpacity = value == "From a friend" ? 0 : 1;
     notifyListeners();
+  }
+
+  Future<void> onUpdate() async {
+    bool isValid = formKey.currentState?.validate() ?? false;
+    if (!isValid) return showErrorText("All fields are required");
+    try {
+      showLoading("Updating your profile");
+      await _service.updateProfile(
+        UpdateProfileRequest(
+          title: title!,
+          email: emailCtrl.text,
+          firstName: firstNameCtrl.text,
+          lastName: lastNameCtrl.text,
+          phoneNumber: phoneCtrl.text,
+          gender: genderCtrl.text,
+          bvn: bvnCtrl.text,
+          nin: ninCtrl.text,
+          dob: dateOfBirthCtrl.text.split("T").first,
+          address: addressCtrl.text,
+          country: countryCtrl.text,
+          state: state!,
+          city: city!,
+          maritalStatus: maritalStatus!,
+          noOfDependents: int.tryParse(numberofDependantsCtrl.text)!,
+          wdymtta: wdymtta!,
+          eduLevel: educationalLevel!,
+        ),
+      );
+      showText("Profile updated successfully");
+      await _ref.read(globalProvider.notifier).getLoanDetails();
+      navigator.pop();
+    } catch (e) {
+      showError(e);
+    }
   }
 
   Future<void> onSaveAndContinue() async {

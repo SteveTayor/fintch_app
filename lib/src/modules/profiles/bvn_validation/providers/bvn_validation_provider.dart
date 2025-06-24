@@ -23,7 +23,7 @@ class BvnValidationProvider {
 
   final bvnCtrl = TextEditingController();
 
-  late BvnData bvnDetails;
+  BvnData? bvnDetails;
 
   bool _hasValidated = false;
 

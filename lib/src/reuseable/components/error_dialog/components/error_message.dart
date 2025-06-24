@@ -9,7 +9,7 @@ class ErrorMessage extends StatelessWidget {
   Widget build(BuildContext context) {
     return Padding(
       padding: const EdgeInsets.only(top: 8),
-      child: Text(
+      child: SelectableText(
         message,
         textAlign: TextAlign.center,
         style: Theme.of(context).textTheme.bodySmall,
