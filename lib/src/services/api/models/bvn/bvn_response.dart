@@ -32,13 +32,13 @@ class BvnResponse {
 }
 
 class BvnData {
-  final String bvn;
-  final String firstName;
-  final String lastName;
-  final String middleName;
-  final String gender;
-  final String dateOfBirth;
-  final String phoneNumber;
+  final String? bvn;
+  final String? firstName;
+  final String? lastName;
+  final String? middleName;
+  final String? gender;
+  final String? dateOfBirth;
+  final String? phoneNumber;
 
   BvnData({
     required this.bvn,
@@ -55,13 +55,13 @@ class BvnData {
   String toRawJson() => json.encode(toJson());
 
   factory BvnData.fromJson(Map<String, dynamic> json) => BvnData(
-        bvn: json["bvn"],
-        firstName: json["firstName"],
-        lastName: json["lastName"],
-        middleName: json["middleName"],
-        gender: json["gender"],
-        dateOfBirth: json["dateOfBirth"],
-        phoneNumber: json["phoneNumber"],
+        bvn: json["bvn"] ?? '',
+        firstName: json["firstName"] ?? '',
+        lastName: json["lastName"] ?? '',
+        middleName: json["middleName"] ?? '',
+        gender: json["gender"] ?? '',
+        dateOfBirth: json["dateOfBirth"] ?? '',
+        phoneNumber: json["phoneNumber"] ?? '',
       );
 
   Map<String, dynamic> toJson() => {

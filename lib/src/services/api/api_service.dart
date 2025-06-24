@@ -6,6 +6,7 @@ import "dart:io";
 import "package:dio/dio.dart";
 import "package:flutter_riverpod/flutter_riverpod.dart";
 
+import "../../env.dart";
 import "../../reuseable/models/error_model.dart";
 import "../../reuseable/utils/exceptions/trade_lenda_exception.dart";
 import "../firebase/firebase_service.dart";
@@ -64,7 +65,10 @@ class ApiService {
   Future<String> get _token async =>
       "Bearer ${await FirebaseService.instance.token}";
 
-  String get _sterilizer => const String.fromEnvironment("STERILIZER_TOKEN");
+  String get _sterilizer => String.fromEnvironment(
+        "STERILIZER_TOKEN",
+        defaultValue: localSterilizer,
+      );
 
   Future<T> _guard<T>(Future<T> Function() future, [String? errorMsg]) async {
     try {
@@ -82,7 +86,10 @@ class ApiService {
         throw TradeLendaException(errorMsg ?? res["message"]);
       }
     } catch (error, stackTrace) {
-      log(error.toString(), stackTrace: stackTrace);
+      log("🔴 Non-Dio Exception in _guard:");
+      log("UNEXPECTED ERROR CAUGHT");
+      log("Error: $error");
+      log("StackTrace: $stackTrace");
       throw TradeLendaException(errorMsg ?? "An Unexpected Error Occured");
     }
   }
