@@ -1,13 +1,12 @@
+// ignore_for_file: flutter_style_todos
+
 import "dart:developer";
 
-import 'package:flutter/foundation.dart';
-import 'package:flutter/services.dart';
-import 'package:flutter_riverpod/flutter_riverpod.dart';
+import "package:flutter/foundation.dart";
+import "package:flutter/services.dart";
+import "package:flutter_riverpod/flutter_riverpod.dart";
 
 import "../../../../configs/route_config.dart";
-import "../../../../reuseable/components/loading/show_loading.dart";
-import "../../../../reuseable/utils/exceptions/trade_lenda_exception.dart";
-import "../../../../reuseable/utils/show_error.dart";
 import "../../../../reuseable/utils/show_text.dart";
 import "../../../../services/api/models/transfer/get_transfer_transaction_history_response.dart";
 import "../../../../services/api/models/transfer/transfer_request.dart";
@@ -21,17 +20,17 @@ final transactionReceiptProvider =
 
 class TransactionReceiptProvider extends ChangeNotifier {
   TransactionReceiptState _state = TransactionReceiptState(
-    amount: '0.00',
+    amount: "0.00",
     isCredit: false,
-    reference: '',
+    reference: "",
     transactionDate: DateTime.now(),
-    fromAccountName: '—',
-    beneficiaryName: '—',
-    statusText: 'Unknown',
-    transactionType: '',
-    beneficiaryBank: '—',
-    beneficiaryAccount: '—',
-    remark: '—',
+    fromAccountName: "—",
+    beneficiaryName: "—",
+    statusText: "Unknown",
+    transactionType: "",
+    beneficiaryBank: "—",
+    beneficiaryAccount: "—",
+    remark: "—",
     isFromHistory: false,
   );
 
@@ -54,11 +53,11 @@ class TransactionReceiptProvider extends ChangeNotifier {
       } else if (transferRequest != null) {
         _initializeFromTransferRequest(transferRequest);
       } else {
-        throw Exception('Both transaction and transferRequest cannot be null');
+        throw Exception("Both transaction and transferRequest cannot be null");
       }
     } catch (e, st) {
-      _errorMessage = 'Failed to initialize transaction data';
-      log('TransactionReceiptProvider initialization error: $e',
+      _errorMessage = "Failed to initialize transaction data";
+      log("TransactionReceiptProvider initialization error: $e",
           stackTrace: st);
       notifyListeners();
     }
@@ -69,24 +68,24 @@ class TransactionReceiptProvider extends ChangeNotifier {
     final isCredit =
         transaction.credit != null && transaction.credit!.isNotEmpty;
     final amount =
-        isCredit ? transaction.credit! : (transaction.debit ?? '0.00');
+        isCredit ? transaction.credit! : (transaction.debit ?? "0.00");
 
     _state = TransactionReceiptState(
       amount: amount,
       isCredit: isCredit,
       reference: transaction.transactionRef,
       transactionDate: transaction.createdAt,
-      fromAccountName: _extractDisplayValue(transaction.fromAccountName),
+      fromAccountName: transaction.fromAccountName,
       beneficiaryName: _extractDisplayValue(transaction.toAccountName),
       statusText: transaction.transactionStatus,
       transactionType: transaction.transactionType,
       beneficiaryBank: _extractDisplayValue(transaction.toBankName),
       beneficiaryAccount: _extractDisplayValue(transaction.toAccountName),
-      remark: transaction.narration.isEmpty ? '—' : transaction.narration,
+      remark: transaction.narration.isEmpty ? "—" : transaction.narration,
       isFromHistory: true,
     );
 
-    log('Initialized from transaction: ${transaction.transactionRef}');
+    log("Initialized from transaction: ${transaction.transactionRef}");
     notifyListeners();
   }
 
@@ -99,35 +98,35 @@ class TransactionReceiptProvider extends ChangeNotifier {
       transactionDate: DateTime.now(),
       fromAccountName: transferRequest.fromClient,
       beneficiaryName: transferRequest.toClient,
-      statusText: 'Pending',
+      statusText: "Pending",
       transactionType: transferRequest.transferType,
       beneficiaryBank: transferRequest.toBank,
       beneficiaryAccount: transferRequest.toAccount,
-      remark: transferRequest.remark.isEmpty ? '—' : transferRequest.remark,
+      remark: transferRequest.remark.isEmpty ? "—" : transferRequest.remark,
       isFromHistory: false,
     );
 
-    log('Initialized from transfer request: ${transferRequest.reference}');
+    log("Initialized from transfer request: ${transferRequest.reference}");
     notifyListeners();
   }
 
   /// Extract display value from dynamic/nullable fields
   String _extractDisplayValue(dynamic value) {
-    if (value == null) return '—';
+    if (value == null) return "—";
     final stringValue = value.toString().trim();
-    return stringValue.isEmpty ? '—' : stringValue;
+    return stringValue.isEmpty ? "—" : stringValue;
   }
 
   /// Copy transaction reference to clipboard
   Future<void> copyToClipboard(String text) async {
     try {
       await Clipboard.setData(ClipboardData(text: text));
-      log('Transaction reference copied to clipboard: $text');
+      log("Transaction reference copied to clipboard: $text");
       showText("Transaction reference copied to clipboard: $text'");
       // You can add a toast/snackbar notification here if needed
     } catch (e, st) {
-      _errorMessage = 'Failed to copy to clipboard';
-      log('Copy to clipboard error: $e', stackTrace: st);
+      _errorMessage = "Failed to copy to clipboard";
+      log("Copy to clipboard error: $e", stackTrace: st);
       notifyListeners();
     }
   }
@@ -138,18 +137,18 @@ class TransactionReceiptProvider extends ChangeNotifier {
       if (_state.isFromHistory) {
         // If from transaction history, just pop back
         navigator.pop();
-        log('Popped back from transaction history');
+        log("Popped back from transaction history");
       } else {
         // If from transfer request, navigate to dashboard and clear stack
         navigator.pushNamedAndRemoveUntil(
           DashboardScreen.routeName,
           (route) => false,
         );
-        log('Navigated to dashboard from transfer request');
+        log("Navigated to dashboard from transfer request");
       }
     } catch (e, st) {
-      _errorMessage = 'Failed to navigate';
-      log('Navigation error: $e', stackTrace: st);
+      _errorMessage = "Failed to navigate";
+      log("Navigation error: $e", stackTrace: st);
       notifyListeners();
     }
   }
@@ -159,11 +158,11 @@ class TransactionReceiptProvider extends ChangeNotifier {
     try {
       // TODO: Implement support functionality
       // This could open a help center, chat support, or contact form
-      log('Support button pressed - implement support functionality');
+      log("Support button pressed - implement support functionality");
       showText("Support coming soon");
     } catch (e, st) {
-      _errorMessage = 'Failed to open support';
-      log('Support error: $e', stackTrace: st);
+      _errorMessage = "Failed to open support";
+      log("Support error: $e", stackTrace: st);
       notifyListeners();
     }
   }
@@ -176,17 +175,17 @@ class TransactionReceiptProvider extends ChangeNotifier {
       // TODO: Implement share receipt functionality
       // This could generate a PDF, screenshot, or formatted text to share
 
-      log('Share receipt functionality called');
+      log("Share receipt functionality called");
       showText("Share receipt coming  soon");
       // Simulate some processing time
       Future.delayed(const Duration(milliseconds: 500), () {
         _setLoading(false);
-        log('Receipt sharing completed');
+        log("Receipt sharing completed");
       });
     } catch (e, st) {
-      _errorMessage = 'Failed to share receipt';
+      _errorMessage = "Failed to share receipt";
       _setLoading(false);
-      log('Share receipt error: $e', stackTrace: st);
+      log("Share receipt error: $e", stackTrace: st);
       notifyListeners();
     }
   }
@@ -196,10 +195,10 @@ class TransactionReceiptProvider extends ChangeNotifier {
     if (_state.isFromHistory) {
       // For historical transactions, we might want to refetch the latest status
       // This would require the transaction ID and an API call
-      log('Refresh transaction called for historical transaction');
+      log("Refresh transaction called for historical transaction");
     } else {
       // For transfer requests, we might want to check the status
-      log('Refresh transaction called for transfer request');
+      log("Refresh transaction called for transfer request");
     }
   }
 
@@ -218,7 +217,7 @@ class TransactionReceiptProvider extends ChangeNotifier {
   /// Validate transaction data
   bool get isValidTransaction {
     return _state.reference.isNotEmpty &&
-        _state.amount != '0.00' &&
+        _state.amount != "0.00" &&
         _state.transactionType.isNotEmpty;
   }
 
@@ -234,27 +233,27 @@ class TransactionReceiptProvider extends ChangeNotifier {
 
   /// Check if transaction is successful
   bool get isSuccessful {
-    return _state.statusText.toLowerCase() == 'successful' ||
-        _state.statusText.toLowerCase() == 'completed' ||
-        _state.statusText.toLowerCase() == 'success';
+    return _state.statusText.toLowerCase() == "successful" ||
+        _state.statusText.toLowerCase() == "completed" ||
+        _state.statusText.toLowerCase() == "success";
   }
 
   /// Check if transaction is pending
   bool get isPending {
-    return _state.statusText.toLowerCase() == 'pending' ||
-        _state.statusText.toLowerCase() == 'processing';
+    return _state.statusText.toLowerCase() == "pending" ||
+        _state.statusText.toLowerCase() == "processing";
   }
 
   /// Check if transaction failed
   bool get isFailed {
-    return _state.statusText.toLowerCase() == 'failed' ||
-        _state.statusText.toLowerCase() == 'declined' ||
-        _state.statusText.toLowerCase() == 'cancelled';
+    return _state.statusText.toLowerCase() == "failed" ||
+        _state.statusText.toLowerCase() == "declined" ||
+        _state.statusText.toLowerCase() == "cancelled";
   }
 
   @override
   void dispose() {
-    log('TransactionReceiptProvider disposed');
+    log("TransactionReceiptProvider disposed");
     super.dispose();
   }
 }

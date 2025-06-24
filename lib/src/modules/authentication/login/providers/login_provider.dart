@@ -126,7 +126,7 @@ class LoginProvider extends ChangeNotifier {
       _ref.read(homeProvider).wallet = walletRes;
 
       // go to dashboard
-      unawaited(navigator.pushNamed(DashboardScreen.routeName));
+      unawaited(navigator.pushReplacementNamed(DashboardScreen.routeName));
       // unawaited(
       //   navigator.pushNamedAndRemoveUntil(
       //     DashboardScreen.routeName,
