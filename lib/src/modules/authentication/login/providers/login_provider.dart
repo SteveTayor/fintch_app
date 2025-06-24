@@ -68,8 +68,7 @@ class LoginProvider extends ChangeNotifier {
       // login with firebase
       showLoading("Logging in");
       await FirebaseService.instance.login(email: _email, password: _password);
-      var token = await FirebaseService.instance.token;
-      log("Token after login: $token");
+
       if (rememberMe) {
         unawaited(KeyValueStorage.instance.write(UserPrefs.email, _email));
       }
@@ -77,7 +76,6 @@ class LoginProvider extends ChangeNotifier {
       // get user profle
       showLoading("Fetching your profile");
       var profileRes = await _service.getProfile();
-      log("Parsed profile: ${profileRes.toJson()}");
       if (profileRes.id == null) {
         return unawaited(navigator.pushNamed(AccountTypeScreen.routeName));
       }
@@ -105,8 +103,6 @@ class LoginProvider extends ChangeNotifier {
       }
 
       // get wallet balances
-      print("Calling getWallet...");
-
       showLoading("Getting your wallet");
       var walletRes = await _service.getWallet();
       if (walletRes.error) {
@@ -131,9 +127,7 @@ class LoginProvider extends ChangeNotifier {
       //     (_) => false,
       //   ),
       // );
-    } on Exception catch (e, st) {
-      print("Login error: $e");
-      print("StackTrace: $st");
+    } on Exception catch (e) {
       showError(e);
     }
   }

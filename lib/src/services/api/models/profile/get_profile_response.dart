@@ -2,6 +2,8 @@ import "dart:convert";
 
 import "../bvn/bvn_response.dart";
 
+import "../bvn/bvn_response.dart";
+
 class GetProfileResponse {
   final String? id;
   final String? customId;
