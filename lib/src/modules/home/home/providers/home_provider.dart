@@ -10,6 +10,7 @@ import "../../../../services/api/models/wallet/get_wallet_response.dart";
 import "../../../dashboard/providers/dashboard_provider.dart";
 import "../../../invest/save_with_arm/views/save_with_arm_screen.dart";
 import "../../../profiles/complete_your_profile/views/complete_your_profile_screen.dart";
+import "../../pay_bills/views/pay_bills_screen.dart";
 import "../../transfer_funds/providers/transfer_funds_provider.dart";
 import "../../transfer_funds/views/transfer_funds_screen.dart";
 import "../views/dialogs/fund_wallet_dialog.dart";

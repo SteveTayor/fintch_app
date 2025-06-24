@@ -34,6 +34,7 @@ class DashboardTransactionHistoryCard extends StatelessWidget {
             ],
           ),
           const TransactionHistoryTile(
+            amount: '30,000',
             isCredit: false,
             title: "NIP TRANSFER",
             subTitle: "2024-01-04 : 10:29:38AM",

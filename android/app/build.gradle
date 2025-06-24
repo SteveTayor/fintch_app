@@ -73,6 +73,19 @@ android {
             // jniLibs.srcDirs += 'src/prod/jniLibs'
         }
     }
+
+    sourceSets {
+        staging {
+            res.srcDirs += 'src/staging/res'
+            // assets.srcDirs += 'src/staging/assets'
+            // jniLibs.srcDirs += 'src/staging/jniLibs'
+        }
+        prod {
+            res.srcDirs += 'src/prod/res'
+            // assets.srcDirs += 'src/prod/assets'
+            // jniLibs.srcDirs += 'src/prod/jniLibs'
+        }
+    }
 }
 
 flutter {

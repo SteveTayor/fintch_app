@@ -114,11 +114,8 @@ class TransferSummaryProvider {
 
       unawaited(
         // ignore: use_build_context_synchronously
-        navigator.context.push(
-          TransactionReceiptScreen(
-            transferRequest: transferRequest,
-          ),
-        ),
+        navigator.context
+            .push(TransactionReceiptScreen.fromRequest(transferRequest)),
       );
     } catch (e) {
       showError(e);

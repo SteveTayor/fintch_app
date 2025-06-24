@@ -112,8 +112,11 @@ class TransferTransaction {
         transactionRef: json["transactionRef"],
         fromAccountName: json["fromAccountName"],
         fromBankName: json["fromBankName"],
-        toBankName: json["toBankName"],
-        toAccountName: json["toAccountName"],
+        toBankName:
+            json["toBankName"] == null ? null : json["toBankName"].toString(),
+        toAccountName: json["toAccountName"] == null
+            ? null
+            : json["toAccountName"].toString(),
         transactionType: json["transactionType"],
         fromAccount: json["fromAccount"],
         toAccount: json["toAccount"],

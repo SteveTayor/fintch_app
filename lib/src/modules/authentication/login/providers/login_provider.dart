@@ -19,6 +19,8 @@ import "../../../home/home/providers/home_provider.dart";
 import "../../../more/set_transaction_pin/views/set_transaction_pin_screen.dart";
 import "../../../profiles/account_type/views/account_type_screen.dart";
 import "../../../profiles/business_details/views/business_details_screen.dart";
+import "../../forgot_password/views/forgot_password_screen.dart";
+import "../../sign_up/views/sign_up_screen.dart";
 
 final loginProvider = ChangeNotifierProvider(
   (ref) => LoginProvider(ref.read(apiServiceProvider), ref),
@@ -47,9 +49,13 @@ class LoginProvider extends ChangeNotifier {
 
   GetBusinessProfileResponse? businessRes;
 
-  void onForgotPassword() {}
+  void onForgotPassword() {
+    navigator.pushNamed(ForgotPasswordScreen.routeName);
+  }
 
-  void onSignUp() {}
+  void onSignUp() {
+    navigator.pushNamed(SignUpScreen.routeName);
+  }
 
   void onRememberMeChanged(bool? value) {
     if (value == null) return;
@@ -127,7 +133,9 @@ class LoginProvider extends ChangeNotifier {
       //     (_) => false,
       //   ),
       // );
-    } on Exception catch (e) {
+    } on Exception catch (e, st) {
+      print("Login error: $e");
+      print("StackTrace: $st");
       showError(e);
     }
   }

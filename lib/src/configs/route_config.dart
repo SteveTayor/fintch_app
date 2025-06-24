@@ -9,6 +9,7 @@ import "../modules/dashboard/views/dashboard_screen.dart";
 import "../modules/guarantor/add_guarantors/views/add_guarantors_screen.dart";
 import "../modules/guarantor/guarantors/views/guarantors_screen.dart";
 import "../modules/home/pay_bills/views/pay_bills_screen.dart";
+import "../modules/home/transaction_receipt/views/transaction_receipt_screen.dart";
 import "../modules/home/transfer_funds/views/transfer_funds_screen.dart";
 import "../modules/home/transfer_summary/views/transfer_summary_screen.dart";
 import "../modules/home/wallet_transaction_history/views/wallet_transaction_history_screen.dart";
@@ -33,6 +34,8 @@ import "../modules/profiles/next_of_kin_info/views/next_of_kin_info_screen.dart"
 import "../modules/profiles/personal_info/views/personal_info_screen.dart";
 import "../modules/splash/views/splash_screen.dart";
 import "../modules/unkown/views/unkown_screen.dart";
+import "../services/api/models/transfer/get_transfer_transaction_history_response.dart";
+import "../services/api/models/transfer/transfer_request.dart";
 
 final navigatorKey = GlobalKey<NavigatorState>();
 final navigator = navigatorKey.currentState!;
@@ -84,8 +87,18 @@ class RouteConfig {
         TransferFundsScreen.routeName: (_) => const TransferFundsScreen(),
         PayBillsScreen.routeName: (_) => const PayBillsScreen(),
         TransferSummaryScreen.routeName: (_) => const TransferSummaryScreen(),
-        // TransactionReceiptScreen.routeName: (_) =>
-        //     const TransactionReceiptScreen(),
+        TransactionReceiptScreen.routeName: (ctx) {
+          final args = ModalRoute.of(ctx)!.settings.arguments;
+          if (args is TransferTransaction) {
+            return TransactionReceiptScreen.fromTransaction(args);
+          } else if (args is TransferRequest) {
+            return TransactionReceiptScreen.fromRequest(args);
+          } else {
+            throw Exception(
+              'Invalid arguments for TransactionReceiptScreen: $args',
+            );
+          }
+        },
         WalletTransactionHistoryScreen.routeName: (_) =>
             const WalletTransactionHistoryScreen(),
         AccountTypeScreen.routeName: (_) => const AccountTypeScreen(),
