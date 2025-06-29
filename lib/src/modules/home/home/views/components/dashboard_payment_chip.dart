@@ -10,12 +10,14 @@ class DashboardPaymentChip extends StatelessWidget {
     required this.iconColor,
     required this.onPressed,
     required this.icon,
+    required this.textColor,
     super.key,
   });
 
   final String icon;
   final String text;
   final Color backgroundColor;
+  final Color textColor;
   final Color iconColor;
   final void Function() onPressed;
 
@@ -38,8 +40,8 @@ class DashboardPaymentChip extends StatelessWidget {
             const SizedBox(width: 10),
             Text(
               text,
-              style: const TextStyle(
-                color: AppColors.white,
+              style: TextStyle(
+                color: textColor ?? AppColors.white,
                 fontWeight: FontWeight.bold,
                 fontSize: 12,
               ),

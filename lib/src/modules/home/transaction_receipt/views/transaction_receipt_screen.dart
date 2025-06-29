@@ -295,11 +295,16 @@ class TransactionReceiptScreen extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final provider = ref.read(transactionReceiptProvider.notifier);
-    provider.initializeData(
-        transaction: transaction, transferRequest: transferReq);
+    Future.microtask(() {
+      ref.read(transactionReceiptProvider.notifier).initializeData(
+            transaction: transaction,
+            transferRequest: transferReq,
+          );
+    });
+
     final notifier = ref.watch(transactionReceiptProvider);
     final state = notifier.state;
+    final provider = ref.read(transactionReceiptProvider.notifier);
 
     return AppScaffold(
       canPop: false,
@@ -481,7 +486,7 @@ class TransactionReceiptScreen extends ConsumerWidget {
       child: Padding(
         padding: const EdgeInsets.all(16),
         child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
+          crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             const Text(
               "More Actions",

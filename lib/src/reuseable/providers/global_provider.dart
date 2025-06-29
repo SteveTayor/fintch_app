@@ -47,6 +47,7 @@ class GlobalProvider extends StateNotifier<GlobalState> {
       state = state.copyWith(profileDetails: AsyncData(res!));
     } catch (e, s) {
       state = state.copyWith(profileDetails: AsyncError(e, s));
+      log("getLoanDetails error: $e");
     }
   }
 
@@ -57,6 +58,7 @@ class GlobalProvider extends StateNotifier<GlobalState> {
       state = state.copyWith(guarantors: AsyncData(res));
     } catch (e, s) {
       state = state.copyWith(guarantors: AsyncError(e, s));
+      log("getGuarantors error: $e");
     }
   }
 
@@ -67,6 +69,7 @@ class GlobalProvider extends StateNotifier<GlobalState> {
       state = state.copyWith(loans: AsyncData(res));
     } catch (e, s) {
       state = state.copyWith(loans: AsyncError(e, s));
+      log("getLoans error: $e");
     }
   }
 
@@ -80,12 +83,22 @@ class GlobalProvider extends StateNotifier<GlobalState> {
     }
   }
 
-  Future<void> getLoanBalances() async {
+  Future<void> getLoanStatistics() async {
     try {
       var res = await _service.getLoanStatistics();
-      state = state.copyWith(loanBalances: AsyncData(res));
+      state = state.copyWith(loanStatistics: AsyncData(res));
     } catch (e, s) {
-      state = state.copyWith(loanBalances: AsyncError(e, s));
+      state = state.copyWith(loanStatistics: AsyncError(e, s));
+    }
+  }
+
+  Future<void> getLoanBalance() async {
+    try {
+      var res = await _service.getLoanBalance();
+      state = state.copyWith(loanBalance: AsyncData(res));
+    } catch (e, s) {
+      state = state.copyWith(loanBalance: AsyncError(e, s));
+      log("getLoanBalance error: $e");
     }
   }
 

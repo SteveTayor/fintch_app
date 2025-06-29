@@ -29,7 +29,7 @@ class TransactionHistoryTile extends StatelessWidget {
       child: DecoratedBox(
         decoration: BoxDecoration(
           color: AppColors.white,
-          borderRadius: BorderRadius.circular(20),
+          borderRadius: BorderRadius.circular(10),
           border: Border.all(color: Colors.grey.withValues(alpha: .2)),
           boxShadow: !addShadow
               ? null

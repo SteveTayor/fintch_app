@@ -17,6 +17,7 @@ import "../modules/invest/enter_amount/views/enter_amount_screen.dart";
 import "../modules/invest/payment_summary/views/payment_summary_screen.dart";
 import "../modules/invest/save_with_arm/views/save_with_arm_screen.dart";
 import "../modules/invest/transaction_successful/views/transaction_successful_screen.dart";
+import "../modules/loan/loan/views/components/loan_history_screen.dart";
 import "../modules/loan/loan_transaction/views/loan_transaction_screen.dart";
 import "../modules/loan/request_new_loan/views/request_new_loan_screen.dart";
 import "../modules/more/security/views/security_screen.dart";
@@ -108,5 +109,6 @@ class RouteConfig {
         AddDocumentsScreen.routeName: (_) => const AddDocumentsScreen(),
         GuarantorsScreen.routeName: (_) => const GuarantorsScreen(),
         AddGuarantorsScreen.routeName: (_) => const AddGuarantorsScreen(),
+        LoanHistoryScreen.routeName: (_) => const LoanHistoryScreen(),
       };
 }

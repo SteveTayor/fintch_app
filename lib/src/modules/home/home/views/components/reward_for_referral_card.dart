@@ -13,7 +13,7 @@ class RewardForReferralCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 16),
+      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
       child: DecoratedBox(
         decoration: BoxDecoration(
           color: AppColors.white,
@@ -27,7 +27,7 @@ class RewardForReferralCard extends StatelessWidget {
           ],
         ),
         child: Padding(
-          padding: const EdgeInsets.all(8),
+          padding: const EdgeInsets.all(16),
           child: Row(
             children: [
               Padding(

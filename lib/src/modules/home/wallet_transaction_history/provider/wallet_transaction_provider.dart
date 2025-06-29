@@ -144,6 +144,15 @@ class TransactionHistoryProvider extends ChangeNotifier {
     }
   }
 
+  /// Returns the most recent transaction
+  TransferTransaction? get latestTransaction {
+    if (items.isEmpty) return null;
+
+    // sorted by date
+    items.sort((a, b) => b.createdAt.compareTo(a.createdAt));
+    return items.first;
+  }
+
   @override
   void dispose() {
     searchController.dispose();

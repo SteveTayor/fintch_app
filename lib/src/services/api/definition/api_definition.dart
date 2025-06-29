@@ -10,6 +10,9 @@ import "../models/bvn/bvn_request.dart";
 import "../models/bvn/bvn_response.dart";
 import "../models/get_banks_response.dart";
 import "../models/increase_user_limit/increase_user_transaction_limit_request.dart";
+import "../models/investment/get_active_investment.dart";
+import "../models/investment/get_all_investment_plans.dart";
+import "../models/investment/get_all_lenda_investment_response.dart";
 import "../models/loan/apply_for_loan_request.dart";
 import "../models/loan/apply_for_loan_response.dart";
 import "../models/loan/create_guarantor_request.dart";
@@ -186,10 +189,9 @@ abstract class ApiDefinition {
     @Body() TransferRequest body,
   );
 
-  @POST("/users/dashboard-balances")
+  @GET("/users/dashboard-balances")
   Future<GetLoanBalanceResponse> getLoanBalance(
     @Header(_authorization) String token,
-    @Header("cf-cache-status-check") String cfCacheStatusCheck,
   );
 
   @GET("/loan-details/loan-details")
@@ -306,5 +308,20 @@ abstract class ApiDefinition {
     @Query("amount") String amount,
     @Query("tenor") String tenor,
     @Query("type") String type,
+  );
+
+  @GET("/lenda-investment/All-lenda-investments")
+  Future<GetAllLendaInvestmentsPerUserResponse> getAllLendaInvestmentPerUser(
+    @Header(_authorization) String token,
+  );
+
+  @GET("/lenda-investment/lenda-investment-plans")
+  Future<GetAllLendaInvestmentsPlanResponse> getAllLendaInvestmentPlans(
+    @Header(_authorization) String token,
+  );
+
+  @GET("/investment/active-investments")
+  Future<GetActiveInvestmentResponse> getUsersActiveInvestment(
+    @Header(_authorization) String token,
   );
 }

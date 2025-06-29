@@ -117,6 +117,8 @@ class LoginProvider extends ChangeNotifier {
           "Please contact support@tradelenda.com for assistance",
         );
       }
+
+      
       var _ = _ref.refresh(homeProvider);
       await wait(350);
       if (profileRes.accountType == "Business") {

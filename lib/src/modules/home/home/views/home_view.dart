@@ -1,6 +1,7 @@
 import "package:flutter/material.dart";
 import "package:flutter_riverpod/flutter_riverpod.dart";
 
+import "../../wallet_transaction_history/provider/wallet_transaction_provider.dart";
 import "components/balance_card_page_indicator.dart";
 import "components/balance_card_page_view.dart";
 import "components/complete_profile_button.dart";
@@ -19,6 +20,17 @@ class HomeView extends ConsumerStatefulWidget {
 }
 
 class _HomeViewState extends ConsumerState<HomeView> {
+  bool _hasInitialized = false;
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    if (!_hasInitialized) {
+      _hasInitialized = true;
+      ref.read(transactionHistoryProvider).loadTransactions();
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(

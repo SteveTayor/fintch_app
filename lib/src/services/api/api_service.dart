@@ -19,6 +19,7 @@ import "models/business_profile/get_business_profile_response.dart";
 import "models/bvn/bvn_request.dart";
 import "models/bvn/bvn_response.dart";
 import "models/get_banks_response.dart";
+import "models/investment/get_all_investment_plans.dart";
 import "models/loan/apply_for_loan_request.dart";
 import "models/loan/apply_for_loan_response.dart";
 import "models/loan/create_guarantor_request.dart";
@@ -407,7 +408,6 @@ class ApiService {
       () async {
         var response = await _apiDefinition.getLoanBalance(
           await _token,
-          _sterilizer,
         );
         return response;
       },
@@ -663,6 +663,19 @@ class ApiService {
           type,
         );
         return res;
+      },
+      errorMsg,
+    );
+  }
+
+  Future<GetAllLendaInvestmentsPlanResponse> getAllLendaInvestmentPlans(
+      {String? errorMsg}) async {
+    return _guard<GetAllLendaInvestmentsPlanResponse>(
+      () async {
+        var response = await _apiDefinition.getAllLendaInvestmentPlans(
+          await _token,
+        );
+        return response;
       },
       errorMsg,
     );

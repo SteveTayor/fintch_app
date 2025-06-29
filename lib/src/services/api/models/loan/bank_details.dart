@@ -7,7 +7,7 @@ class BankDetails {
   final String bankAccountNumber;
   final bool hasOnlineBanking;
   final bool wasLoanTakenWithinTheLast12Months;
-  final String loanAmount;
+  final String? loanAmount;
 
   BankDetails({
     required this.email,
@@ -32,7 +32,7 @@ class BankDetails {
         hasOnlineBanking: json["hasOnlineBanking"],
         wasLoanTakenWithinTheLast12Months:
             json["wasLoanTakenWithinTheLast12Months"],
-        loanAmount: json["loanAmount"],
+        loanAmount: json["loanAmount"] ?? '',
       );
 
   Map<String, dynamic> toJson() => {

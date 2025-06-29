@@ -21,7 +21,6 @@ class GuarantorsScreen extends ConsumerWidget {
 
     return AppScaffold(
       appBar: AppBar(
-        leading: const AppBarBackButton(),
         title: const AppBarText("Guarantors"),
         actions: [
           IconButton(

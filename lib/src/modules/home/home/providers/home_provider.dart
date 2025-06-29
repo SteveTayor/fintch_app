@@ -5,7 +5,9 @@ import "../../../../configs/route_config.dart";
 import "../../../../reuseable/utils/show_lenda_dialog.dart";
 import "../../../../reuseable/utils/show_text.dart";
 import "../../../../services/api/models/business_profile/get_business_profile_response.dart";
+import "../../../../services/api/models/loan/get_loan_statistics_response.dart";
 import "../../../../services/api/models/profile/get_profile_response.dart";
+import "../../../../services/api/models/transfer/get_transfer_transaction_history_response.dart";
 import "../../../../services/api/models/wallet/get_wallet_response.dart";
 import "../../../dashboard/providers/dashboard_provider.dart";
 import "../../../invest/save_with_arm/views/save_with_arm_screen.dart";
@@ -13,9 +15,17 @@ import "../../../profiles/complete_your_profile/views/complete_your_profile_scre
 import "../../pay_bills/views/pay_bills_screen.dart";
 import "../../transfer_funds/providers/transfer_funds_provider.dart";
 import "../../transfer_funds/views/transfer_funds_screen.dart";
+import "../../wallet_transaction_history/provider/wallet_transaction_provider.dart";
+import "../../wallet_transaction_history/views/wallet_transaction_history_screen.dart";
 import "../views/dialogs/fund_wallet_dialog.dart";
 import "../views/dialogs/generate_wallet_dialog.dart";
 import "../views/dialogs/make_transfer_dialog.dart";
+
+final dashboardRecentTransactionProvider =
+    Provider<TransferTransaction?>((ref) {
+  final history = ref.watch(transactionHistoryProvider);
+  return history.latestTransaction;
+});
 
 final homeProvider = ChangeNotifierProvider((ref) => HomeProvider(ref));
 
@@ -30,8 +40,8 @@ class HomeProvider extends ChangeNotifier {
   late GetProfileResponse userProfile;
   late GetBusinessProfileResponse businessProfile;
   late GetWalletResponse wallet;
-
-  final pageController = PageController();
+  late GetLoanStatisticsResponse loanStatistics;
+  late final pageController = PageController();
 
   void _listenToPageEvents() {
     currentIndex = pageController.page?.round() ?? 0;
@@ -54,6 +64,10 @@ class HomeProvider extends ChangeNotifier {
     navigator.pushNamed(TransferFundsScreen.routeName);
   }
 
+  void onSeeAll() {
+    navigator.pushNamed(WalletTransactionHistoryScreen.routeName);
+  }
+
   void onBillPayment() {
     showText("Coming in next release");
     // navigator.pushNamed(PayBillsScreen.routeName);
@@ -69,6 +83,10 @@ class HomeProvider extends ChangeNotifier {
 
   void onEarnWithUs() {
     _ref.read(dashboardProvider).onDestinationSelected(2);
+  }
+
+  void onViewLoan() {
+    _ref.read(dashboardProvider).onDestinationSelected(1);
   }
 
   void onEstatement() {
@@ -90,5 +108,9 @@ class HomeProvider extends ChangeNotifier {
 
   void onBuyData() {
     showText("Coming in next release");
+  }
+
+  Future<void> fetchRecentTransaction() async {
+    await _ref.read(transactionHistoryProvider).loadTransactions();
   }
 }

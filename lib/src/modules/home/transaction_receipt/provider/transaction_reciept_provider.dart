@@ -75,12 +75,12 @@ class TransactionReceiptProvider extends ChangeNotifier {
       isCredit: isCredit,
       reference: transaction.transactionRef,
       transactionDate: transaction.createdAt,
-      fromAccountName: transaction.fromAccountName,
+      fromAccountName: _extractDisplayValue(transaction.fromAccountName),
       beneficiaryName: _extractDisplayValue(transaction.toAccountName),
       statusText: transaction.transactionStatus,
       transactionType: transaction.transactionType,
       beneficiaryBank: _extractDisplayValue(transaction.toBankName),
-      beneficiaryAccount: _extractDisplayValue(transaction.toAccountName),
+      beneficiaryAccount: _extractDisplayValue(transaction.toAccount),
       remark: transaction.narration.isEmpty ? "—" : transaction.narration,
       isFromHistory: true,
     );
@@ -113,6 +113,7 @@ class TransactionReceiptProvider extends ChangeNotifier {
   /// Extract display value from dynamic/nullable fields
   String _extractDisplayValue(dynamic value) {
     if (value == null) return "—";
+    if (value == true || value == false) return "—";
     final stringValue = value.toString().trim();
     return stringValue.isEmpty ? "—" : stringValue;
   }

@@ -183,7 +183,9 @@ class BalanceCard extends StatelessWidget {
                                     ),
                                     child: Text(
                                       "VFD",
-                                      style: TextStyle(color: textColor),
+                                      style: TextStyle(
+                                        color: textColor,
+                                      ),
                                     ),
                                   ),
                                   Padding(

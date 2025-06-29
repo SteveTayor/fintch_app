@@ -32,7 +32,7 @@ class DashboardPaymentButton extends StatelessWidget {
             BoxShadow(
               offset: const Offset(3, 3),
               blurRadius: 10,
-              color: AppColors.black.withValues(alpha:.2),
+              color: AppColors.black.withValues(alpha: .2),
             ),
           ],
         ),

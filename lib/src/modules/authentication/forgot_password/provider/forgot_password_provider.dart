@@ -8,8 +8,10 @@ import '../../../../reuseable/components/loading/show_loading.dart';
 import '../../../../reuseable/utils/exceptions/trade_lenda_exception.dart';
 import '../../../../reuseable/utils/show_error.dart';
 import '../../../../configs/route_config.dart';
+import "../../../../reuseable/utils/show_text.dart";
 import '../../../../services/api/api_service.dart';
 import "../../../../services/firebase/firebase_service.dart";
+import "../../login/views/login_screen.dart";
 import '../../reset_password/views/reset_password_screen.dart';
 
 final forgotPasswordProvider =
@@ -35,7 +37,8 @@ class ForgotPasswordProvider extends ChangeNotifier {
     try {
       await FirebaseService.instance
           .sendforgotPasswordResetEmail(email: _email);
-      unawaited(navigator.pushNamed(ResetPasswordScreen.routeName));
+      unawaited(navigator.pushNamed(LoginScreen.routeName));
+      showText('Password reset link sent to mail');
     } on TradeLendaException catch (e) {
       log("ForgotPassword error: ${e.message}");
       showError(e);

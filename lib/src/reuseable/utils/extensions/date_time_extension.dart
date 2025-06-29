@@ -33,4 +33,12 @@ extension DateTimeExtension on DateTime {
 
     return '$datePart : $hh:$mm:$ss$ampm';
   }
+
+  /// Formats time as "h:mmAM/PM", e.g. "8:05PM", "6:20AM"
+  String get formatTimeForUser {
+    final hour12 = hour % 12 == 0 ? 12 : hour % 12;
+    final mm = minute.toString().padLeft(2, '0');
+    final ampm = hour >= 12 ? 'PM' : 'AM';
+    return '$hour12:$mm$ampm';
+  }
 }
