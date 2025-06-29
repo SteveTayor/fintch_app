@@ -3,6 +3,7 @@ import "package:flutter/material.dart";
 import "../../../../../configs/app_assets.dart";
 import "../../../../../configs/route_config.dart";
 import "../../../../../configs/theme/app_colors.dart";
+import "../../../lend_with_tradelenda/lend_with_tradelenda/views/lend_with_tradelenda_screen.dart";
 import "../../../save_with_arm/views/save_with_arm_screen.dart";
 import "investment_balance_card.dart";
 
@@ -26,7 +27,12 @@ class InvestViewBalanceCards extends StatelessWidget {
             actionText: "Lend Now",
             amount: "0.00",
             backgroundColor: const Color(0xFF38B997),
-            onpressed: () {},
+            onpressed: () {
+              navigator.pushNamed(
+                InvestmentPlansScreen.routeName,
+                arguments: false, // isArm = false
+              );
+            },
           ),
           InvestmentBalanceCard(
             text: "Save with ARM",

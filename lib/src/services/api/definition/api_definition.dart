@@ -311,12 +311,13 @@ abstract class ApiDefinition {
   );
 
   @GET("/lenda-investment/All-lenda-investments")
-  Future<GetAllLendaInvestmentsPerUserResponse> getAllLendaInvestmentPerUser(
+  Future<List<GetAllLendaInvestmentsPerUserResponse>>
+      getAllLendaInvestmentPerUser(
     @Header(_authorization) String token,
   );
 
   @GET("/lenda-investment/lenda-investment-plans")
-  Future<GetAllLendaInvestmentsPlanResponse> getAllLendaInvestmentPlans(
+  Future<List<GetAllLendaInvestmentsPlanResponse>> getAllLendaInvestmentPlans(
     @Header(_authorization) String token,
   );
 

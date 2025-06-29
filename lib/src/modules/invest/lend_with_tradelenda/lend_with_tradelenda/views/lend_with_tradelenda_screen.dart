@@ -1,0 +1,26 @@
+import "package:flutter/material.dart";
+
+import "../../../../../reuseable/components/buttons/app_bar_back_button.dart";
+import "../component/recommendation_plan_listitem.dart";
+
+class InvestmentPlansScreen extends StatelessWidget {
+  static const routeName = "/investment_plans";
+
+  final bool isArm;
+  const InvestmentPlansScreen({super.key, required this.isArm});
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      appBar: AppBar(
+        leading: const AppBarBackButton(),
+        centerTitle: true,
+        title: Text(
+          isArm ? "Save with ARM" : "Lend with Trade Lenda",
+          style: const TextStyle(fontWeight: FontWeight.bold),
+        ),
+      ),
+      body: InvestmentRecommendedPlansList(isArm: isArm),
+    );
+  }
+}

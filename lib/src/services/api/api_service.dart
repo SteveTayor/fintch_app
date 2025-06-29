@@ -1,4 +1,4 @@
-// ignore_for_file: avoid_dynamic_calls, do_not_use_environment
+// ignore_for_file: avoid_dynamic_calls, do_not_use_environment, require_trailing_commas
 // ignore_for_file: avoid_dynamic_calls, do_not_use_environment
 
 import "dart:developer";
@@ -20,6 +20,7 @@ import "models/bvn/bvn_request.dart";
 import "models/bvn/bvn_response.dart";
 import "models/get_banks_response.dart";
 import "models/investment/get_all_investment_plans.dart";
+import "models/investment/get_all_lenda_investment_response.dart";
 import "models/loan/apply_for_loan_request.dart";
 import "models/loan/apply_for_loan_response.dart";
 import "models/loan/create_guarantor_request.dart";
@@ -668,11 +669,24 @@ class ApiService {
     );
   }
 
-  Future<GetAllLendaInvestmentsPlanResponse> getAllLendaInvestmentPlans(
+  Future<List<GetAllLendaInvestmentsPlanResponse>> getAllLendaInvestmentPlans(
       {String? errorMsg}) async {
-    return _guard<GetAllLendaInvestmentsPlanResponse>(
+    return _guard<List<GetAllLendaInvestmentsPlanResponse>>(
       () async {
         var response = await _apiDefinition.getAllLendaInvestmentPlans(
+          await _token,
+        );
+        return response;
+      },
+      errorMsg,
+    );
+  }
+
+  Future<List<GetAllLendaInvestmentsPerUserResponse>>
+      getAllLendwithInvestmentForUser({String? errorMsg}) async {
+    return _guard<List<GetAllLendaInvestmentsPerUserResponse>>(
+      () async {
+        var response = await _apiDefinition.getAllLendaInvestmentPerUser(
           await _token,
         );
         return response;

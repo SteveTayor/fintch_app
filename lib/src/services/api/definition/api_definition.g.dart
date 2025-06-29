@@ -1275,15 +1275,15 @@ class _ApiDefinition implements ApiDefinition {
   }
 
   @override
-  Future<GetAllLendaInvestmentsPerUserResponse> getAllLendaInvestmentPerUser(
-    String token,
-  ) async {
+  Future<List<GetAllLendaInvestmentsPerUserResponse>>
+      getAllLendaInvestmentPerUser(String token) async {
     final _extra = <String, dynamic>{};
     final queryParameters = <String, dynamic>{};
     final _headers = <String, dynamic>{r'Authorization': token};
     _headers.removeWhere((k, v) => v == null);
     const Map<String, dynamic>? _data = null;
-    final _options = _setStreamType<GetAllLendaInvestmentsPerUserResponse>(
+    final _options =
+        _setStreamType<List<GetAllLendaInvestmentsPerUserResponse>>(
       Options(method: 'GET', headers: _headers, extra: _extra)
           .compose(
             _dio.options,
@@ -1291,12 +1291,20 @@ class _ApiDefinition implements ApiDefinition {
             queryParameters: queryParameters,
             data: _data,
           )
-          .copyWith(baseUrl: _combineBaseUrls(_dio.options.baseUrl, baseUrl)),
+          .copyWith(
+            baseUrl: _combineBaseUrls(_dio.options.baseUrl, baseUrl),
+          ),
     );
-    final _result = await _dio.fetch<Map<String, dynamic>>(_options);
-    late GetAllLendaInvestmentsPerUserResponse _value;
+    final _result = await _dio.fetch<List<dynamic>>(_options);
+    late List<GetAllLendaInvestmentsPerUserResponse> _value;
     try {
-      _value = GetAllLendaInvestmentsPerUserResponse.fromJson(_result.data!);
+      _value = _result.data!
+          .map(
+            (dynamic i) => GetAllLendaInvestmentsPerUserResponse.fromJson(
+              i as Map<String, dynamic>,
+            ),
+          )
+          .toList();
     } on Object catch (e, s) {
       errorLogger?.logError(e, s, _options);
       rethrow;
@@ -1305,7 +1313,7 @@ class _ApiDefinition implements ApiDefinition {
   }
 
   @override
-  Future<GetAllLendaInvestmentsPlanResponse> getAllLendaInvestmentPlans(
+  Future<List<GetAllLendaInvestmentsPlanResponse>> getAllLendaInvestmentPlans(
     String token,
   ) async {
     final _extra = <String, dynamic>{};
@@ -1313,7 +1321,7 @@ class _ApiDefinition implements ApiDefinition {
     final _headers = <String, dynamic>{r'Authorization': token};
     _headers.removeWhere((k, v) => v == null);
     const Map<String, dynamic>? _data = null;
-    final _options = _setStreamType<GetAllLendaInvestmentsPlanResponse>(
+    final _options = _setStreamType<List<GetAllLendaInvestmentsPlanResponse>>(
       Options(method: 'GET', headers: _headers, extra: _extra)
           .compose(
             _dio.options,
@@ -1323,10 +1331,16 @@ class _ApiDefinition implements ApiDefinition {
           )
           .copyWith(baseUrl: _combineBaseUrls(_dio.options.baseUrl, baseUrl)),
     );
-    final _result = await _dio.fetch<Map<String, dynamic>>(_options);
-    late GetAllLendaInvestmentsPlanResponse _value;
+    final _result = await _dio.fetch<List<dynamic>>(_options);
+    late List<GetAllLendaInvestmentsPlanResponse> _value;
     try {
-      _value = GetAllLendaInvestmentsPlanResponse.fromJson(_result.data!);
+      _value = _result.data!
+          .map(
+            (dynamic i) => GetAllLendaInvestmentsPlanResponse.fromJson(
+              i as Map<String, dynamic>,
+            ),
+          )
+          .toList();
     } on Object catch (e, s) {
       errorLogger?.logError(e, s, _options);
       rethrow;

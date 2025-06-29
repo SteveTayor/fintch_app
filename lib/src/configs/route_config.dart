@@ -14,6 +14,7 @@ import "../modules/home/transfer_funds/views/transfer_funds_screen.dart";
 import "../modules/home/transfer_summary/views/transfer_summary_screen.dart";
 import "../modules/home/wallet_transaction_history/views/wallet_transaction_history_screen.dart";
 import "../modules/invest/enter_amount/views/enter_amount_screen.dart";
+import "../modules/invest/lend_with_tradelenda/lend_with_tradelenda/views/lend_with_tradelenda_screen.dart";
 import "../modules/invest/payment_summary/views/payment_summary_screen.dart";
 import "../modules/invest/save_with_arm/views/save_with_arm_screen.dart";
 import "../modules/invest/transaction_successful/views/transaction_successful_screen.dart";
@@ -110,5 +111,11 @@ class RouteConfig {
         GuarantorsScreen.routeName: (_) => const GuarantorsScreen(),
         AddGuarantorsScreen.routeName: (_) => const AddGuarantorsScreen(),
         LoanHistoryScreen.routeName: (_) => const LoanHistoryScreen(),
+
+        InvestmentPlansScreen.routeName: (context) {
+          final args = ModalRoute.of(context)!.settings.arguments as bool;
+          return InvestmentPlansScreen(isArm: args);
+        },
+        // ... other routes
       };
 }
