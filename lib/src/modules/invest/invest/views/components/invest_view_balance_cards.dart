@@ -42,7 +42,11 @@ class InvestViewBalanceCards extends StatelessWidget {
             actionText: "Save Now",
             amount: "0.00",
             backgroundColor: const Color(0xFFD9DBE9),
-            onpressed: () => navigator.pushNamed(SaveWithArmScreen.routeName),
+            onpressed: () => navigator.pushNamed(
+              InvestmentPlansScreen.routeName,
+              arguments: true, // isArm = false
+            ),
+            // navigator.pushNamed(SaveWithArmScreen.routeName),
           ),
         ],
       ),

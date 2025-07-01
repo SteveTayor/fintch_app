@@ -2,6 +2,7 @@ import "dart:developer";
 import "package:flutter_riverpod/flutter_riverpod.dart";
 
 import "../../../../reuseable/utils/show_error.dart";
+import "../../../../reuseable/utils/show_text.dart";
 import "../../../../services/api/api_service.dart";
 import "../../../../services/api/models/investment/get_all_investment_plans.dart";
 import "../model/investment_plan_model.dart";
@@ -39,7 +40,7 @@ class InvestmentPlansNotifier
     } catch (e, st) {
       log('Failed to fetch ${isArm ? "ARM" : "Lenda"} investment plans',
           error: e, stackTrace: st);
-      showError(
+      showErrorText(
           "Unable to load ${isArm ? "ARM" : "Lenda"} plans. Please try again.");
       state = AsyncError(e, st);
     }

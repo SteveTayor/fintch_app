@@ -1,19 +1,21 @@
 import "package:flutter/material.dart";
+import "package:flutter_riverpod/flutter_riverpod.dart";
 
 import "../../../../configs/app_assets.dart";
 import "../../../../configs/route_config.dart";
 import "../../../../reuseable/components/app_svg_image.dart";
 import "../../../../reuseable/utils/extensions/context_extension.dart";
+import "../../../profiles/personal_info/views/personal_info_screen.dart";
 import "../../security/views/security_screen.dart";
 import "../../wallet_settings/views/wallet_settings_screen.dart";
 import "components/more_list_tile.dart";
 import "components/my_account_box.dart";
 
-class MoreView extends StatelessWidget {
+class MoreView extends ConsumerWidget {
   const MoreView({super.key});
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     return Scaffold(
       body: ListView(
         padding: const EdgeInsets.only(left: 16, top: 64, right: 16),
@@ -38,7 +40,7 @@ class MoreView extends StatelessWidget {
           MoreListTile(
             leadingIcon: AppAssets.moreProfileIcon,
             text: "Profile",
-            onTap: () {},
+            onTap: () => navigator.pushNamed(PersonalInfoScreen.routeName),
           ),
           Padding(
             padding: const EdgeInsets.symmetric(vertical: 16),

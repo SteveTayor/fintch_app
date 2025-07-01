@@ -19,6 +19,10 @@ import "models/business_profile/get_business_profile_response.dart";
 import "models/bvn/bvn_request.dart";
 import "models/bvn/bvn_response.dart";
 import "models/get_banks_response.dart";
+import "models/increase_user_limit/increase_user_transaction_limit_request.dart";
+import "models/increase_user_limit/transaction_limit_response.dart";
+import "models/investment/create_investment_request.dart";
+import "models/investment/get_active_investment.dart";
 import "models/investment/get_all_investment_plans.dart";
 import "models/investment/get_all_lenda_investment_response.dart";
 import "models/loan/apply_for_loan_request.dart";
@@ -560,7 +564,7 @@ class ApiService {
   }) async {
     return _guard<void>(
       () async {
-        return _apiDefinition.createGuarantors(await _token, _sterilizer, body);
+        return _apiDefinition.createGuarantors(await _token, body);
       },
       errorMsg,
     );
@@ -690,6 +694,43 @@ class ApiService {
           await _token,
         );
         return response;
+      },
+      errorMsg,
+    );
+  }
+
+  Future<GetActiveInvestmentResponse> getActiveInvestment(
+      {String? errorMsg}) async {
+    return _guard<GetActiveInvestmentResponse>(
+      () async {
+        var response = await _apiDefinition.getUsersActiveInvestment(
+          await _token,
+        );
+        return response;
+      },
+      errorMsg,
+    );
+  }
+
+  Future<void> createInvestment(
+    CreateLendaInvestmentRequest body, {
+    String? errorMsg,
+  }) async {
+    return _guard<void>(
+      () async {
+        return _apiDefinition.createLendaInvestment(await _token, body);
+      },
+      errorMsg,
+    );
+  }
+
+  Future<IncreaseUserTransactionLimitResponse> increaseUserLimitforTransaction(
+    IncreaseUserTransactionLimitRequest body, {
+    String? errorMsg,
+  }) async {
+    return _guard<IncreaseUserTransactionLimitResponse>(
+      () async {
+        return _apiDefinition.increaseUserTransactionLimit(await _token, body);
       },
       errorMsg,
     );

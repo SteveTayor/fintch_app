@@ -8,10 +8,10 @@ import "../../../../../reuseable/utils/extensions/num_extension.dart";
 import "../../../../../reuseable/utils/extensions/string_extension.dart";
 import "../../provider/seected_investment_provider.dart";
 
-class EnterAmountScreen extends ConsumerWidget {
+class InvestmentplanEnterAmountScreen extends ConsumerWidget {
   static const routeName = "/enter_amount";
 
-  const EnterAmountScreen({super.key});
+  const InvestmentplanEnterAmountScreen({super.key});
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -45,10 +45,10 @@ class EnterAmountScreen extends ConsumerWidget {
               hasBorder: false,
               autoFocus: true,
               onChanged: notifier.setAmount,
-              onFieldSubmitted: (_) => notifier.submit(context),
+              onFieldSubmitted: (_) => notifier.submit(),
             ),
           ),
-          if (selectedState.errorMessage != null)
+          if (!selectedState.isValid && selectedState.errorMessage != null)
             Text(
               selectedState.errorMessage!,
               textAlign: TextAlign.center,
@@ -56,7 +56,7 @@ class EnterAmountScreen extends ConsumerWidget {
             ),
           Text(
             selectedState.plan != null
-                ? "Basic Limit: ₦${selectedState.plan!.amount.formatMoney ?? '0.00'} - Max: ₦${selectedState.plan!.amountRange!.maxAmount?.toMoneyFormat ?? 'No Limit'}"
+                ? "Basic Limit: ₦${selectedState.plan!.amountRange?.minAmount!.toMoneyFormat ?? '0.00'} - Max: ₦${selectedState.plan!.amountRange!.maxAmount?.toMoneyFormat ?? 'No Limit'}"
                 : "No plan selected",
             textAlign: TextAlign.center,
           ),

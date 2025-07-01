@@ -1,15 +1,21 @@
 import "package:flutter/material.dart";
+import "package:flutter_riverpod/flutter_riverpod.dart";
 
 import "../../../../../reuseable/components/buttons/app_elevated_button.dart";
 import "../../../../../reuseable/components/buttons/app_text_button.dart";
 import "../../../../../reuseable/components/text_fields/app_text_field_dropdown.dart";
 import "../../../../../reuseable/utils/extensions/context_extension.dart";
+import "../../../../../reuseable/utils/extensions/num_extension.dart";
+import "../../../../home/home/providers/home_provider.dart";
+import "../../provider/wallet_settings_provider.dart";
 
-class LimitIncreaseDialog extends StatelessWidget {
+class LimitIncreaseDialog extends ConsumerWidget {
   const LimitIncreaseDialog({super.key});
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
+    final vm = ref.watch(walletSettingsProvider);
+    final hmProv = ref.read(homeProvider);
     return Column(
       mainAxisSize: MainAxisSize.min,
       children: [
@@ -24,7 +30,9 @@ class LimitIncreaseDialog extends StatelessWidget {
                   fontWeight: FontWeight.bold,
                 ),
               ),
-              IconButton(onPressed: () {}, icon: const Icon(Icons.close)),
+              IconButton(
+                  onPressed: vm.closeLimitDialog,
+                  icon: const Icon(Icons.close)),
             ],
           ),
         ),
@@ -38,18 +46,34 @@ class LimitIncreaseDialog extends StatelessWidget {
                 padding: const EdgeInsets.only(top: 32),
                 child: AppTextFieldDropdown(
                   label: "Single Transaction Limit",
-                  value: "Select Limit",
-                  items: const ["Select Limit", "2", "3"],
-                  onChanged: (v) {},
+                  value: vm.selectedTransactionLimit?.toString(),
+                  items: vm.transactionLimitOptions
+                      .map((i) => i.toString())
+                      .toList(),
+                  onChanged: (v) =>
+                      vm.onTransactionLimitChanged(int.tryParse(v!)),
                 ),
               ),
+              SizedBox(height: 8),
+              Text(
+                  'Current single limit: ₦${hmProv.wallet.data!.wallet.transactionLimit.toMoneyFormat}'),
               Padding(
                 padding: const EdgeInsets.only(top: 16, bottom: 32),
-                child: AppTextFieldDropdown(
-                  value: "Select Limit",
-                  label: "Daily Transaction Limit",
-                  items: const ["Select Limit", "2", "3"],
-                  onChanged: (v) {},
+                child: Column(
+                  spacing: 8,
+                  children: [
+                    AppTextFieldDropdown(
+                      label: "Daily Transaction Limit",
+                      value: vm.selectedDailyLimit?.toString(),
+                      items: vm.dailyLimitOptions
+                          .map((i) => i.toString())
+                          .toList(),
+                      onChanged: (v) =>
+                          vm.onDailyLimitChanged(int.tryParse(v!)),
+                    ),
+                    Text(
+                        'Current daily limit: ₦${ref.read(homeProvider).wallet.data!.wallet.dailyTransactionLimit.toMoneyFormat}'),
+                  ],
                 ),
               ),
             ],
@@ -66,7 +90,7 @@ class LimitIncreaseDialog extends StatelessWidget {
               AppElevatedButton(
                 text: "Send Request",
                 shape: const StadiumBorder(),
-                onPressed: () {},
+                onPressed: () => vm.sendLimitIncreaseRequest(),
               ),
             ],
           ),

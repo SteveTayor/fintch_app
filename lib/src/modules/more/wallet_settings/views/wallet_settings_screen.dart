@@ -1,4 +1,5 @@
 import "package:flutter/material.dart";
+import "package:flutter_riverpod/flutter_riverpod.dart";
 
 import "../../../../configs/app_assets.dart";
 import "../../../../configs/theme/app_colors.dart";
@@ -6,16 +7,22 @@ import "../../../../reuseable/components/app_svg_image.dart";
 import "../../../../reuseable/components/buttons/app_bar_back_button.dart";
 import "../../../../reuseable/components/curved_box.dart";
 import "../../../../reuseable/utils/extensions/context_extension.dart";
+import "../../../../reuseable/utils/extensions/num_extension.dart";
+import "../../../../reuseable/utils/extensions/string_extension.dart";
 import "../../../../reuseable/utils/show_lenda_dialog.dart";
+import "../../../home/home/providers/home_provider.dart";
+import "../provider/wallet_settings_provider.dart";
 import "components/wallet_settings_list_tile.dart";
 import "dialogs/limit_increase_dialog.dart";
 
-class WalletSettingsScreen extends StatelessWidget {
+class WalletSettingsScreen extends ConsumerWidget {
   static const routeName = "/wallet_settings";
   const WalletSettingsScreen({super.key});
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
+    final provider = ref.read(homeProvider);
+    final prov = ref.read(walletSettingsProvider);
     return Scaffold(
       appBar: AppBar(
         leading: const AppBarBackButton(),
@@ -29,7 +36,7 @@ class WalletSettingsScreen extends StatelessWidget {
             padding: const EdgeInsets.only(right: 8),
             child: IconButton(
               icon: AppSvgImage(AppAssets.headphoneIcon),
-              onPressed: () {},
+              onPressed: () => prov.onSupportTap,
             ),
           ),
         ],
@@ -71,23 +78,29 @@ class WalletSettingsScreen extends StatelessWidget {
                           style: TextStyle(
                             fontSize: context.textTheme.bodyLarge!.fontSize,
                           ),
-                          child: const Column(
+                          child: Column(
                             crossAxisAlignment: CrossAxisAlignment.start,
                             mainAxisSize: MainAxisSize.min,
                             children: [
                               Padding(
-                                padding: EdgeInsets.only(bottom: 8),
-                                child: Text("Hello Zion"),
+                                padding: const EdgeInsets.only(bottom: 8),
+                                child: Text(
+                                    "Hello ${provider.userProfile.firstName!.capitalizeFirstLetter}"),
                               ),
                               Row(
                                 mainAxisSize: MainAxisSize.min,
                                 children: [
-                                  Text("0123456789"),
+                                  Text(provider.wallet.data!.wallet
+                                      .walletIdAccountNumber),
                                   SizedBox(width: 5),
-                                  Icon(
-                                    Icons.copy,
+                                  IconButton(
+                                    onPressed: () => prov.copyAccountNumber(
+                                      provider.wallet.data!.wallet
+                                          .walletIdAccountNumber,
+                                    ),
+                                    icon: Icon(Icons.copy),
                                     color: AppColors.white,
-                                    size: 18,
+                                    iconSize: 18,
                                   ),
                                 ],
                               ),
@@ -95,11 +108,13 @@ class WalletSettingsScreen extends StatelessWidget {
                           ),
                         ),
                       ),
-                      const Row(
+                      Row(
                         mainAxisAlignment: MainAxisAlignment.spaceBetween,
                         children: [
-                          Text("₦100,000.00 "),
-                          Text("₦50,000.00 "),
+                          Text(
+                              "₦${provider.wallet.data!.wallet.dailyTransactionLimit.toMoneyFormat}"),
+                          Text(
+                              "₦${provider.wallet.data!.wallet.transactionLimit.toMoneyFormat} "),
                         ],
                       ),
                     ],
@@ -114,7 +129,7 @@ class WalletSettingsScreen extends StatelessWidget {
               leadingIcon: AppAssets.walletLimitIcon,
               title: "Limit Increase",
               subtitle: "Request for transaction limit increase",
-              onTap: () => showLendaDialog(dialog: const LimitIncreaseDialog()),
+              onTap: prov.onLimitIncreaseTap,
             ),
           ),
           Padding(
@@ -123,7 +138,7 @@ class WalletSettingsScreen extends StatelessWidget {
               leadingIcon: AppAssets.walletUpgradeIcon,
               title: "Upgrade For Business",
               subtitle: "Upgrade for business or personal use",
-              onTap: () {},
+              onTap: () => prov.onUpgradeForBusiness(),
             ),
           ),
         ],

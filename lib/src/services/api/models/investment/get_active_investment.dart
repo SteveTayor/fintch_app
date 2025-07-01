@@ -3,7 +3,7 @@ import "dart:convert";
 class GetActiveInvestmentResponse {
   final bool? error;
   final String? message;
-  final List<Datum>? data;
+  final List<InvestmentsData>? data;
 
   GetActiveInvestmentResponse({
     this.error,
@@ -22,7 +22,8 @@ class GetActiveInvestmentResponse {
         message: json["message"],
         data: json["data"] == null
             ? []
-            : List<Datum>.from(json["data"]!.map((x) => Datum.fromJson(x))),
+            : List<InvestmentsData>.from(
+                json["data"]!.map((x) => InvestmentsData.fromJson(x))),
       );
 
   Map<String, dynamic> toJson() => {
@@ -34,7 +35,7 @@ class GetActiveInvestmentResponse {
       };
 }
 
-class Datum {
+class InvestmentsData {
   final String? id;
   final String? userId;
   final String? productCode;
@@ -54,7 +55,7 @@ class Datum {
   final int? v;
   final String? leadId;
 
-  Datum({
+  InvestmentsData({
     this.id,
     this.userId,
     this.productCode,
@@ -75,11 +76,13 @@ class Datum {
     this.leadId,
   });
 
-  factory Datum.fromRawJson(String str) => Datum.fromJson(json.decode(str));
+  factory InvestmentsData.fromRawJson(String str) =>
+      InvestmentsData.fromJson(json.decode(str));
 
   String toRawJson() => json.encode(toJson());
 
-  factory Datum.fromJson(Map<String, dynamic> json) => Datum(
+  factory InvestmentsData.fromJson(Map<String, dynamic> json) =>
+      InvestmentsData(
         id: json["_id"],
         userId: json["userId"],
         productCode: json["productCode"],

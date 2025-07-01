@@ -5,14 +5,14 @@ import "../buttons/app_text_button.dart";
 class AppEmptyState extends StatelessWidget {
   const AppEmptyState({
     required this.explanation,
-    required this.onRefresh,
+    this.onRefresh,
     this.image,
     super.key,
   });
 
   final Widget? image;
   final String explanation;
-  final void Function() onRefresh;
+  final void Function()? onRefresh;
 
   @override
   Widget build(BuildContext context) {
@@ -25,7 +25,7 @@ class AppEmptyState extends StatelessWidget {
           children: [
             if (image != null) image!,
             Padding(
-              padding: const EdgeInsets.only(top: 8),
+              padding: const EdgeInsets.only(top: 16, left: 16),
               child: Text(
                 explanation,
                 textAlign: TextAlign.center,
@@ -34,7 +34,7 @@ class AppEmptyState extends StatelessWidget {
                     ),
               ),
             ),
-            AppTextButton(text: "Refresh", onPressed: onRefresh),
+            AppTextButton(text: "Refresh", onPressed: onRefresh!),
           ],
         ),
       ),

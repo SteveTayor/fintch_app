@@ -25,8 +25,8 @@ class BalanceCardPageView extends ConsumerWidget {
     final loanStat = global.loanStatistics;
     final dashboard = global.loanBalance;
 
-    String loanAmountText = "*****";
-    String investmentBalance = "*****";
+    String? loanAmountText = "*****";
+    String? investmentBalance = "*****";
     // To Safely access the loanBalanceData only if everything is loaded
     final walletBalanceData = dashboard.maybeWhen(
       data: (data) => data?.loanBalanceData,
@@ -35,18 +35,30 @@ class BalanceCardPageView extends ConsumerWidget {
 
     if (provider.showBalance &&
         dashboard is AsyncData &&
-        dashboard.value != null) {
-      loanAmountText = loanStat.value!.totalLoanAmount.toString().formatMoney;
-      // walletBalanceData!.loanBalance.formatMoney;
-      // walletBalanceData?.loanBalance == ""
-      //     ? "₦0.00"
-      //     : walletBalanceData.loanBalance.formatMoney;
-
-      investmentBalance = walletBalanceData!.investmentBalance.formatMoney;
-      //  walletBalanceData?.investmentBalance == ""
-      //     ? "₦0.00"
-      //     : ;
+        dashboard.value != null &&
+        walletBalanceData != null) {
+      loanAmountText =
+          loanStat.value?.totalLoanAmount?.toString().formatMoney ?? "₦0.00";
+      investmentBalance = walletBalanceData.investmentBalance.formatMoney;
+    } else if (provider.showBalance) {
+      loanAmountText = "0.00";
+      investmentBalance = "0.00";
     }
+
+    // if (provider.showBalance &&
+    //     dashboard is AsyncData &&
+    //     dashboard.value != null) {
+    //   loanAmountText = loanStat.value!.totalLoanAmount.toString().formatMoney;
+    // walletBalanceData!.loanBalance.formatMoney;
+    // walletBalanceData?.loanBalance == ""
+    //     ? "₦0.00"
+    //     : walletBalanceData.loanBalance.formatMoney;
+
+    // investmentBalance = walletBalanceData!.investmentBalance.formatMoney;
+    //  walletBalanceData?.investmentBalance == ""
+    //     ? "₦0.00"
+    //     : ;
+    // }
     // final walletAsync = global.walletBalance;
     // final loanAsync = global.loanBalances;
 
@@ -78,6 +90,7 @@ class BalanceCardPageView extends ConsumerWidget {
             actionText: "Fund Wallet",
             showAccountDetails: true,
             accountNumber: walletId,
+            isVisible: provider.showBalance,
             onToggleBalanceVisibility: provider.toggleBalanceVisibility,
             onActionButtonPressed: () => showLendaDialog(
               dialog: FundWalletDialog(
@@ -89,13 +102,14 @@ class BalanceCardPageView extends ConsumerWidget {
           ),
           BalanceCard(
             title: "Loan Balance",
-            amount: loanAmountText,
+            amount: loanAmountText!,
             icon: AppAssets.loanBalanceIcon,
             textColor: AppColors.white,
             actionText: "View Loan",
             hasGradient: true,
             onToggleBalanceVisibility: provider.toggleBalanceVisibility,
             onActionButtonPressed: () => provider.onViewLoan(),
+            isVisible: provider.showBalance,
 
             onTransactionHistory: () =>
                 navigator.pushNamed(WalletTransactionHistoryScreen.routeName),
@@ -107,6 +121,7 @@ class BalanceCardPageView extends ConsumerWidget {
             icon: AppAssets.investmentBalanceIcon,
             textColor: AppColors.white,
             actionText: "View Investment",
+            isVisible: provider.showBalance,
             backgroundColor: const Color(0xFF06A77D),
             buttonBackgroundColor: AppColors.white,
             actionTextColor: AppColors.black,

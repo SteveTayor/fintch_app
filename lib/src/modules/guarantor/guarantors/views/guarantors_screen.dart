@@ -8,6 +8,7 @@ import "../../../../reuseable/components/async_value/app_future_builder.dart";
 import "../../../../reuseable/components/buttons/app_bar_back_button.dart";
 import "../../../../reuseable/providers/global_provider.dart";
 import "../providers/guarantor_provider.dart";
+import "components/guarantor_emptystate_illustration_state.dart";
 
 class GuarantorsScreen extends ConsumerWidget {
   static const routeName = "/guarantors";
@@ -22,6 +23,7 @@ class GuarantorsScreen extends ConsumerWidget {
     return AppScaffold(
       appBar: AppBar(
         title: const AppBarText("Guarantors"),
+        leading: SizedBox(),
         actions: [
           IconButton(
             onPressed: provider.onAddGuarantor,
@@ -32,10 +34,8 @@ class GuarantorsScreen extends ConsumerWidget {
       body: AppFutureBuilder(
         state: state.guarantors,
         loading: const Center(child: CircularProgressIndicator()),
-        onRefreshOrTryAgain: gp.getGuarantors,
-        empty: AppEmptyState(
-          explanation: "You don't have any guarantors yet",
-          onRefresh: gp.getGuarantors,
+        empty: GuarantorsEmptyStateWithIllustration(
+          onAddGuarantor: provider.onAddGuarantor,
         ),
         onData: (guarantors) {
           return RefreshIndicator(

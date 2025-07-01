@@ -23,7 +23,7 @@ class InvestmentPlan {
       subtitle: '$rate% ANNUAL',
       amount: '${plan.amountRange?.minAmount?.toMoneyFormat ?? '0.00'}',
       amountRange: plan.amountRange,
-      trendDirectionIsUp: rate >= 2,
+      trendDirectionIsUp: rate >= 1,
     );
   }
 }

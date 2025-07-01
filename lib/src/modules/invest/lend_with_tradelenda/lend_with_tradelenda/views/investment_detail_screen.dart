@@ -11,6 +11,7 @@ import "../../../save_with_arm_detail/views/components/bullet_text.dart";
 import "../../../save_with_arm_detail/views/components/price_text.dart";
 import "../../provider/lend_investment_provider.dart";
 import "../../provider/seected_investment_provider.dart";
+import "enter_investment_amount.dart";
 
 class InvestmentDetailScreen extends ConsumerWidget {
   const InvestmentDetailScreen({super.key});
@@ -72,23 +73,23 @@ class InvestmentDetailScreen extends ConsumerWidget {
             ],
           ),
           const SizedBox(height: 16),
-          Container(
-            height: 50,
-            padding: const EdgeInsets.symmetric(horizontal: 12),
-            decoration: BoxDecoration(
-              borderRadius: BorderRadius.circular(8),
-              color: const Color(0xFFEEEEEE),
-            ),
-            child: const Row(
-              mainAxisAlignment: MainAxisAlignment.center,
-              children: [
-                PriceText(text: "Bid Price:", price: "19.51"),
-                VerticalDivider(),
-                PriceText(text: "Offer Price:", price: "30.45"),
-              ],
-            ),
-          ),
-          const SizedBox(height: 16),
+          // Container(
+          //   height: 50,
+          //   padding: const EdgeInsets.symmetric(horizontal: 12),
+          //   decoration: BoxDecoration(
+          //     borderRadius: BorderRadius.circular(8),
+          //     color: const Color(0xFFEEEEEE),
+          //   ),
+          //   child: const Row(
+          //     mainAxisAlignment: MainAxisAlignment.center,
+          //     children: [
+          //       PriceText(text: "Bid Price:", price: "19.51"),
+          //       VerticalDivider(),
+          //       PriceText(text: "Offer Price:", price: "30.45"),
+          //     ],
+          //   ),
+          // ),
+          // const SizedBox(height: 16),
           AppSvgImage(AppAssets.graphImage, width: context.width),
           const SizedBox(height: 16),
           Text(
@@ -105,11 +106,13 @@ class InvestmentDetailScreen extends ConsumerWidget {
           const BulletText(
               "Grow wealth long-term with returns above inflation."),
           const BulletText("Earn via capital growth and dividends."),
-          const BulletText("Minimum investment is N50,000; top-up is N10,000."),
+          BulletText(
+              "Minimum investment is ₦${plan.plan?.amountRange?.minAmount} top-up is ₦10,000."),
           const SizedBox(height: 40),
           AppElevatedButton(
             text: "Invest Now",
-            onPressed: () => context.push(const EnterAmountScreen()),
+            onPressed: () =>
+                context.push(const InvestmentplanEnterAmountScreen()),
           ),
           const SizedBox(height: 50),
         ],

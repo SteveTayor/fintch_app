@@ -26,6 +26,7 @@ class BalanceCard extends StatelessWidget {
     this.amountColor,
     this.buttonBackgroundColor,
     this.actionTextColor,
+    this.isVisible = false,
   });
 
   final String title;
@@ -43,10 +44,11 @@ class BalanceCard extends StatelessWidget {
   final void Function() onToggleBalanceVisibility;
   final void Function() onActionButtonPressed;
   final void Function() onTransactionHistory;
+  final bool isVisible;
 
   Future<void> _copyAccountNumber() async {
     await Clipboard.setData(ClipboardData(text: accountNumber!));
-    showText("Copied!");
+    showText("Account number Copied!");
   }
 
   @override
@@ -113,8 +115,12 @@ class BalanceCard extends StatelessWidget {
                               child: IconButton(
                                 onPressed: onToggleBalanceVisibility,
                                 visualDensity: VisualDensity.compact,
-                                icon: const Icon(
-                                  Icons.visibility_off_outlined,
+                                icon: Icon(
+                                  isVisible
+                                      ? Icons.remove_red_eye_outlined
+                                      : Icons.visibility_off_outlined,
+                                  size: 18,
+                                  color: amountColor ?? textColor,
                                 ),
                                 iconSize: 18,
                                 color: amountColor ?? textColor,

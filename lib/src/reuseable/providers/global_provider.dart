@@ -6,6 +6,7 @@ import "package:flutter_riverpod/flutter_riverpod.dart";
 import "../../modules/home/home/providers/home_provider.dart";
 import "../../services/api/api_service.dart";
 import "../models/global_state.dart";
+import "../utils/exceptions/trade_lenda_exception.dart";
 
 final globalProvider = StateNotifierProvider<GlobalProvider, GlobalState>(
   (ref) => GlobalProvider(
@@ -31,22 +32,46 @@ class GlobalProvider extends StateNotifier<GlobalState> {
 
   Future<void> _getWalletBalance() async {
     try {
-      var accountNumber =
-          _ref.read(homeProvider).wallet.data!.wallet.walletIdAccountNumber;
-      var res = await _service.getWalletBalance(accountNumber);
-      state = state.copyWith(walletBalance: AsyncData(res.walletBalance));
+      final walletData = _ref.read(homeProvider).wallet.data;
+      if (walletData == null) return;
+      final accountNumber = walletData.wallet.walletIdAccountNumber;
+      var res = await _service.getSenderAccount(accountNumber);
+      state = state.copyWith(walletBalance: AsyncData(res.data));
+
+      _ref.read(homeProvider).wallet = await _service.getWallet();
+      if (_ref.read(homeProvider).wallet.error) {
+        throw TradeLendaException(
+          "We couldn't get your wallet. "
+          "Please contact support@tradelenda.com for assistance",
+        );
+      }
+      // Or if you prefer a method, expose something like:
+      // _ref.read(homeProvider).updateWalletBalance(res.data.balance);
     } catch (e) {
       log("Error from fetching balance $e");
       // state = state.copyWith(walletBalance: AsyncError(e, s));
     }
   }
 
+  Future<void> getProfileDetails() async {
+    try {
+      var res = await _service.getProfile();
+      state = state.copyWith(profileDetails: AsyncData(res));
+    } catch (e, s) {
+      state = state.copyWith(profileDetails: AsyncError(e, s));
+      log("getLoanDetails error: $e");
+    }
+  }
+
   Future<void> getLoanDetails() async {
     try {
       var res = await _service.getLoanDetails();
-      state = state.copyWith(profileDetails: AsyncData(res!));
+      if (res == null) {
+        throw Exception("Loan details returned null");
+      }
+      state = state.copyWith(loanProfileDetails: AsyncData(res));
     } catch (e, s) {
-      state = state.copyWith(profileDetails: AsyncError(e, s));
+      state = state.copyWith(loanProfileDetails: AsyncError(e, s));
       log("getLoanDetails error: $e");
     }
   }

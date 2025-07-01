@@ -2,6 +2,7 @@ import "package:flutter/material.dart";
 import "package:flutter_riverpod/flutter_riverpod.dart";
 
 import "../../../../configs/route_config.dart";
+import "../../../../reuseable/providers/global_provider.dart";
 import "../../../../reuseable/utils/show_lenda_dialog.dart";
 import "../../../../reuseable/utils/show_text.dart";
 import "../../../../services/api/models/business_profile/get_business_profile_response.dart";
@@ -58,9 +59,10 @@ class HomeProvider extends ChangeNotifier {
     showLendaDialog(dialog: const MakeTransferDialog());
   }
 
-  void onTransferToBank({required bool isIntra}) {
+  void onTransferToBank({required bool isIntra}) async {
     var provider = _ref.refresh(transferFundsProvider);
     provider.transferIsIntra = isIntra;
+    _ref.read(globalProvider.notifier).repeatedlyCallBalance();
     navigator.pushNamed(TransferFundsScreen.routeName);
   }
 
@@ -83,6 +85,10 @@ class HomeProvider extends ChangeNotifier {
 
   void onEarnWithUs() {
     _ref.read(dashboardProvider).onDestinationSelected(2);
+  }
+
+  void onProfileAvatar() {
+    _ref.read(dashboardProvider).onDestinationSelected(3);
   }
 
   void onViewLoan() {

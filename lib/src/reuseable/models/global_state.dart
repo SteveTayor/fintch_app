@@ -6,11 +6,14 @@ import "../../services/api/models/loan/get_loan_details_response.dart";
 import "../../services/api/models/loan/get_loan_statistics_response.dart";
 import "../../services/api/models/loan/guarantor_model.dart";
 import "../../services/api/models/loan/loan_record_model.dart";
+import "../../services/api/models/profile/get_profile_response.dart";
+import "../../services/api/models/transfer/get_sender_account_response.dart";
 import "../../services/api/models/wallet/get_wallet_balance_response.dart";
 
 class GlobalState {
-  final AsyncValue<WalletBalance?> walletBalance;
-  final AsyncValue<GetLoanDetailsResponse?> profileDetails;
+  final AsyncValue<SenderAccount?> walletBalance;
+  final AsyncValue<GetProfileResponse?> profileDetails;
+  final AsyncValue<GetLoanDetailsResponse?> loanProfileDetails;
   final AsyncValue<List<GuarantorModel>> guarantors;
   final AsyncValue<List<LoanRecordModel>> loans;
 
@@ -24,6 +27,7 @@ class GlobalState {
   GlobalState({
     this.walletBalance = const AsyncData(null),
     this.profileDetails = const AsyncData(null),
+    this.loanProfileDetails = const AsyncData(null),
     this.guarantors = const AsyncData([]),
     this.loans = const AsyncData([]),
     this.pendingLoans = const AsyncData([]),
@@ -39,44 +43,48 @@ class GlobalState {
     return other is GlobalState &&
         other.walletBalance == walletBalance &&
         other.profileDetails == profileDetails &&
+        other.loanProfileDetails == loanProfileDetails &&
         other.guarantors == guarantors &&
         other.loans == loans &&
         other.pendingLoans == pendingLoans &&
         other.loanStatistics == loanStatistics &&
-        other.banks == banks && 
-        other.loanBalance== loanBalance;
+        other.banks == banks &&
+        other.loanBalance == loanBalance;
   }
 
   @override
   int get hashCode =>
       walletBalance.hashCode ^
       profileDetails.hashCode ^
+      loanProfileDetails.hashCode ^
       guarantors.hashCode ^
       loans.hashCode ^
       pendingLoans.hashCode ^
       loanStatistics.hashCode ^
-      banks.hashCode ^ 
+      banks.hashCode ^
       loanBalance.hashCode;
 
   GlobalState copyWith({
-    AsyncValue<WalletBalance?>? walletBalance,
-    AsyncValue<GetLoanDetailsResponse?>? profileDetails,
+    AsyncValue<SenderAccount?>? walletBalance,
+    AsyncValue<GetProfileResponse?>? profileDetails,
+    AsyncValue<GetLoanDetailsResponse?>? loanProfileDetails,
     AsyncValue<List<GuarantorModel>>? guarantors,
     AsyncValue<List<LoanRecordModel>>? loans,
     AsyncValue<List<LoanRecordModel>>? pendingLoans,
     AsyncValue<GetLoanStatisticsResponse?>? loanStatistics,
     AsyncValue<List<Bank>>? banks,
-     AsyncValue<GetLoanBalanceResponse?>? loanBalance,
+    AsyncValue<GetLoanBalanceResponse?>? loanBalance,
   }) {
     return GlobalState(
       walletBalance: walletBalance ?? this.walletBalance,
       profileDetails: profileDetails ?? this.profileDetails,
+      loanProfileDetails: loanProfileDetails ?? this.loanProfileDetails,
       guarantors: guarantors ?? this.guarantors,
       loans: loans ?? this.loans,
       pendingLoans: pendingLoans ?? this.pendingLoans,
       loanStatistics: loanStatistics ?? this.loanStatistics,
       banks: banks ?? this.banks,
-      loanBalance: loanBalance?? this.loanBalance,
+      loanBalance: loanBalance ?? this.loanBalance,
     );
   }
 }

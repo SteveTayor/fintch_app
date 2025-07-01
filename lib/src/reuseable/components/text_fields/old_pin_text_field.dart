@@ -3,9 +3,9 @@ import "package:otp_pin_field/otp_pin_field.dart";
 
 import "../../../configs/theme/app_colors.dart";
 
-@Deprecated("Use [PinTextField] instead")
+// @Deprecated("Use [PinTextField] instead")
 class OldPinTextField extends StatelessWidget {
-  @Deprecated("Use [PinTextField] instead")
+  // @Deprecated("Use [PinTextField] instead")
   const OldPinTextField({
     super.key,
   });

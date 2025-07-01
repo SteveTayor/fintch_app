@@ -34,7 +34,7 @@ class AddGuarantorsScreen extends ConsumerWidget {
               label: "Title",
               hintText: "Select his/her title",
               value: provider.title,
-              items: const ["Mr.", "Mrs.", "Miss"],
+              items: const ["Mr", "Mrs", "Miss"],
               onChanged: provider.onTitleChanged,
               validator: Validator.instance.vaildateString,
             ),

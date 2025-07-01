@@ -10,6 +10,8 @@ import "../models/bvn/bvn_request.dart";
 import "../models/bvn/bvn_response.dart";
 import "../models/get_banks_response.dart";
 import "../models/increase_user_limit/increase_user_transaction_limit_request.dart";
+import "../models/increase_user_limit/transaction_limit_response.dart";
+import "../models/investment/create_investment_request.dart";
 import "../models/investment/get_active_investment.dart";
 import "../models/investment/get_all_investment_plans.dart";
 import "../models/investment/get_all_lenda_investment_response.dart";
@@ -48,7 +50,7 @@ import "../models/wallet/get_dashbord_balance_response.dart";
 import "../models/wallet/get_wallet_balance_response.dart";
 import "../models/wallet/get_wallet_response.dart";
 
-part "api_definition.g.dart";
+part 'api_definition.g.dart';
 
 @RestApi(baseUrl: AppPrefs.baseUrl)
 abstract class ApiDefinition {
@@ -116,7 +118,7 @@ abstract class ApiDefinition {
   );
 
   @POST("/users/user-limit-increase-request")
-  Future<void> increaseUserTransactionLimit(
+  Future<IncreaseUserTransactionLimitResponse> increaseUserTransactionLimit(
     @Header(_authorization) String token,
     @Body() IncreaseUserTransactionLimitRequest body,
   );
@@ -255,7 +257,6 @@ abstract class ApiDefinition {
   @POST("/sureties/create")
   Future<void> createGuarantors(
     @Header(_authorization) String token,
-    @Header("cf-cache-status-check") String cfCacheStatusCheck,
     @Body() CreateGuarantorRequest body,
   );
 
@@ -324,5 +325,11 @@ abstract class ApiDefinition {
   @GET("/investment/active-investments")
   Future<GetActiveInvestmentResponse> getUsersActiveInvestment(
     @Header(_authorization) String token,
+  );
+
+  @POST("/lenda-investment/create-user-lenda-investment")
+  Future<void> createLendaInvestment(
+    @Header(_authorization) String token,
+    @Body() CreateLendaInvestmentRequest body,
   );
 }
