@@ -26,7 +26,7 @@ class InvestmentPaymentSummaryScreen extends ConsumerWidget {
           selectedState.amount!,
         ) ??
         0.0;
-    const fee = 52.0;
+    const fee = 0.0;
     final total = amount + fee;
 
     final walletNumber =
@@ -44,9 +44,9 @@ class InvestmentPaymentSummaryScreen extends ConsumerWidget {
             const SizedBox(height: 20),
             SummaryKeyValue("Investment Plan", plan?.title ?? ""),
             SummaryKeyValue("Wallet  No", walletNumber),
-            SummaryKeyValue("Investment tenor", ""),
+            SummaryKeyValue("Investment tenor (months)", ""),
             AppTextFieldDropdown(
-              label: "Tenor (months)",
+              label: "",
               hintText: "Select tenor",
               value: investSummaryProvider.selectedTenor,
               items: InvestmentSummaryProvider.tenors,

@@ -55,9 +55,10 @@ class InvestmentSummaryProvider {
 
   /// Called by your PIN sheet when PIN length is 4
   void onPinEntered(String? pin) {
-    if (pin == null || pin.length != 4) {
+    if (pin == null) {
       return showError("PIN must be 4 digits");
     }
+    if (pin.length != 4) return;
     pinCtrl.text = pin;
     _makeInvestment();
   }
@@ -74,7 +75,24 @@ class InvestmentSummaryProvider {
           selectedTenor == null) {
         throw Exception("Plan, amount or tenor not set");
       }
+      // Grab wallet balance check
+      final walletBalance =
+          _ref.read(homeProvider).wallet.data!.wallet.availableBalance;
+      // Convert selected.amount and walletBalance to double for comparison
+      final selectedAmount =
+          double.tryParse(selected.amount!.replaceAll(',', ''));
+      final availableBalance =
+          double.tryParse(walletBalance.replaceAll(',', ''));
 
+      if (selectedAmount == null || availableBalance == null) {
+        showError("Invalid amount or wallet balance format");
+        return;
+      }
+
+      if (selectedAmount < availableBalance) {
+        showError("Investment amount must not be less than wallet balance");
+        return;
+      }
       // grab wallet ID
       final walletId =
           _ref.read(homeProvider).wallet.data!.wallet.walletIdAccountNumber;

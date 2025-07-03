@@ -71,8 +71,8 @@ class HomeProvider extends ChangeNotifier {
   }
 
   void onBillPayment() {
-    showText("Coming in next release");
-    // navigator.pushNamed(PayBillsScreen.routeName);
+    // showText("Coming in next release");
+    navigator.pushNamed(PayBillsScreen.routeName);
   }
 
   Future<void> onCompleteProfile() async {
