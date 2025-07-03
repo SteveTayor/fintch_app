@@ -118,7 +118,6 @@ class LoginProvider extends ChangeNotifier {
         );
       }
 
-      
       var _ = _ref.refresh(homeProvider);
       await wait(350);
       if (profileRes.accountType == "Business") {

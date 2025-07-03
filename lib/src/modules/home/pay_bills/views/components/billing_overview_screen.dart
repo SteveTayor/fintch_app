@@ -1,3 +1,4 @@
+// billing_overview_screen.dart
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import "../../../../../reuseable/components/app_bar_text.dart";
@@ -5,14 +6,18 @@ import "../../../../../reuseable/components/app_scaffold.dart";
 import "../../../../../reuseable/components/async_value/app_future_builder.dart";
 import "../../../../../reuseable/components/async_value/app_loading_state.dart";
 import "../../../../../reuseable/components/buttons/app_bar_back_button.dart";
-import "../../provider/paybills_provider.dart";
+import "../../../../../reuseable/components/phone_prefix_icon.dart";
+import "../../../../../reuseable/components/text_fields/app_text_field.dart";
+import "../../../../../reuseable/components/text_fields/app_text_field_dropdown.dart";
+import "../../../../../reuseable/utils/validators/phone_number_formatter.dart";
+import "../../../../../reuseable/utils/validators/validator.dart";
+import "../../provider/billing_overview_provider.dart";
 import "../../provider/payment_options_provider.dart";
 import "../../state/bill_model.dart";
-
-import 'billing_summary_screen.dart';
+import "../../state/billing_overview_state.dart";
 import "payment_option_card.dart";
 
-class BillingOverviewScreen extends ConsumerStatefulWidget {
+class BillingOverviewScreen extends ConsumerWidget {
   final BillProvider provider;
 
   const BillingOverviewScreen({
@@ -21,33 +26,10 @@ class BillingOverviewScreen extends ConsumerStatefulWidget {
   });
 
   @override
-  ConsumerState<BillingOverviewScreen> createState() =>
-      _BillingOverviewScreenState();
-}
-
-class _BillingOverviewScreenState extends ConsumerState<BillingOverviewScreen> {
-  final _phoneController = TextEditingController();
-  final _amountController = TextEditingController();
-  final _meterController = TextEditingController();
-  final _smartCardController = TextEditingController();
-  PaymentOption? selectedOption;
-  bool isValidated = false;
-  String? meterHolderName;
-
-  @override
-  void dispose() {
-    _phoneController.dispose();
-    _amountController.dispose();
-    _meterController.dispose();
-    _smartCardController.dispose();
-    super.dispose();
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    final paymentOptionsAsync =
-        ref.watch(paymentOptionsProvider(widget.provider.id));
-    final billPaymentState = ref.watch(billPaymentProvider);
+  Widget build(BuildContext context, WidgetRef ref) {
+    final paymentOptionsAsync = ref.watch(paymentOptionsProvider(provider.id));
+    final state = ref.watch(billingOverviewProvider(provider.id));
+    final notifier = ref.watch(billingOverviewProvider(provider.id).notifier);
 
     return AppScaffold(
       appBar: AppBar(
@@ -67,7 +49,7 @@ class _BillingOverviewScreenState extends ConsumerState<BillingOverviewScreen> {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Text(
-                    _getTitleText(),
+                    notifier.getTitleText(provider.type),
                     style: const TextStyle(
                       fontSize: 16,
                       fontWeight: FontWeight.w600,
@@ -75,6 +57,7 @@ class _BillingOverviewScreenState extends ConsumerState<BillingOverviewScreen> {
                   ),
                   const SizedBox(height: 16),
 
+                  // Payment Options Grid
                   AppFutureBuilder<List<PaymentOption>>(
                     state: paymentOptionsAsync,
                     loading: const AppLoadingState(),
@@ -97,15 +80,9 @@ class _BillingOverviewScreenState extends ConsumerState<BillingOverviewScreen> {
                           final option = options[index];
                           return PaymentOptionCard(
                             option: option,
-                            isSelected: selectedOption?.id == option.id,
-                            onTap: () {
-                              setState(() {
-                                selectedOption = option;
-                              });
-                              ref
-                                  .read(billPaymentProvider.notifier)
-                                  .selectPaymentOption(option);
-                            },
+                            isSelected: state.selectedOption?.id == option.id,
+                            onTap: () =>
+                                notifier.onPaymentOptionSelected(option),
                           );
                         },
                       );
@@ -114,148 +91,59 @@ class _BillingOverviewScreenState extends ConsumerState<BillingOverviewScreen> {
 
                   const SizedBox(height: 24),
 
-                  // Custom amount input for airtime/data
-                  if (_shouldShowCustomAmount()) ...[
-                    const Text(
-                      'Enter amount manually',
-                      style: TextStyle(
-                        fontSize: 16,
-                        fontWeight: FontWeight.w600,
-                      ),
-                    ),
-                    const SizedBox(height: 16),
-                    TextFormField(
-                      controller: _amountController,
+                  // Custom Amount Input
+                  if (notifier.shouldShowCustomAmount(provider.type)) ...[
+                    AppTextField(
+                      label: "Enter amount manually",
+                      hintText: "Enter amount",
                       keyboardType: TextInputType.number,
-                      decoration: InputDecoration(
-                        hintText: 'Enter amount',
-                        prefixText: '₦',
-                        border: OutlineInputBorder(
-                          borderRadius: BorderRadius.circular(8),
-                        ),
-                        filled: true,
-                        fillColor: Colors.white,
+                      textInputAction: TextInputAction.next,
+                      onChanged: (value) => notifier.updateCustomAmount(value!),
+                      validator: (value) => Validator.instance.validateAmount(
+                        value,
+                        double.maxFinite,
                       ),
-                      onChanged: (value) {
-                        final amount = double.tryParse(value) ?? 0;
-                        ref
-                            .read(billPaymentProvider.notifier)
-                            .updateCustomAmount(amount);
-                      },
                     ),
                     const SizedBox(height: 24),
                   ],
 
-                  // Phone number input
-                  Text(
-                    _getPhoneNumberLabel(),
-                    style: const TextStyle(
-                      fontSize: 16,
-                      fontWeight: FontWeight.w600,
-                    ),
-                  ),
-                  const SizedBox(height: 16),
-                  Row(
-                    children: [
-                      Container(
-                        padding: const EdgeInsets.symmetric(
-                            horizontal: 12, vertical: 16),
-                        decoration: BoxDecoration(
-                          color: Colors.green,
-                          borderRadius: BorderRadius.circular(8),
-                        ),
-                        child: Row(
-                          mainAxisSize: MainAxisSize.min,
-                          children: [
-                            Image.asset(
-                              'assets/icons/nigeria_flag.png',
-                              width: 20,
-                              height: 15,
-                            ),
-                            const SizedBox(width: 8),
-                            const Text(
-                              '+234',
-                              style: TextStyle(
-                                color: Colors.white,
-                                fontWeight: FontWeight.w600,
-                              ),
-                            ),
-                          ],
-                        ),
-                      ),
-                      const SizedBox(width: 12),
-                      Expanded(
-                        child: TextFormField(
-                          controller: _phoneController,
-                          keyboardType: TextInputType.phone,
-                          decoration: InputDecoration(
-                            hintText: 'Phone Number',
-                            border: OutlineInputBorder(
-                              borderRadius: BorderRadius.circular(8),
-                            ),
-                            filled: true,
-                            fillColor: Colors.white,
-                          ),
-                          onChanged: (value) {
-                            ref
-                                .read(billPaymentProvider.notifier)
-                                .updatePhoneNumber(value);
-                          },
-                        ),
-                      ),
-                    ],
+                  // Phone Number Input
+                  AppTextField(
+                    label: notifier.getPhoneNumberLabel(provider.type),
+                    hintText: "08012345678",
+                    prefixIcon: const PhonePrefixIcon(),
+                    keyboardType: TextInputType.number,
+                    textInputAction: TextInputAction.next,
+                    inputFormatters: [NumberInputFormatter()],
+                    validator: Validator.instance.validateNigerianPhoneNumber,
+                    onChanged: notifier.onPhoneNumberChanged,
                   ),
 
-                  // Meter number input for electricity
-                  if (widget.provider.type == BillType.electricity) ...[
-                    const SizedBox(height: 24),
-                    const Text(
-                      'Meter Number *',
-                      style: TextStyle(
-                        fontSize: 16,
-                        fontWeight: FontWeight.w600,
-                      ),
-                    ),
-                    const SizedBox(height: 16),
-                    TextFormField(
-                      controller: _meterController,
+                  const SizedBox(height: 24),
+
+                  // Secondary Input Fields (Meter/Smart Card)
+                  if (notifier.needsValidation(provider.type)) ...[
+                    AppTextField(
+                      label: notifier.getSecondaryFieldLabel(provider.type),
+                      hintText: notifier.getSecondaryFieldHint(provider.type),
                       keyboardType: TextInputType.number,
-                      decoration: InputDecoration(
-                        hintText: 'Enter amount',
-                        border: OutlineInputBorder(
-                          borderRadius: BorderRadius.circular(8),
-                        ),
-                        filled: true,
-                        fillColor: Colors.white,
-                      ),
-                      onChanged: (value) {
-                        ref
-                            .read(billPaymentProvider.notifier)
-                            .updateMeterNumber(value);
-                        setState(() {
-                          isValidated = false;
-                          meterHolderName = null;
-                        });
-                      },
+                      textInputAction: TextInputAction.done,
+                      onChanged: (value) =>
+                          provider.type == BillType.electricity
+                              ? notifier.onMeterNumberChanged(value ?? '')
+                              : notifier.onSmartCardNumberChanged(value ?? ''),
+                      validator: Validator.instance.vaildateString,
                     ),
                     const SizedBox(height: 16),
+
+                    // Validation Button
                     SizedBox(
                       width: double.infinity,
                       child: ElevatedButton(
-                        onPressed: _meterController.text.isNotEmpty &&
-                                !billPaymentState.isProcessing
-                            ? () async {
-                                final isValid = await ref
-                                    .read(billPaymentProvider.notifier)
-                                    .validateMeter();
-                                if (isValid) {
-                                  setState(() {
-                                    isValidated = true;
-                                    meterHolderName =
-                                        'Auto generated meter holder name';
-                                  });
-                                }
-                              }
+                        onPressed: _canValidate(state, provider.type)
+                            ? () => provider.type == BillType.electricity
+                                ? notifier.onValidateMeter()
+                                : notifier.onValidateSmartCard()
                             : null,
                         style: ElevatedButton.styleFrom(
                           backgroundColor: Colors.blue,
@@ -265,7 +153,7 @@ class _BillingOverviewScreenState extends ConsumerState<BillingOverviewScreen> {
                             borderRadius: BorderRadius.circular(8),
                           ),
                         ),
-                        child: billPaymentState.isProcessing
+                        child: state.isProcessing
                             ? const SizedBox(
                                 width: 20,
                                 height: 20,
@@ -275,10 +163,15 @@ class _BillingOverviewScreenState extends ConsumerState<BillingOverviewScreen> {
                                       Colors.white),
                                 ),
                               )
-                            : const Text('Validate Meter'),
+                            : Text(notifier
+                                .getValidationButtonText(provider.type)),
                       ),
                     ),
-                    if (isValidated && meterHolderName != null) ...[
+
+                    // Meter Holder Name Display
+                    if (state.isValidated &&
+                        state.meterHolderName != null &&
+                        provider.type == BillType.electricity) ...[
                       const SizedBox(height: 16),
                       const Text(
                         'Meter Holder Name *',
@@ -296,7 +189,7 @@ class _BillingOverviewScreenState extends ConsumerState<BillingOverviewScreen> {
                           borderRadius: BorderRadius.circular(8),
                         ),
                         child: Text(
-                          meterHolderName!,
+                          state.meterHolderName!,
                           style: const TextStyle(
                             fontSize: 14,
                             color: Colors.grey,
@@ -306,104 +199,21 @@ class _BillingOverviewScreenState extends ConsumerState<BillingOverviewScreen> {
                     ],
                   ],
 
-                  // Smart card input for Cable TV
-                  if (widget.provider.type == BillType.cableTV) ...[
-                    const SizedBox(height: 24),
-                    const Text(
-                      'SC Number',
-                      style: TextStyle(
-                        fontSize: 16,
-                        fontWeight: FontWeight.w600,
-                      ),
-                    ),
-                    const SizedBox(height: 16),
-                    TextFormField(
-                      controller: _smartCardController,
-                      keyboardType: TextInputType.number,
-                      decoration: InputDecoration(
-                        hintText: 'Enter SC Number',
-                        border: OutlineInputBorder(
-                          borderRadius: BorderRadius.circular(8),
-                        ),
-                        filled: true,
-                        fillColor: Colors.white,
-                      ),
-                      onChanged: (value) {
-                        ref
-                            .read(billPaymentProvider.notifier)
-                            .updateSmartCardNumber(value);
-                      },
-                    ),
-                    const SizedBox(height: 16),
-                    SizedBox(
-                      width: double.infinity,
-                      child: ElevatedButton(
-                        onPressed: _smartCardController.text.isNotEmpty &&
-                                !billPaymentState.isProcessing
-                            ? () async {
-                                final isValid = await ref
-                                    .read(billPaymentProvider.notifier)
-                                    .validateSmartCard();
-                                if (isValid) {
-                                  setState(() {
-                                    isValidated = true;
-                                  });
-                                }
-                              }
-                            : null,
-                        style: ElevatedButton.styleFrom(
-                          backgroundColor: Colors.blue,
-                          foregroundColor: Colors.white,
-                          padding: const EdgeInsets.symmetric(vertical: 16),
-                          shape: RoundedRectangleBorder(
-                            borderRadius: BorderRadius.circular(8),
-                          ),
-                        ),
-                        child: billPaymentState.isProcessing
-                            ? const SizedBox(
-                                width: 20,
-                                height: 20,
-                                child: CircularProgressIndicator(
-                                  strokeWidth: 2,
-                                  valueColor: AlwaysStoppedAnimation<Color>(
-                                      Colors.white),
-                                ),
-                              )
-                            : const Text('Validate'),
-                      ),
-                    ),
-                  ],
-
                   const SizedBox(height: 100), // Space for bottom button
                 ],
               ),
             ),
           ),
 
-          // Bottom button
+          // Bottom Button
           Container(
             padding: const EdgeInsets.all(16),
             color: Colors.white,
             child: SizedBox(
               width: double.infinity,
               child: ElevatedButton(
-                onPressed: _canProceed()
-                    ? () {
-                        Navigator.push(
-                          context,
-                          MaterialPageRoute(
-                            builder: (context) => BillingSummaryScreen(
-                              provider: widget.provider,
-                              selectedOption: selectedOption,
-                              phoneNumber: _phoneController.text,
-                              customAmount:
-                                  double.tryParse(_amountController.text) ?? 0,
-                              meterNumber: _meterController.text,
-                              smartCardNumber: _smartCardController.text,
-                            ),
-                          ),
-                        );
-                      }
+                onPressed: state.canProceed
+                    ? () => notifier.onNextPressed(context, provider)
                     : null,
                 style: ElevatedButton.styleFrom(
                   backgroundColor: Colors.blue,
@@ -428,44 +238,16 @@ class _BillingOverviewScreenState extends ConsumerState<BillingOverviewScreen> {
     );
   }
 
-  String _getTitleText() {
-    switch (widget.provider.type) {
-      case BillType.cableTV:
-        return 'Select bouquet option';
+  bool _canValidate(BillingOverviewState state, BillType billType) {
+    if (state.isProcessing) return false;
+
+    switch (billType) {
       case BillType.electricity:
-        return 'Select amount option';
-      default:
-        return 'Select amount option';
-    }
-  }
-
-  String _getPhoneNumberLabel() {
-    switch (widget.provider.type) {
-      case BillType.electricity:
-        return 'Mobile number *';
+        return state.meterNumber.isNotEmpty;
       case BillType.cableTV:
-        return 'Mobile number *';
+        return state.smartCardNumber.isNotEmpty;
       default:
-        return 'Mobile number *';
+        return false;
     }
-  }
-
-  bool _shouldShowCustomAmount() {
-    return widget.provider.type == BillType.airtime ||
-        widget.provider.type == BillType.data;
-  }
-
-  bool _canProceed() {
-    final hasSelectedOption = selectedOption != null ||
-        ((_shouldShowCustomAmount() && _amountController.text.isNotEmpty));
-    final hasPhoneNumber = _phoneController.text.isNotEmpty;
-
-    if (widget.provider.type == BillType.electricity) {
-      return hasSelectedOption && hasPhoneNumber && isValidated;
-    } else if (widget.provider.type == BillType.cableTV) {
-      return hasSelectedOption && hasPhoneNumber && isValidated;
-    }
-
-    return hasSelectedOption && hasPhoneNumber;
   }
 }

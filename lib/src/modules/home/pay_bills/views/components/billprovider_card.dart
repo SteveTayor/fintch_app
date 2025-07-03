@@ -1,5 +1,7 @@
 import "package:flutter/material.dart";
 
+import "../../../../../configs/theme/app_colors.dart";
+import "../../../../../reuseable/components/app_asset_image.dart";
 import "../../../../../reuseable/components/app_svg_image.dart";
 import "../../state/bill_model.dart";
 
@@ -22,7 +24,7 @@ class BillProviderCard extends StatelessWidget {
       child: Container(
         padding: const EdgeInsets.all(12),
         decoration: BoxDecoration(
-          color: Colors.white,
+          color: Colors.grey.shade50,
           border: Border.all(
             color: isSelected ? Colors.blue : Colors.grey.shade300,
             width: isSelected ? 2 : 1,
@@ -35,11 +37,20 @@ class BillProviderCard extends StatelessWidget {
             Stack(
               alignment: Alignment.center,
               children: [
-                AppSvgImage(
-                  provider.logoPath,
-                  width: 40,
-                  height: 40,
-                ),
+                if (provider.logoPath.contains(".svg")) ...[
+                  AppSvgImage(
+                    provider.logoPath,
+                    width: 40,
+                    height: 40,
+                  ),
+                ] else ...[
+                  AppAssetImage(
+                    provider.logoPath,
+                    width: 40,
+                    height: 40,
+                    fit: BoxFit.fitWidth,
+                  ),
+                ],
                 if (!provider.isActive)
                   Container(
                     width: 40,

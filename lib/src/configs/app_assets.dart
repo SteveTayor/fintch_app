@@ -91,6 +91,21 @@ abstract class AppAssets {
   static final bankIcon = _svgPath("bank_icon");
 
   static final transferWalletIcon = _svgPath("transfer_wallet_icon");
+  static final airtimePurchase = _svgPath("airtime_purchase");
+  static final cabletvPurchase = _svgPath("cabletv_purchase");
+  static final databundlePurchase = _svgPath("data_bundle_purchase");
+  static final electricityPurchase = _svgPath("electricity_bill_purchase");
+  static final a9mobile = _svgPath("a9mobile");
+  static final airtel = _svgPath("airtel");
+  static final glo = _svgPath("glo");
+  static final mtn = _svgPath("mtn");
+  static final prepaid = _svgPath("prepaid");
+  static final postpaid = _svgPath("postpaid");
+  static final smile = _svgPath("smile");
+  static final spectranet = _svgPath("spectranet");
+  static final showmax = _svgPath("showmax");
+  static final gotv = _pngPath("gotv");
+  static final dstv = _pngPath("dstv");
 
   static String _pngPath(String assetName) => "assets/png/$assetName.png";
   static String _svgPath(String assetName) => "assets/svg/$assetName.svg";

@@ -4,14 +4,17 @@ class BillProvider {
   final String logoPath;
   final BillType type;
   final bool isActive;
+  final bool? isPrepaid;
+  final bool? isPostpaid;
 
-  const BillProvider({
-    required this.id,
-    required this.name,
-    required this.logoPath,
-    required this.type,
-    this.isActive = true,
-  });
+  const BillProvider(
+      {required this.id,
+      required this.name,
+      required this.logoPath,
+      required this.type,
+      this.isActive = false,
+      this.isPostpaid,
+      this.isPrepaid});
 }
 
 enum BillType {
@@ -28,14 +31,74 @@ class PaymentOption {
   final double amount;
   final String currency;
   final String? description;
+  final bool requiresValidation;
+  final bool allowCustomAmount;
+  final String? iconUrl;
 
-  const PaymentOption({
+  PaymentOption({
     required this.id,
     required this.name,
-    required this.amount,
     required this.currency,
+    required this.amount,
     this.description,
+    this.requiresValidation = false,
+    this.allowCustomAmount = false,
+    this.iconUrl,
   });
+
+  factory PaymentOption.fromJson(Map<String, dynamic> json) {
+    return PaymentOption(
+      id: json['id'] ?? '',
+      name: json['name'] ?? '',
+      currency: json['currency'] ?? '',
+      amount: (json['amount'] ?? 0).toDouble(),
+      description: json['description'],
+      requiresValidation: json['requires_validation'] ?? false,
+      allowCustomAmount: json['allow_custom_amount'] ?? false,
+      iconUrl: json['icon_url'],
+    );
+  }
+
+  Map<String, dynamic> toJson() {
+    return {
+      'id': id,
+      'name': name,
+      'amount': amount,
+      'currency': currency,
+      'description': description,
+      'requires_validation': requiresValidation,
+      'allow_custom_amount': allowCustomAmount,
+      'icon_url': iconUrl,
+    };
+  }
+
+  @override
+  bool operator ==(Object other) {
+    if (identical(this, other)) return true;
+    return other is PaymentOption &&
+        other.id == id &&
+        other.name == name &&
+        other.amount == amount &&
+        other.currency == currency &&
+        other.description == description &&
+        other.requiresValidation == requiresValidation &&
+        other.allowCustomAmount == allowCustomAmount &&
+        other.iconUrl == iconUrl;
+  }
+
+  @override
+  int get hashCode {
+    return Object.hash(
+      id,
+      name,
+      amount,
+      currency,
+      description,
+      requiresValidation,
+      allowCustomAmount,
+      iconUrl,
+    );
+  }
 }
 
 // models/transaction.dart

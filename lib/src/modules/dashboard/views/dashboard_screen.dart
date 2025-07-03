@@ -30,6 +30,7 @@ class _BaseScreenState extends ConsumerState<DashboardScreen> {
     final provider = ref.watch(dashboardProvider);
 
     return AppScaffold(
+      canPop: false,
       body: IndexedStack(
         index: provider.selectedIndex,
         children: const [

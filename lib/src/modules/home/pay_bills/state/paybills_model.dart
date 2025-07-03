@@ -1,76 +1,77 @@
 import "package:flutter_riverpod/flutter_riverpod.dart";
 
+import "../../../../configs/app_assets.dart";
 import "../views/pay_bills_screen.dart";
 import "bill_model.dart";
 
 final billProvidersProvider = Provider<List<BillProvider>>((ref) {
   return [
     // Airtime providers
-    const BillProvider(
+    BillProvider(
       id: 'mtn',
       name: 'MTN Nigeria',
-      logoPath: 'assets/icons/mtn.svg',
+      logoPath: AppAssets.mtn,
       type: BillType.airtime,
     ),
-    const BillProvider(
+    BillProvider(
       id: 'glo',
       name: 'Glo Nigeria',
-      logoPath: 'assets/icons/glo.svg',
+      logoPath: AppAssets.glo,
       type: BillType.airtime,
     ),
-    const BillProvider(
+    BillProvider(
       id: 'airtel',
       name: 'Airtel Nigeria',
-      logoPath: 'assets/icons/airtel.svg',
+      logoPath: AppAssets.airtel,
       type: BillType.airtime,
     ),
-    const BillProvider(
+    BillProvider(
       id: 'etisalat',
       name: 'Etisalat Nigeria',
-      logoPath: 'assets/icons/etisalat.svg',
+      logoPath: AppAssets.a9mobile,
       type: BillType.airtime,
     ),
 
     // Data providers
-    const BillProvider(
+    BillProvider(
       id: 'mtn_data',
       name: 'MTN Data',
-      logoPath: 'assets/icons/mtn.svg',
+      logoPath: AppAssets.mtn,
       type: BillType.data,
     ),
-    const BillProvider(
+    BillProvider(
       id: 'glo_data',
       name: 'Glo Data',
-      logoPath: 'assets/icons/glo.svg',
+      logoPath: AppAssets.glo,
       type: BillType.data,
     ),
 
     // Electricity providers
-    const BillProvider(
+    BillProvider(
       id: 'eko_electric',
       name: 'Eko Electric',
-      logoPath: 'assets/icons/eko_electric.svg',
+      logoPath: AppAssets.postpaid,
       type: BillType.electricity,
-      isActive: false,
+      isPrepaid: false,
     ),
-    const BillProvider(
+    BillProvider(
       id: 'ikeja_electric',
       name: 'Ikeja Electric',
-      logoPath: 'assets/icons/ikeja_electric.svg',
+      logoPath: AppAssets.prepaid,
       type: BillType.electricity,
     ),
 
     // Cable TV providers
-    const BillProvider(
+    BillProvider(
       id: 'gotv',
       name: 'GOtv',
-      logoPath: 'assets/icons/gotv.svg',
+      logoPath: AppAssets.gotv,
       type: BillType.cableTV,
     ),
-    const BillProvider(
+    BillProvider(
       id: 'dstv',
       name: 'DStv',
-      logoPath: 'assets/icons/dstv.svg',
+      logoPath: AppAssets.dstv,
       type: BillType.cableTV,
     ),
   ];
