@@ -1,46 +1,47 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import "../../../../reuseable/utils/show_text.dart";
-import "../../../../services/api/api_service.dart";
+import "../../../../reuseable/providers/global_provider.dart";
+import '../../../../reuseable/utils/show_text.dart';
+import '../../../../services/api/api_service.dart';
+import "../../../../services/api/models/bills/meter/validate_meternumber_request.dart";
 import '../state/bill_model.dart';
 import "../state/billing_overview_state.dart";
 import "../state/payment_options_model.dart";
+import "../provider/paybills_provider.dart";
 import "../views/components/billing_summary_screen.dart";
-import "paybills_provider.dart";
 
 final billingOverviewProvider = StateNotifierProvider.autoDispose
     .family<BillingOverviewNotifier, BillingOverviewState, String>(
-  (ref, providerId) {
-    return BillingOverviewNotifier(
-      ref.watch(apiServiceProvider),
-      providerId,
-      ref,
-    );
-  },
+  (ref, providerId) =>
+      BillingOverviewNotifier(ref.watch(apiServiceProvider), providerId, ref),
 );
 
 class BillingOverviewNotifier extends StateNotifier<BillingOverviewState> {
+  final Ref _ref;
   final ApiService _apiService;
   final String _providerId;
-  late TextEditingController amountCtrl;
-  final Ref _ref; // Added to access other providers
+  late TextEditingController _amountController;
 
   BillingOverviewNotifier(this._apiService, this._providerId, this._ref)
       : super(const BillingOverviewState()) {
-    amountCtrl = TextEditingController(text: state.customAmount);
-    amountCtrl.addListener(_onControllerChanged);
+    _amountController = TextEditingController();
+    _amountController.addListener(_onControllerChanged);
+    final state = _ref.read(globalProvider);
+    final currentBalance =
+        double.parse(state.walletBalance.value?.accountBalance ?? "0");
+    this.state = this.state.copyWith(walletBalance: currentBalance);
   }
 
   void _onControllerChanged() {
-    if (amountCtrl.text != state.customAmount) {
-      state = state.copyWith(customAmount: amountCtrl.text);
+    if (_amountController.text != state.customAmount) {
+      state = state.copyWith(customAmount: _amountController.text);
     }
   }
 
   @override
   void dispose() {
-    amountCtrl.removeListener(_onControllerChanged);
-    amountCtrl.dispose();
+    _amountController.removeListener(_onControllerChanged);
+    _amountController.dispose();
     super.dispose();
   }
 
@@ -52,7 +53,7 @@ class BillingOverviewNotifier extends StateNotifier<BillingOverviewState> {
   }
 
   void onCustomAmountChanged(String value) {
-    amountCtrl.text = value;
+    _amountController.text = value;
     state = state.copyWith(customAmount: value);
   }
 
@@ -61,6 +62,7 @@ class BillingOverviewNotifier extends StateNotifier<BillingOverviewState> {
       meterNumber: value,
       isValidated: false,
       meterHolderName: null,
+      errorMessage: null,
     );
   }
 
@@ -68,6 +70,7 @@ class BillingOverviewNotifier extends StateNotifier<BillingOverviewState> {
     state = state.copyWith(
       smartCardNumber: value,
       isValidated: false,
+      errorMessage: null,
     );
   }
 
@@ -76,9 +79,10 @@ class BillingOverviewNotifier extends StateNotifier<BillingOverviewState> {
       selectedOption: option,
       isValidated: false,
       meterHolderName: null,
+      errorMessage: null,
     );
     if (option.amount > 0) {
-      amountCtrl.text = option.amount.toString();
+      _amountController.text = option.amount.toString();
     }
   }
 
@@ -88,7 +92,7 @@ class BillingOverviewNotifier extends StateNotifier<BillingOverviewState> {
   }
 
   void updateCustomAmount(String amount) {
-    amountCtrl.text = amount;
+    _amountController.text = amount;
     state = state.copyWith(customAmount: amount);
   }
 
@@ -97,6 +101,7 @@ class BillingOverviewNotifier extends StateNotifier<BillingOverviewState> {
       meterNumber: meterNumber,
       isValidated: false,
       meterHolderName: null,
+      errorMessage: null,
     );
   }
 
@@ -104,6 +109,7 @@ class BillingOverviewNotifier extends StateNotifier<BillingOverviewState> {
     state = state.copyWith(
       smartCardNumber: smartCardNumber,
       isValidated: false,
+      errorMessage: null,
     );
   }
 
@@ -112,22 +118,15 @@ class BillingOverviewNotifier extends StateNotifier<BillingOverviewState> {
       selectedOption: option,
       isValidated: false,
       meterHolderName: null,
+      errorMessage: null,
     );
     if (option.amount > 0) {
-      amountCtrl.text = option.amount.toString();
+      _amountController.text = option.amount.toString();
     }
   }
 
   // Validation methods
   Future<void> onValidateMeter() async {
-    await validateMeter();
-  }
-
-  Future<void> onValidateSmartCard() async {
-    await validateSmartCard();
-  }
-
-  Future<void> validateMeter() async {
     if (state.meterNumber.isEmpty) {
       showErrorText('Please enter meter number');
       return;
@@ -136,25 +135,41 @@ class BillingOverviewNotifier extends StateNotifier<BillingOverviewState> {
     state = state.copyWith(isProcessing: true, errorMessage: null);
 
     try {
-      // Replace with your actual API call
-      await Future.delayed(const Duration(seconds: 2)); // Simulate API call
-      state = state.copyWith(
-        isProcessing: false,
-        isValidated: true,
-        meterHolderName: 'John Doe', // Replace with API response
+      final request = ValidateMeterNumberRequest(
+        version: "5",
+        command: "lookupAccount",
+        accountId: state.meterNumber,
+        productId: state.selectedOption?.id != null
+            ? int.tryParse(state.selectedOption!.id)
+            : null,
       );
-      showText('Meter validated successfully');
+      final response = await _apiService.validateMeterNumber(request);
+
+      if (response.error == true) {
+        showErrorText(response.message ?? 'Validation failed');
+        state = state.copyWith(
+          isProcessing: false,
+          errorMessage: response.message,
+        );
+      } else {
+        state = state.copyWith(
+          isProcessing: false,
+          isValidated: true,
+          meterHolderName: response.data?.result?.customerName ?? 'Unknown',
+          errorMessage: null,
+        );
+        showText('Validation successful');
+      }
     } catch (e) {
       state = state.copyWith(
         isProcessing: false,
-        isValidated: false,
         errorMessage: e.toString(),
       );
       showErrorText('An error occurred during validation');
     }
   }
 
-  Future<void> validateSmartCard() async {
+  Future<void> onValidateSmartCard() async {
     if (state.smartCardNumber.isEmpty) {
       showErrorText('Please enter smart card number');
       return;
@@ -163,17 +178,34 @@ class BillingOverviewNotifier extends StateNotifier<BillingOverviewState> {
     state = state.copyWith(isProcessing: true, errorMessage: null);
 
     try {
-      // Replace with your actual API call
-      await Future.delayed(const Duration(seconds: 2)); // Simulate API call
-      state = state.copyWith(
-        isProcessing: false,
-        isValidated: true,
+      final request = ValidateMeterNumberRequest(
+        version: "5",
+        command: "lookupAccount",
+        accountId: state.smartCardNumber,
+        productId: state.selectedOption?.id != null
+            ? int.tryParse(state.selectedOption!.id)
+            : null,
       );
-      showText('Smart card validated successfully');
+      final response = await _apiService.validateMeterNumber(request);
+
+      if (response.error == true) {
+        showErrorText(response.message ?? 'Validation failed');
+        state = state.copyWith(
+          isProcessing: false,
+          errorMessage: response.message,
+        );
+      } else {
+        state = state.copyWith(
+          isProcessing: false,
+          isValidated: true,
+          meterHolderName: response.data?.result?.customerName ?? 'Unknown',
+          errorMessage: null,
+        );
+        showText('Validation successful');
+      }
     } catch (e) {
       state = state.copyWith(
         isProcessing: false,
-        isValidated: false,
         errorMessage: e.toString(),
       );
       showErrorText('An error occurred during validation');
@@ -192,7 +224,7 @@ class BillingOverviewNotifier extends StateNotifier<BillingOverviewState> {
         builder: (context) => BillingSummaryScreen(
           provider: provider,
           selectedOption: state.selectedOption,
-          phoneNumber: state.phoneNumber,
+          phoneNumber: '+234${state.phoneNumber}',
           customAmount: double.tryParse(state.customAmount) ?? 0,
           meterNumber: state.meterNumber,
           smartCardNumber: state.smartCardNumber,
@@ -266,10 +298,16 @@ class BillingOverviewNotifier extends StateNotifier<BillingOverviewState> {
 
   void clearState() {
     state = const BillingOverviewState();
-    amountCtrl.text = '';
+    _amountController.text = '';
   }
+
+  TextEditingController get amountCtrl => _amountController;
 
   Future<void> retryPaymentOptions(BillProvider provider) async {
     _ref.read(payBillsNotifierProvider.notifier).selectProvider(provider);
+  }
+
+  void updateWalletBalance(double newBalance) {
+    state = state.copyWith(walletBalance: newBalance);
   }
 }

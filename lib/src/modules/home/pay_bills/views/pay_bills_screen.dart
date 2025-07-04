@@ -16,7 +16,8 @@ import "components/billprovider_card.dart";
 
 class PayBillsScreen extends ConsumerStatefulWidget {
   static const routeName = "/pay_bills";
-  const PayBillsScreen({super.key});
+  final BillType? initialType;
+  const PayBillsScreen({super.key, this.initialType});
 
   @override
   ConsumerState<PayBillsScreen> createState() => _PayBillsScreenState();
@@ -26,11 +27,17 @@ class _PayBillsScreenState extends ConsumerState<PayBillsScreen> {
   @override
   void initState() {
     super.initState();
-    // Kick off all four fetches once
     final notifier = ref.read(payBillsNotifierProvider.notifier);
+    final initial = widget.initialType;
+
     WidgetsBinding.instance.addPostFrameCallback((_) {
-      for (var type in BillType.values) {
-        notifier.expandSection(type);
+      if (initial != null) {
+        notifier.expandSection(initial);
+      } else {
+        // Expand all by default
+        for (var type in BillType.values) {
+          notifier.expandSection(type);
+        }
       }
     });
   }

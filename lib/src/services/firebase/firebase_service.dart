@@ -80,4 +80,12 @@ class FirebaseService {
       throw TradeLendaException(e.toString());
     }
   }
+
+  Future<void> logout() async {
+    try {
+      await auth.signOut();
+    } catch (e) {
+      throw TradeLendaException(e.toString());
+    }
+  }
 }

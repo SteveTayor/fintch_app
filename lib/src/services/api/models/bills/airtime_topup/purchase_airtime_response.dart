@@ -1,7 +1,7 @@
 class PurchaseAnyProviderResponse {
   final bool? error;
   final String? message;
-  final PurchaseAirtimeData? data;
+  final PurchaseAnyProviderData? data;
 
   PurchaseAnyProviderResponse({
     this.error,
@@ -15,7 +15,7 @@ class PurchaseAnyProviderResponse {
         message: json["message"],
         data: json["data"] == null
             ? null
-            : PurchaseAirtimeData.fromJson(json["data"]),
+            : PurchaseAnyProviderData.fromJson(json["data"]),
       );
 
   Map<String, dynamic> toJson() => {
@@ -25,14 +25,14 @@ class PurchaseAnyProviderResponse {
       };
 }
 
-class PurchaseAirtimeData {
+class PurchaseAnyProviderData {
   final Status? status;
   final String? command;
   final int? timestamp;
   final int? reference;
-  final PurchaseAirtimeDataResult? result;
+  final PurchaseAnyProviderDataResult? result;
 
-  PurchaseAirtimeData({
+  PurchaseAnyProviderData({
     this.status,
     this.command,
     this.timestamp,
@@ -40,15 +40,15 @@ class PurchaseAirtimeData {
     this.result,
   });
 
-  factory PurchaseAirtimeData.fromJson(Map<String, dynamic> json) =>
-      PurchaseAirtimeData(
+  factory PurchaseAnyProviderData.fromJson(Map<String, dynamic> json) =>
+      PurchaseAnyProviderData(
         status: json["status"] == null ? null : Status.fromJson(json["status"]),
         command: json["command"],
         timestamp: json["timestamp"],
         reference: json["reference"],
         result: json["result"] == null
             ? null
-            : PurchaseAirtimeDataResult.fromJson(json["result"]),
+            : PurchaseAnyProviderDataResult.fromJson(json["result"]),
       );
 
   Map<String, dynamic> toJson() => {
@@ -60,12 +60,12 @@ class PurchaseAirtimeData {
       };
 }
 
-class PurchaseAirtimeDataResult {
+class PurchaseAnyProviderDataResult {
   final String? id;
   final Operator? resultOperator;
   final Country? country;
-  final PurchaseAirtimeAmount? amount;
-  final PurchaseAirtimeAmount? currency;
+  final PurchaseAnyProviderAmount? amount;
+  final PurchaseAnyProviderAmount? currency;
   final String? productId;
   final String? productType;
   final bool? simulation;
@@ -73,7 +73,7 @@ class PurchaseAirtimeDataResult {
   final String? msisdn;
   final Balance? balance;
 
-  PurchaseAirtimeDataResult({
+  PurchaseAnyProviderDataResult({
     this.id,
     this.resultOperator,
     this.country,
@@ -87,8 +87,8 @@ class PurchaseAirtimeDataResult {
     this.balance,
   });
 
-  factory PurchaseAirtimeDataResult.fromJson(Map<String, dynamic> json) =>
-      PurchaseAirtimeDataResult(
+  factory PurchaseAnyProviderDataResult.fromJson(Map<String, dynamic> json) =>
+      PurchaseAnyProviderDataResult(
         id: json["id"],
         resultOperator: json["operator"] == null
             ? null
@@ -97,10 +97,10 @@ class PurchaseAirtimeDataResult {
             json["country"] == null ? null : Country.fromJson(json["country"]),
         amount: json["amount"] == null
             ? null
-            : PurchaseAirtimeAmount.fromJson(json["amount"]),
+            : PurchaseAnyProviderAmount.fromJson(json["amount"]),
         currency: json["currency"] == null
             ? null
-            : PurchaseAirtimeAmount.fromJson(json["currency"]),
+            : PurchaseAnyProviderAmount.fromJson(json["currency"]),
         productId: json["productId"],
         productType: json["productType"],
         simulation: json["simulation"],
@@ -125,17 +125,17 @@ class PurchaseAirtimeDataResult {
       };
 }
 
-class PurchaseAirtimeAmount {
+class PurchaseAnyProviderAmount {
   final String? amountOperator;
   final String? user;
 
-  PurchaseAirtimeAmount({
+  PurchaseAnyProviderAmount({
     this.amountOperator,
     this.user,
   });
 
-  factory PurchaseAirtimeAmount.fromJson(Map<String, dynamic> json) =>
-      PurchaseAirtimeAmount(
+  factory PurchaseAnyProviderAmount.fromJson(Map<String, dynamic> json) =>
+      PurchaseAnyProviderAmount(
         amountOperator: json["operator"],
         user: json["user"],
       );

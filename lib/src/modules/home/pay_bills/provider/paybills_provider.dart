@@ -4,6 +4,8 @@ import "package:flutter_riverpod/flutter_riverpod.dart";
 
 import "../../../../configs/app_assets.dart";
 import "../../../../reuseable/utils/exceptions/trade_lenda_exception.dart";
+import "../../../../reuseable/utils/show_error.dart";
+import "../../../../reuseable/utils/show_text.dart";
 import "../../../../reuseable/utils/wait.dart";
 import "../../../../services/api/api_service.dart";
 import "../../../../services/api/models/bills/airtime_topup/airtime_provider_request.dart";
@@ -310,7 +312,7 @@ class PayBillsNotifier extends StateNotifier<PayBillsState> {
         return [];
       }
     }
-
+    showErrorText("Too many requests! Try again later");
     // state = state.copyWith(productsMap: {...state.productsMap, key: []});
     debugPrint("⚠️ All retries failed for ${provider.id}");
     return [];

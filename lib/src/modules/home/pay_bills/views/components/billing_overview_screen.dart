@@ -8,6 +8,8 @@ import "../../../../../reuseable/components/buttons/app_bar_back_button.dart";
 import "../../../../../reuseable/components/buttons/app_elevated_button.dart";
 import "../../../../../reuseable/components/phone_prefix_icon.dart";
 import "../../../../../reuseable/components/text_fields/app_text_field.dart";
+import "../../../../../reuseable/utils/extensions/num_extension.dart";
+import "../../../../../reuseable/utils/show_text.dart";
 import "../../../../../reuseable/utils/validators/phone_number_formatter.dart";
 import "../../../../../reuseable/utils/validators/validator.dart";
 import "../../provider/billing_overview_provider.dart";
@@ -15,6 +17,7 @@ import "../../provider/payment_options_provider.dart";
 import "../../state/bill_model.dart";
 import "../../state/billing_overview_state.dart";
 import "../../state/payment_options_model.dart";
+import "billing_amount_field.dart";
 import "payment_option_card.dart";
 
 class BillingOverviewScreen extends ConsumerWidget {
@@ -107,6 +110,11 @@ class BillingOverviewScreen extends ConsumerWidget {
                                     state.selectedOption?.id == option.id,
                                 onTap: () {
                                   notifier.onPaymentOptionSelected(option);
+                                  if (option.amount > state.walletBalance) {
+                                    showErrorText(
+                                        "Amount exceeds wallet balance of ₦${state.walletBalance.toMoneyFormat}");
+                                    return;
+                                  }
                                   if (provider.type != BillType.airtime) {
                                     notifier.updateCustomAmount(
                                         option.amount.toString());
@@ -124,54 +132,18 @@ class BillingOverviewScreen extends ConsumerWidget {
 
                     const SizedBox(height: 24),
 
-                    // Amount Input (always visible, behavior varies by type)
-                    // AppTextField(
-                    //   label: "Enter amount",
-                    //   hintText: "Enter amount",
-                    //   keyboardType: TextInputType.number,
-                    //   textInputAction: TextInputAction.next,
-                    //   onChanged: (value) {
-                    //     if (provider.type == BillType.airtime) {
-                    //       notifier.updateCustomAmount(value ?? '');
-                    //     }
-                    //   },
-                    //   readOnly: provider.type != BillType.airtime,
-                    //   controller: TextEditingController(
-                    //       text: state.customAmount.isNotEmpty
-                    //           ? state.customAmount
-                    //           : (state.selectedOption?.amount.toString() ?? '')),
-                    //   validator: (value) => provider.type == BillType.airtime
-                    //       ? Validator.instance
-                    //           .validateAmount(value, double.maxFinite)
-                    //       : null,
-                    // ),
-                    // Amount Input (always visible, behavior varies by type)
-                    AppTextField(
-                      label: provider.type == BillType.airtime
-                          ? "Enter amount manually"
-                          : "(autofilled) Amount",
-                      hintText: "Enter amount",
-                      keyboardType: TextInputType.number,
-                      textInputAction: TextInputAction.next,
-                      onChanged: (value) {
-                        if (provider.type == BillType.airtime &&
-                            value != null) {
-                          notifier.updateCustomAmount(value);
-                        }
-                      },
-                      readOnly: provider.type != BillType.airtime,
-                      controller: notifier.amountCtrl,
-                      validator: (value) => provider.type == BillType.airtime
-                          ? Validator.instance
-                              .validateAmount(value, double.maxFinite)
-                          : null,
+                    // Comment: Added custom AmountField to fetch and display wallet balance.
+                    AmountField(
+                      provider: provider,
+                      notifier: notifier,
+                      state: state,
                     ),
                     const SizedBox(height: 24),
 
                     // Phone Number Input
                     AppTextField(
                       label: notifier.getPhoneNumberLabel(provider.type),
-                      hintText: "08012345678",
+                      hintText: "8012345678",
                       prefixIcon: const PhonePrefixIcon(),
                       keyboardType: TextInputType.number,
                       textInputAction: TextInputAction.next,
@@ -198,45 +170,13 @@ class BillingOverviewScreen extends ConsumerWidget {
                       ),
                       const SizedBox(height: 16),
 
-                      // Validation Button
-                      SizedBox(
-                        width: double.infinity,
-                        child: ElevatedButton(
-                          onPressed: _canValidate(state, provider.type)
-                              ? () => provider.type == BillType.electricity
-                                  ? notifier.onValidateMeter()
-                                  : notifier.onValidateSmartCard()
-                              : null,
-                          style: ElevatedButton.styleFrom(
-                            backgroundColor: Colors.blue,
-                            foregroundColor: Colors.white,
-                            padding: const EdgeInsets.symmetric(vertical: 16),
-                            shape: RoundedRectangleBorder(
-                              borderRadius: BorderRadius.circular(8),
-                            ),
-                          ),
-                          child: state.isProcessing
-                              ? const SizedBox(
-                                  width: 20,
-                                  height: 20,
-                                  child: CircularProgressIndicator(
-                                    strokeWidth: 2,
-                                    valueColor: AlwaysStoppedAnimation<Color>(
-                                        Colors.white),
-                                  ),
-                                )
-                              : Text(notifier
-                                  .getValidationButtonText(provider.type)),
-                        ),
-                      ),
-
-                      // Meter Holder Name Display
+                      // Validation Button or Result Display
                       if (state.isValidated &&
-                          state.meterHolderName != null &&
-                          provider.type == BillType.electricity) ...[
+                          (provider.type == BillType.electricity ||
+                              provider.type == BillType.cableTV)) ...[
                         const SizedBox(height: 16),
                         const Text(
-                          'Meter Holder Name *',
+                          'Validation Result',
                           style: TextStyle(
                             fontSize: 16,
                             fontWeight: FontWeight.w600,
@@ -250,15 +190,62 @@ class BillingOverviewScreen extends ConsumerWidget {
                             color: Colors.grey.shade100,
                             borderRadius: BorderRadius.circular(8),
                           ),
-                          child: Text(
-                            state.meterHolderName!,
-                            style: const TextStyle(
-                              fontSize: 14,
-                              color: Colors.grey,
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Text(
+                                'Customer Name: ${state.meterHolderName ?? ''}',
+                                style: const TextStyle(
+                                  fontSize: 14,
+                                  color: Colors.green,
+                                ),
+                              ),
+                              const SizedBox(height: 4),
+                              Text(
+                                'Account Status: ${state.meterHolderName != null ? 'ACTIVE' : ''}',
+                                style: const TextStyle(
+                                  fontSize: 14,
+                                  color: Colors.green,
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                      ] else ...[
+                        SizedBox(
+                          width: double.infinity,
+                          child: ElevatedButton(
+                            onPressed: _canValidate(state, provider.type)
+                                ? () => provider.type == BillType.electricity
+                                    ? notifier.onValidateMeter()
+                                    : notifier.onValidateSmartCard()
+                                : null,
+                            style: ElevatedButton.styleFrom(
+                              foregroundColor: Colors.white,
+                              padding: const EdgeInsets.symmetric(vertical: 16),
+                              shape: RoundedRectangleBorder(
+                                borderRadius: BorderRadius.circular(8),
+                              ),
                             ),
+                            child: state.isProcessing
+                                ? const SizedBox(
+                                    width: 20,
+                                    height: 20,
+                                    child: CircularProgressIndicator(
+                                      strokeWidth: 2,
+                                      valueColor: AlwaysStoppedAnimation<Color>(
+                                          Colors.white),
+                                    ),
+                                  )
+                                : Text(
+                                    notifier
+                                        .getValidationButtonText(provider.type),
+                                  ),
                           ),
                         ),
                       ],
+
+                      const SizedBox(height: 16),
                     ],
 
                     const SizedBox(height: 100), // Space for bottom button

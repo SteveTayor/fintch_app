@@ -1,10 +1,10 @@
 class PurchaseAnyProviderRequest {
-  final Auth? auth;
+  // final Auth? auth;
   final String? serviceType;
   final String? billType;
   final String? bouquetTypes;
   final String? command;
-  final String? purchaseAnyProviderRequestOperator;
+  final num? purchaseAnyProviderRequestOperator;
   final String? msisdn;
   final String? amountOperator;
   final String? accountId;
@@ -13,9 +13,10 @@ class PurchaseAnyProviderRequest {
   final String? fromWalletIdAccountNumber;
   final String? transactionPin;
   final String? version;
+  final String? amount;
 
   PurchaseAnyProviderRequest({
-    this.auth,
+    // this.auth,
     this.serviceType,
     this.billType,
     this.bouquetTypes,
@@ -29,11 +30,12 @@ class PurchaseAnyProviderRequest {
     this.fromWalletIdAccountNumber,
     this.transactionPin,
     this.version,
+    this.amount,
   });
 
   factory PurchaseAnyProviderRequest.fromJson(Map<String, dynamic> json) =>
       PurchaseAnyProviderRequest(
-        auth: json["auth"] == null ? null : Auth.fromJson(json["auth"]),
+        // auth: json["auth"] == null ? null : Auth.fromJson(json["auth"]),
         serviceType: json["serviceType"],
         billType: json["billType"],
         bouquetTypes: json["bouquetTypes"],
@@ -42,6 +44,7 @@ class PurchaseAnyProviderRequest {
         msisdn: json["msisdn"],
         amountOperator: json["amountOperator"],
         accountId: json["accountId"],
+        amount: json["amount"],
         productId: json["productId"],
         simulate: json["simulate"],
         fromWalletIdAccountNumber: json["fromWalletIdAccountNumber"],
@@ -50,11 +53,12 @@ class PurchaseAnyProviderRequest {
       );
 
   Map<String, dynamic> toJson() => {
-        "auth": auth?.toJson(),
+        // "auth": auth?.toJson(),
         "serviceType": serviceType,
         "billType": billType,
         "bouquetTypes": bouquetTypes,
         "command": command,
+        "amount": amount,
         "operator": purchaseAnyProviderRequestOperator,
         "msisdn": msisdn,
         "amountOperator": amountOperator,
@@ -67,30 +71,30 @@ class PurchaseAnyProviderRequest {
       };
 }
 
-class Auth {
-  final String? username;
-  final String? salt;
-  final String? password;
-  final String? signature;
+// class Auth {
+//   final String? username;
+//   final String? salt;
+//   final String? password;
+//   final String? signature;
 
-  Auth({
-    this.username,
-    this.salt,
-    this.password,
-    this.signature,
-  });
+//   Auth({
+//     this.username,
+//     this.salt,
+//     this.password,
+//     this.signature,
+//   });
 
-  factory Auth.fromJson(Map<String, dynamic> json) => Auth(
-        username: json["username"],
-        salt: json["salt"],
-        password: json["password"],
-        signature: json["signature"],
-      );
+//   factory Auth.fromJson(Map<String, dynamic> json) => Auth(
+//         username: json["username"] ?? "",
+//         salt: json["salt"] ?? "",
+//         password: json["password"] ?? "",
+//         signature: json["signature"] ?? "",
+//       );
 
-  Map<String, dynamic> toJson() => {
-        "username": username,
-        "salt": salt,
-        "password": password,
-        "signature": signature,
-      };
-}
+//   Map<String, dynamic> toJson() => {
+//         "username": username,
+//         "salt": salt,
+//         "password": password,
+//         "signature": signature,
+//       };
+// }

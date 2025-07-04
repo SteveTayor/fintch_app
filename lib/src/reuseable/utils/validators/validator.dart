@@ -179,4 +179,17 @@ class Validator {
 
   bool _matchRegex({required String pattern, required String password}) =>
       RegExp(pattern).hasMatch(password);
+
+  String? pin(String? value) {
+    if (value == null || value.isEmpty) return "PIN is required";
+    if (value.length != 4) return "PIN must be 4 digits";
+    if (!RegExp(r'^\d{4}$').hasMatch(value)) return "PIN must be numeric";
+    return null;
+  }
+
+  String? confirmPin(String? value, String pin) {
+    if (value == null || value.isEmpty) return "Confirm PIN is required";
+    if (value != pin) return "PINs do not match";
+    return null;
+  }
 }

@@ -4,9 +4,11 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../../configs/app_assets.dart';
+import "../../../../configs/route_config.dart";
 import '../../../../reuseable/components/app_svg_image.dart';
 import '../../../../reuseable/utils/extensions/context_extension.dart';
 import '../../../dashboard/providers/dashboard_provider.dart';
+import "../../../dashboard/views/dashboard_screen.dart";
 
 class TransactionSuccessfulScreen extends ConsumerStatefulWidget {
   static const routeName = "/transaction_successful";
@@ -24,7 +26,11 @@ class _TransactionSuccessfulScreenState
     super.initState();
     // wait 3 seconds, then send user to dashboard tab #2
     Future.delayed(const Duration(seconds: 3), () {
-      ref.read(dashboardProvider).onDestinationSelected(2);
+      ref.read(dashboardProvider.notifier).onDestinationSelected(0);
+      navigator.pushNamedAndRemoveUntil(
+        DashboardScreen.routeName,
+        (route) => false,
+      );
     });
   }
 

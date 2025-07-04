@@ -70,32 +70,37 @@ class InvestmentSummaryProvider {
       showLoading("Submitting your investment…");
 
       final selected = _ref.read(selectedInvestmentProvider);
+
       if (selected.plan == null ||
           selected.amount == null ||
           selectedTenor == null) {
         throw Exception("Plan, amount or tenor not set");
       }
-      // Grab wallet balance check
+
       final walletBalance =
-          _ref.read(homeProvider).wallet.data!.wallet.availableBalance;
-      // Convert selected.amount and walletBalance to double for comparison
+          _ref.read(homeProvider).wallet.data?.wallet.availableBalance;
       final selectedAmount =
           double.tryParse(selected.amount!.replaceAll(',', ''));
       final availableBalance =
-          double.tryParse(walletBalance.replaceAll(',', ''));
+          double.tryParse(walletBalance?.replaceAll(',', '') ?? '');
 
       if (selectedAmount == null || availableBalance == null) {
         showError("Invalid amount or wallet balance format");
         return;
       }
 
-      if (selectedAmount < availableBalance) {
-        showError("Investment amount must not be less than wallet balance");
+      if (selectedAmount > availableBalance) {
+        showError("Insufficient wallet balance");
         return;
       }
-      // grab wallet ID
+
       final walletId =
-          _ref.read(homeProvider).wallet.data!.wallet.walletIdAccountNumber;
+          _ref.read(homeProvider).wallet.data?.wallet.walletIdAccountNumber;
+
+      if (walletId == null) {
+        showError("Wallet ID not found");
+        return;
+      }
 
       final req = CreateLendaInvestmentRequest(
         investmentType: selected.plan!.title,
@@ -107,13 +112,19 @@ class InvestmentSummaryProvider {
 
       await _service.createInvestment(req);
 
+      // Handle API response with error == true
+      // if (res == true) {
+      //   showError(res.message ?? "Something went wrong, try again");
+      //   return;
+      // }
+
       showText("Investment created successfully!");
       await notify();
-      // navigate to transaction successful screen
+
       unawaited(navigator.pushNamed(TransactionSuccessfulScreen.routeName));
     } catch (e, st) {
       log("Investment error: $e", stackTrace: st);
-      showError(e);
+      showError(e.toString().replaceFirst('Exception: ', ''));
     }
   }
 

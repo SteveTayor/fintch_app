@@ -1,5 +1,7 @@
 import 'package:flutter/foundation.dart';
 import "payment_options_model.dart";
+import 'package:flutter/foundation.dart';
+import "payment_options_model.dart";
 
 @immutable
 class BillingOverviewState {
@@ -12,6 +14,7 @@ class BillingOverviewState {
   final bool isProcessing;
   final String? meterHolderName;
   final String? errorMessage;
+  final double walletBalance;
 
   const BillingOverviewState({
     this.phoneNumber = '',
@@ -23,6 +26,7 @@ class BillingOverviewState {
     this.isProcessing = false,
     this.meterHolderName,
     this.errorMessage,
+    this.walletBalance = 0.0,
   });
 
   BillingOverviewState copyWith({
@@ -35,6 +39,7 @@ class BillingOverviewState {
     bool? isProcessing,
     String? meterHolderName,
     String? errorMessage,
+    double? walletBalance,
   }) {
     return BillingOverviewState(
       phoneNumber: phoneNumber ?? this.phoneNumber,
@@ -46,6 +51,7 @@ class BillingOverviewState {
       isProcessing: isProcessing ?? this.isProcessing,
       meterHolderName: meterHolderName ?? this.meterHolderName,
       errorMessage: errorMessage ?? this.errorMessage,
+      walletBalance: walletBalance ?? this.walletBalance,
     );
   }
 
@@ -56,6 +62,12 @@ class BillingOverviewState {
   bool get canProceed {
     final hasSelection = selectedOption != null || customAmount.isNotEmpty;
     final hasPhone = phoneNumber.isNotEmpty;
-    return hasSelection && hasPhone && (!needsValidation || isValidated);
+    final isValidAmount = (double.tryParse(customAmount ?? '0') ?? 0.0) <= walletBalance;
+    return hasSelection &&
+        hasPhone &&
+        (!needsValidation || isValidated) &&
+        isValidAmount &&
+        isProcessing == false &&
+        errorMessage == null;
   }
 }

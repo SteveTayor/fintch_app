@@ -3,6 +3,7 @@ import "package:flutter/material.dart";
 import "../../../../../configs/app_assets.dart";
 import "../../../../../configs/route_config.dart";
 import "../../../../../configs/theme/app_colors.dart";
+import "../../../../../reuseable/utils/show_text.dart";
 import "../../../lend_with_tradelenda/lend_with_tradelenda/views/lend_with_tradelenda_screen.dart";
 import "../../../save_with_arm/views/save_with_arm_screen.dart";
 import "investment_balance_card.dart";
@@ -35,19 +36,20 @@ class InvestViewBalanceCards extends StatelessWidget {
             },
           ),
           InvestmentBalanceCard(
-            text: "Save with ARM",
-            textColor: AppColors.black,
-            icon: AppAssets.investViewIcon2,
-            aestheticImage: AppAssets.investViewAesthetics2,
-            actionText: "Save Now",
-            amount: "0.00",
-            backgroundColor: const Color(0xFFD9DBE9),
-            onpressed: () => navigator.pushNamed(
-              InvestmentPlansScreen.routeName,
-              arguments: true, // isArm = false
-            ),
-            // navigator.pushNamed(SaveWithArmScreen.routeName),
-          ),
+              text: "Save with ARM",
+              textColor: AppColors.black,
+              icon: AppAssets.investViewIcon2,
+              aestheticImage: AppAssets.investViewAesthetics2,
+              actionText: "Save Now",
+              amount: "0.00",
+              backgroundColor: const Color(0xFFD9DBE9),
+              onpressed: () => showText("coming soon")
+              // navigator.pushNamed(
+              //   InvestmentPlansScreen.routeName,
+              //   arguments: true, // isArm = false
+              // ),
+              // navigator.pushNamed(SaveWithArmScreen.routeName),
+              ),
         ],
       ),
     );

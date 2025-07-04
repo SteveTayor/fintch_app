@@ -1,15 +1,20 @@
 import "package:flutter/material.dart";
+import "package:flutter_riverpod/flutter_riverpod.dart";
 
 import "../../../../../configs/app_assets.dart";
 import "../../../../../reuseable/components/app_svg_image.dart";
 import "../../../../../reuseable/components/buttons/app_elevated_button.dart";
 import "../../../../../reuseable/utils/extensions/context_extension.dart";
 
-class ResetTransactionPinDialog extends StatelessWidget {
+import "../../provider/transaction_pin_provider.dart";
+
+class ResetTransactionPinDialog extends ConsumerWidget {
   const ResetTransactionPinDialog({super.key});
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
+    final provider = ref.watch(transactionPinProvider);
+
     return Padding(
       padding: const EdgeInsets.all(8),
       child: Column(
@@ -36,10 +41,14 @@ class ResetTransactionPinDialog extends StatelessWidget {
           Padding(
             padding: const EdgeInsets.only(top: 16, bottom: 8),
             child: AppElevatedButton(
-              text: "Reset Pin",
+              text: provider.isLoading ? "Resetting..." : "Reset Pin",
               fixedSize: const Size.fromWidth(150),
               shape: const StadiumBorder(),
-              onPressed: () {},
+              onPressed: provider.isLoading
+                  ? null
+                  : () async {
+                      await ref.read(transactionPinProvider).resetTransactionPin(context);
+                    },
             ),
           ),
           OutlinedButton(
@@ -48,7 +57,7 @@ class ResetTransactionPinDialog extends StatelessWidget {
               fixedSize: const Size.fromWidth(150),
               side: const BorderSide(color: Color(0xFFED2E39)),
             ),
-            onPressed: () {},
+            onPressed: () => Navigator.of(context).pop(),
             child: const Text("No"),
           ),
           const SizedBox(height: 30),

@@ -7,6 +7,7 @@ import "../../../../reuseable/components/profile_setup_app_bar.dart";
 import "../../../../reuseable/components/text_fields/app_text_field.dart";
 import "../../../../reuseable/components/text_fields/app_text_field_dropdown.dart";
 import "../../../../reuseable/utils/validators/validator.dart";
+import "../../../home/transfer_funds/views/components/account_name_loading_indicator.dart";
 import "../provider/bank_details_provider.dart";
 
 class BankDetailsScreen extends ConsumerWidget {
@@ -30,7 +31,7 @@ class BankDetailsScreen extends ConsumerWidget {
           children: [
             AppTextFieldDropdown(
               label: "Bank Name",
-              hintText: "Selct Bank",
+              hintText: "Select Bank",
               value: provider.bankName,
               items: provider.bankList,
               onChanged: provider.onBankNameChanged,
@@ -40,12 +41,17 @@ class BankDetailsScreen extends ConsumerWidget {
               padding: const EdgeInsets.symmetric(vertical: 16),
               child: AppTextField(
                 label: "Account Name",
-                hintText: "Enter the name on the account",
+                hintText: "Auto generated Account Name",
+                // hintText: "Enter the name on the account",
                 keyboardType: TextInputType.name,
+                readOnly: true,
                 textCapitalization: TextCapitalization.sentences,
+                suffixIcon:
+                    AccountNameLoadingIndicator(provider.loadingAccountName),
                 textInputAction: TextInputAction.next,
-                validator: Validator.instance.vaildateName,
+                validator: Validator.instance.vaildateString,
                 controller: provider.bankAccounNameCtrl,
+                onChanged: provider.onAccountNumberChanged,
               ),
             ),
             AppTextField(
@@ -60,7 +66,7 @@ class BankDetailsScreen extends ConsumerWidget {
               padding: const EdgeInsets.symmetric(vertical: 16),
               child: AppTextFieldDropdown(
                 label: "Did you take a loan in the last 12 months?",
-                hintText: "Selct answer",
+                hintText: "Select answer",
                 value: provider.wasLoanTakenBefore,
                 items: const ["Yes", "No"],
                 onChanged: provider.onTookLoanBeforeChanged,

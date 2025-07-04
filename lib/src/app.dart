@@ -30,7 +30,7 @@ class _TradeLendaAppState extends ConsumerState<TradeLendaApp> {
       onGenerateRoute: routeConfig.onGenerateRoute,
       onUnknownRoute: routeConfig.onUnknownRoute,
       // ignore: avoid_redundant_argument_values
-      debugShowCheckedModeBanner: true,
+      debugShowCheckedModeBanner: false,
     );
   }
 }

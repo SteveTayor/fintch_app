@@ -5,6 +5,7 @@ import "../../../../configs/app_assets.dart";
 import "../../../../configs/route_config.dart";
 import "../../../../reuseable/components/app_svg_image.dart";
 import "../../../../reuseable/utils/extensions/context_extension.dart";
+import "../../../profiles/complete_your_profile/views/complete_your_profile_screen.dart";
 import "../../../profiles/personal_info/views/personal_info_screen.dart";
 import "../../security/views/security_screen.dart";
 import "../../wallet_settings/views/wallet_settings_screen.dart";
@@ -40,7 +41,8 @@ class MoreView extends ConsumerWidget {
           MoreListTile(
             leadingIcon: AppAssets.moreProfileIcon,
             text: "Profile",
-            onTap: () => navigator.pushNamed(PersonalInfoScreen.routeName),
+            onTap: () =>
+                navigator.pushNamed(CompleteYourProfileScreen.routeName),
           ),
           Padding(
             padding: const EdgeInsets.symmetric(vertical: 16),

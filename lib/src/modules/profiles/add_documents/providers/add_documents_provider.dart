@@ -132,6 +132,13 @@ class AddDocumentsProvider extends ChangeNotifier {
 
   Future<void> onSubmit() async {
     try {
+      // Check if at least one document is uploaded
+      final hasAnyDoc =
+          docs.values.any((v) => v != null && (v as String).isNotEmpty);
+      if (!hasAnyDoc) {
+        showErrorText("You haven't uploaded any document.");
+        return;
+      }
       showLoading();
       var req = AddDocumentsRequest(
         validIdentificationType: idType!,
@@ -163,6 +170,7 @@ class AddDocumentsProvider extends ChangeNotifier {
       navigator.pop();
     } catch (e, s) {
       log("error:", stackTrace: s);
+
       showError(e);
     }
   }
