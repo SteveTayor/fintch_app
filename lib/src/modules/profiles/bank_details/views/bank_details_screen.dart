@@ -51,7 +51,6 @@ class BankDetailsScreen extends ConsumerWidget {
                 textInputAction: TextInputAction.next,
                 validator: Validator.instance.vaildateString,
                 controller: provider.bankAccounNameCtrl,
-                onChanged: provider.onAccountNumberChanged,
               ),
             ),
             AppTextField(
@@ -61,6 +60,7 @@ class BankDetailsScreen extends ConsumerWidget {
               textInputAction: TextInputAction.next,
               validator: Validator.instance.validateAccountNumber,
               controller: provider.bankAccounNumberCtrl,
+              onChanged: provider.onAccountNumberChanged,
             ),
             Padding(
               padding: const EdgeInsets.symmetric(vertical: 16),

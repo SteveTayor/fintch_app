@@ -9,6 +9,7 @@ import "../../../profiles/complete_your_profile/views/complete_your_profile_scre
 import "../../../profiles/personal_info/views/personal_info_screen.dart";
 import "../../security/views/security_screen.dart";
 import "../../wallet_settings/views/wallet_settings_screen.dart";
+import "../provider/more_provider.dart";
 import "components/more_list_tile.dart";
 import "components/my_account_box.dart";
 
@@ -66,7 +67,9 @@ class MoreView extends ConsumerWidget {
             padding: const EdgeInsets.only(top: 64),
             child: Center(
               child: TextButton.icon(
-                onPressed: () {},
+                onPressed: () async {
+                  await ref.read(moreProvider).logout(context);
+                },
                 style: TextButton.styleFrom(
                   foregroundColor: const Color(0xFFED2E39),
                   textStyle: TextStyle(

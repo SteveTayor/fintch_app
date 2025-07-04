@@ -111,11 +111,14 @@ class HomeProvider extends ChangeNotifier {
   }
 
   void onEarnWithUs() {
-    // _ref.read(dashboardProvider).onDestinationSelected(2);
     navigator.pushNamed(
       InvestmentPlansScreen.routeName,
       arguments: false, // isArm = false
     );
+  }
+
+  void onViewInvestment() {
+    _ref.read(dashboardProvider).onDestinationSelected(2);
   }
 
   void onProfileAvatar() {

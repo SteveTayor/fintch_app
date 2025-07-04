@@ -58,7 +58,37 @@ class TransactionReceiptScreen extends ConsumerWidget {
       canPop: false,
       onPopInvokedWithResult: (_, __) => provider.navigateToDashboard(),
       appBar: _buildAppBar(context, ref),
-      body: _buildBody(context, ref, state),
+      body: Stack(
+        children: [
+          _buildBody(context, ref, state),
+          // Loading overlay
+          if (notifier.isLoading)
+            Container(
+              color: Colors.black.withOpacity(0.3),
+              child: const Center(
+                child: Card(
+                  child: Padding(
+                    padding: EdgeInsets.all(20),
+                    child: Column(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        CircularProgressIndicator(),
+                        SizedBox(height: 16),
+                        Text(
+                          "Generating PDF...",
+                          style: TextStyle(
+                            fontSize: 16,
+                            fontWeight: FontWeight.w500,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
+              ),
+            ),
+        ],
+      ),
     );
   }
 
@@ -169,21 +199,24 @@ class TransactionReceiptScreen extends ConsumerWidget {
           keyColor: keyColor,
         ),
         const SizedBox(height: 8),
-        if (state.beneficiaryName != "—") ...[
-          SummaryKeyValue(
-            "Beneficiary Name",
-            state.beneficiaryName,
-            keyColor: keyColor,
-          ),
-          const SizedBox(height: 8),
-        ],
-        if (state.beneficiaryBank != "—") ...[
-          SummaryKeyValue(
-            "Beneficiary Bank",
-            state.beneficiaryBank,
-            keyColor: keyColor,
-          ),
-          const SizedBox(height: 8),
+        if (!(state.beneficiaryName == "false" &&
+            state.beneficiaryBank == "false")) ...[
+          if (state.beneficiaryName != "—") ...[
+            SummaryKeyValue(
+              "Beneficiary Name",
+              state.beneficiaryName,
+              keyColor: keyColor,
+            ),
+            const SizedBox(height: 8),
+          ],
+          if (state.beneficiaryBank != "—") ...[
+            SummaryKeyValue(
+              "Beneficiary Bank",
+              state.beneficiaryBank,
+              keyColor: keyColor,
+            ),
+            const SizedBox(height: 8),
+          ],
         ],
         if (state.beneficiaryAccount != "—") ...[
           SummaryKeyValue(
@@ -244,6 +277,8 @@ class TransactionReceiptScreen extends ConsumerWidget {
   }
 
   Widget _buildMoreActionsCard(BuildContext context, WidgetRef ref) {
+    final notifier = ref.watch(transactionReceiptProvider);
+
     return DecoratedBox(
       decoration: BoxDecoration(
         borderRadius: BorderRadius.circular(10),
@@ -268,9 +303,11 @@ class TransactionReceiptScreen extends ConsumerWidget {
               children: [
                 Expanded(
                   child: OutlinedButton(
-                    onPressed: () => ref
-                        .read(transactionReceiptProvider.notifier)
-                        .navigateToDashboard(),
+                    onPressed: notifier.isLoading
+                        ? null
+                        : () => ref
+                            .read(transactionReceiptProvider.notifier)
+                            .navigateToDashboard(),
                     style: OutlinedButton.styleFrom(
                       shape: const StadiumBorder(),
                       textStyle: context.textTheme.bodySmall?.copyWith(
@@ -283,9 +320,11 @@ class TransactionReceiptScreen extends ConsumerWidget {
                 const SizedBox(width: 12),
                 Expanded(
                   child: ElevatedButton.icon(
-                    onPressed: () => ref
-                        .read(transactionReceiptProvider.notifier)
-                        .shareReceipt(),
+                    onPressed: notifier.isLoading
+                        ? null
+                        : () => ref
+                            .read(transactionReceiptProvider.notifier)
+                            .shareReceipt(),
                     style: ElevatedButton.styleFrom(
                       foregroundColor: Colors.white,
                       backgroundColor: const Color(0xFF054B99),
@@ -294,15 +333,26 @@ class TransactionReceiptScreen extends ConsumerWidget {
                         fontWeight: FontWeight.bold,
                       ),
                     ),
-                    label: const Text("Share Receipt"),
-                    icon: Transform.flip(
-                      flipX: true,
-                      child: const Icon(
-                        Icons.reply_rounded,
-                        color: Colors.white,
-                        size: 16,
-                      ),
-                    ),
+                    label: Text(
+                        notifier.isLoading ? "Generating..." : "Share Receipt"),
+                    icon: notifier.isLoading
+                        ? const SizedBox(
+                            width: 16,
+                            height: 16,
+                            child: CircularProgressIndicator(
+                              strokeWidth: 2,
+                              valueColor:
+                                  AlwaysStoppedAnimation<Color>(Colors.white),
+                            ),
+                          )
+                        : Transform.flip(
+                            flipX: true,
+                            child: const Icon(
+                              Icons.reply_rounded,
+                              color: Colors.white,
+                              size: 16,
+                            ),
+                          ),
                   ),
                 ),
               ],
