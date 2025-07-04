@@ -1,16 +1,16 @@
-class PurchaseAirtimeResponse {
+class PurchaseAnyProviderResponse {
   final bool? error;
   final String? message;
   final PurchaseAirtimeData? data;
 
-  PurchaseAirtimeResponse({
+  PurchaseAnyProviderResponse({
     this.error,
     this.message,
     this.data,
   });
 
-  factory PurchaseAirtimeResponse.fromJson(Map<String, dynamic> json) =>
-      PurchaseAirtimeResponse(
+  factory PurchaseAnyProviderResponse.fromJson(Map<String, dynamic> json) =>
+      PurchaseAnyProviderResponse(
         error: json["error"],
         message: json["message"],
         data: json["data"] == null

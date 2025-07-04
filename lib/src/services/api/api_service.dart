@@ -14,6 +14,18 @@ import "../../reuseable/utils/exceptions/trade_lenda_exception.dart";
 import "../firebase/firebase_service.dart";
 import "definition/api_definition.dart";
 import "dio/dio_provider.dart";
+import "models/bills/airtime_topup/airtime_provider_request.dart";
+import "models/bills/airtime_topup/get_airtimetop_up_response.dart";
+import "models/bills/airtime_topup/purchase_airtime_request.dart";
+import "models/bills/airtime_topup/purchase_airtime_response.dart";
+import "models/bills/cabletv/cabletv_provider_response.dart";
+import "models/bills/cabletv/cabletv_request.dart";
+import "models/bills/electricity/electricity_provider_request.dart";
+import "models/bills/electricity/electricity_response.dart";
+import "models/bills/get_all_provider_products_response.dart";
+import "models/bills/mobile_data/mobile_data_provider_request.dart";
+import "models/bills/mobile_data/mobile_data_provider_response.dart";
+import "models/bills/provider_product_request.dart";
 import "models/business_profile/create_business_profile_request.dart";
 import "models/business_profile/get_business_profile_response.dart";
 import "models/bvn/bvn_request.dart";
@@ -731,6 +743,123 @@ class ApiService {
     return _guard<IncreaseUserTransactionLimitResponse>(
       () async {
         return _apiDefinition.increaseUserTransactionLimit(await _token, body);
+      },
+      errorMsg,
+    );
+  }
+
+  /// Fetch available airtime providers
+  Future<AirtimeProviderResponse> fetchAirtimeProviders(
+    AirtimeProviderRequest body, {
+    String? errorMsg,
+  }) async {
+    return _guard(
+      () async {
+        return _apiDefinition.fetchAirtimeProviders(await _token, body);
+      },
+      errorMsg,
+    );
+  }
+
+  /// Fetch all bill products for a provider
+  Future<GetAllBillProviderResponse> fetchAllProductProvider(
+    ProviderProductRequest body, {
+    String? errorMsg,
+  }) async {
+    return _guard(
+      () async {
+        return _apiDefinition.fetchAllProductProvider(await _token, body);
+      },
+      errorMsg,
+    );
+  }
+
+  /// Fetch mobile data providers
+  Future<MobileDataProviderResponse> fetchMobileDataProvider(
+    MobileDataProviderRequest body, {
+    String? errorMsg,
+  }) async {
+    return _guard(
+      () async {
+        return _apiDefinition.fetchMobileDataProvider(await _token, body);
+      },
+      errorMsg,
+    );
+  }
+
+  /// Fetch electricity providers
+  Future<ElectricityProviderResponse> fetchElectricityProviders(
+    ElectricityProviderRequest body, {
+    String? errorMsg,
+  }) async {
+    return _guard(
+      () async {
+        return _apiDefinition.fetchElectricityProviders(await _token, body);
+      },
+      errorMsg,
+    );
+  }
+
+  /// Fetch Cable TV providers
+  Future<CableTvProviderResponse> fetchCableTvProviders(
+    CableTvProviderRequest body, {
+    String? errorMsg,
+  }) async {
+    return _guard(
+      () async {
+        return _apiDefinition.fetchCableTvProviders(await _token, body);
+      },
+      errorMsg,
+    );
+  }
+
+  /// Purchase airtime
+  Future<PurchaseAnyProviderResponse> purchaseAirtimeProvider(
+    PurchaseAnyProviderRequest body, {
+    String? errorMsg,
+  }) async {
+    return _guard(
+      () async {
+        return _apiDefinition.purchaseAirtimeProvider(await _token, body);
+      },
+      errorMsg,
+    );
+  }
+
+  /// Purchase mobile data
+  Future<PurchaseAnyProviderResponse> purchaseMobileData(
+    PurchaseAnyProviderRequest body, {
+    String? errorMsg,
+  }) async {
+    return _guard(
+      () async {
+        return _apiDefinition.purchaseMobileData(await _token, body);
+      },
+      errorMsg,
+    );
+  }
+
+  /// Purchase Cable TV subscription
+  Future<PurchaseAnyProviderResponse> purchaseCableTvProvider(
+    PurchaseAnyProviderRequest body, {
+    String? errorMsg,
+  }) async {
+    return _guard(
+      () async {
+        return _apiDefinition.purchaseCableTvProvider(await _token, body);
+      },
+      errorMsg,
+    );
+  }
+
+  /// Purchase electricity
+  Future<PurchaseAnyProviderResponse> purchaseElectricityProvider(
+    PurchaseAnyProviderRequest body, {
+    String? errorMsg,
+  }) async {
+    return _guard(
+      () async {
+        return _apiDefinition.purchaseElectricityProvider(await _token, body);
       },
       errorMsg,
     );

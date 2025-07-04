@@ -1,15 +1,3 @@
-// To parse this JSON data, do
-//
-//     final cableTvProviderRequest = cableTvProviderRequestFromJson(jsonString);
-
-import 'dart:convert';
-
-CableTvProviderRequest cableTvProviderRequestFromJson(String str) =>
-    CableTvProviderRequest.fromJson(json.decode(str));
-
-String cableTvProviderRequestToJson(CableTvProviderRequest data) =>
-    json.encode(data.toJson());
-
 class CableTvProviderRequest {
   final String? command;
   final String? country;

@@ -6,6 +6,7 @@ import "../../../../../reuseable/components/app_scaffold.dart";
 import "../../../../../reuseable/components/buttons/app_bar_back_button.dart";
 import "../../provider/paybills_provider.dart";
 import "../../state/bill_model.dart";
+import "../../state/payment_options_model.dart";
 import "billing_payment_screen.dart";
 
 class BillingSummaryScreen extends ConsumerStatefulWidget {
@@ -60,7 +61,7 @@ class _BillingSummaryScreenState extends ConsumerState<BillingSummaryScreen> {
                   // Summary Card
                   Container(
                     width: double.infinity,
-                    padding: const EdgeInsets.all(20),
+                    padding: const EdgeInsets.all(24),
                     decoration: BoxDecoration(
                       color: Colors.white,
                       borderRadius: BorderRadius.circular(12),
@@ -75,24 +76,64 @@ class _BillingSummaryScreenState extends ConsumerState<BillingSummaryScreen> {
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        _buildSummaryRow(
-                            'Amount', '₦${amount.toStringAsFixed(2)}'),
-                        const SizedBox(height: 12),
-                        _buildSummaryRow('Reference', _generateReference()),
-                        const SizedBox(height: 12),
+                        // Amount - larger and centered
+                        Center(
+                          child: Column(
+                            children: [
+                              Text(
+                                'Amount',
+                                style: TextStyle(
+                                  fontSize: 14,
+                                  color: Colors.grey.shade600,
+                                  fontWeight: FontWeight.normal,
+                                ),
+                              ),
+                              const SizedBox(height: 4),
+                              Text(
+                                '₦${amount.toStringAsFixed(2)}',
+                                style: const TextStyle(
+                                  fontSize: 24,
+                                  fontWeight: FontWeight.bold,
+                                  color: Colors.black,
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+
+                        const SizedBox(height: 32),
+
+                        // To: Phone number
+                        _buildSummaryRow('To:', widget.phoneNumber),
+                        const SizedBox(height: 16),
+
                         _buildSummaryRow('Bill Type', _getBillTypeText()),
-                        const SizedBox(height: 12),
+                        const SizedBox(height: 16),
+
                         _buildSummaryRow('Transaction fee',
                             '₦${transactionFee.toStringAsFixed(2)}'),
-                        const SizedBox(height: 12),
+                        const SizedBox(height: 16),
+
                         _buildSummaryRow('Description', _getDescription()),
-                        const SizedBox(height: 12),
+                        const SizedBox(height: 16),
+
                         _buildSummaryRow('Network', widget.provider.name),
-                        const Divider(height: 24),
-                        _buildSummaryRow(
-                          'Total',
-                          '₦${total.toStringAsFixed(2)}',
-                          isTotal: true,
+
+                        const SizedBox(height: 32),
+
+                        // Total section with different styling
+                        Container(
+                          padding: const EdgeInsets.symmetric(vertical: 16),
+                          decoration: BoxDecoration(
+                            border: Border(
+                              top: BorderSide(color: Colors.grey.shade200),
+                            ),
+                          ),
+                          child: _buildSummaryRow(
+                            'Total',
+                            '₦${total.toStringAsFixed(2)}',
+                            isTotal: true,
+                          ),
                         ),
                       ],
                     ),
@@ -113,11 +154,11 @@ class _BillingSummaryScreenState extends ConsumerState<BillingSummaryScreen> {
               child: ElevatedButton(
                 onPressed: isProcessing ? null : _processPayment,
                 style: ElevatedButton.styleFrom(
-                  backgroundColor: Colors.blue,
+                  backgroundColor: const Color(0xFF1976D2),
                   foregroundColor: Colors.white,
                   padding: const EdgeInsets.symmetric(vertical: 16),
                   shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(8),
+                    borderRadius: BorderRadius.circular(25),
                   ),
                 ),
                 child: isProcessing
@@ -154,7 +195,7 @@ class _BillingSummaryScreenState extends ConsumerState<BillingSummaryScreen> {
           style: TextStyle(
             fontSize: 14,
             color: Colors.grey.shade600,
-            fontWeight: isTotal ? FontWeight.w600 : FontWeight.normal,
+            fontWeight: FontWeight.normal,
           ),
         ),
         Text(
@@ -176,13 +217,13 @@ class _BillingSummaryScreenState extends ConsumerState<BillingSummaryScreen> {
   String _getBillTypeText() {
     switch (widget.provider.type) {
       case BillType.airtime:
-        return 'AIRTIME PURCHASE';
+        return 'Airtime purchase';
       case BillType.data:
-        return 'DATA PURCHASE';
+        return 'Data purchase';
       case BillType.electricity:
-        return 'ELECTRICITY BILL';
+        return 'Electricity bill';
       case BillType.cableTV:
-        return 'CABLE TV SUBSCRIPTION';
+        return 'Cable TV subscription';
     }
   }
 
@@ -199,18 +240,18 @@ class _BillingSummaryScreenState extends ConsumerState<BillingSummaryScreen> {
     });
 
     try {
-      final transaction =
-          await ref.read(billPaymentProvider.notifier).processPayment();
+      // final transaction =
+      //     await ref.read(billPaymentProvider.notifier).processPayment();
 
-      if (transaction != null && mounted) {
-        Navigator.pushReplacement(
-          context,
-          MaterialPageRoute(
-            builder: (context) =>
-                PaymentSuccessScreen(transaction: transaction),
-          ),
-        );
-      }
+      // if (transaction != null && mounted) {
+      //   Navigator.pushReplacement(
+      //     context,
+      //     MaterialPageRoute(
+      //       builder: (context) =>
+      //           PaymentSuccessScreen(transaction: transaction),
+      //     ),
+      //   );
+      // }
     } catch (e) {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(

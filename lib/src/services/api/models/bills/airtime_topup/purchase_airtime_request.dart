@@ -1,60 +1,96 @@
-// To parse this JSON data, do
-//
-//     final purchaseAirtimeRequest = purchaseAirtimeRequestFromJson(jsonString);
-
-import 'dart:convert';
-
-PurchaseAirtimeRequest purchaseAirtimeRequestFromJson(String str) =>
-    PurchaseAirtimeRequest.fromJson(json.decode(str));
-
-String purchaseAirtimeRequestToJson(PurchaseAirtimeRequest data) =>
-    json.encode(data.toJson());
-
-class PurchaseAirtimeRequest {
-  final String? version;
-  final String? command;
-  final int? purchaseAirtimeRequestOperator;
-  final String? fromWalletIdAccountNumber;
+class PurchaseAnyProviderRequest {
+  final Auth? auth;
   final String? serviceType;
-  final String? amount;
+  final String? billType;
+  final String? bouquetTypes;
+  final String? command;
+  final String? purchaseAnyProviderRequestOperator;
   final String? msisdn;
+  final String? amountOperator;
+  final String? accountId;
+  final int? productId;
+  final int? simulate;
+  final String? fromWalletIdAccountNumber;
   final String? transactionPin;
-  final String? id;
+  final String? version;
 
-  PurchaseAirtimeRequest({
-    this.version,
-    this.command,
-    this.purchaseAirtimeRequestOperator,
-    this.fromWalletIdAccountNumber,
+  PurchaseAnyProviderRequest({
+    this.auth,
     this.serviceType,
-    this.amount,
+    this.billType,
+    this.bouquetTypes,
+    this.command,
+    this.purchaseAnyProviderRequestOperator,
     this.msisdn,
+    this.amountOperator,
+    this.accountId,
+    this.productId,
+    this.simulate,
+    this.fromWalletIdAccountNumber,
     this.transactionPin,
-    this.id,
+    this.version,
   });
 
-  factory PurchaseAirtimeRequest.fromJson(Map<String, dynamic> json) =>
-      PurchaseAirtimeRequest(
-        version: json["version"],
-        command: json["command"],
-        purchaseAirtimeRequestOperator: json["operator"],
-        fromWalletIdAccountNumber: json["fromWalletIdAccountNumber"],
+  factory PurchaseAnyProviderRequest.fromJson(Map<String, dynamic> json) =>
+      PurchaseAnyProviderRequest(
+        auth: json["auth"] == null ? null : Auth.fromJson(json["auth"]),
         serviceType: json["serviceType"],
-        amount: json["amount"],
+        billType: json["billType"],
+        bouquetTypes: json["bouquetTypes"],
+        command: json["command"],
+        purchaseAnyProviderRequestOperator: json["operator"],
         msisdn: json["msisdn"],
+        amountOperator: json["amountOperator"],
+        accountId: json["accountId"],
+        productId: json["productId"],
+        simulate: json["simulate"],
+        fromWalletIdAccountNumber: json["fromWalletIdAccountNumber"],
         transactionPin: json["transactionPin"],
-        id: json["id"],
+        version: json["version"],
       );
 
   Map<String, dynamic> toJson() => {
-        "version": version,
-        "command": command,
-        "operator": purchaseAirtimeRequestOperator,
-        "fromWalletIdAccountNumber": fromWalletIdAccountNumber,
+        "auth": auth?.toJson(),
         "serviceType": serviceType,
-        "amount": amount,
+        "billType": billType,
+        "bouquetTypes": bouquetTypes,
+        "command": command,
+        "operator": purchaseAnyProviderRequestOperator,
         "msisdn": msisdn,
+        "amountOperator": amountOperator,
+        "accountId": accountId,
+        "productId": productId,
+        "simulate": simulate,
+        "fromWalletIdAccountNumber": fromWalletIdAccountNumber,
         "transactionPin": transactionPin,
-        "id": id,
+        "version": version,
+      };
+}
+
+class Auth {
+  final String? username;
+  final String? salt;
+  final String? password;
+  final String? signature;
+
+  Auth({
+    this.username,
+    this.salt,
+    this.password,
+    this.signature,
+  });
+
+  factory Auth.fromJson(Map<String, dynamic> json) => Auth(
+        username: json["username"],
+        salt: json["salt"],
+        password: json["password"],
+        signature: json["signature"],
+      );
+
+  Map<String, dynamic> toJson() => {
+        "username": username,
+        "salt": salt,
+        "password": password,
+        "signature": signature,
       };
 }

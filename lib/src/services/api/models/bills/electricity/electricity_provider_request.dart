@@ -1,15 +1,3 @@
-// To parse this JSON data, do
-//
-//     final electricityProviderRequest = electricityProviderRequestFromJson(jsonString);
-
-import 'dart:convert';
-
-ElectricityProviderRequest electricityProviderRequestFromJson(String str) =>
-    ElectricityProviderRequest.fromJson(json.decode(str));
-
-String electricityProviderRequestToJson(ElectricityProviderRequest data) =>
-    json.encode(data.toJson());
-
 class ElectricityProviderRequest {
   final String? command;
   final String? country;

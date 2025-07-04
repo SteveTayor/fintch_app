@@ -1,15 +1,3 @@
-// To parse this JSON data, do
-//
-//     final mobileDataProviderResponse = mobileDataProviderResponseFromJson(jsonString);
-
-import 'dart:convert';
-
-MobileDataProviderResponse mobileDataProviderResponseFromJson(String str) =>
-    MobileDataProviderResponse.fromJson(json.decode(str));
-
-String mobileDataProviderResponseToJson(MobileDataProviderResponse data) =>
-    json.encode(data.toJson());
-
 class MobileDataProviderResponse {
   final bool? error;
   final String? message;

@@ -1,46 +1,40 @@
-import "bill_model.dart";
+import 'package:flutter/foundation.dart';
+import 'bill_model.dart';
+import "payment_options_model.dart";
 
-class BillPaymentState {
-  final BillProvider? selectedProvider;
-  final PaymentOption? selectedPaymentOption;
-  final String phoneNumber;
-  final String meterNumber;
-  final String smartCardNumber;
-  final double customAmount;
-  final bool isProcessing;
-  final String? error;
+@immutable
+class PayBillsState {
+  final BillType? expandedType;
+  final Map<BillType, List<BillProvider>> providersMap;
+  final Map<String, List<PaymentOption>> productsMap;
 
-  const BillPaymentState({
-    this.selectedProvider,
-    this.selectedPaymentOption,
-    this.phoneNumber = '',
-    this.meterNumber = '',
-    this.smartCardNumber = '',
-    this.customAmount = 0,
-    this.isProcessing = false,
-    this.error,
+  const PayBillsState({
+    this.expandedType,
+    this.providersMap = const {},
+    this.productsMap = const {},
   });
 
-  BillPaymentState copyWith({
-    BillProvider? selectedProvider,
-    PaymentOption? selectedPaymentOption,
-    String? phoneNumber,
-    String? meterNumber,
-    String? smartCardNumber,
-    double? customAmount,
-    bool? isProcessing,
-    String? error,
+  PayBillsState copyWith({
+    BillType? expandedType,
+    Map<BillType, List<BillProvider>>? providersMap,
+    Map<String, List<PaymentOption>>? productsMap,
   }) {
-    return BillPaymentState(
-      selectedProvider: selectedProvider ?? this.selectedProvider,
-      selectedPaymentOption:
-          selectedPaymentOption ?? this.selectedPaymentOption,
-      phoneNumber: phoneNumber ?? this.phoneNumber,
-      meterNumber: meterNumber ?? this.meterNumber,
-      smartCardNumber: smartCardNumber ?? this.smartCardNumber,
-      customAmount: customAmount ?? this.customAmount,
-      isProcessing: isProcessing ?? this.isProcessing,
-      error: error ?? this.error,
+    return PayBillsState(
+      expandedType: expandedType ?? this.expandedType,
+      providersMap: providersMap ?? this.providersMap,
+      productsMap: productsMap ?? this.productsMap,
     );
   }
+
+  @override
+  bool operator ==(Object other) {
+    if (identical(this, other)) return true;
+    return other is PayBillsState &&
+        other.expandedType == expandedType &&
+        mapEquals(other.providersMap, providersMap) &&
+        mapEquals(other.productsMap, productsMap);
+  }
+
+  @override
+  int get hashCode => Object.hash(expandedType, providersMap, productsMap);
 }

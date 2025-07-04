@@ -1,32 +1,28 @@
 class ProviderProductRequest {
-  final String? command;
-  final String? country;
   final String? version;
-  final String? productType;
+  final String? command;
+  final num? providerProductRequestOperator;
   final String? productCategory;
 
   ProviderProductRequest({
-    this.command,
-    this.country,
     this.version,
-    this.productType,
+    this.command,
+    this.providerProductRequestOperator,
     this.productCategory,
   });
 
   factory ProviderProductRequest.fromJson(Map<String, dynamic> json) =>
       ProviderProductRequest(
-        command: json["command"],
-        country: json["country"],
         version: json["version"],
-        productType: json["productType"],
+        command: json["command"],
+        providerProductRequestOperator: json["operator"],
         productCategory: json["productCategory"],
       );
 
   Map<String, dynamic> toJson() => {
-        "command": command,
-        "country": country,
         "version": version,
-        "productType": productType,
+        "command": command,
+        "operator": providerProductRequestOperator,
         "productCategory": productCategory,
       };
 }

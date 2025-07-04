@@ -20,7 +20,8 @@ class BillProviderCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return GestureDetector(
-      onTap: provider.isActive ? onTap : null,
+      // onTap: provider.isActive ? onTap : null,
+      onTap: onTap,
       child: Container(
         padding: const EdgeInsets.all(12),
         decoration: BoxDecoration(
@@ -51,20 +52,20 @@ class BillProviderCard extends StatelessWidget {
                     fit: BoxFit.fitWidth,
                   ),
                 ],
-                if (!provider.isActive)
-                  Container(
-                    width: 40,
-                    height: 40,
-                    decoration: BoxDecoration(
-                      color: Colors.black.withOpacity(0.6),
-                      borderRadius: BorderRadius.circular(8),
-                    ),
-                    child: const Icon(
-                      Icons.close,
-                      color: Colors.white,
-                      size: 20,
-                    ),
-                  ),
+                // if (!provider.isActive)
+                //   Container(
+                //     width: 40,
+                //     height: 40,
+                //     decoration: BoxDecoration(
+                //       color: Colors.black.withOpacity(0.6),
+                //       borderRadius: BorderRadius.circular(8),
+                //     ),
+                //     child: const Icon(
+                //       Icons.close,
+                //       color: Colors.white,
+                //       size: 20,
+                //     ),
+                //   ),
               ],
             ),
             const SizedBox(height: 8),
@@ -73,7 +74,8 @@ class BillProviderCard extends StatelessWidget {
               style: TextStyle(
                 fontSize: 12,
                 fontWeight: FontWeight.w500,
-                color: provider.isActive ? Colors.black : Colors.grey,
+                color: Colors.black,
+                //  provider.isActive ? Colors.black : Colors.grey,
               ),
               textAlign: TextAlign.center,
               maxLines: 2,

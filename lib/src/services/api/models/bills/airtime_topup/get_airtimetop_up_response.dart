@@ -1,15 +1,3 @@
-// To parse this JSON data, do
-//
-//     final airtimeProviderResponse = airtimeProviderResponseFromJson(jsonString);
-
-import 'dart:convert';
-
-AirtimeProviderResponse airtimeProviderResponseFromJson(String str) =>
-    AirtimeProviderResponse.fromJson(json.decode(str));
-
-String airtimeProviderResponseToJson(AirtimeProviderResponse data) =>
-    json.encode(data.toJson());
-
 class AirtimeProviderResponse {
   final bool? error;
   final String? message;

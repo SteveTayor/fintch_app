@@ -1,50 +1,47 @@
+import "package:flutter/material.dart";
 import "package:flutter_riverpod/flutter_riverpod.dart";
 
 import "../state/bill_model.dart";
+import "../state/payment_options_model.dart";
+import "paybills_provider.dart";
 
-final paymentOptionsProvider =
-    FutureProvider.family<List<PaymentOption>, String>((ref, providerId) async {
-  await Future.delayed(Duration(seconds: 1));
+final paymentOptionsProvider = FutureProvider.autoDispose
+    .family<List<PaymentOption>, BillProvider>((ref, provider) async {
+  final notifier = ref.read(payBillsNotifierProvider.notifier);
+  final key = '${provider.type.index}-${provider.id}';
+  final cached = ref.read(payBillsNotifierProvider).productsMap[key];
 
-  // Mock data based on provider
-  switch (providerId) {
-    case 'mtn':
-    case 'glo':
-    case 'airtel':
-    case 'etisalat':
-      return [
-        PaymentOption(id: '100', name: '₦100', amount: 100, currency: 'NGN'),
-        PaymentOption(id: '200', name: '₦200', amount: 200, currency: 'NGN'),
-        PaymentOption(id: '300', name: '₦300', amount: 300, currency: 'NGN'),
-        PaymentOption(id: '500', name: '₦500', amount: 500, currency: 'NGN'),
-        PaymentOption(
-            id: '1000', name: '₦1,000', amount: 1000, currency: 'NGN'),
-        PaymentOption(
-            id: '2000', name: '₦2,000', amount: 2000, currency: 'NGN'),
-      ];
-    case 'gotv':
-      return [
-        PaymentOption(
-            id: 'gotv_smallie',
-            name: 'GOtv Smallie',
-            amount: 1300,
-            currency: 'NGN'),
-        PaymentOption(
-            id: 'gotv_jinja',
-            name: 'GOtv Jinja',
-            amount: 2700,
-            currency: 'NGN'),
-        PaymentOption(
-            id: 'gotv_jolli',
-            name: 'GOtv Jolli',
-            amount: 4850,
-            currency: 'NGN'),
-        PaymentOption(
-            id: 'gotv_max', name: 'GOtv Max', amount: 7200, currency: 'NGN'),
-        PaymentOption(
-            id: 'gotv_supa', name: 'GOtv Supa', amount: 12000, currency: 'NGN'),
-      ];
-    default:
-      return [];
+  debugPrint('⏳ Fetching options for key: $key');
+  if (cached != null && cached.isNotEmpty) {
+    debugPrint(' Returning cached options');
+    return cached;
   }
+
+  final options = await notifier.fetchPaymentOptions(provider);
+  return options;
 });
+
+// final paymentOptionsProvider =
+//     Provider.family<AsyncValue<List<PaymentOption>>, BillProvider>(
+//   (ref, provider) {
+//     final state = ref.watch(payBillsNotifierProvider);
+//     final key = _cacheKey(provider); // Use composite key
+//     final products = state.productsMap[key];
+
+//     if (products == null) {
+//       ref.read(payBillsNotifierProvider.notifier).selectProvider(provider);
+//       return const AsyncValue.loading();
+//     }
+
+//     return AsyncValue.data(products);
+//   },
+// );
+
+/// Or,an actual FutureProvider:
+// final paymentOptionsFutureProvider =
+//     FutureProvider.family<List<PaymentOption>, BillProvider>(
+//         (ref, provider) async {
+//   // trigger a fetch (in case it wasn’t yet)
+//   await ref.read(payBillsNotifierProvider.notifier).selectProvider(provider);
+//   return ref.read(paymentOptionsProvider(provider));
+// });

@@ -1,15 +1,3 @@
-// To parse this JSON data, do
-//
-//     final cableTvProviderResponse = cableTvProviderResponseFromJson(jsonString);
-
-import 'dart:convert';
-
-CableTvProviderResponse cableTvProviderResponseFromJson(String str) =>
-    CableTvProviderResponse.fromJson(json.decode(str));
-
-String cableTvProviderResponseToJson(CableTvProviderResponse data) =>
-    json.encode(data.toJson());
-
 class CableTvProviderResponse {
   final bool? error;
   final String? message;

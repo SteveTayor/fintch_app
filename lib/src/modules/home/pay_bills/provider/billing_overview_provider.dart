@@ -4,24 +4,47 @@ import "../../../../reuseable/utils/show_text.dart";
 import "../../../../services/api/api_service.dart";
 import '../state/bill_model.dart';
 import "../state/billing_overview_state.dart";
+import "../state/payment_options_model.dart";
 import "../views/components/billing_summary_screen.dart";
+import "paybills_provider.dart";
 
 final billingOverviewProvider = StateNotifierProvider.autoDispose
     .family<BillingOverviewNotifier, BillingOverviewState, String>(
-  (ref, providerId) => BillingOverviewNotifier(
-    ref.watch(apiServiceProvider),
-    providerId,
-  ),
+  (ref, providerId) {
+    return BillingOverviewNotifier(
+      ref.watch(apiServiceProvider),
+      providerId,
+      ref,
+    );
+  },
 );
 
 class BillingOverviewNotifier extends StateNotifier<BillingOverviewState> {
   final ApiService _apiService;
   final String _providerId;
+  late TextEditingController amountCtrl;
+  final Ref _ref; // Added to access other providers
 
-  BillingOverviewNotifier(this._apiService, this._providerId)
-      : super(const BillingOverviewState());
+  BillingOverviewNotifier(this._apiService, this._providerId, this._ref)
+      : super(const BillingOverviewState()) {
+    amountCtrl = TextEditingController(text: state.customAmount);
+    amountCtrl.addListener(_onControllerChanged);
+  }
 
-  // State update methods (from original controller)
+  void _onControllerChanged() {
+    if (amountCtrl.text != state.customAmount) {
+      state = state.copyWith(customAmount: amountCtrl.text);
+    }
+  }
+
+  @override
+  void dispose() {
+    amountCtrl.removeListener(_onControllerChanged);
+    amountCtrl.dispose();
+    super.dispose();
+  }
+
+  // State update methods
   void onPhoneNumberChanged(String? value) {
     if (value != null) {
       state = state.copyWith(phoneNumber: value);
@@ -29,6 +52,7 @@ class BillingOverviewNotifier extends StateNotifier<BillingOverviewState> {
   }
 
   void onCustomAmountChanged(String value) {
+    amountCtrl.text = value;
     state = state.copyWith(customAmount: value);
   }
 
@@ -53,14 +77,18 @@ class BillingOverviewNotifier extends StateNotifier<BillingOverviewState> {
       isValidated: false,
       meterHolderName: null,
     );
+    if (option.amount > 0) {
+      amountCtrl.text = option.amount.toString();
+    }
   }
 
-  // Direct state update methods (keep these for flexibility)
+  // Direct state update methods
   void updatePhoneNumber(String phoneNumber) {
     state = state.copyWith(phoneNumber: phoneNumber);
   }
 
   void updateCustomAmount(String amount) {
+    amountCtrl.text = amount;
     state = state.copyWith(customAmount: amount);
   }
 
@@ -85,9 +113,12 @@ class BillingOverviewNotifier extends StateNotifier<BillingOverviewState> {
       isValidated: false,
       meterHolderName: null,
     );
+    if (option.amount > 0) {
+      amountCtrl.text = option.amount.toString();
+    }
   }
 
-  // Validation methods (from original controller)
+  // Validation methods
   Future<void> onValidateMeter() async {
     await validateMeter();
   }
@@ -105,29 +136,14 @@ class BillingOverviewNotifier extends StateNotifier<BillingOverviewState> {
     state = state.copyWith(isProcessing: true, errorMessage: null);
 
     try {
-      // Replace with your actual API call method and request model
-      //final result = await _apiService.validateMeter(
-      // ValidateMeterRequest(
-      //   providerId: _providerId,
-      //   meterNumber: state.meterNumber,
-      // ),
-      // );
-
-      // if (result.isSuccess) {
-      //   state = state.copyWith(
-      //     isProcessing: false,
-      //     isValidated: true,
-      //     meterHolderName: result.data?.holderName,
-      //   );
+      // Replace with your actual API call
+      await Future.delayed(const Duration(seconds: 2)); // Simulate API call
+      state = state.copyWith(
+        isProcessing: false,
+        isValidated: true,
+        meterHolderName: 'John Doe', // Replace with API response
+      );
       showText('Meter validated successfully');
-      // } else {
-      //   state = state.copyWith(
-      //     isProcessing: false,
-      //     isValidated: false,
-      //     errorMessage: result.message,
-      //   );
-      //   showErrorText(result.message ?? 'Validation failed');
-      // }
     } catch (e) {
       state = state.copyWith(
         isProcessing: false,
@@ -147,28 +163,13 @@ class BillingOverviewNotifier extends StateNotifier<BillingOverviewState> {
     state = state.copyWith(isProcessing: true, errorMessage: null);
 
     try {
-      // Replace with your actual API call method and request model
-      // final result = await _apiService.validateSmartCard(
-      //   ValidateSmartCardRequest(
-      //     providerId: _providerId,
-      //     smartCardNumber: state.smartCardNumber,
-      //   ),
-      // );
-
-      // if (result.isSuccess) {
-      //   state = state.copyWith(
-      //     isProcessing: false,
-      //     isValidated: true,
-      //   );
-      //   showText('Smart card validated successfully');
-      // } else {
-      //   state = state.copyWith(
-      //     isProcessing: false,
-      //     isValidated: false,
-      //     errorMessage: result.message,
-      //   );
-      //   showErrorText(result.message ?? 'Validation failed');
-      // }
+      // Replace with your actual API call
+      await Future.delayed(const Duration(seconds: 2)); // Simulate API call
+      state = state.copyWith(
+        isProcessing: false,
+        isValidated: true,
+      );
+      showText('Smart card validated successfully');
     } catch (e) {
       state = state.copyWith(
         isProcessing: false,
@@ -265,5 +266,10 @@ class BillingOverviewNotifier extends StateNotifier<BillingOverviewState> {
 
   void clearState() {
     state = const BillingOverviewState();
+    amountCtrl.text = '';
+  }
+
+  Future<void> retryPaymentOptions(BillProvider provider) async {
+    _ref.read(payBillsNotifierProvider.notifier).selectProvider(provider);
   }
 }

@@ -4,6 +4,18 @@ import "package:dio/dio.dart";
 import "package:retrofit/retrofit.dart";
 
 import "../../../configs/prefs/app_prefs.dart";
+import "../models/bills/airtime_topup/airtime_provider_request.dart";
+import "../models/bills/airtime_topup/get_airtimetop_up_response.dart";
+import "../models/bills/airtime_topup/purchase_airtime_request.dart";
+import "../models/bills/airtime_topup/purchase_airtime_response.dart";
+import "../models/bills/cabletv/cabletv_provider_response.dart";
+import "../models/bills/cabletv/cabletv_request.dart";
+import "../models/bills/electricity/electricity_provider_request.dart";
+import "../models/bills/electricity/electricity_response.dart";
+import "../models/bills/get_all_provider_products_response.dart";
+import "../models/bills/mobile_data/mobile_data_provider_request.dart";
+import "../models/bills/mobile_data/mobile_data_provider_response.dart";
+import "../models/bills/provider_product_request.dart";
 import "../models/business_profile/create_business_profile_request.dart";
 import "../models/business_profile/get_business_profile_response.dart";
 import "../models/bvn/bvn_request.dart";
@@ -13,6 +25,7 @@ import "../models/increase_user_limit/increase_user_transaction_limit_request.da
 import "../models/increase_user_limit/transaction_limit_response.dart";
 import "../models/investment/create_investment_request.dart";
 import "../models/investment/get_active_investment.dart";
+import "../models/investment/get_all_lenda_investment_response.dart";
 import "../models/investment/get_all_investment_plans.dart";
 import "../models/investment/get_all_lenda_investment_response.dart";
 import "../models/loan/apply_for_loan_request.dart";
@@ -331,5 +344,59 @@ abstract class ApiDefinition {
   Future<void> createLendaInvestment(
     @Header(_authorization) String token,
     @Body() CreateLendaInvestmentRequest body,
+  );
+
+  @POST("/normiworld-bill-payment/get-airtime-provider")
+  Future<AirtimeProviderResponse> fetchAirtimeProviders(
+    @Header(_authorization) String token,
+    @Body() AirtimeProviderRequest body,
+  );
+
+  @POST("/normiworld-bill-payment/get-provider-products")
+  Future<GetAllBillProviderResponse> fetchAllProductProvider(
+    @Header(_authorization) String token,
+    @Body() ProviderProductRequest body,
+  );
+
+  @POST("/normiworld-bill-payment/get-data-provider")
+  Future<MobileDataProviderResponse> fetchMobileDataProvider(
+    @Header(_authorization) String token,
+    @Body() MobileDataProviderRequest body,
+  );
+
+  @POST("/normiworld-bill-payment/get-electricity-provider")
+  Future<ElectricityProviderResponse> fetchElectricityProviders(
+    @Header(_authorization) String token,
+    @Body() ElectricityProviderRequest body,
+  );
+
+  @POST("/normiworld-bill-payment/get-tv-cables")
+  Future<CableTvProviderResponse> fetchCableTvProviders(
+    @Header(_authorization) String token,
+    @Body() CableTvProviderRequest body,
+  );
+
+  @POST("/normiworld-bill-payment/purchase-airtime")
+  Future<PurchaseAnyProviderResponse> purchaseAirtimeProvider(
+    @Header(_authorization) String token,
+    @Body() PurchaseAnyProviderRequest body,
+  );
+
+  @POST("/normiworld-bill-payment/purchase-data")
+  Future<PurchaseAnyProviderResponse> purchaseMobileData(
+    @Header(_authorization) String token,
+    @Body() PurchaseAnyProviderRequest body,
+  );
+
+  @POST("/normiworld-bill-payment/get-tv-cables")
+  Future<PurchaseAnyProviderResponse> purchaseCableTvProvider(
+    @Header(_authorization) String token,
+    @Body() PurchaseAnyProviderRequest body,
+  );
+
+  @POST("/normiworld-bill-payment/purchase-power")
+  Future<PurchaseAnyProviderResponse> purchaseElectricityProvider(
+    @Header(_authorization) String token,
+    @Body() PurchaseAnyProviderRequest body,
   );
 }

@@ -8,11 +8,11 @@ import "../../provider/paybills_provider.dart";
 import "../../state/bill_model.dart";
 
 class PaymentSuccessScreen extends ConsumerWidget {
-  final Transaction transaction;
+  // final Transaction transaction;
 
   const PaymentSuccessScreen({
     super.key,
-    required this.transaction,
+    // required this.transaction,
   });
 
   @override
@@ -63,14 +63,14 @@ class PaymentSuccessScreen extends ConsumerWidget {
 
                   const SizedBox(height: 16),
 
-                  Text(
-                    'Your ${transaction.billType} payment has been processed successfully.',
-                    style: TextStyle(
-                      fontSize: 16,
-                      color: Colors.grey.shade600,
-                    ),
-                    textAlign: TextAlign.center,
-                  ),
+                  // Text(
+                  //   'Your ${transaction.billType} payment has been processed successfully.',
+                  //   style: TextStyle(
+                  //     fontSize: 16,
+                  //     color: Colors.grey.shade600,
+                  //   ),
+                  //   textAlign: TextAlign.center,
+                  // ),
 
                   const SizedBox(height: 32),
 
@@ -92,21 +92,21 @@ class PaymentSuccessScreen extends ConsumerWidget {
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        _buildDetailRow('Transaction ID', transaction.id),
+                        // _buildDetailRow('Transaction ID', transaction.id),
+                        // const SizedBox(height: 12),
+                        // _buildDetailRow('Amount',
+                        //     '₦${transaction.amount.toStringAsFixed(2)}'),
+                        // const SizedBox(height: 12),
+                        // _buildDetailRow(
+                        //     'Phone Number', transaction.phoneNumber),
+                        // const SizedBox(height: 12),
+                        // _buildDetailRow('Network', transaction.network),
+                        // const SizedBox(height: 12),
+                        // _buildDetailRow(
+                        //     'Date', _formatDate(transaction.createdAt)),
                         const SizedBox(height: 12),
-                        _buildDetailRow('Amount',
-                            '₦${transaction.amount.toStringAsFixed(2)}'),
-                        const SizedBox(height: 12),
-                        _buildDetailRow(
-                            'Phone Number', transaction.phoneNumber),
-                        const SizedBox(height: 12),
-                        _buildDetailRow('Network', transaction.network),
-                        const SizedBox(height: 12),
-                        _buildDetailRow(
-                            'Date', _formatDate(transaction.createdAt)),
-                        const SizedBox(height: 12),
-                        _buildDetailRow(
-                            'Status', _getStatusText(transaction.status)),
+                        // _buildDetailRow(
+                        //     'Status', _getStatusText(transaction.status)),
                       ],
                     ),
                   ),
@@ -146,8 +146,8 @@ class PaymentSuccessScreen extends ConsumerWidget {
                   child: OutlinedButton(
                     onPressed: () {
                       // Reset the state and navigate back to main screen
-                      ref.read(billPaymentProvider.notifier).reset();
-                      Navigator.of(context).popUntil((route) => route.isFirst);
+                      // ref.read(payBillsNotifierProvider.notifier).reset();
+                      // Navigator.of(context).popUntil((route) => route.isFirst);
                     },
                     style: OutlinedButton.styleFrom(
                       foregroundColor: Colors.blue,
@@ -200,14 +200,15 @@ class PaymentSuccessScreen extends ConsumerWidget {
     return '${date.day}/${date.month}/${date.year} ${date.hour}:${date.minute.toString().padLeft(2, '0')}';
   }
 
-  String _getStatusText(TransactionStatus status) {
-    switch (status) {
-      case TransactionStatus.successful:
-        return 'Successful';
-      case TransactionStatus.pending:
-        return 'Pending';
-      case TransactionStatus.failed:
-        return 'Failed';
-    }
-  }
+  // String _getStatusText(TransactionStatus status) {
+  // return '';
+  // switch (status) {
+  //   case TransactionStatus.successful:
+  //     return 'Successful';
+  //   case TransactionStatus.pending:
+  //     return 'Pending';
+  //   case TransactionStatus.failed:
+  //     return 'Failed';
+  // }
+  // }
 }
