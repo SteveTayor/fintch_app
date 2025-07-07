@@ -98,7 +98,7 @@ class BillingOverviewScreen extends ConsumerWidget {
                               crossAxisCount: 3,
                               crossAxisSpacing: 16,
                               mainAxisSpacing: 16,
-                              childAspectRatio: 0.75,
+                              childAspectRatio: 0.50,
                             ),
                             itemCount: options.length,
                             itemBuilder: (context, index) {

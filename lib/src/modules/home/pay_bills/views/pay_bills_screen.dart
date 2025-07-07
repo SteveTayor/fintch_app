@@ -180,7 +180,7 @@ class _PayBillsScreenState extends ConsumerState<PayBillsScreen> {
                           crossAxisCount: 3,
                           crossAxisSpacing: 16,
                           mainAxisSpacing: 16,
-                          childAspectRatio: 1,
+                          childAspectRatio: 0.50,
                         ),
                         itemCount: providers.length,
                         itemBuilder: (_, i) {

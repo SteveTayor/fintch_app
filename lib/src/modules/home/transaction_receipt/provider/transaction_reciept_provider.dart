@@ -4,6 +4,7 @@ import "dart:developer";
 import "dart:io";
 
 import "package:flutter/foundation.dart";
+import "package:flutter/material.dart";
 import "package:flutter/services.dart";
 import "package:flutter_riverpod/flutter_riverpod.dart";
 import "package:intl/intl.dart";
@@ -19,6 +20,7 @@ import "../../../../services/api/models/transfer/get_transfer_transaction_histor
 import "../../../../services/api/models/transfer/transfer_request.dart";
 import "../../../dashboard/views/dashboard_screen.dart";
 import "../state/transaction_receipt_state.dart";
+import 'package:path_provider/path_provider.dart';
 
 final transactionReceiptProvider =
     ChangeNotifierProvider.autoDispose<TransactionReceiptProvider>(
@@ -187,7 +189,7 @@ class TransactionReceiptProvider extends ChangeNotifier {
   // }
 
   /// Share receipt functionality - Generate PDF and share
-  Future<void> shareReceipt() async {
+  Future<void> shareReceipt(RenderBox box) async {
     try {
       _setLoading(true);
       _errorMessage = null;
@@ -197,24 +199,37 @@ class TransactionReceiptProvider extends ChangeNotifier {
       // Generate PDF
       final pdfBytes = await _generateReceiptPDF();
 
-      // Save PDF to temporary directory
+      // write to temp file
       final tempDir = await getTemporaryDirectory();
       final fileName = 'transaction_receipt_${_state.reference}.pdf';
       final file = File('${tempDir.path}/$fileName');
       await file.writeAsBytes(pdfBytes);
-
       log("PDF generated successfully: ${file.path}");
 
-      // Share the PDF file
-      await Share.shareXFiles(
-        [XFile(file.path)],
-        subject: 'Transaction Receipt - ${_state.reference}',
-        text:
-            'Transaction Receipt for ${_state.transactionType} - ₦${formattedAmount}',
+      // verify file exists
+      if (!await file.exists()) {
+        throw Exception("PDF file not found at ${file.path}");
+      }
+
+      // Use the new SharePlus API:
+      final shareResult = await SharePlus.instance.share(
+        ShareParams(
+          files: [
+            XFile(
+              file.path,
+              name: fileName,
+              mimeType: 'application/pdf',
+            )
+          ],
+          text:
+              'Transaction Receipt for ${_state.transactionType} – ₦${formattedAmount}',
+          subject: 'Transaction Receipt – ${_state.reference}',
+          sharePositionOrigin: box.localToGlobal(Offset.zero) & box.size,
+        ),
       );
 
+      log("Share result: ${shareResult.status}");
       showText("Receipt shared successfully");
-      log("Receipt sharing completed");
     } catch (e, st) {
       _errorMessage = "Failed to generate or share receipt";
       log("Share receipt error: $e", stackTrace: st);

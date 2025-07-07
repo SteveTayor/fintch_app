@@ -314,7 +314,7 @@ class TransactionReceiptScreen extends ConsumerWidget {
                         fontWeight: FontWeight.bold,
                       ),
                     ),
-                    child: const Text("Complete"),
+                    child: const Text("Report"),
                   ),
                 ),
                 const SizedBox(width: 12),
@@ -322,9 +322,17 @@ class TransactionReceiptScreen extends ConsumerWidget {
                   child: ElevatedButton.icon(
                     onPressed: notifier.isLoading
                         ? null
-                        : () => ref
-                            .read(transactionReceiptProvider.notifier)
-                            .shareReceipt(),
+                        : () {
+                            final box = context.findRenderObject() as RenderBox;
+                            ref
+                                .read(transactionReceiptProvider.notifier)
+                                .shareReceipt(box);
+                          },
+                    // onPressed: notifier.isLoading
+                    //     ? null
+                    //     : () => ref
+                    //         .read(transactionReceiptProvider.notifier)
+                    //         .shareReceipt(),
                     style: ElevatedButton.styleFrom(
                       foregroundColor: Colors.white,
                       backgroundColor: const Color(0xFF054B99),

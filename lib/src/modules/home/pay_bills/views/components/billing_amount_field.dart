@@ -4,6 +4,7 @@ import "package:flutter_riverpod/flutter_riverpod.dart";
 import "../../../../../reuseable/components/async_value/app_future_builder.dart";
 import "../../../../../reuseable/components/text_fields/app_text_field.dart";
 import "../../../../../reuseable/providers/global_provider.dart";
+import "../../../../../reuseable/utils/extensions/context_extension.dart";
 import "../../../../../reuseable/utils/show_text.dart";
 import "../../../../../reuseable/utils/validators/validator.dart";
 import "../../../home/providers/home_provider.dart";
@@ -42,15 +43,16 @@ class AmountField extends ConsumerWidget {
       padding: const EdgeInsets.symmetric(vertical: 16),
       child: AppTextField(
         label: provider.type == BillType.airtime
-            ? "Enter amount manually"
+            ? "Enter amount"
             : "(autofilled) Amount",
-        makeLabelBold: true,
+        makeLabelBold: false,
         trailingLabel: AppFutureBuilder(
           state: globalState.walletBalance,
           loading: const Text("Loading..."),
           empty: const Text("Empty Data"),
           onData: (balance) => Text(
             "Wallet Balance: ₦${walletBalance.toStringAsFixed(2)}",
+            style: context.textTheme.bodyMedium?.copyWith(),
           ),
         ),
         hintText: "Enter Amount",
