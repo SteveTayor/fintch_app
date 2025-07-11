@@ -8,12 +8,14 @@ class PurchaseAnyProviderRequest {
   final String? msisdn;
   final String? amountOperator;
   final String? accountId;
-  final int? productId;
+  final String? dataType;
+  final String? productId;
   final int? simulate;
   final String? fromWalletIdAccountNumber;
   final String? transactionPin;
   final String? version;
   final String? amount;
+  final String? id;
 
   PurchaseAnyProviderRequest({
     // this.auth,
@@ -23,6 +25,7 @@ class PurchaseAnyProviderRequest {
     this.command,
     this.purchaseAnyProviderRequestOperator,
     this.msisdn,
+    this.dataType,
     this.amountOperator,
     this.accountId,
     this.productId,
@@ -31,25 +34,28 @@ class PurchaseAnyProviderRequest {
     this.transactionPin,
     this.version,
     this.amount,
+    this.id,
   });
 
   factory PurchaseAnyProviderRequest.fromJson(Map<String, dynamic> json) =>
       PurchaseAnyProviderRequest(
         // auth: json["auth"] == null ? null : Auth.fromJson(json["auth"]),
-        serviceType: json["serviceType"],
-        billType: json["billType"],
-        bouquetTypes: json["bouquetTypes"],
-        command: json["command"],
+        serviceType: json["serviceType"] ?? '',
+        billType: json["billType"] ?? '',
+        bouquetTypes: json["bouquetTypes"] ?? '',
+        dataType: json["DataTypes"] ?? '',
+        command: json["command"] ?? '',
         purchaseAnyProviderRequestOperator: json["operator"],
         msisdn: json["msisdn"],
         amountOperator: json["amountOperator"],
-        accountId: json["accountId"],
+        accountId: json["accountId"] ?? '',
         amount: json["amount"],
         productId: json["productId"],
-        simulate: json["simulate"],
+        simulate: json["simulate"] ?? 0,
         fromWalletIdAccountNumber: json["fromWalletIdAccountNumber"],
         transactionPin: json["transactionPin"],
         version: json["version"],
+        id: json["id"] ?? '',
       );
 
   Map<String, dynamic> toJson() => {
@@ -58,6 +64,7 @@ class PurchaseAnyProviderRequest {
         "billType": billType,
         "bouquetTypes": bouquetTypes,
         "command": command,
+        "DataTypes": dataType,
         "amount": amount,
         "operator": purchaseAnyProviderRequestOperator,
         "msisdn": msisdn,
@@ -68,6 +75,7 @@ class PurchaseAnyProviderRequest {
         "fromWalletIdAccountNumber": fromWalletIdAccountNumber,
         "transactionPin": transactionPin,
         "version": version,
+        "id": id,
       };
 }
 

@@ -33,7 +33,6 @@ class BillProviderCard extends StatelessWidget {
           borderRadius: BorderRadius.circular(8),
         ),
         child: Column(
-          mainAxisAlignment: MainAxisAlignment.center,
           children: [
             Stack(
               alignment: Alignment.center,

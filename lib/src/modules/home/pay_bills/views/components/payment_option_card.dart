@@ -34,7 +34,6 @@ class PaymentOptionCard extends StatelessWidget {
           borderRadius: BorderRadius.circular(8),
         ),
         child: Column(
-          mainAxisAlignment: MainAxisAlignment.center,
           children: [
             if (provider.logoPath.contains(".svg")) ...[
               AppSvgImage(

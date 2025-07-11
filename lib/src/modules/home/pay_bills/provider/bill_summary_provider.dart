@@ -110,16 +110,15 @@ class BillingSummaryNotifier extends StateNotifier<BillingSummaryState> {
       switch (provider.type) {
         case BillType.airtime:
           request = PurchaseAnyProviderRequest(
-            version: '5',
-            command: 'execTransaction',
-            purchaseAnyProviderRequestOperator: num.tryParse(provider.id),
-            fromWalletIdAccountNumber: walletNumber,
-            serviceType: provider.name,
-            amount: amount.toMoneyFormat,
-            msisdn: phoneNumber,
-            transactionPin: pin,
-            simulate: int.tryParse(provider.id),
-          );
+              version: '5',
+              command: 'execTransaction',
+              purchaseAnyProviderRequestOperator: num.tryParse(provider.id),
+              fromWalletIdAccountNumber: walletNumber,
+              serviceType: provider.name,
+              amount: amount.toMoneyFormat,
+              msisdn: phoneNumber,
+              transactionPin: pin,
+              id: provider.id);
           response = await _apiService.purchaseAirtimeProvider(request);
           break;
 
@@ -133,10 +132,8 @@ class BillingSummaryNotifier extends StateNotifier<BillingSummaryState> {
             amount: amount.toMoneyFormat,
             msisdn: phoneNumber,
             transactionPin: pin,
-            productId: selectedOption.id != null
-                ? int.tryParse(selectedOption.id)
-                : null,
-            simulate: int.tryParse(provider.id),
+            dataType: selectedOption.id,
+            productId: selectedOption.id,
           );
           response = await _apiService.purchaseMobileData(request);
           break;
@@ -153,10 +150,7 @@ class BillingSummaryNotifier extends StateNotifier<BillingSummaryState> {
             msisdn: phoneNumber,
             transactionPin: pin,
             accountId: smartCardNumber,
-            productId: selectedOption.id != null
-                ? int.tryParse(selectedOption.id)
-                : null,
-            simulate: int.tryParse(provider.id),
+            productId: selectedOption.id,
           );
           response = await _apiService.purchaseCableTvProvider(request);
           break;
@@ -173,10 +167,7 @@ class BillingSummaryNotifier extends StateNotifier<BillingSummaryState> {
             transactionPin: pin,
             amountOperator: amount.toMoneyFormat,
             accountId: meterNumber,
-            productId: selectedOption.id != null
-                ? int.tryParse(selectedOption.id)
-                : null,
-            simulate: int.tryParse(provider.id),
+            productId: selectedOption.id,
           );
           response = await _apiService.purchaseElectricityProvider(request);
           break;

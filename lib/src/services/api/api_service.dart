@@ -120,20 +120,35 @@ class ApiService {
     try {
       return await future();
     } on DioException catch (error, stackTrace) {
-      var res = error.response?.data;
+      final res = error.response?.data;
       log(res.toString());
       log(error.toString(), stackTrace: stackTrace);
+
+      // If the server returned a String, try to parse it as JSON, otherwise fall back:
       if (res is String) {
-        var d = ErrorModel.fromRawJson(res);
-        log(d.toString());
-        throw TradeLendaException(errorMsg ?? d.message);
-        // throw Exception(res);
-      } else {
-        throw TradeLendaException(errorMsg ?? res["message"]);
+        try {
+          final parsed = ErrorModel.fromRawJson(res);
+          // Use the parsed message
+          throw TradeLendaException(errorMsg ?? parsed.message);
+        } on FormatException catch (_) {
+          // Bad JSON (e.g. HTML page),
+          throw TradeLendaException(errorMsg ??
+              "We had trouble understanding the server’s response. Please try again.");
+        }
       }
+
+      // If the server returned a Map
+      if (res is Map<String, dynamic> && res["message"] != null) {
+        throw TradeLendaException(errorMsg ?? res["message"] as String);
+      }
+
+      // Fallback for anything else
+      throw TradeLendaException(errorMsg ??
+          "Something went wrong. Please check your connection and try again.");
     } catch (error, stackTrace) {
       log(error.toString(), stackTrace: stackTrace);
-      throw TradeLendaException("An Unexpected Error Occured");
+      throw TradeLendaException(
+          "An unexpected error occurred. Please try again.");
     }
   }
 
