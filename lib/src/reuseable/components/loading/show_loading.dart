@@ -7,7 +7,7 @@ void showLoading([String? text]) {
   cancelLoading();
   BotToast.showCustomLoading(
     // TODO(Mitchel): remove this line after you're done
-    clickClose: true,
+
     backgroundColor: Colors.black54,
     toastBuilder: (cancelFunc) => AppLoadingIndicator(text: text),
   );

@@ -1,0 +1,2 @@
+const String localSterilizer =
+    "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJhcHBfaWQiOiJXLXN0ZXJpbCIsImRldGFpbHMiOltdLCJtZXRhZGF0YSI6IiIsImlhdCI6MTcyODUyMTYzMH0.EzakdN4T3IKrRZcCzaZJ2YW3x5E49cl5P4VJ_O4fv-w";

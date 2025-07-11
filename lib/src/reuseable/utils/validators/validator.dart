@@ -12,18 +12,20 @@ class Validator {
 
   String? validateNigerianPhoneNumber(String? value) {
     if (value == null || value.isEmpty) {
-      return "required";
+      return "Phone number is required";
     }
-    num? number = int.tryParse(value);
-    if (number == null) {
-      return "input a valid Nigerian phone number";
+
+    value = value.replaceAll(RegExp(r'\s+|-'), '');
+
+    if (value.length != 10) {
+      return "Enter 10-digit phone number";
     }
-    if (value.startsWith("0") && value.length != 11) {
-      return "must be 11 digits";
+
+    // Nigerian numbers typically start with 7, 8, or 9 after +234
+    if (!RegExp(r'^[7-9][0-1][0-9]{8}$').hasMatch(value)) {
+      return "Enter a valid Nigerian phone number";
     }
-    if (!value.startsWith("0") && value.length != 10) {
-      return "must be 10 digits";
-    }
+
     return null;
   }
 
@@ -177,4 +179,17 @@ class Validator {
 
   bool _matchRegex({required String pattern, required String password}) =>
       RegExp(pattern).hasMatch(password);
+
+  String? pin(String? value) {
+    if (value == null || value.isEmpty) return "PIN is required";
+    if (value.length != 4) return "PIN must be 4 digits";
+    if (!RegExp(r'^\d{4}$').hasMatch(value)) return "PIN must be numeric";
+    return null;
+  }
+
+  String? confirmPin(String? value, String pin) {
+    if (value == null || value.isEmpty) return "Confirm PIN is required";
+    if (value != pin) return "PINs do not match";
+    return null;
+  }
 }

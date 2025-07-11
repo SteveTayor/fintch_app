@@ -7,7 +7,7 @@ final dashboardProvider = ChangeNotifierProvider(
   (ref) => DashboardProvider(ref),
 );
 
-class DashboardProvider  extends ChangeNotifier{
+class DashboardProvider extends ChangeNotifier {
   final Ref _ref;
   DashboardProvider(this._ref);
 
@@ -20,12 +20,13 @@ class DashboardProvider  extends ChangeNotifier{
       provider.getLoanDetails();
       provider.getGuarantors();
       provider.getLoans();
-      provider.getLoanBalances();
+      provider.getLoanBalance();
+      provider.getLoanStatistics();
     });
   }
 
   void onDestinationSelected(int index) {
-     selectedIndex = index;
-     notifyListeners();
+    selectedIndex = index;
+    notifyListeners();
   }
 }

@@ -2,19 +2,35 @@ import "package:flutter/material.dart";
 import "package:flutter_riverpod/flutter_riverpod.dart";
 
 import "../../../../configs/route_config.dart";
+import "../../../../reuseable/components/loading/show_loading.dart";
+import "../../../../reuseable/providers/global_provider.dart";
 import "../../../../reuseable/utils/show_lenda_dialog.dart";
 import "../../../../reuseable/utils/show_text.dart";
+import "../../../../services/api/api_service.dart";
 import "../../../../services/api/models/business_profile/get_business_profile_response.dart";
+import "../../../../services/api/models/loan/get_loan_statistics_response.dart";
 import "../../../../services/api/models/profile/get_profile_response.dart";
+import "../../../../services/api/models/transfer/get_transfer_transaction_history_response.dart";
 import "../../../../services/api/models/wallet/get_wallet_response.dart";
 import "../../../dashboard/providers/dashboard_provider.dart";
+import "../../../invest/lend_with_tradelenda/lend_with_tradelenda/views/lend_with_tradelenda_screen.dart";
 import "../../../invest/save_with_arm/views/save_with_arm_screen.dart";
 import "../../../profiles/complete_your_profile/views/complete_your_profile_screen.dart";
+import "../../pay_bills/state/bill_model.dart";
+import "../../pay_bills/views/pay_bills_screen.dart";
 import "../../transfer_funds/providers/transfer_funds_provider.dart";
 import "../../transfer_funds/views/transfer_funds_screen.dart";
+import "../../wallet_transaction_history/provider/wallet_transaction_provider.dart";
+import "../../wallet_transaction_history/views/wallet_transaction_history_screen.dart";
 import "../views/dialogs/fund_wallet_dialog.dart";
 import "../views/dialogs/generate_wallet_dialog.dart";
 import "../views/dialogs/make_transfer_dialog.dart";
+
+final dashboardRecentTransactionProvider =
+    Provider<TransferTransaction?>((ref) {
+  final history = ref.watch(transactionHistoryProvider);
+  return history.latestTransaction;
+});
 
 final homeProvider = ChangeNotifierProvider((ref) => HomeProvider(ref));
 
@@ -29,8 +45,27 @@ class HomeProvider extends ChangeNotifier {
   late GetProfileResponse userProfile;
   late GetBusinessProfileResponse businessProfile;
   late GetWalletResponse wallet;
+  late GetLoanStatisticsResponse loanStatistics;
+  late final pageController = PageController();
 
-  final pageController = PageController();
+  final estatementStartDateCtrl = TextEditingController();
+  final estatementEndDateCtrl = TextEditingController();
+
+  Future<void> pickEstatementDate(
+      BuildContext context, TextEditingController controller) async {
+    final now = DateTime.now();
+    final initialDate = DateTime.tryParse(controller.text) ?? now;
+    final picked = await showDatePicker(
+      context: context,
+      initialDate: initialDate,
+      firstDate: DateTime(2000),
+      lastDate: now,
+    );
+    if (picked != null) {
+      controller.text = picked.toIso8601String().substring(0, 10);
+      notifyListeners();
+    }
+  }
 
   void _listenToPageEvents() {
     currentIndex = pageController.page?.round() ?? 0;
@@ -47,15 +82,20 @@ class HomeProvider extends ChangeNotifier {
     showLendaDialog(dialog: const MakeTransferDialog());
   }
 
-  void onTransferToBank({required bool isIntra}) {
+  void onTransferToBank({required bool isIntra}) async {
     var provider = _ref.refresh(transferFundsProvider);
     provider.transferIsIntra = isIntra;
+    _ref.read(globalProvider.notifier).repeatedlyCallBalance();
     navigator.pushNamed(TransferFundsScreen.routeName);
   }
 
+  void onSeeAll() {
+    navigator.pushNamed(WalletTransactionHistoryScreen.routeName);
+  }
+
   void onBillPayment() {
-    showText("Coming in next release");
-    // navigator.pushNamed(PayBillsScreen.routeName);
+    // showText("Coming in next release");
+    navigator.pushNamed(PayBillsScreen.routeName);
   }
 
   Future<void> onCompleteProfile() async {
@@ -63,11 +103,30 @@ class HomeProvider extends ChangeNotifier {
   }
 
   void onSaveWithArm() {
-    navigator.pushNamed(SaveWithArmScreen.routeName);
+    showText("coming soon");
+    // navigator.pushNamed(
+    //   InvestmentPlansScreen.routeName,
+    //   arguments: true, // isArm = false
+    // ),
   }
 
   void onEarnWithUs() {
+    navigator.pushNamed(
+      InvestmentPlansScreen.routeName,
+      arguments: false, // isArm = false
+    );
+  }
+
+  void onViewInvestment() {
     _ref.read(dashboardProvider).onDestinationSelected(2);
+  }
+
+  void onProfileAvatar() {
+    _ref.read(dashboardProvider).onDestinationSelected(3);
+  }
+
+  void onViewLoan() {
+    _ref.read(dashboardProvider).onDestinationSelected(1);
   }
 
   void onEstatement() {
@@ -84,10 +143,43 @@ class HomeProvider extends ChangeNotifier {
   }
 
   void onBuyAirtime() {
-    showText("Coming in next release");
+    navigator.pushNamed(
+      PayBillsScreen.routeName,
+      arguments: BillType.airtime,
+    );
   }
 
   void onBuyData() {
-    showText("Coming in next release");
+    navigator.pushNamed(
+      PayBillsScreen.routeName,
+      arguments: BillType.data,
+    );
+  }
+
+  Future<void> generateEstatement({
+    required String startDate,
+    required String endDate,
+  }) async {
+    try {
+      showLoading("Generating statement...");
+      final apiService = _ref.read(apiServiceProvider);
+      final response = await apiService.generateEstatement(
+        startDate: startDate,
+        endDate: endDate,
+      );
+      if (response == null || response.transactions == null) {
+        showErrorText("No statement data found for the selected period.");
+        return;
+      }
+      // You can handle the response here, e.g., open a PDF, show a dialog, etc.
+      showText("Statement generated successfully.");
+    } catch (e) {
+      // Close loading if error occurs
+      showErrorText("Failed to generate statement: ${e.toString()}");
+    }
+  }
+
+  Future<void> fetchRecentTransaction() async {
+    await _ref.read(transactionHistoryProvider).loadTransactions();
   }
 }

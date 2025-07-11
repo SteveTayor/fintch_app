@@ -4,12 +4,33 @@ import "package:dio/dio.dart";
 import "package:retrofit/retrofit.dart";
 
 import "../../../configs/prefs/app_prefs.dart";
+import "../models/bills/airtime_topup/airtime_provider_request.dart";
+import "../models/bills/airtime_topup/get_airtimetop_up_response.dart";
+import "../models/bills/airtime_topup/purchase_airtime_request.dart";
+import "../models/bills/airtime_topup/purchase_airtime_response.dart";
+import "../models/bills/cabletv/cabletv_provider_response.dart";
+import "../models/bills/cabletv/cabletv_request.dart";
+import "../models/bills/electricity/electricity_provider_request.dart";
+import "../models/bills/electricity/electricity_response.dart";
+import "../models/bills/get_all_provider_products_response.dart";
+import "../models/bills/meter/validate_meternumber_request.dart";
+import "../models/bills/meter/validate_meternumber_response.dart";
+import "../models/bills/mobile_data/mobile_data_provider_request.dart";
+import "../models/bills/mobile_data/mobile_data_provider_response.dart";
+import "../models/bills/provider_product_request.dart";
 import "../models/business_profile/create_business_profile_request.dart";
 import "../models/business_profile/get_business_profile_response.dart";
 import "../models/bvn/bvn_request.dart";
 import "../models/bvn/bvn_response.dart";
+import "../models/e-statement/e_statement_response.dart";
 import "../models/get_banks_response.dart";
 import "../models/increase_user_limit/increase_user_transaction_limit_request.dart";
+import "../models/increase_user_limit/transaction_limit_response.dart";
+import "../models/investment/create_investment_request.dart";
+import "../models/investment/get_active_investment.dart";
+import "../models/investment/get_all_lenda_investment_response.dart";
+import "../models/investment/get_all_investment_plans.dart";
+import "../models/investment/get_all_lenda_investment_response.dart";
 import "../models/loan/apply_for_loan_request.dart";
 import "../models/loan/apply_for_loan_response.dart";
 import "../models/loan/create_guarantor_request.dart";
@@ -32,6 +53,7 @@ import "../models/send_otp/send_otp_response.dart";
 import "../models/transaction_pin/check_pin_response.dart";
 import "../models/transaction_pin/create_pin_request.dart";
 import "../models/transaction_pin/create_pin_response.dart";
+import "../models/transaction_pin/reset_pin_request.dart";
 import "../models/transfer/get_beneficiary_account_response.dart";
 import "../models/transfer/get_sender_account_response.dart";
 import "../models/transfer/get_transfer_transaction_history_response.dart";
@@ -45,7 +67,7 @@ import "../models/wallet/get_dashbord_balance_response.dart";
 import "../models/wallet/get_wallet_balance_response.dart";
 import "../models/wallet/get_wallet_response.dart";
 
-part "api_definition.g.dart";
+part 'api_definition.g.dart';
 
 @RestApi(baseUrl: AppPrefs.baseUrl)
 abstract class ApiDefinition {
@@ -113,7 +135,7 @@ abstract class ApiDefinition {
   );
 
   @POST("/users/user-limit-increase-request")
-  Future<void> increaseUserTransactionLimit(
+  Future<IncreaseUserTransactionLimitResponse> increaseUserTransactionLimit(
     @Header(_authorization) String token,
     @Body() IncreaseUserTransactionLimitRequest body,
   );
@@ -129,8 +151,19 @@ abstract class ApiDefinition {
     @Body() CreatePinRequest body,
   );
 
+  @POST("/transaction-pin/reset-pin")
+  Future<CreatePinResponse> changeTransactionPin(
+    @Header(_authorization) String token,
+    @Body() ChangePinRequest body,
+  );
+
   @GET("/transaction-pin/check-pin")
   Future<CheckPinResponse> checkTransactionPin(
+    @Header(_authorization) String token,
+  );
+
+  @GET("/transaction-pin/factory-reset-pin")
+  Future<CreatePinResponse> resetTransactionPin(
     @Header(_authorization) String token,
   );
 
@@ -186,10 +219,9 @@ abstract class ApiDefinition {
     @Body() TransferRequest body,
   );
 
-  @POST("/users/dashboard-balances")
+  @GET("/users/dashboard-balances")
   Future<GetLoanBalanceResponse> getLoanBalance(
     @Header(_authorization) String token,
-    @Header("cf-cache-status-check") String cfCacheStatusCheck,
   );
 
   @GET("/loan-details/loan-details")
@@ -253,7 +285,6 @@ abstract class ApiDefinition {
   @POST("/sureties/create")
   Future<void> createGuarantors(
     @Header(_authorization) String token,
-    @Header("cf-cache-status-check") String cfCacheStatusCheck,
     @Body() CreateGuarantorRequest body,
   );
 
@@ -306,5 +337,95 @@ abstract class ApiDefinition {
     @Query("amount") String amount,
     @Query("tenor") String tenor,
     @Query("type") String type,
+  );
+
+  @GET("/lenda-investment/All-lenda-investments")
+  Future<List<GetAllLendaInvestmentsPerUserResponse>>
+      getAllLendaInvestmentPerUser(
+    @Header(_authorization) String token,
+  );
+
+  @GET("/lenda-investment/lenda-investment-plans")
+  Future<List<GetAllLendaInvestmentsPlanResponse>> getAllLendaInvestmentPlans(
+    @Header(_authorization) String token,
+  );
+
+  @GET("/investment/active-investments")
+  Future<GetActiveInvestmentResponse> getUsersActiveInvestment(
+    @Header(_authorization) String token,
+  );
+
+  @POST("/lenda-investment/create-user-lenda-investment")
+  Future<void> createLendaInvestment(
+    @Header(_authorization) String token,
+    @Body() CreateLendaInvestmentRequest body,
+  );
+
+  @POST("/normiworld-bill-payment/get-airtime-provider")
+  Future<AirtimeProviderResponse> fetchAirtimeProviders(
+    @Header(_authorization) String token,
+    @Body() AirtimeProviderRequest body,
+  );
+
+  @POST("/normiworld-bill-payment/get-provider-products")
+  Future<GetAllBillProviderResponse> fetchAllProductProvider(
+    @Header(_authorization) String token,
+    @Body() ProviderProductRequest body,
+  );
+
+  @POST("/normiworld-bill-payment/get-data-provider")
+  Future<MobileDataProviderResponse> fetchMobileDataProvider(
+    @Header(_authorization) String token,
+    @Body() MobileDataProviderRequest body,
+  );
+
+  @POST("/normiworld-bill-payment/get-electricity-provider")
+  Future<ElectricityProviderResponse> fetchElectricityProviders(
+    @Header(_authorization) String token,
+    @Body() ElectricityProviderRequest body,
+  );
+
+  @POST("/normiworld-bill-payment/get-tv-cables")
+  Future<CableTvProviderResponse> fetchCableTvProviders(
+    @Header(_authorization) String token,
+    @Body() CableTvProviderRequest body,
+  );
+
+  @POST("/normiworld-bill-payment/purchase-airtime")
+  Future<PurchaseAnyProviderResponse> purchaseAirtimeProvider(
+    @Header(_authorization) String token,
+    @Body() PurchaseAnyProviderRequest body,
+  );
+
+  @POST("/normiworld-bill-payment/purchase-data")
+  Future<PurchaseAnyProviderResponse> purchaseMobileData(
+    @Header(_authorization) String token,
+    @Body() PurchaseAnyProviderRequest body,
+  );
+
+  @POST("/normiworld-bill-payment/get-tv-cables")
+  Future<PurchaseAnyProviderResponse> purchaseCableTvProvider(
+    @Header(_authorization) String token,
+    @Body() PurchaseAnyProviderRequest body,
+  );
+
+  @POST("/normiworld-bill-payment/purchase-power")
+  Future<PurchaseAnyProviderResponse> purchaseElectricityProvider(
+    @Header(_authorization) String token,
+    @Body() PurchaseAnyProviderRequest body,
+  );
+
+  @POST("/normiworld-bill-payment/lookup-account")
+  Future<ValidateMeterNumberResponse> validateMeterNumber(
+    @Header(_authorization) String token,
+    @Body() ValidateMeterNumberRequest body,
+  );
+
+  @GET("/loan-wallet/generate-transaction-statement")
+  Future<GenerateEstatementResponse> generateEstatement(
+    @Header(_authorization) String token,
+    @Header("cf-cache-status-check") String cfCacheStatusCheck,
+    @Query("startDate") String startDate,
+    @Query("endDate") String endDate,
   );
 }

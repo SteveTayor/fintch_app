@@ -20,7 +20,8 @@ class CityDropdown extends ConsumerWidget {
         label: "City",
         hintText: "Select your L.G.A",
         value: provider.city,
-        items: provider.cities,
+        items:
+            provider.cities.isEmpty ? ["No cities available"] : provider.cities,
         validator: Validator.instance.vaildateString,
         onChanged: provider.onCityChanged,
       ),

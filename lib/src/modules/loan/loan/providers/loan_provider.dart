@@ -54,4 +54,37 @@ class LoanProvider {
     await navigator.pushNamed(RequestNewLoanScreen.routeName);
     var _ = _ref.refresh(requestNewLoanProvider);
   }
+
+  Future<void> onPayLoan() async {
+    showLoading("Checking loan status...");
+    await _ref.read(globalProvider.notifier).getLoans();
+    final loansState = _ref.read(globalProvider).loans;
+    cancelLoading();
+
+    if (loansState.hasError) {
+      showError("Failed to fetch your loans. Please try again.");
+      return;
+    }
+
+    final loans = loansState.value ?? [];
+    final unpaidApprovedLoans = loans
+        .where(
+          (loan) => loan.approvalStatus == "approved" && loan.status != "paid",
+        )
+        .toList();
+
+    if (unpaidApprovedLoans.isEmpty) {
+      showText("No active loan available to pay.");
+      return;
+    }
+
+    final activeLoan = unpaidApprovedLoans.first;
+
+    if (activeLoan == null) {
+      showText("No active loan available to pay.");
+      return;
+    }
+
+    // Navigate to your repayment flow or screen
+  }
 }

@@ -19,7 +19,7 @@ class LoanStatusCards extends ConsumerWidget {
     // final gp = ref.read(globalProvider.notifier);
 
     return AppFutureBuilder(
-      state: gs.loanBalances,
+      state: gs.loanStatistics,
       loading: const _LoanBalances(),
       empty: const _LoanBalances(),
       onError: (p0, p1) => const _LoanBalances(),

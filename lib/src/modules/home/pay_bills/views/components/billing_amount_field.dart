@@ -1,0 +1,78 @@
+import "package:flutter/material.dart";
+import "package:flutter_riverpod/flutter_riverpod.dart";
+
+import "../../../../../reuseable/components/async_value/app_future_builder.dart";
+import "../../../../../reuseable/components/text_fields/app_text_field.dart";
+import "../../../../../reuseable/providers/global_provider.dart";
+import "../../../../../reuseable/utils/extensions/context_extension.dart";
+import "../../../../../reuseable/utils/show_text.dart";
+import "../../../../../reuseable/utils/validators/validator.dart";
+import "../../../home/providers/home_provider.dart";
+import "../../../transfer_funds/providers/currency_input_formatter.dart";
+import "../../provider/billing_overview_provider.dart";
+import "../../state/bill_model.dart";
+import "../../state/billing_overview_state.dart";
+
+class AmountField extends ConsumerWidget {
+  final BillProvider provider;
+  final BillingOverviewNotifier notifier;
+  final BillingOverviewState state;
+
+  const AmountField({
+    super.key,
+    required this.provider,
+    required this.notifier,
+    required this.state,
+  });
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final wallet = ref.watch(homeProvider);
+    final walletBalance =
+        double.parse(wallet.wallet.data?.wallet.availableBalance ?? "0");
+    final globalState = ref.watch(globalProvider);
+    final currentBalance =
+        double.parse(globalState.walletBalance.value?.accountBalance ?? "0");
+
+    // Comment: Update wallet balance in state if it differs from current balance.
+    if (state.walletBalance != currentBalance) {
+      notifier.updateWalletBalance(currentBalance);
+    }
+
+    return Padding(
+      padding: const EdgeInsets.symmetric(vertical: 16),
+      child: AppTextField(
+        label: provider.type == BillType.airtime
+            ? "Enter amount"
+            : "(autofilled) Amount",
+        makeLabelBold: false,
+        trailingLabel: AppFutureBuilder(
+          state: globalState.walletBalance,
+          loading: const Text("Loading..."),
+          empty: const Text("Empty Data"),
+          onData: (balance) => Text(
+            "Wallet Balance: ₦${walletBalance.toStringAsFixed(2)}",
+            style: context.textTheme.bodyMedium?.copyWith(),
+          ),
+        ),
+        hintText: "Enter Amount",
+        keyboardType: const TextInputType.numberWithOptions(decimal: true),
+        controller: notifier.amountCtrl,
+        inputFormatters: [CurrencyTextInputFormatter()],
+        onChanged: (value) {
+          if (provider.type == BillType.airtime && value != null) {
+            notifier.updateCustomAmount(value);
+            final parsedValue = double.tryParse(value);
+            if (parsedValue != null && parsedValue > walletBalance) {
+              showErrorText("Amount exceeds wallet balance");
+            }
+          }
+        },
+        readOnly: provider.type != BillType.airtime,
+        validator: (value) => provider.type == BillType.airtime
+            ? Validator.instance.validateAmount(value, currentBalance)
+            : null,
+      ),
+    );
+  }
+}

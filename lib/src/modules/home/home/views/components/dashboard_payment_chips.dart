@@ -13,7 +13,7 @@ class DashboardPaymentChips extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final provider = ref.read(homeProvider);
-    
+
     return Padding(
       padding: const EdgeInsets.only(bottom: 16),
       child: SingleChildScrollView(
@@ -24,6 +24,7 @@ class DashboardPaymentChips extends ConsumerWidget {
             children: [
               DashboardPaymentChip(
                 icon: AppAssets.investIcon,
+                textColor: const Color(0xFF6B1400),
                 text: "Save with ARM",
                 backgroundColor: const Color(0xFFE9A79B),
                 iconColor: const Color(0xFF6B1400),
@@ -31,6 +32,7 @@ class DashboardPaymentChips extends ConsumerWidget {
               ),
               DashboardPaymentChip(
                 icon: AppAssets.investIcon,
+                textColor: const Color(0xFF06A77D),
                 text: "Earn with us",
                 backgroundColor: const Color(0xFF85FBDD),
                 iconColor: const Color(0xFF06A77D),
@@ -39,6 +41,7 @@ class DashboardPaymentChips extends ConsumerWidget {
               DashboardPaymentChip(
                 icon: AppAssets.fileIcon,
                 text: "E Statment",
+                textColor: const Color(0xFF054B99),
                 backgroundColor: const Color(0xFFD9D9D9),
                 iconColor: const Color(0xFF054B99),
                 onPressed: provider.onEstatement,

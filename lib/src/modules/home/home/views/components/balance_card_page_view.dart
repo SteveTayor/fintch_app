@@ -4,9 +4,12 @@ import "package:flutter_riverpod/flutter_riverpod.dart";
 import "../../../../../configs/app_assets.dart";
 import "../../../../../configs/route_config.dart";
 import "../../../../../configs/theme/app_colors.dart";
+import "../../../../../reuseable/providers/global_provider.dart";
 import "../../../../../reuseable/utils/extensions/context_extension.dart";
+import "../../../../../reuseable/utils/extensions/num_extension.dart";
 import "../../../../../reuseable/utils/extensions/string_extension.dart";
 import "../../../../../reuseable/utils/show_lenda_dialog.dart";
+import "../../../../loan/loan/views/components/loan_history_screen.dart";
 import "../../../wallet_transaction_history/views/wallet_transaction_history_screen.dart";
 import "../../providers/home_provider.dart";
 import "../dialogs/fund_wallet_dialog.dart";
@@ -18,6 +21,59 @@ class BalanceCardPageView extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final provider = ref.watch(homeProvider);
+    final global = ref.watch(globalProvider);
+    final loanStat = global.loanStatistics;
+    final dashboard = global.loanBalance;
+
+    String? loanAmountText = "*****";
+    String? investmentBalance = "*****";
+    // To Safely access the loanBalanceData only if everything is loaded
+    final walletBalanceData = dashboard.maybeWhen(
+      data: (data) => data?.loanBalanceData,
+      orElse: () => null,
+    );
+
+    if (provider.showBalance &&
+        dashboard is AsyncData &&
+        dashboard.value != null &&
+        walletBalanceData != null) {
+      loanAmountText =
+          loanStat.value?.totalLoanAmount?.toString().formatMoney ?? "₦0.00";
+      investmentBalance = walletBalanceData.investmentBalance.formatMoney;
+    } else if (provider.showBalance) {
+      loanAmountText = "0.00";
+      investmentBalance = "0.00";
+    }
+
+    // if (provider.showBalance &&
+    //     dashboard is AsyncData &&
+    //     dashboard.value != null) {
+    //   loanAmountText = loanStat.value!.totalLoanAmount.toString().formatMoney;
+    // walletBalanceData!.loanBalance.formatMoney;
+    // walletBalanceData?.loanBalance == ""
+    //     ? "₦0.00"
+    //     : walletBalanceData.loanBalance.formatMoney;
+
+    // investmentBalance = walletBalanceData!.investmentBalance.formatMoney;
+    //  walletBalanceData?.investmentBalance == ""
+    //     ? "₦0.00"
+    //     : ;
+    // }
+    // final walletAsync = global.walletBalance;
+    // final loanAsync = global.loanBalances;
+
+    // final walletBalance = walletAsync.maybeWhen(
+    //   data: (data) => data?.accountBalance ?? 0,
+    //   orElse: () => 0,
+    // );
+
+    // final loanBalance = loanAsync.maybeWhen(
+    //   data: (data) => data?.totalLoanAmount.toString() ?? 0,
+    //   orElse: () => 0,
+    // );
+
+    final walletId =
+        ref.read(homeProvider).wallet.data?.wallet.walletIdAccountNumber ?? "";
 
     return SizedBox(
       height: context.height * .29,
@@ -33,7 +89,8 @@ class BalanceCardPageView extends ConsumerWidget {
             amountColor: const Color(0xFF054B99),
             actionText: "Fund Wallet",
             showAccountDetails: true,
-            accountNumber: provider.wallet.data!.wallet.walletIdAccountNumber,
+            accountNumber: walletId,
+            isVisible: provider.showBalance,
             onToggleBalanceVisibility: provider.toggleBalanceVisibility,
             onActionButtonPressed: () => showLendaDialog(
               dialog: FundWalletDialog(
@@ -45,26 +102,31 @@ class BalanceCardPageView extends ConsumerWidget {
           ),
           BalanceCard(
             title: "Loan Balance",
-            amount: !provider.showBalance ? "*****" : "0.00",
+            amount: loanAmountText!,
             icon: AppAssets.loanBalanceIcon,
             textColor: AppColors.white,
             actionText: "View Loan",
             hasGradient: true,
             onToggleBalanceVisibility: provider.toggleBalanceVisibility,
-            onActionButtonPressed: () {},
-            onTransactionHistory: () {},
+            onActionButtonPressed: () => provider.onViewLoan(),
+            isVisible: provider.showBalance,
+
+            onTransactionHistory: () =>
+                navigator.pushNamed(WalletTransactionHistoryScreen.routeName),
+            // navigator.pushNamed(LoanHistoryScreen.routeName),
           ),
           BalanceCard(
             title: "My Investment",
-            amount: !provider.showBalance ? "*****" : "135,000.00",
+            amount: investmentBalance,
             icon: AppAssets.investmentBalanceIcon,
             textColor: AppColors.white,
             actionText: "View Investment",
+            isVisible: provider.showBalance,
             backgroundColor: const Color(0xFF06A77D),
             buttonBackgroundColor: AppColors.white,
             actionTextColor: AppColors.black,
             onToggleBalanceVisibility: provider.toggleBalanceVisibility,
-            onActionButtonPressed: () {},
+            onActionButtonPressed: () => provider.onEarnWithUs(),
             onTransactionHistory: () {},
           ),
         ],

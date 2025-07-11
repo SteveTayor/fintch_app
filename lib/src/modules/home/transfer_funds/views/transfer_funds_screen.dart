@@ -2,6 +2,7 @@ import "package:flutter/material.dart";
 import "package:flutter_riverpod/flutter_riverpod.dart";
 
 import "../../../../reuseable/components/buttons/app_bar_back_button.dart";
+import "../../../../reuseable/providers/global_provider.dart";
 import "../providers/transfer_funds_provider.dart";
 import "components/account_name_text_field.dart";
 import "components/account_number_text_field.dart";
@@ -11,12 +12,30 @@ import "components/narration_text_field.dart";
 import "components/save_beneficiary_switch.dart";
 import "components/transfer_button.dart";
 
-class TransferFundsScreen extends ConsumerWidget {
+class TransferFundsScreen extends ConsumerStatefulWidget {
   static const routeName = "/transfer_funds";
   const TransferFundsScreen({super.key});
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  ConsumerState<TransferFundsScreen> createState() =>
+      _TransferFundsScreenState();
+}
+
+class _TransferFundsScreenState extends ConsumerState<TransferFundsScreen> {
+  bool _hasLoaded = false;
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    if (!_hasLoaded) {
+      _hasLoaded = true;
+      // to Trigger wallet balance fetch
+      ref.read(globalProvider.notifier).repeatedlyCallBalance();
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
     final provider = ref.read(transferFundsProvider);
 
     return Scaffold(

@@ -1,20 +1,58 @@
+// ignore_for_file: avoid_dynamic_calls, do_not_use_environment, require_trailing_commas
 // ignore_for_file: avoid_dynamic_calls, do_not_use_environment
 
 import "dart:developer";
+import "dart:io";
 import "dart:io";
 
 import "package:dio/dio.dart";
 import "package:flutter_riverpod/flutter_riverpod.dart";
 
+import "../../env.dart";
 import "../../reuseable/models/error_model.dart";
 import "../../reuseable/utils/exceptions/trade_lenda_exception.dart";
 import "../firebase/firebase_service.dart";
 import "definition/api_definition.dart";
 import "dio/dio_provider.dart";
+import "models/bills/airtime_topup/airtime_provider_request.dart";
+import "models/bills/airtime_topup/get_airtimetop_up_response.dart";
+import "models/bills/airtime_topup/purchase_airtime_request.dart";
+import "models/bills/airtime_topup/purchase_airtime_response.dart";
+import "models/bills/cabletv/cabletv_provider_response.dart";
+import "models/bills/cabletv/cabletv_request.dart";
+import "models/bills/electricity/electricity_provider_request.dart";
+import "models/bills/electricity/electricity_response.dart";
+import "models/bills/get_all_provider_products_response.dart";
+import "models/bills/meter/validate_meternumber_request.dart";
+import "models/bills/meter/validate_meternumber_response.dart";
+import "models/bills/mobile_data/mobile_data_provider_request.dart";
+import "models/bills/mobile_data/mobile_data_provider_response.dart";
+import "models/bills/provider_product_request.dart";
 import "models/business_profile/create_business_profile_request.dart";
 import "models/business_profile/get_business_profile_response.dart";
 import "models/bvn/bvn_request.dart";
 import "models/bvn/bvn_response.dart";
+import "models/e-statement/e_statement_response.dart";
+import "models/get_banks_response.dart";
+import "models/increase_user_limit/increase_user_transaction_limit_request.dart";
+import "models/increase_user_limit/transaction_limit_response.dart";
+import "models/investment/create_investment_request.dart";
+import "models/investment/get_active_investment.dart";
+import "models/investment/get_all_investment_plans.dart";
+import "models/investment/get_all_lenda_investment_response.dart";
+import "models/loan/apply_for_loan_request.dart";
+import "models/loan/apply_for_loan_response.dart";
+import "models/loan/create_guarantor_request.dart";
+import "models/loan/get_loan_balance_response.dart";
+import "models/loan/get_loan_by_id_response.dart";
+import "models/loan/get_loan_details_response.dart";
+import "models/loan/get_loan_statistics_response.dart";
+import "models/loan/get_loan_summary_response.dart";
+import "models/loan/guarantor_model.dart";
+import "models/loan/loan_record_model.dart";
+import "models/profile/add_bank_details_request.dart";
+import "models/profile/add_documents_request.dart";
+import "models/profile/create_next_of_kin_request.dart";
 import "models/get_banks_response.dart";
 import "models/loan/apply_for_loan_request.dart";
 import "models/loan/apply_for_loan_response.dart";
@@ -32,11 +70,18 @@ import "models/profile/create_next_of_kin_request.dart";
 import "models/profile/create_profile_request.dart";
 import "models/profile/get_profile_response.dart";
 import "models/profile/update_profile_request.dart";
+import "models/profile/update_profile_request.dart";
 import "models/send_otp/send_otp_request.dart";
 import "models/send_otp/send_otp_response.dart";
 import "models/transaction_pin/check_pin_response.dart";
 import "models/transaction_pin/create_pin_request.dart";
 import "models/transaction_pin/create_pin_response.dart";
+import "models/transaction_pin/reset_pin_request.dart";
+import "models/transfer/get_beneficiary_account_response.dart";
+import "models/transfer/get_sender_account_response.dart";
+import "models/transfer/get_transfer_transaction_history_response.dart";
+import "models/transfer/transfer_request.dart";
+import "models/transfer/transfer_response.dart";
 import "models/transfer/get_beneficiary_account_response.dart";
 import "models/transfer/get_sender_account_response.dart";
 import "models/transfer/get_transfer_transaction_history_response.dart";
@@ -46,6 +91,8 @@ import "models/update_firebase_phone/update_firebase_phone_request.dart";
 import "models/update_firebase_phone/update_firebase_phone_response.dart";
 import "models/verify_otp/verify_otp_request.dart";
 import "models/verify_otp/verify_otp_response.dart";
+import "models/wallet/get_wallet_balance_response.dart";
+import "models/wallet/get_wallet_response.dart";
 import "models/wallet/get_wallet_balance_response.dart";
 import "models/wallet/get_wallet_response.dart";
 
@@ -64,26 +111,44 @@ class ApiService {
   Future<String> get _token async =>
       "Bearer ${await FirebaseService.instance.token}";
 
-  String get _sterilizer => const String.fromEnvironment("STERILIZER_TOKEN");
+  String get _sterilizer => String.fromEnvironment(
+        "STERILIZER_TOKEN",
+        defaultValue: localSterilizer,
+      );
 
   Future<T> _guard<T>(Future<T> Function() future, [String? errorMsg]) async {
     try {
       return await future();
     } on DioException catch (error, stackTrace) {
-      var res = error.response?.data;
+      final res = error.response?.data;
       log(res.toString());
       log(error.toString(), stackTrace: stackTrace);
+
+      // If the server returned a String, try to parse it as JSON, otherwise fall back:
       if (res is String) {
-        var d = ErrorModel.fromRawJson(res);
-        log(d.toString());
-        throw TradeLendaException(errorMsg ?? d.message);
-        // throw Exception(res);
-      } else {
-        throw TradeLendaException(errorMsg ?? res["message"]);
+        try {
+          final parsed = ErrorModel.fromRawJson(res);
+          // Use the parsed message
+          throw TradeLendaException(errorMsg ?? parsed.message);
+        } on FormatException catch (_) {
+          // Bad JSON (e.g. HTML page),
+          throw TradeLendaException(errorMsg ??
+              "We had trouble understanding the server’s response. Please try again.");
+        }
       }
+
+      // If the server returned a Map
+      if (res is Map<String, dynamic> && res["message"] != null) {
+        throw TradeLendaException(errorMsg ?? res["message"] as String);
+      }
+
+      // Fallback for anything else
+      throw TradeLendaException(errorMsg ??
+          "Something went wrong. Please check your connection and try again.");
     } catch (error, stackTrace) {
       log(error.toString(), stackTrace: stackTrace);
-      throw TradeLendaException(errorMsg ?? "An Unexpected Error Occured");
+      throw TradeLendaException(
+          "An unexpected error occurred. Please try again.");
     }
   }
 
@@ -247,10 +312,37 @@ class ApiService {
     );
   }
 
+  Future<CreatePinResponse> changeTransactionPin(
+    String oldPin,
+    String pin, {
+    String? errorMsg,
+  }) async {
+    return _guard<CreatePinResponse>(
+      () async {
+        var response = await _apiDefinition.changeTransactionPin(
+          await _token,
+          ChangePinRequest(oldPin: oldPin, newPin: pin, confirmPin: pin),
+        );
+        return response;
+      },
+      errorMsg,
+    );
+  }
+
   Future<CheckPinResponse> checkTransactionPin({String? errorMsg}) async {
     return _guard<CheckPinResponse>(
       () async {
         var response = await _apiDefinition.checkTransactionPin(await _token);
+        return response;
+      },
+      errorMsg,
+    );
+  }
+
+  Future<CreatePinResponse> resetTransactionPin({String? errorMsg}) async {
+    return _guard<CreatePinResponse>(
+      () async {
+        var response = await _apiDefinition.resetTransactionPin(await _token);
         return response;
       },
       errorMsg,
@@ -379,7 +471,6 @@ class ApiService {
       () async {
         var response = await _apiDefinition.getLoanBalance(
           await _token,
-          _sterilizer,
         );
         return response;
       },
@@ -531,7 +622,7 @@ class ApiService {
   }) async {
     return _guard<void>(
       () async {
-        return _apiDefinition.createGuarantors(await _token, _sterilizer, body);
+        return _apiDefinition.createGuarantors(await _token, body);
       },
       errorMsg,
     );
@@ -635,6 +726,216 @@ class ApiService {
           type,
         );
         return res;
+      },
+      errorMsg,
+    );
+  }
+
+  Future<List<GetAllLendaInvestmentsPlanResponse>> getAllLendaInvestmentPlans(
+      {String? errorMsg}) async {
+    return _guard<List<GetAllLendaInvestmentsPlanResponse>>(
+      () async {
+        var response = await _apiDefinition.getAllLendaInvestmentPlans(
+          await _token,
+        );
+        return response;
+      },
+      errorMsg,
+    );
+  }
+
+  Future<List<GetAllLendaInvestmentsPerUserResponse>>
+      getAllLendwithInvestmentForUser({String? errorMsg}) async {
+    return _guard<List<GetAllLendaInvestmentsPerUserResponse>>(
+      () async {
+        var response = await _apiDefinition.getAllLendaInvestmentPerUser(
+          await _token,
+        );
+        return response;
+      },
+      errorMsg,
+    );
+  }
+
+  Future<GetActiveInvestmentResponse> getActiveInvestment(
+      {String? errorMsg}) async {
+    return _guard<GetActiveInvestmentResponse>(
+      () async {
+        var response = await _apiDefinition.getUsersActiveInvestment(
+          await _token,
+        );
+        return response;
+      },
+      errorMsg,
+    );
+  }
+
+  Future<void> createInvestment(
+    CreateLendaInvestmentRequest body, {
+    String? errorMsg,
+  }) async {
+    return _guard<void>(
+      () async {
+        return _apiDefinition.createLendaInvestment(await _token, body);
+      },
+      errorMsg,
+    );
+  }
+
+  Future<IncreaseUserTransactionLimitResponse> increaseUserLimitforTransaction(
+    IncreaseUserTransactionLimitRequest body, {
+    String? errorMsg,
+  }) async {
+    return _guard<IncreaseUserTransactionLimitResponse>(
+      () async {
+        return _apiDefinition.increaseUserTransactionLimit(await _token, body);
+      },
+      errorMsg,
+    );
+  }
+
+  /// Fetch available airtime providers
+  Future<AirtimeProviderResponse> fetchAirtimeProviders(
+    AirtimeProviderRequest body, {
+    String? errorMsg,
+  }) async {
+    return _guard(
+      () async {
+        return _apiDefinition.fetchAirtimeProviders(await _token, body);
+      },
+      errorMsg,
+    );
+  }
+
+  /// Fetch all bill products for a provider
+  Future<GetAllBillProviderResponse> fetchAllProductProvider(
+    ProviderProductRequest body, {
+    String? errorMsg,
+  }) async {
+    return _guard(
+      () async {
+        return _apiDefinition.fetchAllProductProvider(await _token, body);
+      },
+      errorMsg,
+    );
+  }
+
+  /// Fetch mobile data providers
+  Future<MobileDataProviderResponse> fetchMobileDataProvider(
+    MobileDataProviderRequest body, {
+    String? errorMsg,
+  }) async {
+    return _guard(
+      () async {
+        return _apiDefinition.fetchMobileDataProvider(await _token, body);
+      },
+      errorMsg,
+    );
+  }
+
+  /// Fetch electricity providers
+  Future<ElectricityProviderResponse> fetchElectricityProviders(
+    ElectricityProviderRequest body, {
+    String? errorMsg,
+  }) async {
+    return _guard(
+      () async {
+        return _apiDefinition.fetchElectricityProviders(await _token, body);
+      },
+      errorMsg,
+    );
+  }
+
+  /// Fetch Cable TV providers
+  Future<CableTvProviderResponse> fetchCableTvProviders(
+    CableTvProviderRequest body, {
+    String? errorMsg,
+  }) async {
+    return _guard(
+      () async {
+        return _apiDefinition.fetchCableTvProviders(await _token, body);
+      },
+      errorMsg,
+    );
+  }
+
+  /// Purchase airtime
+  Future<PurchaseAnyProviderResponse> purchaseAirtimeProvider(
+    PurchaseAnyProviderRequest body, {
+    String? errorMsg,
+  }) async {
+    return _guard(
+      () async {
+        return _apiDefinition.purchaseAirtimeProvider(await _token, body);
+      },
+      errorMsg,
+    );
+  }
+
+  /// Purchase mobile data
+  Future<PurchaseAnyProviderResponse> purchaseMobileData(
+    PurchaseAnyProviderRequest body, {
+    String? errorMsg,
+  }) async {
+    return _guard(
+      () async {
+        return _apiDefinition.purchaseMobileData(await _token, body);
+      },
+      errorMsg,
+    );
+  }
+
+  /// Purchase Cable TV subscription
+  Future<PurchaseAnyProviderResponse> purchaseCableTvProvider(
+    PurchaseAnyProviderRequest body, {
+    String? errorMsg,
+  }) async {
+    return _guard(
+      () async {
+        return _apiDefinition.purchaseCableTvProvider(await _token, body);
+      },
+      errorMsg,
+    );
+  }
+
+  /// Purchase electricity
+  Future<PurchaseAnyProviderResponse> purchaseElectricityProvider(
+    PurchaseAnyProviderRequest body, {
+    String? errorMsg,
+  }) async {
+    return _guard(
+      () async {
+        return _apiDefinition.purchaseElectricityProvider(await _token, body);
+      },
+      errorMsg,
+    );
+  }
+
+  Future<ValidateMeterNumberResponse> validateMeterNumber(
+    ValidateMeterNumberRequest body, {
+    String? errorMsg,
+  }) async {
+    return _guard(
+      () async {
+        return _apiDefinition.validateMeterNumber(await _token, body);
+      },
+      errorMsg,
+    );
+  }
+
+  Future<GenerateEstatementResponse> generateEstatement({
+    required String startDate,
+    required String endDate,
+    String? errorMsg,
+  }) async {
+    return _guard(
+      () async {
+        return _apiDefinition.generateEstatement(
+          await _token,
+          _sterilizer,
+          startDate,
+          endDate,
+        );
       },
       errorMsg,
     );

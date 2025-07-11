@@ -60,8 +60,8 @@ class Wallet {
   final String fromAccountName;
   final String fromBankName;
   final String toWalletAccountNumber;
-  final String toBankName;
-  final String toAccountName;
+  final dynamic toBankName;
+  final dynamic toAccountName;
   final String transactionType;
   final dynamic credit;
   final int debit;
@@ -123,8 +123,11 @@ class Wallet {
         fromAccountName: json["fromAccountName"],
         fromBankName: json["fromBankName"],
         toWalletAccountNumber: json["toWalletAccountNumber"],
-        toBankName: json["toBankName"],
-        toAccountName: json["toAccountName"],
+        toBankName:
+            json["toBankName"] == null ? null : json["toBankName"].toString(),
+        toAccountName: json["toAccountName"] == null
+            ? null
+            : json["toAccountName"].toString(),
         transactionType: json["transactionType"],
         credit: json["credit"],
         debit: json["debit"],

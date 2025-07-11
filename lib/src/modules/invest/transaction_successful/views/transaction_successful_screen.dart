@@ -1,12 +1,38 @@
-import "package:flutter/material.dart";
+import 'dart:async';
 
-import "../../../../configs/app_assets.dart";
-import "../../../../reuseable/components/app_svg_image.dart";
-import "../../../../reuseable/utils/extensions/context_extension.dart";
+import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-class TransactionSuccessfulScreen extends StatelessWidget {
+import '../../../../configs/app_assets.dart';
+import "../../../../configs/route_config.dart";
+import '../../../../reuseable/components/app_svg_image.dart';
+import '../../../../reuseable/utils/extensions/context_extension.dart';
+import '../../../dashboard/providers/dashboard_provider.dart';
+import "../../../dashboard/views/dashboard_screen.dart";
+
+class TransactionSuccessfulScreen extends ConsumerStatefulWidget {
   static const routeName = "/transaction_successful";
-  const TransactionSuccessfulScreen({super.key});
+  const TransactionSuccessfulScreen({Key? key}) : super(key: key);
+
+  @override
+  _TransactionSuccessfulScreenState createState() =>
+      _TransactionSuccessfulScreenState();
+}
+
+class _TransactionSuccessfulScreenState
+    extends ConsumerState<TransactionSuccessfulScreen> {
+  @override
+  void initState() {
+    super.initState();
+    // wait 3 seconds, then send user to dashboard tab #2
+    Future.delayed(const Duration(seconds: 3), () {
+      ref.read(dashboardProvider.notifier).onDestinationSelected(0);
+      navigator.pushNamedAndRemoveUntil(
+        DashboardScreen.routeName,
+        (route) => false,
+      );
+    });
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -14,32 +40,18 @@ class TransactionSuccessfulScreen extends StatelessWidget {
       body: ListView(
         padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 40),
         children: [
-          // Check image
-          Padding(
-            padding: const EdgeInsets.only(top: 64),
-            child: Center(
-              child: Center(
-                child: AppSvgImage(
-                  AppAssets.successCheckmark,
-                ),
-              ),
-            ),
-          ),
+          const SizedBox(height: 64),
+          Center(child: AppSvgImage(AppAssets.successCheckmark)),
           const SizedBox(height: 30),
-
-          // Transaction successful text
           Center(
             child: Text(
               "Transaction successful",
-              style: context.textTheme.titleLarge?.copyWith(
-                fontWeight: FontWeight.bold,
-              ),
+              style: context.textTheme.titleLarge
+                  ?.copyWith(fontWeight: FontWeight.bold),
               textAlign: TextAlign.center,
             ),
           ),
           const SizedBox(height: 20),
-
-          // Success message
           Center(
             child: Text(
               "Your investment transaction has been\n"

@@ -21,11 +21,14 @@ class HomeAppBar extends ConsumerWidget implements PreferredSizeWidget {
       leading: Center(
         child: Padding(
           padding: const EdgeInsets.only(left: 16),
-          child: AppSvgImage(
-            AppAssets.dashboardProfileIcon,
-            width: 40,
-            height: 40,
-            fit: BoxFit.cover,
+          child: InkWell(
+            onTap: provider.onProfileAvatar,
+            child: AppSvgImage(
+              AppAssets.dashboardProfileIcon,
+              width: 40,
+              height: 40,
+              fit: BoxFit.cover,
+            ),
           ),
         ),
       ),

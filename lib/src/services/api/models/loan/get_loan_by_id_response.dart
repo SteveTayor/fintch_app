@@ -43,6 +43,11 @@ class GetLoanByIdResponse {
   final String? underwriterNote;
   final bool? acceptLoanOffer;
   final DateTime? acceptLoanOfferDate;
+  final List<dynamic> paymentStatus;
+  final List<dynamic> paymentAmount;
+  final List<dynamic> paymentDate;
+  final List<dynamic> paymentId;
+  final List<dynamic> paymentMade;
 
   GetLoanByIdResponse({
     required this.id,
@@ -85,6 +90,11 @@ class GetLoanByIdResponse {
     required this.underwriterNote,
     required this.acceptLoanOffer,
     required this.acceptLoanOfferDate,
+    required this.paymentStatus,
+    required this.paymentAmount,
+    required this.paymentDate,
+    required this.paymentId,
+    required this.paymentMade,
   });
 
   factory GetLoanByIdResponse.fromRawJson(String str) =>
@@ -131,19 +141,34 @@ class GetLoanByIdResponse {
         v: json["__v"],
         dateOfApproval: json["dateOfApproval"] == null
             ? null
-            : DateTime.parse(json["dateOfApproval"]),
+            : DateTime.tryParse(json["dateOfApproval"]),
         monthlyRepaymentAmount: json["monthlyRepaymentAmount"],
         numberOfRepayments: json["numberOfRepayments"],
         paybackDate: json["paybackDate"] == null
             ? null
-            : DateTime.parse(json["paybackDate"]),
+            : DateTime.tryParse(json["paybackDate"]),
         totalInterestAmount: json["totalInterestAmount"],
         totalrepaymentAmount: json["totalrepaymentAmount"],
         underwriterNote: json["underwriterNote"],
         acceptLoanOffer: json["acceptLoanOffer"],
         acceptLoanOfferDate: json["acceptLoanOfferDate"] == null
             ? null
-            : DateTime.parse(json["acceptLoanOfferDate"]),
+            : DateTime.tryParse(json["acceptLoanOfferDate"]),
+        paymentStatus: json["paymentStatus"] == null
+            ? []
+            : List<dynamic>.from(json["paymentStatus"]),
+        paymentAmount: json["paymentAmount"] == null
+            ? []
+            : List<dynamic>.from(json["paymentAmount"]),
+        paymentDate: json["paymentDate"] == null
+            ? []
+            : List<dynamic>.from(json["paymentDate"]),
+        paymentId: json["paymentId"] == null
+            ? []
+            : List<dynamic>.from(json["paymentId"]),
+        paymentMade: json["paymentMade"] == null
+            ? []
+            : List<dynamic>.from(json["paymentMade"]),
       );
 
   Map<String, dynamic> toJson() => {
@@ -189,5 +214,10 @@ class GetLoanByIdResponse {
         "underwriterNote": underwriterNote,
         "acceptLoanOffer": acceptLoanOffer,
         "acceptLoanOfferDate": acceptLoanOfferDate?.toIso8601String(),
+        "paymentStatus": List<dynamic>.from(paymentStatus.map((x) => x)),
+        "paymentAmount": List<dynamic>.from(paymentAmount.map((x) => x)),
+        "paymentDate": List<dynamic>.from(paymentDate.map((x) => x)),
+        "paymentId": List<dynamic>.from(paymentId.map((x) => x)),
+        "paymentMade": List<dynamic>.from(paymentMade.map((x) => x)),
       };
 }

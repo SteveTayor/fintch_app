@@ -6,6 +6,7 @@ import "../../../../../reuseable/components/text_fields/app_text_field.dart";
 import "../../../../../reuseable/providers/global_provider.dart";
 import "../../../../../reuseable/utils/extensions/string_extension.dart";
 import "../../../../../reuseable/utils/validators/validator.dart";
+import "../../../home/providers/home_provider.dart";
 import "../../providers/currency_input_formatter.dart";
 import "../../providers/transfer_funds_provider.dart";
 
@@ -17,6 +18,9 @@ class AmountTextField extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final provider = ref.read(transferFundsProvider);
+    var wallet = ref.watch(homeProvider);
+    var walletBalance =
+        double.parse(wallet.wallet.data!.wallet.availableBalance ?? "0");
     var state = ref.watch(globalProvider);
     var currentBalance =
         double.parse(state.walletBalance.value?.accountBalance ?? "0");
@@ -31,7 +35,7 @@ class AmountTextField extends ConsumerWidget {
           loading: const Text("Loading..."),
           empty: const Text("Empty Data"),
           onData: (balance) => Text(
-            "Wallet Balance: ₦${balance!.accountBalance.formatMoney}",
+            "Wallet Balance: ₦${walletBalance.toString().formatMoney}",
           ),
         ),
         hintText: "Enter Amount",

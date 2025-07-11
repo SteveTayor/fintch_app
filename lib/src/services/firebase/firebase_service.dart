@@ -61,5 +61,31 @@ class FirebaseService {
     }
   }
 
-  
+  Future<void> sendforgotPasswordResetEmail({required String email}) async {
+    try {
+      await auth.sendPasswordResetEmail(email: email);
+    } on FirebaseAuthException catch (e) {
+      throw TradeLendaException.fromFirebaseAuth(e);
+    } catch (e) {
+      throw TradeLendaException(e.toString());
+    }
+  }
+
+  Future<void> resetPassword({required String newPassword}) async {
+    try {
+      await auth.currentUser!.updatePassword(newPassword);
+    } on FirebaseAuthException catch (e) {
+      throw TradeLendaException.fromFirebaseAuth(e);
+    } catch (e) {
+      throw TradeLendaException(e.toString());
+    }
+  }
+
+  Future<void> logout() async {
+    try {
+      await auth.signOut();
+    } catch (e) {
+      throw TradeLendaException(e.toString());
+    }
+  }
 }

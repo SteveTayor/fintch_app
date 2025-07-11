@@ -1,4 +1,5 @@
 import "dart:async";
+import "dart:developer";
 
 import "package:flutter/material.dart";
 import "package:flutter_riverpod/flutter_riverpod.dart";
@@ -18,6 +19,8 @@ import "../../../home/home/providers/home_provider.dart";
 import "../../../more/set_transaction_pin/views/set_transaction_pin_screen.dart";
 import "../../../profiles/account_type/views/account_type_screen.dart";
 import "../../../profiles/business_details/views/business_details_screen.dart";
+import "../../forgot_password/views/forgot_password_screen.dart";
+import "../../sign_up/views/sign_up_screen.dart";
 
 final loginProvider = ChangeNotifierProvider(
   (ref) => LoginProvider(ref.read(apiServiceProvider), ref),
@@ -46,9 +49,13 @@ class LoginProvider extends ChangeNotifier {
 
   GetBusinessProfileResponse? businessRes;
 
-  void onForgotPassword() {}
+  void onForgotPassword() {
+    navigator.pushNamed(ForgotPasswordScreen.routeName);
+  }
 
-  void onSignUp() {}
+  void onSignUp() {
+    navigator.pushNamed(SignUpScreen.routeName);
+  }
 
   void onRememberMeChanged(bool? value) {
     if (value == null) return;
@@ -110,6 +117,7 @@ class LoginProvider extends ChangeNotifier {
           "Please contact support@tradelenda.com for assistance",
         );
       }
+
       var _ = _ref.refresh(homeProvider);
       await wait(350);
       if (profileRes.accountType == "Business") {
@@ -119,14 +127,16 @@ class LoginProvider extends ChangeNotifier {
       _ref.read(homeProvider).wallet = walletRes;
 
       // go to dashboard
-      unawaited(navigator.pushNamed(DashboardScreen.routeName));
+      unawaited(navigator.pushReplacementNamed(DashboardScreen.routeName));
       // unawaited(
       //   navigator.pushNamedAndRemoveUntil(
       //     DashboardScreen.routeName,
       //     (_) => false,
       //   ),
       // );
-    } on Exception catch (e) {
+    } on Exception catch (e, st) {
+      print("Login error: $e");
+      print("StackTrace: $st");
       showError(e);
     }
   }

@@ -84,14 +84,35 @@ class PersonalInfoProvider extends ChangeNotifier {
     return "+234$cutPhone";
   }
 
+  // void updateCities() {
+  //   if (state == null) {
+  //     cities = [];
+  //     return;
+  //   }
+  //   var obj =
+  //       statesAndLgas.firstWhere((obj) => (obj["state"]! as String) == state);
+  //   cities = obj["lgas"]! as List<String>;
+  // }
+
   void updateCities() {
     if (state == null) {
       cities = [];
+      city = null;
       return;
     }
-    var obj =
-        statesAndLgas.firstWhere((obj) => (obj["state"]! as String) == state);
-    cities = obj["lgas"]! as List<String>;
+
+    var obj = statesAndLgas.firstWhere((obj) => obj["state"] == state);
+    final newCities = obj["lgas"] as List<String>;
+
+    cities = newCities;
+
+    // Fix: only assign city if it's valid
+    if (city != null && !newCities.contains(city)) {
+      debugPrint(
+          "City '${city!}' not found in newCities list. Resetting to null.");
+      city = null;
+    }
+    notifyListeners();
   }
 
   void onTitleChanged(String? value) {

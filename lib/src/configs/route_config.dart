@@ -9,13 +9,17 @@ import "../modules/dashboard/views/dashboard_screen.dart";
 import "../modules/guarantor/add_guarantors/views/add_guarantors_screen.dart";
 import "../modules/guarantor/guarantors/views/guarantors_screen.dart";
 import "../modules/home/pay_bills/views/pay_bills_screen.dart";
+import "../modules/home/transaction_receipt/views/transaction_receipt_screen.dart";
 import "../modules/home/transfer_funds/views/transfer_funds_screen.dart";
 import "../modules/home/transfer_summary/views/transfer_summary_screen.dart";
 import "../modules/home/wallet_transaction_history/views/wallet_transaction_history_screen.dart";
 import "../modules/invest/enter_amount/views/enter_amount_screen.dart";
+import "../modules/invest/lend_with_tradelenda/lend_with_tradelenda/views/invest_payment_screen.dart";
+import "../modules/invest/lend_with_tradelenda/lend_with_tradelenda/views/lend_with_tradelenda_screen.dart";
 import "../modules/invest/payment_summary/views/payment_summary_screen.dart";
 import "../modules/invest/save_with_arm/views/save_with_arm_screen.dart";
 import "../modules/invest/transaction_successful/views/transaction_successful_screen.dart";
+import "../modules/loan/loan/views/components/loan_history_screen.dart";
 import "../modules/loan/loan_transaction/views/loan_transaction_screen.dart";
 import "../modules/loan/request_new_loan/views/request_new_loan_screen.dart";
 import "../modules/more/security/views/security_screen.dart";
@@ -33,6 +37,8 @@ import "../modules/profiles/next_of_kin_info/views/next_of_kin_info_screen.dart"
 import "../modules/profiles/personal_info/views/personal_info_screen.dart";
 import "../modules/splash/views/splash_screen.dart";
 import "../modules/unkown/views/unkown_screen.dart";
+import "../services/api/models/transfer/get_transfer_transaction_history_response.dart";
+import "../services/api/models/transfer/transfer_request.dart";
 
 final navigatorKey = GlobalKey<NavigatorState>();
 final navigator = navigatorKey.currentState!;
@@ -84,8 +90,18 @@ class RouteConfig {
         TransferFundsScreen.routeName: (_) => const TransferFundsScreen(),
         PayBillsScreen.routeName: (_) => const PayBillsScreen(),
         TransferSummaryScreen.routeName: (_) => const TransferSummaryScreen(),
-        // TransactionReceiptScreen.routeName: (_) =>
-        //     const TransactionReceiptScreen(),
+        TransactionReceiptScreen.routeName: (ctx) {
+          final args = ModalRoute.of(ctx)!.settings.arguments;
+          if (args is TransferTransaction) {
+            return TransactionReceiptScreen.fromTransaction(args);
+          } else if (args is TransferRequest) {
+            return TransactionReceiptScreen.fromRequest(args);
+          } else {
+            throw Exception(
+              'Invalid arguments for TransactionReceiptScreen: $args',
+            );
+          }
+        },
         WalletTransactionHistoryScreen.routeName: (_) =>
             const WalletTransactionHistoryScreen(),
         AccountTypeScreen.routeName: (_) => const AccountTypeScreen(),
@@ -95,5 +111,13 @@ class RouteConfig {
         AddDocumentsScreen.routeName: (_) => const AddDocumentsScreen(),
         GuarantorsScreen.routeName: (_) => const GuarantorsScreen(),
         AddGuarantorsScreen.routeName: (_) => const AddGuarantorsScreen(),
+        LoanHistoryScreen.routeName: (_) => const LoanHistoryScreen(),
+        InvestmentPaymentSummaryScreen.routeName: (_) =>
+            const InvestmentPaymentSummaryScreen(),
+        InvestmentPlansScreen.routeName: (context) {
+          final args = ModalRoute.of(context)!.settings.arguments as bool;
+          return InvestmentPlansScreen(isArm: args);
+        },
+        // ... other routes
       };
 }

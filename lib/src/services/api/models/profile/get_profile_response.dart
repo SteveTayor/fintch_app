@@ -2,10 +2,12 @@ import "dart:convert";
 
 import "../bvn/bvn_response.dart";
 
+import "../bvn/bvn_response.dart";
+
 class GetProfileResponse {
   final String? id;
   final String? customId;
-  final String? getProfileResponseId;
+  final String? getUserProfileResponseId;
   final String? email;
   final String? title;
   final String? firstName;
@@ -31,6 +33,7 @@ class GetProfileResponse {
   final String? personalReferalCode;
   final String? referredByCode;
   final String? signedOnDevice;
+  final NotificationSettings? notificationSettings;
   final String? referredByAnswer;
   final String? referredByOption;
   final String? accountType;
@@ -43,7 +46,7 @@ class GetProfileResponse {
   GetProfileResponse({
     required this.id,
     required this.customId,
-    required this.getProfileResponseId,
+    required this.getUserProfileResponseId,
     required this.email,
     required this.title,
     required this.firstName,
@@ -69,6 +72,7 @@ class GetProfileResponse {
     required this.personalReferalCode,
     required this.referredByCode,
     required this.signedOnDevice,
+    required this.notificationSettings,
     required this.referredByAnswer,
     required this.referredByOption,
     required this.accountType,
@@ -88,7 +92,7 @@ class GetProfileResponse {
       GetProfileResponse(
         id: json["_id"],
         customId: json["customId"],
-        getProfileResponseId: json["id"],
+        getUserProfileResponseId: json["id"],
         email: json["email"],
         title: json["title"],
         firstName: json["firstName"],
@@ -112,15 +116,23 @@ class GetProfileResponse {
         active: json["active"],
         oldUser: json["oldUser"],
         personalReferalCode: json["personalReferalCode"],
-        referredByCode: json["referredByCode"],
+        referredByCode: json[" referredByCode"] ?? '',
         signedOnDevice: json["signedOnDevice"],
-        referredByAnswer: json["referredByAnswer"],
-        referredByOption: json["referredByOption"],
+        notificationSettings: json["notificationSettings"] == null
+            ? null
+            : NotificationSettings.fromJson(json["notificationSettings"]),
+        referredByAnswer: json["referredByAnswer"] ?? '',
+        referredByOption: json["referredByOption"] ?? '',
         accountType: json["accountType"],
-        bvnData:
-            json["bvnData"] == null ? null : BvnData.fromJson(json["bvnData"]),
-        createdAt: DateTime.parse(json["createdAt"]),
-        updatedAt: DateTime.parse(json["updatedAt"]),
+        bvnData: json["bvnData"] == null
+            ? null
+            : BvnData.fromJson(json["bvnData"] as Map<String, dynamic>),
+        createdAt: json["createdAt"] == null
+            ? null
+            : DateTime.tryParse(json["createdAt"]),
+        updatedAt: json["updatedAt"] == null
+            ? null
+            : DateTime.tryParse(json["updatedAt"]),
         v: json["__v"],
         profileProgress: json["profileProgress"],
       );
@@ -128,7 +140,7 @@ class GetProfileResponse {
   Map<String, dynamic> toJson() => {
         "_id": id,
         "customId": customId,
-        "id": getProfileResponseId,
+        "id": getUserProfileResponseId,
         "email": email,
         "title": title,
         "firstName": firstName,
@@ -152,8 +164,9 @@ class GetProfileResponse {
         "active": active,
         "oldUser": oldUser,
         "personalReferalCode": personalReferalCode,
-        "referredByCode": referredByCode,
+        " referredByCode": referredByCode,
         "signedOnDevice": signedOnDevice,
+        "notificationSettings": notificationSettings?.toJson(),
         "referredByAnswer": referredByAnswer,
         "referredByOption": referredByOption,
         "accountType": accountType,
@@ -162,5 +175,39 @@ class GetProfileResponse {
         "updatedAt": updatedAt?.toIso8601String(),
         "__v": v,
         "profileProgress": profileProgress,
+      };
+}
+
+class NotificationSettings {
+  final bool desktopNotification;
+  final bool emailNotification;
+  final bool loanApproval;
+  final bool transactions;
+
+  NotificationSettings({
+    required this.desktopNotification,
+    required this.emailNotification,
+    required this.loanApproval,
+    required this.transactions,
+  });
+
+  factory NotificationSettings.fromRawJson(String str) =>
+      NotificationSettings.fromJson(json.decode(str));
+
+  String toRawJson() => json.encode(toJson());
+
+  factory NotificationSettings.fromJson(Map<String, dynamic> json) =>
+      NotificationSettings(
+        desktopNotification: json["desktopNotification"] ?? '',
+        emailNotification: json["emailNotification"] ?? '',
+        loanApproval: json["loanApproval"] ?? '',
+        transactions: json["transactions"] ?? '',
+      );
+
+  Map<String, dynamic> toJson() => {
+        "desktopNotification": desktopNotification,
+        "emailNotification": emailNotification,
+        "loanApproval": loanApproval,
+        "transactions": transactions,
       };
 }
