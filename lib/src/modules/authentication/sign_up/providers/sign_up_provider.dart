@@ -15,6 +15,7 @@ import "../../../../services/api/models/send_otp/send_otp_request.dart";
 import "../../../../services/firebase/firebase_service.dart";
 import "../../../profiles/account_type/views/account_type_screen.dart";
 import "../../login/views/login_screen.dart";
+import "../views/components/signup_successfull_screen.dart";
 
 final signUpProvider = ChangeNotifierProvider(
   (ref) => SignUpProvider(ref.read(apiServiceProvider)),
@@ -118,7 +119,10 @@ class SignUpProvider extends ChangeNotifier {
       // showText("OTP sent successfully");
       // unawaited(navigator.
       // pushReplacementNamed(VerifyAccountScreen.routeName));
-      unawaited(navigator.pushReplacementNamed(AccountTypeScreen.routeName));
+      // unawaited(navigator.pushReplacementNamed(AccountTypeScreen.routeName));
+      unawaited(
+          navigator.pushReplacementNamed(SignupSuccessfulScreen.routeName));
+
       clear();
     } on Exception catch (e) {
       log(e.toString());

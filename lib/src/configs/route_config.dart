@@ -34,6 +34,9 @@ import "../modules/profiles/bank_details/views/bank_details_screen.dart";
 import "../modules/profiles/business_details/views/business_details_screen.dart";
 import "../modules/profiles/bvn_validation/views/bvn_validation_screen.dart";
 import "../modules/profiles/complete_your_profile/views/complete_your_profile_screen.dart";
+import "../modules/profiles/identity_verification/views/components/processing_selfie_camera.dart";
+import "../modules/profiles/identity_verification/views/components/selfie_capture_complete_screen.dart";
+import "../modules/profiles/identity_verification/views/identity_verification_screen.dart";
 import "../modules/profiles/next_of_kin_info/views/next_of_kin_info_screen.dart";
 import "../modules/profiles/personal_info/views/personal_info_screen.dart";
 import "../modules/splash/views/splash_screen.dart";
@@ -120,7 +123,10 @@ class RouteConfig {
           return InvestmentPlansScreen(isArm: args);
         },
         SignupSuccessfulScreen.routeName: (_) => const SignupSuccessfulScreen(),
-
+        PhotoCaptureScreen.routeName: (_) => const PhotoCaptureScreen(),
+        ProcessingSelfieScreen.routeName: (_) => const ProcessingSelfieScreen(),
+        SelfieCaptureCompleteScreen.routeName: (_) =>
+            const SelfieCaptureCompleteScreen(),
         // ... other routes
       };
 }

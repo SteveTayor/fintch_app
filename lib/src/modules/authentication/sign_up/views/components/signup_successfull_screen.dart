@@ -2,12 +2,14 @@ import "package:flutter/material.dart";
 import "package:flutter_riverpod/flutter_riverpod.dart";
 
 import "../../../../../configs/app_assets.dart";
+import "../../../../../configs/route_config.dart";
 import "../../../../../configs/theme/app_colors.dart";
 import "../../../../../reuseable/components/app_svg_image.dart";
 import "../../../../../reuseable/components/buttons/app_bar_back_button.dart";
 import "../../../../../reuseable/components/buttons/app_elevated_button.dart";
 import "../../../../../reuseable/components/buttons/app_outlined_button.dart";
 import "../../../../../reuseable/utils/extensions/context_extension.dart";
+import "../../../../profiles/bvn_validation/views/bvn_validation_screen.dart";
 import "../../../login/views/components/login_header_text.dart";
 
 class SignupSuccessfulScreen extends ConsumerWidget {
@@ -60,7 +62,11 @@ class SignupSuccessfulScreen extends ConsumerWidget {
                         color: Color(0xFFD9DBE9),
                       ),
                       AppElevatedButton(
-                          onPressed: () {}, text: 'Verify and continue'),
+                          onPressed: () {
+                            navigator.pushReplacementNamed(
+                                BvnValidationScreen.routeName);
+                          },
+                          text: 'Verify and continue'),
                       SizedBox(
                         height: 20,
                       ),
