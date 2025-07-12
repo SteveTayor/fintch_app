@@ -11,12 +11,12 @@ class LoginPasswodTextField extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final provider = ref.read(loginProvider);
-    
+
     return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 16),
+      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
       child: AppTextField(
-        label: "Password",
-        hintText: "**********",
+        // label: "Password",
+        hintText: "Enter your password",
         obscureText: true,
         keyboardType: TextInputType.visiblePassword,
         textInputAction: TextInputAction.next,

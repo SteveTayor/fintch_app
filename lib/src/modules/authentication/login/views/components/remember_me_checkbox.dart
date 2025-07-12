@@ -1,6 +1,8 @@
+import "package:flutter/cupertino.dart";
 import "package:flutter/material.dart";
 import "package:flutter_riverpod/flutter_riverpod.dart";
 
+import "../../../../../configs/theme/app_colors.dart";
 import "../../providers/login_provider.dart";
 
 class RememberMeCheckbox extends ConsumerWidget {
@@ -18,16 +20,17 @@ class RememberMeCheckbox extends ConsumerWidget {
           Row(
             mainAxisSize: MainAxisSize.min,
             children: [
-              Checkbox(
+              CupertinoCheckbox(
                 value: provider.rememberMe,
                 onChanged: provider.onRememberMeChanged,
+                activeColor: AppColors.primary,
               ),
               const Text("Remember me"),
             ],
           ),
           TextButton(
             onPressed: provider.onForgotPassword,
-            child: const Text("Forgot Pssword"),
+            child: const Text("Forgot Password?"),
           ),
         ],
       ),

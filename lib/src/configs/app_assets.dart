@@ -5,6 +5,7 @@ abstract class AppAssets {
   static final onboardingImg1 = _pngPath("onboarding_img_1");
   static final onboardingImg2 = _pngPath("onboarding_img_2");
   static final onboardingImg3 = _pngPath("onboarding_img_3");
+  static final onboarding2 = _pngPath("onboarding_2");
   static final signUpLogo = _pngPath("sign_up_logo");
   static final verifyAcctImg = _pngPath("verify_acct_img");
   static final logoPng = _pngPath("logo_png");
@@ -21,7 +22,7 @@ abstract class AppAssets {
   static final successCheckmark = _svgPath("success_checkmark");
   static final fullLogo = _svgPath("full_logo");
   static final nigerianFlagIcon = _svgPath("nigerian_flag_icon");
-
+  static final whiteTradelendaFullLogo = _svgPath("white_tradelenda_full_logo");
   // dashboard svg
   static final balanceCardAesthetics = _svgPath("balance_card_aesthetics");
   static final billPaymentIcon = _svgPath("bill_payment_icon");

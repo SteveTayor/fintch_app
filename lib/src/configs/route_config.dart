@@ -3,6 +3,7 @@ import "package:flutter/cupertino.dart";
 import "../modules/authentication/forgot_password/views/forgot_password_screen.dart";
 import "../modules/authentication/login/views/login_screen.dart";
 import "../modules/authentication/reset_password/views/reset_password_screen.dart";
+import "../modules/authentication/sign_up/views/components/signup_successfull_screen.dart";
 import "../modules/authentication/sign_up/views/sign_up_screen.dart";
 import "../modules/authentication/verify_account/views/verify_account_screen.dart";
 import "../modules/dashboard/views/dashboard_screen.dart";
@@ -118,6 +119,8 @@ class RouteConfig {
           final args = ModalRoute.of(context)!.settings.arguments as bool;
           return InvestmentPlansScreen(isArm: args);
         },
+        SignupSuccessfulScreen.routeName: (_) => const SignupSuccessfulScreen(),
+
         // ... other routes
       };
 }

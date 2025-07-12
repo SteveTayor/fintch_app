@@ -1,6 +1,8 @@
 import "package:flutter/material.dart";
 import "package:flutter_riverpod/flutter_riverpod.dart";
 
+import "../../../../reuseable/components/buttons/app_bar_back_button.dart";
+import "../../../../reuseable/utils/extensions/context_extension.dart";
 import "../providers/sign_up_provider.dart";
 import "components/email_address_text_field.dart";
 import "components/first_name_text_field.dart";
@@ -23,7 +25,17 @@ class SignUpScreen extends ConsumerWidget {
     final provider = ref.read(signUpProvider);
 
     return Scaffold(
-      appBar: const TradeLendaLogoAppBar(),
+      appBar: AppBar(
+        leading: AppBarBackButton(),
+        title: Text(
+          "Sign Up",
+          textAlign: TextAlign.center,
+          style: context.textTheme.titleLarge?.copyWith(
+            fontWeight: FontWeight.bold,
+          ),
+        ),
+        toolbarHeight: 80,
+      ),
       body: Form(
         key: provider.formKey,
         child: ListView(

@@ -12,7 +12,7 @@ class SignUpTextButton extends StatelessWidget {
     return Row(
       mainAxisAlignment: MainAxisAlignment.center,
       children: [
-        const Text("Don't have an account?"),
+        const Text("Do not have an account?"),
         TextButton(
           onPressed: () => navigator.pop(),
           child: const Text("Sign Up"),

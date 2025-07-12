@@ -35,6 +35,15 @@ class SignUpProvider extends ChangeNotifier {
 
   bool hasReadTAndC = false;
 
+  bool get isEnabled {
+    return firstNameCtrl.text.trim().isNotEmpty &&
+        lastNameCtrl.text.trim().isNotEmpty &&
+        emailCtrl.text.trim().isNotEmpty &&
+        phoneCtrl.text.trim().isNotEmpty &&
+        passwordCtrl.text.trim().isNotEmpty &&
+        hasReadTAndC;
+  }
+
   String get _firstName => firstNameCtrl.text;
   String get _lastName => lastNameCtrl.text;
   // String get _email => emailCtrl.text;

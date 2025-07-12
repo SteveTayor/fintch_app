@@ -17,10 +17,10 @@ class MobileNumberTextField extends ConsumerWidget {
     final provider = ref.read(signUpProvider);
 
     return Padding(
-      padding: const EdgeInsets.fromLTRB(16, 0, 16, 8),
+      padding: const EdgeInsets.fromLTRB(16, 8, 16, 8),
       child: AppTextField(
-        label: "Mobile Number",
-        hintText: "08012345678",
+        label: "Mobile number",
+        hintText: "",
         prefixIcon: const PhonePrefixIcon(),
         keyboardType: TextInputType.number,
         textInputAction: TextInputAction.next,

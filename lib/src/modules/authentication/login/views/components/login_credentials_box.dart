@@ -17,11 +17,11 @@ class LoginCredentialsBox extends ConsumerWidget {
       padding: const EdgeInsets.fromLTRB(16, 90, 16, 0),
       child: DecoratedBox(
         decoration: BoxDecoration(
-          color: AppColors.white.withValues(alpha:.9),
+          color: AppColors.white.withValues(alpha: .9),
           borderRadius: BorderRadius.circular(16),
-          border: Border.all(
-            color: const Color(0xFFD9DBE9),
-          ),
+          // border: Border.all(
+          //   color: const Color(0xFFD9DBE9),
+          // ),
         ),
         child: const Column(
           mainAxisSize: MainAxisSize.min,

@@ -1,0 +1,33 @@
+import "package:flutter/material.dart";
+import "package:flutter_riverpod/flutter_riverpod.dart";
+
+import "../../../../../reuseable/components/buttons/app_elevated_button.dart";
+import "../../../../../reuseable/components/buttons/app_outlined_button.dart";
+import "../../providers/phonecapture_provider/phone_capture_provider.dart";
+
+class PhotoCaptureButtons extends ConsumerWidget {
+  const PhotoCaptureButtons({super.key});
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final provider = ref.watch(photoCaptureProvider);
+
+    return Padding(
+      padding: const EdgeInsets.all(16),
+      child: Column(
+        children: [
+          AppElevatedButton(
+            text: "Proceed",
+            isEnabled: provider.isEnabled,
+            onPressed: provider.onProceed,
+          ),
+          const SizedBox(height: 12),
+          AppOutlinedButton(
+            text: "Dismiss",
+            onPressed: provider.onDismiss,
+          ),
+        ],
+      ),
+    );
+  }
+}

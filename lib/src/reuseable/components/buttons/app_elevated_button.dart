@@ -11,6 +11,7 @@ class AppElevatedButton extends StatelessWidget {
     this.shape,
     this.textStyle,
     this.padding,
+    this.isEnabled = true, // Add this parameter
   });
 
   final Size? fixedSize;
@@ -21,6 +22,7 @@ class AppElevatedButton extends StatelessWidget {
   final String text;
   final void Function()? onPressed;
   final OutlinedBorder? shape;
+  final bool isEnabled; // Add this field
 
   @override
   Widget build(BuildContext context) {
@@ -30,13 +32,17 @@ class AppElevatedButton extends StatelessWidget {
         fixedSize: fixedSize,
         backgroundColor: backgroundColor,
         foregroundColor: foregroundColor,
+        disabledBackgroundColor: Colors.grey[300], // Light gray when disabled
+        disabledForegroundColor:
+            Colors.grey[600], // Darker gray text when disabled
         textStyle: textStyle,
         shape: shape ??
             RoundedRectangleBorder(
-              borderRadius: BorderRadius.circular(12),
+              borderRadius: BorderRadius.circular(50),
             ),
       ),
-      onPressed: onPressed,
+      onPressed:
+          isEnabled ? onPressed : null, // Disable when isEnabled is false
       child: Text(text),
     );
   }

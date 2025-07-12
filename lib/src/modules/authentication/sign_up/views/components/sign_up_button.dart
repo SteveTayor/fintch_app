@@ -17,6 +17,7 @@ class SignUpButton extends ConsumerWidget {
       padding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
       child: AppElevatedButton(
         text: "Sign Up",
+        isEnabled: provider.isEnabled,
         onPressed: provider.onSignUp,
       ),
     );
