@@ -12,6 +12,7 @@ class LoginButton extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final provider = ref.read(loginProvider);
+    final ctrlProv = ref.watch(loginProvider);
 
     return Padding(
       padding: const EdgeInsets.symmetric(
@@ -20,6 +21,7 @@ class LoginButton extends ConsumerWidget {
       ),
       child: AppElevatedButton(
         text: "Log In",
+        isEnabled: ctrlProv.isEnabled,
         onPressed: provider.onLogin,
         shape: const StadiumBorder(),
       ),

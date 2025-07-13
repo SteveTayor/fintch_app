@@ -31,11 +31,11 @@ class AppOutlinedButton extends StatelessWidget {
         padding: padding,
         fixedSize: fixedSize,
         backgroundColor: backgroundColor,
-        foregroundColor: foregroundColor ?? Colors.grey.shade400,
+        foregroundColor: foregroundColor,
         textStyle: textStyle,
         shape: shape ??
             RoundedRectangleBorder(
-              borderRadius: BorderRadius.circular(12),
+              borderRadius: BorderRadius.circular(50),
             ),
       ),
       onPressed: isEnabled ? onPressed : null,

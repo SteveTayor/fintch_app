@@ -18,14 +18,15 @@ class PhotoCaptureButtons extends ConsumerWidget {
         children: [
           AppElevatedButton(
             text: "Proceed",
-            isEnabled: provider.isEnabled,
+            isEnabled: true,
             onPressed: provider.onProceed,
           ),
-          const SizedBox(height: 12),
+          const SizedBox(height: 20),
           AppOutlinedButton(
             text: "Dismiss",
             onPressed: provider.onDismiss,
           ),
+          SizedBox(height: 50),
         ],
       ),
     );

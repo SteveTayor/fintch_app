@@ -163,54 +163,56 @@ class _PayBillsScreenState extends ConsumerState<PayBillsScreen> {
                       width: 1,
                     ),
                   ),
-                  child: Builder(builder: (_) {
-                    if (!hasFetched) {
-                      // 1) not yet fetched → loading spinner
-                      return const Center(child: CircularProgressIndicator());
-                    } else if (providers.isEmpty) {
-                      // 2) fetched but empty
-                      return const Center(child: Text('No providers found'));
-                    } else {
-                      // 3) fetched with data → grid
-                      return GridView.builder(
-                        shrinkWrap: true,
-                        physics: const NeverScrollableScrollPhysics(),
-                        gridDelegate:
-                            const SliverGridDelegateWithFixedCrossAxisCount(
-                          crossAxisCount: 3,
-                          crossAxisSpacing: 16,
-                          mainAxisSpacing: 16,
-                          childAspectRatio: 0.70,
-                        ),
-                        itemCount: providers.length,
-                        itemBuilder: (_, i) {
-                          final provider = providers[i];
-                          return BillProviderCard(
-                            provider: provider,
-                            onTap: () async {
-                              // notifier.selectProvider(
-                              //     provider); // Keep this to cache if it works
-                              // final result =
-                              await Navigator.push(
-                                context,
-                                MaterialPageRoute(
-                                  builder: (_) =>
-                                      BillingOverviewScreen(provider: provider),
-                                ),
-                              );
+                  child: Builder(
+                    builder: (_) {
+                      if (!hasFetched) {
+                        // 1) not yet fetched → loading spinner
+                        return const Center(child: CircularProgressIndicator());
+                      } else if (providers.isEmpty) {
+                        // 2) fetched but empty
+                        return const Center(child: Text('No providers found'));
+                      } else {
+                        // 3) fetched with data → grid
+                        return GridView.builder(
+                          shrinkWrap: true,
+                          physics: const NeverScrollableScrollPhysics(),
+                          gridDelegate:
+                              const SliverGridDelegateWithFixedCrossAxisCount(
+                            crossAxisCount: 3,
+                            crossAxisSpacing: 16,
+                            mainAxisSpacing: 16,
+                            childAspectRatio: 1.0,
+                          ),
+                          itemCount: providers.length,
+                          itemBuilder: (_, i) {
+                            final provider = providers[i];
+                            return BillProviderCard(
+                              provider: provider,
+                              onTap: () async {
+                                // notifier.selectProvider(
+                                //     provider); // Keep this to cache if it works
+                                // final result =
+                                await Navigator.push(
+                                  context,
+                                  MaterialPageRoute(
+                                    builder: (_) => BillingOverviewScreen(
+                                        provider: provider),
+                                  ),
+                                );
 
-                              // // If result indicates failure, clear and reload
-                              // if (result == 'refetch') {
-                              //   notifier.reset(); // Clear all
-                              //   await notifier
-                              //       .preloadAllProviders(); // Re-fetch
-                              // }
-                            },
-                          );
-                        },
-                      );
-                    }
-                  }),
+                                // // If result indicates failure, clear and reload
+                                // if (result == 'refetch') {
+                                //   notifier.reset(); // Clear all
+                                //   await notifier
+                                //       .preloadAllProviders(); // Re-fetch
+                                // }
+                              },
+                            );
+                          },
+                        );
+                      }
+                    },
+                  ),
                 ),
               ),
             ),

@@ -9,6 +9,7 @@ import "../../../../reuseable/utils/exceptions/trade_lenda_exception.dart";
 import "../../../../reuseable/utils/show_error.dart";
 import "../../../../services/api/api_service.dart";
 import "../../../../services/api/models/bvn/bvn_response.dart";
+import "../../identity_verification/views/identity_verification_screen.dart";
 import "../../personal_info/views/personal_info_screen.dart";
 
 final bvnValidationProvider = Provider(
@@ -36,7 +37,7 @@ class BvnValidationProvider {
   }
 
   void _moveToProfileScreen() {
-    unawaited(navigator.pushNamed(PersonalInfoScreen.routeName));
+    unawaited(navigator.pushNamed(PhotoCaptureScreen.routeName));
   }
 
   Future<void> onValidate() async {
@@ -45,17 +46,17 @@ class BvnValidationProvider {
 
     if (_hasValidated) return _moveToProfileScreen();
 
-    try {
-      showLoading("Validating");
-      var res = await _service.validateBvn(bvnCtrl.text.trim());
-      if (res.error) throw TradeLendaException(res.message!);
-      bvnDetails = res.validBvnResult!;
+    _moveToProfileScreen();
+    // try {
+    //   showLoading("Validating");
+    //   var res = await _service.validateBvn(bvnCtrl.text.trim());
+    //   if (res.error) throw TradeLendaException(res.message!);
+    //   bvnDetails = res.validBvnResult!;
 
-      _hasValidated = true;
-      _moveToProfileScreen();
-    } catch (e) {
-      showError(e);
-    }
+    //   _hasValidated = true;
+    // } catch (e) {
+    //   showError(e);
+    // }
   }
 
   void clear() {

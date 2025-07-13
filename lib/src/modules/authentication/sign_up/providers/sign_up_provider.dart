@@ -14,6 +14,7 @@ import "../../../../services/api/api_service.dart";
 import "../../../../services/api/models/send_otp/send_otp_request.dart";
 import "../../../../services/firebase/firebase_service.dart";
 import "../../../profiles/account_type/views/account_type_screen.dart";
+import "../../../profiles/bvn_validation/views/bvn_validation_screen.dart";
 import "../../login/views/login_screen.dart";
 import "../views/components/signup_successfull_screen.dart";
 
@@ -23,7 +24,17 @@ final signUpProvider = ChangeNotifierProvider(
 
 class SignUpProvider extends ChangeNotifier {
   final ApiService _service;
-  SignUpProvider(this._service);
+  SignUpProvider(this._service) {
+    firstNameCtrl.addListener(_onTextChanged);
+    lastNameCtrl.addListener(_onTextChanged);
+    emailCtrl.addListener(_onTextChanged);
+    phoneCtrl.addListener(_onTextChanged);
+    passwordCtrl.addListener(_onTextChanged);
+  }
+
+  void _onTextChanged() {
+    notifyListeners();
+  }
 
   final formKey = GlobalKey<FormState>();
 
@@ -66,6 +77,10 @@ class SignUpProvider extends ChangeNotifier {
 
   void onLogin() {
     navigator.pushNamed(LoginScreen.routeName);
+  }
+
+  void onSuccess() {
+    navigator.pushReplacementNamed(BvnValidationScreen.routeName);
   }
 
   Future<void> _deleteFirebaseAccount(UserCredential user) async {
@@ -123,21 +138,27 @@ class SignUpProvider extends ChangeNotifier {
       unawaited(
           navigator.pushReplacementNamed(SignupSuccessfulScreen.routeName));
 
-      clear();
+      dispose();
     } on Exception catch (e) {
       log(e.toString());
       showError(e);
     }
   }
 
-  void clear() {
-    firstNameCtrl.clear();
-    lastNameCtrl.clear();
-    emailCtrl.clear();
-    phoneCtrl.clear();
-    passwordCtrl.clear();
-    referralCodeCtrl.clear();
-    hasReadTAndC = false;
-    notifyListeners();
+  @override
+  void dispose() {
+    firstNameCtrl.removeListener(_onTextChanged);
+    lastNameCtrl.removeListener(_onTextChanged);
+    emailCtrl.removeListener(_onTextChanged);
+    phoneCtrl.removeListener(_onTextChanged);
+    passwordCtrl.removeListener(_onTextChanged);
+
+    firstNameCtrl.dispose();
+    lastNameCtrl.dispose();
+    emailCtrl.dispose();
+    phoneCtrl.dispose();
+    passwordCtrl.dispose();
+    referralCodeCtrl.dispose();
+    super.dispose();
   }
 }

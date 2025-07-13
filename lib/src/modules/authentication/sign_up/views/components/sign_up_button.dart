@@ -12,12 +12,13 @@ class SignUpButton extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final provider = ref.read(signUpProvider);
+    final ctrlProv = ref.watch(signUpProvider);
 
     return Padding(
       padding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
       child: AppElevatedButton(
         text: "Sign Up",
-        isEnabled: provider.isEnabled,
+        isEnabled: ctrlProv.isEnabled,
         onPressed: provider.onSignUp,
       ),
     );

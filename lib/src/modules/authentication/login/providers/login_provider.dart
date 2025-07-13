@@ -34,6 +34,9 @@ class LoginProvider extends ChangeNotifier {
     if (rememberMe) {
       emailCtrl.text = KeyValueStorage.instance.read(UserPrefs.email) ?? "";
     }
+    // Add listeners to text controllers
+    emailCtrl.addListener(_onTextChanged);
+    passwordCtrl.addListener(_onTextChanged);
   }
 
   final formKey = GlobalKey<FormState>();
@@ -43,9 +46,17 @@ class LoginProvider extends ChangeNotifier {
   // final passwordCtrl = TextEditingController(text: "Password!3");
 
   bool rememberMe = false;
+  // Listener callback to notify UI of changes
+  void _onTextChanged() {
+    notifyListeners();
+  }
 
   String get _email => emailCtrl.text.trim();
   String get _password => passwordCtrl.text.trim();
+
+  bool get isEnabled {
+    return _email.isNotEmpty && _password.isNotEmpty;
+  }
 
   GetBusinessProfileResponse? businessRes;
 
@@ -140,7 +151,18 @@ class LoginProvider extends ChangeNotifier {
       showError(e);
     }
   }
+
+  // Dispose controllers to prevent memory leaks
+  @override
+  void dispose() {
+    emailCtrl.removeListener(_onTextChanged);
+    passwordCtrl.removeListener(_onTextChanged);
+    emailCtrl.dispose();
+    passwordCtrl.dispose();
+    super.dispose();
+  }
 }
+
 // email: bamideleefunnuga@gmail.com
 // password: Janewonka@0055
 //

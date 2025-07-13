@@ -8,6 +8,7 @@ import "../../../../reuseable/components/profile_setup_app_bar.dart";
 import "../../../../reuseable/components/text_fields/app_text_field.dart";
 import "../../../../reuseable/utils/validators/phone_number_formatter.dart";
 import "../../../../reuseable/utils/validators/validator.dart";
+import "../../account_type/views/components/profile_setup_page_indicator.dart";
 import "../providers/bvn_validation_provider.dart";
 
 class BvnValidationScreen extends ConsumerWidget {
@@ -26,38 +27,49 @@ class BvnValidationScreen extends ConsumerWidget {
           provider.clear();
           navigator.pop();
         },
-        index: 2,
+        index: 0,
+        extraWidget: const ProfileSetupPageIndicator(0),
         text: "BVN Validation",
         description: "Industry regulation requires us to collect this "
             "information to verify your identity.",
       ),
       body: Form(
         key: provider.formKey,
-        child: ListView(
-          padding: const EdgeInsets.symmetric(horizontal: 16),
-          children: [
-            Padding(
-              padding: const EdgeInsets.only(top: 8),
-              child: AppTextField(
-                label: "BVN (Bank Verification Number)",
-                hintText: "Enter your BVN",
-                onChanged: provider.onChanged,
-                keyboardType: TextInputType.number,
-                textInputAction: TextInputAction.next,
-                inputFormatters: [NumberInputFormatter()],
-                validator: Validator.instance.validateBvn,
-                controller: provider.bvnCtrl,
+        child: Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 10),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.center,
+            children: [
+              const Row(
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  Text('BVN (Bank Verification Number)'),
+                  Text('*', style: TextStyle(color: Colors.red))
+                ],
               ),
-            ),
-            Padding(
-              padding: const EdgeInsets.only(top: 64),
-              child: AppElevatedButton(
-                text: "Validate",
-                onPressed: provider.onValidate,
+              Padding(
+                padding: const EdgeInsets.only(top: 8),
+                child: AppTextField(
+                  // label: "",
+                  // hintText: "Enter your BVN",
+                  onChanged: provider.onChanged,
+                  keyboardType: TextInputType.number,
+                  textInputAction: TextInputAction.next,
+                  inputFormatters: [NumberInputFormatter()],
+                  validator: Validator.instance.validateBvn,
+                  controller: provider.bvnCtrl,
+                ),
               ),
-            ),
-            const SizedBox(height: 50),
-          ],
+              Padding(
+                padding: const EdgeInsets.only(top: 64),
+                child: AppElevatedButton(
+                  text: "Validate",
+                  onPressed: provider.onValidate,
+                ),
+              ),
+              const SizedBox(height: 50),
+            ],
+          ),
         ),
       ),
     );

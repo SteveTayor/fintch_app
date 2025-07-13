@@ -8,6 +8,7 @@ import "../../../reuseable/utils/show_error.dart";
 import "../../../reuseable/utils/show_text.dart";
 import "../../../services/api/api_service.dart";
 import "../../../services/api/models/profile/create_next_of_kin_request.dart";
+import "../../more/set_transaction_pin/views/set_transaction_pin_screen.dart";
 
 final nextOfKinInfoProvider = ChangeNotifierProvider(
   (ref) => NextOfKinInfoProvider(
@@ -63,7 +64,12 @@ class NextOfKinInfoProvider extends ChangeNotifier {
       );
       await _ref.read(globalProvider.notifier).getLoanDetails();
       showText("Next of kin added successfully");
-      navigator.pop();
+
+      navigator.pushNamedAndRemoveUntil(
+        SetTransactionPinScreen.routeName,
+        (_) => false,
+      );
+      // navigator.pop();
     } catch (e) {
       showError(e);
     }
