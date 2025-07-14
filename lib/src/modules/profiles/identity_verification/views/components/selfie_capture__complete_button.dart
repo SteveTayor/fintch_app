@@ -4,6 +4,7 @@ import "package:flutter_riverpod/flutter_riverpod.dart";
 import "../../../../../reuseable/components/buttons/app_elevated_button.dart";
 import "../../providers/phonecapture_provider/phone_capture_provider.dart";
 import "../../providers/selfiecapture_complete_provider/selfie_capture_complete_provider.dart";
+import "identity_verified_screen.dart";
 
 class SelfieCaptureCompleteButton extends ConsumerWidget {
   const SelfieCaptureCompleteButton({super.key});
@@ -18,7 +19,10 @@ class SelfieCaptureCompleteButton extends ConsumerWidget {
         text: "Continue",
         onPressed: () {
           ref.read(photoCaptureProvider.notifier).disposeCamera();
-          provider.onContinue(context);
+          ref.invalidate(photoCaptureProvider);
+          Navigator.pushReplacement(context,
+              MaterialPageRoute(builder: (ctx) => IdentityVerifiedScreen()));
+          // provider.onContinue(context);
         },
       ),
     );

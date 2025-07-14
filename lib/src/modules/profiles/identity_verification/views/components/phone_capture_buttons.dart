@@ -28,7 +28,7 @@ class PhotoCaptureButtons extends ConsumerWidget {
                   text: "Dismiss",
                   onPressed: provider.onDismiss,
                 ),
-                const SizedBox(height: 50),
+                const SizedBox(height: 20),
               ],
             ),
           );

@@ -37,7 +37,7 @@ class ProcessingSelfieProvider extends ChangeNotifier {
   }
 
   void _onProcessingComplete() {
-    // Navigate to complete screen after processing
+    _progressTimer?.cancel(); // ✅ Safely stop timer
     unawaited(
       navigator.pushReplacementNamed(SelfieCaptureCompleteScreen.routeName),
     );

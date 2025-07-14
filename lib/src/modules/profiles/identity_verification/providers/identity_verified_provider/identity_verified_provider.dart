@@ -15,6 +15,6 @@ class IdentityVerifiedProvider extends ChangeNotifier {
     // Navigate to next screen flow
     unawaited(navigator.pushReplacementNamed(AccountTypeScreen.routeName));
     // For now, just pop back to previous screen
-    navigator.pop();
+    // navigator.pop();
   }
 }

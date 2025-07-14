@@ -13,11 +13,13 @@ class IdentityVerifiedScreen extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     return const AppScaffold(
       body: Column(
+        crossAxisAlignment: CrossAxisAlignment.center,
         children: [
           Expanded(
             child: IdentityVerifiedContent(),
           ),
           IdentityVerifiedButton(),
+          SizedBox(height: 70),
         ],
       ),
     );

@@ -513,16 +513,18 @@ class PhoneCaptureProvider extends ChangeNotifier {
     _currentActionIndex++;
     if (_currentActionIndex < _actions.length) {
       _currentAction = _actions[_currentActionIndex];
-      // Brief pause before next action
       Timer(const Duration(milliseconds: 800), () {
         _updateStatus(LivenessStatus.grey);
       });
     } else {
       _currentAction = LivenessAction.none;
       _stopLiveness();
-      navigator.pushNamed(
+
+      // ❗ Dispose camera before navigating to next screen
+      disposeCamera();
+
+      navigator.pushReplacementNamed(
         ProcessingSelfieScreen.routeName,
-        arguments: _capturedImagePaths,
       );
     }
     notifyListeners();

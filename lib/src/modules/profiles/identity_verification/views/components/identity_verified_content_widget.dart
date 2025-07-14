@@ -13,23 +13,24 @@ class IdentityVerifiedContent extends ConsumerWidget {
     return Padding(
       padding: const EdgeInsets.all(16),
       child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
         mainAxisAlignment: MainAxisAlignment.center,
         children: [
           // Progress indicator
-          Container(
-            padding: const EdgeInsets.all(16),
-            child: LinearProgressIndicator(
-              value: 1.0, // Complete
-              backgroundColor: Colors.grey[300],
-              valueColor: const AlwaysStoppedAnimation<Color>(Colors.blue),
-            ),
-          ),
-          const SizedBox(height: 32),
+          // Container(
+          //   padding: const EdgeInsets.all(16),
+          //   child: LinearProgressIndicator(
+          //     value: 1.0, // Complete
+          //     backgroundColor: Colors.grey[300],
+          //     valueColor: const AlwaysStoppedAnimation<Color>(Colors.blue),
+          //   ),
+          // ),
+          const SizedBox(height: 12),
           // Success icon with checkmark
           AppSvgImage(
             AppAssets.successCheckmark,
-            width: context.width * 0.45,
-            height: context.height * 0.045,
+            width: context.width * 0.15,
+            height: context.height * 0.15,
           ),
           const SizedBox(height: 32),
           // Success text
@@ -39,9 +40,9 @@ class IdentityVerifiedContent extends ConsumerWidget {
               fontWeight: FontWeight.bold,
               color: Colors.teal[700],
             ),
+            textAlign: TextAlign.center,
           ),
-          const SizedBox(height: 80),
-          // Logo
+          const SizedBox(height: 10),
         ],
       ),
     );

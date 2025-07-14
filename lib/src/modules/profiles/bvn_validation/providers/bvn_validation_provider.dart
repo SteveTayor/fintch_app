@@ -46,17 +46,17 @@ class BvnValidationProvider {
 
     if (_hasValidated) return _moveToProfileScreen();
 
-    _moveToProfileScreen();
-    // try {
-    //   showLoading("Validating");
-    //   var res = await _service.validateBvn(bvnCtrl.text.trim());
-    //   if (res.error) throw TradeLendaException(res.message!);
-    //   bvnDetails = res.validBvnResult!;
+    try {
+      showLoading("Validating");
+      var res = await _service.validateBvn(bvnCtrl.text.trim());
+      if (res.error) throw TradeLendaException(res.message!);
+      bvnDetails = res.validBvnResult!;
+      _moveToProfileScreen();
 
-    //   _hasValidated = true;
-    // } catch (e) {
-    //   showError(e);
-    // }
+      _hasValidated = true;
+    } catch (e) {
+      showError(e);
+    }
   }
 
   void clear() {

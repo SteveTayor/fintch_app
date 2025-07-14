@@ -13,6 +13,8 @@ final selfieCaptureCompleteProvider = ChangeNotifierProvider(
 class SelfieCaptureCompleteProvider extends ChangeNotifier {
   void onContinue(BuildContext context) {
     // Navigate to identity verified screen
-    Navigator.pushReplacementNamed(context, IdentityVerifiedScreen.routeName);
+    Future.delayed(Duration(milliseconds: 200), () {
+      navigator.pushReplacementNamed(IdentityVerifiedScreen.routeName);
+    });
   }
 }
