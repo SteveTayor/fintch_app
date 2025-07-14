@@ -5,6 +5,7 @@ import "../../../../reuseable/components/app_scaffold.dart";
 import "../../../../reuseable/components/buttons/app_bar_back_button.dart";
 import "../../../../reuseable/components/profile_setup_app_bar.dart";
 import "../../../../reuseable/utils/pop_scope_manager.dart";
+import "../../account_type/views/components/profile_setup_page_indicator.dart";
 import "../providers/business_details_provider.dart";
 import "components/business_address_text_field.dart";
 import "components/business_city_dropdown.dart";
@@ -50,6 +51,7 @@ class BusinessDetailsScreen extends ConsumerWidget {
         leading:
             shouldUpdate ? const AppBarBackButton() : const SizedBox.shrink(),
         index: 3,
+        extraWidget: const ProfileSetupPageIndicator(3),
         text: "Business Details",
         description:
             "Industry regulation requires us to collect this information to "

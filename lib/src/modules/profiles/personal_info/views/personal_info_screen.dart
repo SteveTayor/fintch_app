@@ -3,6 +3,7 @@ import "package:flutter_riverpod/flutter_riverpod.dart";
 
 import "../../../../reuseable/components/app_scaffold.dart";
 import "../../../../reuseable/components/profile_setup_app_bar.dart";
+import "../../account_type/views/components/profile_setup_page_indicator.dart";
 import "../providers/personal_info_provider.dart";
 import "components/address_text_field.dart";
 import "components/bvn_text_field.dart";
@@ -37,7 +38,8 @@ class PersonalInfoScreen extends ConsumerWidget {
 
     return AppScaffold(
       appBar: const ProfileSetupAppBar(
-        index: 0,
+        index: 3,
+        extraWidget: const ProfileSetupPageIndicator(3),
         text: "Personal Info",
         description: "Industry regulation requires us to collect this "
             "information to verify your identity.",

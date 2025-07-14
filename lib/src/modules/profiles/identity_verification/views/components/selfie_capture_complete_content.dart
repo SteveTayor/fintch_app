@@ -55,7 +55,7 @@ class SelfieCaptureCompleteContent extends ConsumerWidget {
               color: Colors.grey[600],
             ),
           ),
-          const SizedBox(height: 80),
+          const SizedBox(height: 20),
         ],
       ),
     );

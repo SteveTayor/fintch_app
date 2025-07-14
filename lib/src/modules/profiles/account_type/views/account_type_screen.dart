@@ -7,6 +7,7 @@ import "../../../../reuseable/components/buttons/app_elevated_button.dart";
 import "../../../../reuseable/components/profile_setup_app_bar.dart";
 import "../../../../reuseable/components/text_fields/app_text_field_dropdown.dart";
 import "../providers/account_type_provider.dart";
+import "components/profile_setup_page_indicator.dart";
 
 class AccountTypeScreen extends ConsumerWidget {
   static const routeName = "/account_type";
@@ -19,7 +20,8 @@ class AccountTypeScreen extends ConsumerWidget {
     return AppScaffold(
       onPopInvokedWithResult: (_, __) => provider.clear(),
       appBar: ProfileSetupAppBar(
-        index: 4,
+        index: 2,
+        extraWidget: const ProfileSetupPageIndicator(2),
         onBackPressed: () {
           provider.clear();
           navigator.pop();

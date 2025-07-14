@@ -93,56 +93,57 @@ class SignUpProvider extends ChangeNotifier {
     if (!hasReadTAndC) {
       return showErrorText("You have not read the Terms and Conditions");
     }
+    unawaited(navigator.pushReplacementNamed(SignupSuccessfulScreen.routeName));
 
-    try {
-      showLoading("Creating your account");
-      // add create user with email and password from firebase
-      var user = await FirebaseService.instance.signUp(
-        email: emailCtrl.text.trim(),
-        password: passwordCtrl.text.trim(),
-      );
-      var uuid = user.user!.uid;
-      showLoading("Updating your details");
-      // call update firebase phone endpoint
-      var res = await _service.updateFirebasePhone(_phoneNumber, uuid);
-      if (res.error) {
-        await _deleteFirebaseAccount(user);
-        throw TradeLendaException(res.message);
-      }
-      // use the sdk to update their profile display name
-      await FirebaseService.instance
-          .updateDisplayName("$_firstName $_lastName");
-      // send otp with const payload =
-      // showLoading("Sending otp");
-      // var otpRes = await _service.sendOtp(
-      //   email: _email,
-      //   firstName: _firstName,
-      //   phoneNumber: _phoneNumber,
-      //   uuid: uuid,
-      // );
+    //   try {
+    //     showLoading("Creating your account");
+    //     // add create user with email and password from firebase
+    //     var user = await FirebaseService.instance.signUp(
+    //       email: emailCtrl.text.trim(),
+    //       password: passwordCtrl.text.trim(),
+    //     );
+    //     var uuid = user.user!.uid;
+    //     showLoading("Updating your details");
+    //     // call update firebase phone endpoint
+    //     var res = await _service.updateFirebasePhone(_phoneNumber, uuid);
+    //     if (res.error) {
+    //       await _deleteFirebaseAccount(user);
+    //       throw TradeLendaException(res.message);
+    //     }
+    //     // use the sdk to update their profile display name
+    //     await FirebaseService.instance
+    //         .updateDisplayName("$_firstName $_lastName");
+    //     // send otp with const payload =
+    //     // showLoading("Sending otp");
+    //     // var otpRes = await _service.sendOtp(
+    //     //   email: _email,
+    //     //   firstName: _firstName,
+    //     //   phoneNumber: _phoneNumber,
+    //     //   uuid: uuid,
+    //     // );
 
-      // if (otpRes.error) {
-      //   await _deleteFirebaseAccount(user);
-      //   throw TradeLendaException("Otp sending failed, please try again");
-      // }
-      // otpRequest = SendOtpRequest(
-      //   email: _email,
-      //   firstName: _firstName,
-      //   phoneNumber: _phoneNumber,
-      //   uuid: uuid,
-      // );
-      // showText("OTP sent successfully");
-      // unawaited(navigator.
-      // pushReplacementNamed(VerifyAccountScreen.routeName));
-      // unawaited(navigator.pushReplacementNamed(AccountTypeScreen.routeName));
-      unawaited(
-          navigator.pushReplacementNamed(SignupSuccessfulScreen.routeName));
+    //     // if (otpRes.error) {
+    //     //   await _deleteFirebaseAccount(user);
+    //     //   throw TradeLendaException("Otp sending failed, please try again");
+    //     // }
+    //     // otpRequest = SendOtpRequest(
+    //     //   email: _email,
+    //     //   firstName: _firstName,
+    //     //   phoneNumber: _phoneNumber,
+    //     //   uuid: uuid,
+    //     // );
+    //     // showText("OTP sent successfully");
+    //     // unawaited(navigator.
+    //     // pushReplacementNamed(VerifyAccountScreen.routeName));
+    //     // unawaited(navigator.pushReplacementNamed(AccountTypeScreen.routeName));
+    //     unawaited(
+    //         navigator.pushReplacementNamed(SignupSuccessfulScreen.routeName));
 
-      dispose();
-    } on Exception catch (e) {
-      log(e.toString());
-      showError(e);
-    }
+    //     dispose();
+    //   } on Exception catch (e) {
+    //     log(e.toString());
+    //     showError(e);
+    //   }
   }
 
   @override

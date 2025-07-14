@@ -1,3 +1,5 @@
+import "dart:async";
+
 import "package:flutter/material.dart";
 import "package:flutter_riverpod/flutter_riverpod.dart";
 
@@ -23,6 +25,7 @@ class NextOfKinInfoProvider extends ChangeNotifier {
   NextOfKinInfoProvider(this._service, this._ref);
 
   final formKey = GlobalKey<FormState>();
+  bool shouldUpdate = false;
 
   String? gender;
   String? relationship;
@@ -64,12 +67,15 @@ class NextOfKinInfoProvider extends ChangeNotifier {
       );
       await _ref.read(globalProvider.notifier).getLoanDetails();
       showText("Next of kin added successfully");
-
-      navigator.pushNamedAndRemoveUntil(
+      if (shouldUpdate) {
+        await _ref.read(globalProvider.notifier).getLoanDetails();
+        showText("Next of kin updated successfully");
+        return navigator.pop();
+      }
+      unawaited(navigator.pushNamedAndRemoveUntil(
         SetTransactionPinScreen.routeName,
         (_) => false,
-      );
-      // navigator.pop();
+      ));
     } catch (e) {
       showError(e);
     }

@@ -9,6 +9,7 @@ import "../modules/authentication/verify_account/views/verify_account_screen.dar
 import "../modules/dashboard/views/dashboard_screen.dart";
 import "../modules/guarantor/add_guarantors/views/add_guarantors_screen.dart";
 import "../modules/guarantor/guarantors/views/guarantors_screen.dart";
+import "../modules/home/pay_bills/views/components/transaction_success_screen.dart";
 import "../modules/home/pay_bills/views/pay_bills_screen.dart";
 import "../modules/home/transaction_receipt/views/transaction_receipt_screen.dart";
 import "../modules/home/transfer_funds/views/transfer_funds_screen.dart";
@@ -127,6 +128,8 @@ class RouteConfig {
         ProcessingSelfieScreen.routeName: (_) => const ProcessingSelfieScreen(),
         SelfieCaptureCompleteScreen.routeName: (_) =>
             const SelfieCaptureCompleteScreen(),
+        BillTransactionSuccessScreen.routeName: (_) =>
+            const BillTransactionSuccessScreen(),
         // ... other routes
       };
 }

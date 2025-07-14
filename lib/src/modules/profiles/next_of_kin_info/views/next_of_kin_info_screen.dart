@@ -2,13 +2,16 @@ import "package:flutter/material.dart";
 import "package:flutter_riverpod/flutter_riverpod.dart";
 
 import "../../../../reuseable/components/app_scaffold.dart";
+import "../../../../reuseable/components/buttons/app_bar_back_button.dart";
 import "../../../../reuseable/components/buttons/app_elevated_button.dart";
 import "../../../../reuseable/components/phone_prefix_icon.dart";
 import "../../../../reuseable/components/profile_setup_app_bar.dart";
 import "../../../../reuseable/components/text_fields/app_text_field.dart";
 import "../../../../reuseable/components/text_fields/app_text_field_dropdown.dart";
 import "../../../../reuseable/utils/phone_number_formatter.dart";
+import "../../../../reuseable/utils/pop_scope_manager.dart";
 import "../../../../reuseable/utils/validators/validator.dart";
+import "../../account_type/views/components/profile_setup_page_indicator.dart";
 import "../next_of_kin_info_provider.dart";
 
 class NextOfKinInfoScreen extends ConsumerWidget {
@@ -18,10 +21,18 @@ class NextOfKinInfoScreen extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final provider = ref.watch(nextOfKinInfoProvider);
+    final canPop = ref.watch(popScopeProvider);
+    final onPop = ref.read(popScopeProvider.notifier).onPopInvokedWithResult;
+    bool shouldUpdate = provider.shouldUpdate;
 
     return AppScaffold(
-      appBar: const ProfileSetupAppBar(
-        index: 1,
+      canPop: shouldUpdate || canPop,
+      onPopInvokedWithResult: shouldUpdate ? null : onPop,
+      appBar: ProfileSetupAppBar(
+        leading:
+            shouldUpdate ? const AppBarBackButton() : const SizedBox.shrink(),
+        index: 4,
+        extraWidget: const ProfileSetupPageIndicator(4),
         text: "Next of Kin Info",
         description: "Tell us who to call in case of emergencies",
       ),

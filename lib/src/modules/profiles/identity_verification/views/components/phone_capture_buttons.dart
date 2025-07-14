@@ -12,23 +12,25 @@ class PhotoCaptureButtons extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final provider = ref.watch(photoCaptureProvider);
 
-    return Padding(
-      padding: const EdgeInsets.all(16),
-      child: Column(
-        children: [
-          AppElevatedButton(
-            text: "Proceed",
-            isEnabled: true,
-            onPressed: provider.onProceed,
-          ),
-          const SizedBox(height: 20),
-          AppOutlinedButton(
-            text: "Dismiss",
-            onPressed: provider.onDismiss,
-          ),
-          SizedBox(height: 50),
-        ],
-      ),
-    );
+    return provider.livenessStarted
+        ? const SizedBox.shrink() // Hide buttons during liveness check
+        : Padding(
+            padding: const EdgeInsets.all(16),
+            child: Column(
+              children: [
+                AppElevatedButton(
+                  text: "Proceed",
+                  isEnabled: true,
+                  onPressed: () => provider.onProceed(context),
+                ),
+                const SizedBox(height: 20),
+                AppOutlinedButton(
+                  text: "Dismiss",
+                  onPressed: provider.onDismiss,
+                ),
+                const SizedBox(height: 50),
+              ],
+            ),
+          );
   }
 }

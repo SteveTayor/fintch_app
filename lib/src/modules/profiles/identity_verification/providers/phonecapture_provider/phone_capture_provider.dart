@@ -1,16 +1,330 @@
-import "dart:async";
-import "dart:developer";
+// import "dart:async";
+// import "dart:developer";
 
-import "package:camera/camera.dart";
-import "package:flutter/material.dart";
-import "package:flutter_riverpod/flutter_riverpod.dart";
-import "package:google_mlkit_face_detection/google_mlkit_face_detection.dart";
-import "package:permission_handler/permission_handler.dart";
+// import "package:camera/camera.dart";
+// import "package:flutter/material.dart";
+// import "package:flutter_riverpod/flutter_riverpod.dart";
+// import "package:google_mlkit_face_detection/google_mlkit_face_detection.dart";
+// import "package:permission_handler/permission_handler.dart";
 
-import "../../../../../configs/route_config.dart";
-import "../../../../../reuseable/utils/exceptions/trade_lenda_exception.dart";
-import "../../../../../reuseable/utils/show_error.dart";
-import "../../views/components/processing_selfie_camera.dart";
+// import "../../../../../configs/route_config.dart";
+// import "../../../../../reuseable/utils/exceptions/trade_lenda_exception.dart";
+// import "../../../../../reuseable/utils/show_error.dart";
+// import "../../../../../reuseable/utils/show_lenda_dialog.dart";
+// import "../../../../../reuseable/utils/show_text.dart";
+// import "../../views/components/liveness_dialog.dart";
+// import "../../views/components/processing_selfie_camera.dart";
+
+// final photoCaptureProvider = ChangeNotifierProvider(
+//   (ref) => PhoneCaptureProvider(),
+// );
+
+// enum LivenessAction { blink, turnHeadLeft, turnHeadRight, none }
+
+// enum LivenessStatus { grey, red, green }
+
+// class PhoneCaptureProvider extends ChangeNotifier {
+//   CameraController? _cameraController;
+//   bool _isProcessing = false;
+//   bool _hasPermission = false;
+//   List<String> _capturedImagePaths = [];
+//   LivenessAction _currentAction = LivenessAction.none;
+//   final List<LivenessAction> _actions = [
+//     LivenessAction.blink,
+//     LivenessAction.turnHeadLeft,
+//     LivenessAction.turnHeadRight,
+//   ];
+//   int _currentActionIndex = 0;
+//   final FaceDetector _faceDetector = FaceDetector(
+//     options: FaceDetectorOptions(
+//       enableClassification: true,
+//       enableLandmarks: true,
+//       enableTracking: true,
+//     ),
+//   );
+//   bool _livenessStarted = false;
+//   LivenessStatus _currentStatus = LivenessStatus.grey;
+//   Timer? _statusResetTimer; // Timer to auto-reset red status
+//   Timer? _detectionTimer; // Timer for continuous detection
+//   bool _verificationStarted = false; // Flag to track when verification begins
+
+//   bool get isProcessing => _isProcessing;
+//   bool get hasPermission => _hasPermission;
+//   bool get isEnabled =>
+//       _hasPermission &&
+//       !_isProcessing &&
+//       _cameraController != null &&
+//       _cameraController!.value.isInitialized;
+//   CameraController? get cameraController => _cameraController;
+//   List<String> get capturedImagePaths => _capturedImagePaths;
+//   LivenessAction get currentAction => _currentAction;
+//   String get actionPrompt {
+//     switch (_currentAction) {
+//       case LivenessAction.blink:
+//         return "Please blink your eyes";
+//       case LivenessAction.turnHeadLeft:
+//         return "Please turn your head to the left";
+//       case LivenessAction.turnHeadRight:
+//         return "Please turn your head to the right";
+//       case LivenessAction.none:
+//         return "Preparing liveness check...";
+//     }
+//   }
+
+//   bool get livenessStarted => _livenessStarted;
+//   LivenessStatus get currentStatus => _currentStatus;
+//   bool get verificationStarted => _verificationStarted;
+
+//   // Method to update status with auto-reset for red status
+//   void _updateStatus(LivenessStatus newStatus) {
+//     _statusResetTimer?.cancel();
+//     _currentStatus = newStatus;
+//     notifyListeners();
+
+//     if (newStatus == LivenessStatus.red) {
+//       _statusResetTimer = Timer(const Duration(milliseconds: 1500), () {
+//         if (_currentStatus == LivenessStatus.red) {
+//           _currentStatus = LivenessStatus.grey;
+//           notifyListeners();
+//         }
+//       });
+//     }
+//   }
+
+//   Future<void> initializeCamera() async {
+//     try {
+//       final status = await Permission.camera.request();
+//       if (status.isDenied || status.isPermanentlyDenied) {
+//         _hasPermission = false;
+//         showError(TradeLendaException(
+//           "Camera permission is required for liveness check. Please enable it in settings.",
+//         ));
+//         if (status.isPermanentlyDenied) {
+//           await openAppSettings();
+//         }
+//         return;
+//       }
+
+//       _hasPermission = true;
+
+//       final cameras = await availableCameras();
+//       if (cameras.isEmpty) {
+//         throw TradeLendaException("No cameras available on this device");
+//       }
+
+//       _cameraController = CameraController(
+//         cameras.firstWhere(
+//           (camera) => camera.lensDirection == CameraLensDirection.front,
+//           orElse: () => cameras.first,
+//         ),
+//         ResolutionPreset.high,
+//         enableAudio: false,
+//       );
+
+//       await _cameraController!.initialize();
+//       _currentAction = _actions[0];
+//       notifyListeners();
+//       // Do not start detection here
+//     } catch (e, stackTrace) {
+//       log("Camera initialization error: $e", stackTrace: stackTrace);
+//       _hasPermission = false;
+//       // showError(TradeLendaException("Failed to initialize camera: $e"));
+//       notifyListeners();
+//     }
+//   }
+
+//   void _startContinuousDetection() {
+//     _detectionTimer?.cancel();
+//     _verificationStarted = true; // Mark verification as started
+//     _detectionTimer =
+//         Timer.periodic(const Duration(milliseconds: 500), (timer) {
+//       if (_livenessStarted &&
+//           _verificationStarted &&
+//           !_isProcessing &&
+//           _cameraController != null &&
+//           _cameraController!.value.isInitialized) {
+//         _processFrame();
+//       }
+//     });
+//   }
+
+//   Future<void> _processFrame() async {
+//     if (_cameraController == null || !_cameraController!.value.isInitialized) {
+//       return;
+//     }
+
+//     try {
+//       final image = await _cameraController!.takePicture();
+//       final isActionVerified = await _verifyAction(image);
+
+//       if (isActionVerified) {
+//         _updateStatus(LivenessStatus.green);
+//         _capturedImagePaths.add(image.path);
+//         _currentActionIndex++;
+//         if (_currentActionIndex < _actions.length) {
+//           _currentAction = _actions[_currentActionIndex];
+//           Timer(const Duration(milliseconds: 800), () {
+//             _updateStatus(LivenessStatus.grey);
+//           });
+//         } else {
+//           _currentAction = LivenessAction.none;
+//           _detectionTimer?.cancel(); // Stop detection
+//           await navigator.pushNamed(
+//             ProcessingSelfieScreen.routeName,
+//             arguments: _capturedImagePaths,
+//           );
+//           _livenessStarted = false;
+//           _verificationStarted = false;
+//         }
+//       } else if (_currentStatus != LivenessStatus.green) {
+//         _updateStatus(LivenessStatus.red);
+//         // showError(TradeLendaException("Please perform the action: $actionPrompt"));
+//       }
+//     } catch (e, stackTrace) {
+//       log("Frame processing error: $e", stackTrace: stackTrace);
+//       _updateStatus(LivenessStatus.red);
+//       showError(TradeLendaException("Failed to process frame: $e"));
+//     }
+//   }
+
+//   Future<bool> _verifyAction(XFile image) async {
+//     try {
+//       final inputImage = InputImage.fromFilePath(image.path);
+//       final faces = await _faceDetector.processImage(inputImage);
+//       if (faces.isEmpty) return false;
+
+//       final face = faces.first;
+//       switch (_currentAction) {
+//         case LivenessAction.blink:
+//           return (face.leftEyeOpenProbability ?? 0) < 0.3 &&
+//               (face.rightEyeOpenProbability ?? 0) < 0.3;
+//         case LivenessAction.turnHeadLeft:
+//           return (face.headEulerAngleY ?? 0) > 15;
+//         case LivenessAction.turnHeadRight:
+//           return (face.headEulerAngleY ?? 0) < -15;
+//         case LivenessAction.none:
+//           return false;
+//       }
+//     } catch (e, stackTrace) {
+//       log("Action verification error: $e", stackTrace: stackTrace);
+//       return false;
+//     }
+//   }
+
+//   Future<void> onProceed(BuildContext context) async {
+//     final status = await Permission.camera.status;
+//     if (status.isGranted) {
+//       if (_cameraController == null ||
+//           !_cameraController!.value.isInitialized) {
+//         await initializeCamera();
+//       }
+//       if (isEnabled) {
+//         _livenessStarted = true;
+//         _updateStatus(LivenessStatus.grey);
+//         notifyListeners();
+//         showLendaDialog(
+//           dialog: LivenessStartDialog(
+//             onContinue: () {
+//               Navigator.pop(context);
+//               // Do not start detection here yet
+//             },
+//           ),
+//         );
+//       } else {
+//         showErrorText("Camera is not ready. Please try again.");
+//       }
+//     } else if (status.isDenied || status.isPermanentlyDenied) {
+//       final newStatus = await Permission.camera.request();
+//       _handlePermissionStatus(newStatus);
+//       if (newStatus.isGranted) {
+//         await initializeCamera();
+//         if (isEnabled) {
+//           _livenessStarted = true;
+//           _updateStatus(LivenessStatus.grey);
+//           notifyListeners();
+//           showLendaDialog(
+//             dialog: LivenessStartDialog(
+//               onContinue: () {
+//                 Navigator.pop(context);
+//                 // Do not start detection here yet
+//               },
+//             ),
+//           );
+//         }
+//       }
+//     }
+//   }
+
+//   void _handlePermissionStatus(PermissionStatus status) {
+//     switch (status) {
+//       case PermissionStatus.granted:
+//         _hasPermission = true;
+//         break;
+//       case PermissionStatus.denied:
+//       case PermissionStatus.permanentlyDenied:
+//         _hasPermission = false;
+//         break;
+//       default:
+//         _hasPermission = false;
+//     }
+//     notifyListeners();
+//   }
+
+//   void onDismiss() {
+//     _livenessStarted = false;
+//     _updateStatus(LivenessStatus.grey);
+//     _detectionTimer?.cancel(); // Stop detection on dismiss
+//     _verificationStarted = false;
+//     navigator.pop();
+//   }
+
+//   void clear() {
+//     _statusResetTimer?.cancel();
+//     _detectionTimer?.cancel(); // Stop detection on clear
+//     _capturedImagePaths = [];
+//     _currentActionIndex = 0;
+//     _currentAction = _actions.isNotEmpty ? _actions[0] : LivenessAction.none;
+//     _isProcessing = false;
+//     _livenessStarted = false;
+//     _verificationStarted = false;
+//     _updateStatus(LivenessStatus.grey);
+//     notifyListeners();
+//   }
+
+//   @override
+//   void dispose() {
+//     _statusResetTimer?.cancel();
+//     _detectionTimer?.cancel();
+//     _cameraController?.dispose();
+//     _faceDetector.close();
+//     super.dispose();
+//   }
+
+//   // Method to start verification when the first action begins
+//   void startVerification() {
+//     if (!_verificationStarted && _livenessStarted && _currentActionIndex == 0) {
+//       _startContinuousDetection();
+//     }
+//   }
+// }
+
+import 'dart:async';
+import 'dart:developer';
+
+import 'package:camera/camera.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:google_mlkit_face_detection/google_mlkit_face_detection.dart';
+import 'package:permission_handler/permission_handler.dart';
+
+import '../../../../../configs/route_config.dart';
+import '../../../../../reuseable/utils/exceptions/trade_lenda_exception.dart';
+import '../../../../../reuseable/utils/show_error.dart';
+import '../../../../../reuseable/utils/show_lenda_dialog.dart';
+import '../../../../../reuseable/utils/show_text.dart';
+import "../../../../../services/storage/key_value_storage.dart";
+import '../../views/components/liveness_dialog.dart';
+import '../../views/components/processing_selfie_camera.dart';
 
 final photoCaptureProvider = ChangeNotifierProvider(
   (ref) => PhoneCaptureProvider(),
@@ -18,9 +332,10 @@ final photoCaptureProvider = ChangeNotifierProvider(
 
 enum LivenessAction { blink, turnHeadLeft, turnHeadRight, none }
 
+enum LivenessStatus { grey, red, green }
+
 class PhoneCaptureProvider extends ChangeNotifier {
   CameraController? _cameraController;
-  bool _isProcessing = false;
   bool _hasPermission = false;
   List<String> _capturedImagePaths = [];
   LivenessAction _currentAction = LivenessAction.none;
@@ -38,156 +353,260 @@ class PhoneCaptureProvider extends ChangeNotifier {
     ),
   );
 
-  bool get isProcessing => _isProcessing;
+  // Single "running" flag and timers
+  bool _livenessStarted = false;
+  bool _verificationStarted = false;
+  int _failureCount = 0;
+  static const int _maxFailures = 5;
+  LivenessStatus _currentStatus = LivenessStatus.grey;
+  Timer? _statusResetTimer;
+  Timer? _detectionTimer;
+
   bool get hasPermission => _hasPermission;
-  bool get isEnabled =>
-      _hasPermission &&
-      !_isProcessing &&
-      _cameraController != null &&
-      _cameraController!.value.isInitialized;
   CameraController? get cameraController => _cameraController;
   List<String> get capturedImagePaths => _capturedImagePaths;
   LivenessAction get currentAction => _currentAction;
   String get actionPrompt {
     switch (_currentAction) {
       case LivenessAction.blink:
-        return "Please blink your eyes";
+        return 'Please blink your eyes';
       case LivenessAction.turnHeadLeft:
-        return "Please turn your head to the left";
+        return 'Please turn your head to the left';
       case LivenessAction.turnHeadRight:
-        return "Please turn your head to the right";
+        return 'Please turn your head to the right';
       case LivenessAction.none:
-        return "Preparing liveness check...";
+      default:
+        return 'Preparing liveness check...';
     }
   }
 
+  bool get livenessStarted => _livenessStarted;
+  bool get verificationStarted => _verificationStarted;
+  LivenessStatus get currentStatus => _currentStatus;
+
+  /// Dispose only the camera controller (called after complete)
+  void disposeCamera() {
+    _detectionTimer?.cancel();
+    _cameraController?.dispose();
+    _cameraController = null;
+    notifyListeners();
+  }
+
+  /// Update status and auto-reset red
+  void _updateStatus(LivenessStatus newStatus) {
+    _statusResetTimer?.cancel();
+    _currentStatus = newStatus;
+    notifyListeners();
+    if (newStatus == LivenessStatus.red) {
+      _statusResetTimer = Timer(const Duration(milliseconds: 1500), () {
+        if (_currentStatus == LivenessStatus.red) {
+          _currentStatus = LivenessStatus.grey;
+          notifyListeners();
+        }
+      });
+    }
+  }
+
+  /// Ensure camera permission and initialize
   Future<void> initializeCamera() async {
-    try {
-      final status = await Permission.camera.request();
-      if (status.isDenied || status.isPermanentlyDenied) {
-        _hasPermission = false;
-        showError(TradeLendaException(
-          "Camera permission is required for liveness check. Please enable it in settings.",
-        ));
-        if (status.isPermanentlyDenied) {
-          await openAppSettings();
-        }
-        return;
-      }
-
-      _hasPermission = true;
-
-      final cameras = await availableCameras();
-      if (cameras.isEmpty) {
-        throw TradeLendaException("No cameras available on this device");
-      }
-
-      _cameraController = CameraController(
-        cameras.firstWhere(
-          (camera) => camera.lensDirection == CameraLensDirection.front,
-          orElse: () => cameras.first,
-        ),
-        ResolutionPreset.high,
-        enableAudio: false,
-      );
-
-      await _cameraController!.initialize();
-      _currentAction = _actions[0];
-      notifyListeners();
-    } catch (e, stackTrace) {
-      log("Camera initialization error: $e", stackTrace: stackTrace);
+    final status = await Permission.camera.request();
+    if (!status.isGranted) {
       _hasPermission = false;
-      showError(TradeLendaException("Failed to initialize camera: $e"));
+      showError(TradeLendaException(
+        'Camera permission is required for liveness check. Please enable it in settings.',
+      ));
+      if (status.isPermanentlyDenied) await openAppSettings();
       notifyListeners();
+      return;
     }
-  }
+    _hasPermission = true;
 
-  Future<bool> _verifyAction(XFile image) async {
-    try {
-      final inputImage = InputImage.fromFilePath(image.path);
-      final faces = await _faceDetector.processImage(inputImage);
-      if (faces.isEmpty) return false;
-
-      final face = faces.first;
-      switch (_currentAction) {
-        case LivenessAction.blink:
-          return (face.leftEyeOpenProbability ?? 0) < 0.3 &&
-              (face.rightEyeOpenProbability ?? 0) < 0.3;
-        case LivenessAction.turnHeadLeft:
-          return (face.headEulerAngleY ?? 0) > 15;
-        case LivenessAction.turnHeadRight:
-          return (face.headEulerAngleY ?? 0) < -15;
-        case LivenessAction.none:
-          return false;
-      }
-    } catch (e, stackTrace) {
-      log("Action verification error: $e", stackTrace: stackTrace);
-      return false;
-    }
-  }
-
-  Future<void> capturePhoto() async {
-    if (_cameraController == null || !_cameraController!.value.isInitialized) {
-      showError(TradeLendaException("Camera is not initialized"));
+    final cameras = await availableCameras();
+    if (cameras.isEmpty) {
+      showError(TradeLendaException('No cameras available on this device'));
+      notifyListeners();
       return;
     }
 
+    _cameraController = CameraController(
+      cameras.firstWhere(
+        (c) => c.lensDirection == CameraLensDirection.front,
+        orElse: () => cameras.first,
+      ),
+      ResolutionPreset.high,
+      enableAudio: false,
+    );
     try {
-      _isProcessing = true;
-      notifyListeners();
+      await _cameraController!.initialize();
+    } catch (e, st) {
+      log('Camera init error: \$e', stackTrace: st);
+      showError(TradeLendaException('Failed to initialize camera.'));
+    }
 
+    _currentActionIndex = 0;
+    _currentAction = _actions.first;
+    notifyListeners();
+  }
+
+  /// Process frames periodically
+
+  Future<void> _processFrame() async {
+    if (_cameraController == null || !_cameraController!.value.isInitialized)
+      return;
+
+    try {
       final image = await _cameraController!.takePicture();
-      final isActionVerified = await _verifyAction(image);
-
-      if (isActionVerified) {
+      final ok = await _verifyAction(image);
+      if (ok) {
+        _failureCount = 0;
+        _updateStatus(LivenessStatus.green);
         _capturedImagePaths.add(image.path);
-        _currentActionIndex++;
-        if (_currentActionIndex < _actions.length) {
-          _currentAction = _actions[_currentActionIndex];
-        } else {
-          _currentAction = LivenessAction.none;
-          await navigator.pushNamed(
-            ProcessingSelfieScreen.routeName,
-            arguments: _capturedImagePaths,
-          );
-        }
+
+        // save image path to local key-storage
+        final previousPaths =
+            KeyValueStorage.instance.read<List<dynamic>>("liveness_images") ??
+                [];
+        final updatedPaths = [...previousPaths, image.path];
+        await KeyValueStorage.instance.write("liveness_images", updatedPaths);
+
+        _nextActionOrComplete();
       } else {
-        showError(
-            TradeLendaException("Please perform the action: $actionPrompt"));
+        _failureCount = 0;
+        _updateStatus(LivenessStatus.red);
       }
-    } catch (e, stackTrace) {
-      log("Photo capture error: $e", stackTrace: stackTrace);
-      showError(TradeLendaException("Failed to capture photo: $e"));
-    } finally {
-      _isProcessing = false;
-      notifyListeners();
+    } catch (e, st) {
+      log('Frame error: \$e', stackTrace: st);
+      _failureCount++;
+      if (_failureCount >= _maxFailures) {
+        _stopLiveness();
+        showErrorText(
+          'Multiple errors occurred. Please check your camera and lighting.',
+        );
+      } else {
+        _updateStatus(LivenessStatus.red);
+      }
     }
   }
 
-  Future<void> onProceed() async {
-    if (!_hasPermission ||
-        _cameraController == null ||
-        !_cameraController!.value.isInitialized) {
-      showError(TradeLendaException("Camera is not ready. Please try again."));
+  /// Verify blink or head turn
+  Future<bool> _verifyAction(XFile file) async {
+    final input = InputImage.fromFilePath(file.path);
+    final faces = await _faceDetector.processImage(input);
+    if (faces.isEmpty) return false;
+    final face = faces.first;
+    switch (_currentAction) {
+      case LivenessAction.blink:
+        return (face.leftEyeOpenProbability ?? 1) < 0.3 &&
+            (face.rightEyeOpenProbability ?? 1) < 0.3;
+      case LivenessAction.turnHeadLeft:
+        return (face.headEulerAngleY ?? 0) > 15;
+      case LivenessAction.turnHeadRight:
+        return (face.headEulerAngleY ?? 0) < -15;
+      case LivenessAction.none:
+      default:
+        return false;
+    }
+  }
+
+  /// Move to next action or finish
+  void _nextActionOrComplete() {
+    _currentActionIndex++;
+    if (_currentActionIndex < _actions.length) {
+      _currentAction = _actions[_currentActionIndex];
+      // Brief pause before next action
+      Timer(const Duration(milliseconds: 800), () {
+        _updateStatus(LivenessStatus.grey);
+      });
+    } else {
+      _currentAction = LivenessAction.none;
+      _stopLiveness();
+      navigator.pushNamed(
+        ProcessingSelfieScreen.routeName,
+        arguments: _capturedImagePaths,
+      );
+    }
+    notifyListeners();
+  }
+
+  /// Start liveness loop (called after dialog dismiss)
+  void startVerification() {
+    if (_verificationStarted) return;
+    _verificationStarted = true;
+    _statusResetTimer?.cancel();
+    _updateStatus(LivenessStatus.grey);
+    _detectionTimer = Timer.periodic(
+      const Duration(milliseconds: 500),
+      (_) => _processFrame(),
+    );
+  }
+
+  void clearLivenessImageStorage() async {
+    await KeyValueStorage.instance.write("liveness_images", []);
+  }
+
+  void retrieveStorageImages() {
+    final images = KeyValueStorage.instance
+            .read<List<dynamic>>("liveness_images")
+            ?.cast<String>() ??
+        [];
+  }
+
+  /// Stop detection
+  void _stopLiveness() {
+    _detectionTimer?.cancel();
+    _verificationStarted = false;
+    _livenessStarted = false;
+    _updateStatus(LivenessStatus.grey);
+    notifyListeners();
+  }
+
+  /// Called when user taps "Proceed"
+  Future<void> onProceed(BuildContext context) async {
+    await initializeCamera();
+    if (_cameraController == null || !_cameraController!.value.isInitialized) {
+      showErrorText('Camera is not ready. Please try again.');
       return;
     }
-    await capturePhoto();
+
+    _livenessStarted = true;
+    _updateStatus(LivenessStatus.grey);
+    notifyListeners();
+
+    showLendaDialog(
+      dialog: LivenessStartDialog(
+        onContinue: () {
+          Navigator.pop(context);
+          // Defer actual detection until UI is visible
+        },
+      ),
+    );
   }
 
+  /// Called when user dismisses
   void onDismiss() {
+    _stopLiveness();
     navigator.pop();
   }
 
+  /// Reset everything
   void clear() {
-    _capturedImagePaths = [];
+    _statusResetTimer?.cancel();
+    _detectionTimer?.cancel();
+    _failureCount = 0;
+    _capturedImagePaths.clear();
     _currentActionIndex = 0;
-    _currentAction = _actions.isNotEmpty ? _actions[0] : LivenessAction.none;
-    _isProcessing = false;
+    _currentAction = _actions.first;
+    _hasPermission = false;
+    _livenessStarted = false;
+    _verificationStarted = false;
+    _updateStatus(LivenessStatus.grey);
     notifyListeners();
   }
 
   @override
   void dispose() {
+    _statusResetTimer?.cancel();
+    _detectionTimer?.cancel();
     _cameraController?.dispose();
     _faceDetector.close();
     super.dispose();

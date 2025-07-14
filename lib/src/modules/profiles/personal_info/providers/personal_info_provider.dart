@@ -18,6 +18,7 @@ import "../../../more/set_transaction_pin/views/set_transaction_pin_screen.dart"
 import "../../account_type/providers/account_type_provider.dart";
 import "../../business_details/views/business_details_screen.dart";
 import "../../bvn_validation/providers/bvn_validation_provider.dart";
+import "../../next_of_kin_info/views/next_of_kin_info_screen.dart";
 
 final personalInfoProvider = ChangeNotifierProvider(
   (ref) => PersonalInfoProvider(ref.read(apiServiceProvider), ref),
@@ -247,9 +248,16 @@ class PersonalInfoProvider extends ChangeNotifier {
         );
         return;
       }
+      // unawaited(
+      //   navigator.pushNamedAndRemoveUntil(
+      //     SetTransactionPinScreen.routeName,
+      //     (_) => false,
+      //   ),
+      // );
+
       unawaited(
         navigator.pushNamedAndRemoveUntil(
-          SetTransactionPinScreen.routeName,
+          NextOfKinInfoScreen.routeName,
           (_) => false,
         ),
       );

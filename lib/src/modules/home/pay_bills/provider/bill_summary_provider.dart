@@ -11,6 +11,7 @@ import '../../../../reuseable/utils/show_text.dart';
 import '../../../../services/api/api_service.dart';
 import "../../../../services/api/models/bills/airtime_topup/purchase_airtime_request.dart";
 import "../../../../services/api/models/bills/airtime_topup/purchase_airtime_response.dart";
+import "../../../dashboard/providers/dashboard_provider.dart";
 import "../../../invest/lend_with_tradelenda/lend_with_tradelenda/component/investment_summary_pin.dart";
 import "../../home/providers/home_provider.dart";
 import "../../transfer_summary/views/bottom_sheets/pin_bottom_sheet.dart";
@@ -18,6 +19,7 @@ import '../state/bill_model.dart';
 import "../state/bill_summary_state.dart";
 import "../state/payment_options_model.dart";
 import "../views/components/bill_pin_bottomsheet.dart";
+import "../views/components/transaction_success_screen.dart";
 
 final billingSummaryProvider = StateNotifierProvider.autoDispose
     .family<BillingSummaryNotifier, BillingSummaryState, String>(
@@ -110,15 +112,17 @@ class BillingSummaryNotifier extends StateNotifier<BillingSummaryState> {
       switch (provider.type) {
         case BillType.airtime:
           request = PurchaseAnyProviderRequest(
-              version: '5',
-              command: 'execTransaction',
-              purchaseAnyProviderRequestOperator: num.tryParse(provider.id),
-              fromWalletIdAccountNumber: walletNumber,
-              serviceType: provider.name,
-              amount: amount.toMoneyFormat,
-              msisdn: phoneNumber,
-              transactionPin: pin,
-              id: provider.id);
+            version: '5',
+            command: 'execTransaction',
+            purchaseAnyProviderRequestOperator: num.tryParse(provider.id),
+            fromWalletIdAccountNumber: walletNumber,
+            serviceType: provider.name,
+            amount: amount.toMoneyFormat,
+            msisdn: phoneNumber,
+            transactionPin: pin,
+            id: provider.id,
+            simulate: int.tryParse(provider.id),
+          );
           response = await _apiService.purchaseAirtimeProvider(request);
           break;
 
@@ -134,6 +138,7 @@ class BillingSummaryNotifier extends StateNotifier<BillingSummaryState> {
             transactionPin: pin,
             dataType: selectedOption.id,
             productId: selectedOption.id,
+            simulate: int.tryParse(selectedOption.id),
           );
           response = await _apiService.purchaseMobileData(request);
           break;
@@ -151,24 +156,25 @@ class BillingSummaryNotifier extends StateNotifier<BillingSummaryState> {
             transactionPin: pin,
             accountId: smartCardNumber,
             productId: selectedOption.id,
+            simulate: int.tryParse(selectedOption.id),
           );
           response = await _apiService.purchaseCableTvProvider(request);
           break;
 
         case BillType.electricity:
           request = PurchaseAnyProviderRequest(
-            version: '5',
-            command: 'execTransaction',
-            fromWalletIdAccountNumber: walletNumber,
-            purchaseAnyProviderRequestOperator: num.tryParse(provider.id),
-            serviceType: selectedOption!.name,
-            billType: selectedOption.name, // Can be adjusted
-            msisdn: phoneNumber,
-            transactionPin: pin,
-            amountOperator: amount.toMoneyFormat,
-            accountId: meterNumber,
-            productId: selectedOption.id,
-          );
+              version: '5',
+              command: 'execTransaction',
+              fromWalletIdAccountNumber: walletNumber,
+              purchaseAnyProviderRequestOperator: num.tryParse(provider.id),
+              serviceType: selectedOption!.name,
+              billType: selectedOption.name, // Can be adjusted
+              msisdn: phoneNumber,
+              transactionPin: pin,
+              amountOperator: amount.toMoneyFormat,
+              accountId: meterNumber,
+              productId: selectedOption.id,
+              simulate: int.tryParse(selectedOption.id));
           response = await _apiService.purchaseElectricityProvider(request);
           break;
       }
@@ -181,14 +187,14 @@ class BillingSummaryNotifier extends StateNotifier<BillingSummaryState> {
         throw Exception(
             response.message ?? "Purchase failed, please contact support.");
       }
+      _ref.read(dashboardProvider).init();
 
-      unawaited(navigator.pushReplacementNamed(
-        '/payment-success',
-        arguments: {
-          'provider': provider,
-          'amount': amount,
-        },
-      ));
+      unawaited(
+        navigator.pushNamedAndRemoveUntil(
+          BillTransactionSuccessScreen.routeName,
+          (route) => false, // Remove all previous routes
+        ),
+      );
     } catch (e) {
       showErrorText('Purchase failed: ${e.toString()}');
     } finally {

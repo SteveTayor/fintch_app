@@ -138,13 +138,13 @@ class LoginProvider extends ChangeNotifier {
       _ref.read(homeProvider).wallet = walletRes;
 
       // go to dashboard
-      unawaited(navigator.pushReplacementNamed(DashboardScreen.routeName));
-      // unawaited(
-      //   navigator.pushNamedAndRemoveUntil(
-      //     DashboardScreen.routeName,
-      //     (_) => false,
-      //   ),
-      // );
+      // unawaited(navigator.pushReplacementNamed(DashboardScreen.routeName));
+      unawaited(
+        navigator.pushNamedAndRemoveUntil(
+          DashboardScreen.routeName,
+          (_) => false,
+        ),
+      );
     } on Exception catch (e, st) {
       print("Login error: $e");
       print("StackTrace: $st");
