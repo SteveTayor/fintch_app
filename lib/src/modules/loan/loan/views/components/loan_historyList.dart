@@ -1,9 +1,9 @@
-import 'package:flutter/material.dart';
-import 'package:flutter_riverpod/flutter_riverpod.dart';
+import "package:flutter/material.dart";
+import "package:flutter_riverpod/flutter_riverpod.dart";
 
-import '../../../../../reuseable/components/transaction_history_tile.dart';
-import '../../../../../reuseable/utils/extensions/date_time_extension.dart';
-import '../../../../../reuseable/utils/extensions/num_extension.dart';
+import "../../../../../reuseable/components/transaction_history_tile.dart";
+import "../../../../../reuseable/utils/extensions/date_time_extension.dart";
+import "../../../../../reuseable/utils/extensions/num_extension.dart";
 import "../../providers/loan_history_provider.dart";
 
 class LoanHistoryList extends ConsumerWidget {
@@ -21,7 +21,7 @@ class LoanHistoryList extends ConsumerWidget {
     }
 
     if (!vm.isLoading && loans.isEmpty) {
-      return Center(child: Text("No loans found"));
+      return const Center(child: Text("No loans found"));
     }
 
     return NotificationListener<ScrollNotification>(
@@ -49,7 +49,7 @@ class LoanHistoryList extends ConsumerWidget {
               isCredit: true,
               title: loan.reason,
               subTitle: loan.createdAt.formatDateTimeForUser,
-              amount: "${loan.amount.toMoneyFormat}",
+              amount: loan.amount.toMoneyFormat,
               addShadow: false,
               onTap: () {
                 // Navigate to detailed loan screen

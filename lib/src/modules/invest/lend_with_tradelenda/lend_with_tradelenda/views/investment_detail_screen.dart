@@ -102,12 +102,15 @@ class InvestmentDetailScreen extends ConsumerWidget {
             "Suitable for investors interested in increasing their capital over the long term.",
           ),
           const BulletText(
-              "Invests in Equities (80%-100%) and Fixed income (0%-20%)."),
+            "Invests in Equities (80%-100%) and Fixed income (0%-20%).",
+          ),
           const BulletText(
-              "Grow wealth long-term with returns above inflation."),
+            "Grow wealth long-term with returns above inflation.",
+          ),
           const BulletText("Earn via capital growth and dividends."),
           BulletText(
-              "Minimum investment is ₦${plan.plan?.amountRange?.minAmount} top-up is ₦10,000."),
+            "Minimum investment is ₦${plan.plan?.amountRange?.minAmount} top-up is ₦10,000.",
+          ),
           const SizedBox(height: 40),
           AppElevatedButton(
             text: "Invest Now",

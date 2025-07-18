@@ -1,8 +1,8 @@
 import "dart:developer";
 
-import 'package:flutter/foundation.dart';
+import "package:flutter/foundation.dart";
 import "package:flutter/material.dart";
-import 'package:flutter_riverpod/flutter_riverpod.dart';
+import "package:flutter_riverpod/flutter_riverpod.dart";
 
 import "../../../../reuseable/components/loading/show_loading.dart";
 import "../../../../reuseable/utils/exceptions/trade_lenda_exception.dart";
@@ -48,7 +48,7 @@ class TransactionHistoryProvider extends ChangeNotifier {
   /// Call when the search box changes.
   void setSearchTerm(String term) {
     _searchTerm = term.trim().toLowerCase();
-    log('Search term set to: $_searchTerm');
+    log("Search term set to: $_searchTerm");
     notifyListeners();
   }
 
@@ -61,9 +61,9 @@ class TransactionHistoryProvider extends ChangeNotifier {
         tx.transactionType.toLowerCase(),
         tx.transactionRef.toLowerCase(),
         tx.narration.toLowerCase(),
-        tx.fromAccountName?.toString().toLowerCase() ?? '',
-        tx.toAccountName?.toString().toLowerCase() ?? '',
-        tx.toBankName?.toString().toLowerCase() ?? '',
+        tx.fromAccountName?.toString().toLowerCase() ?? "",
+        tx.toAccountName?.toString().toLowerCase() ?? "",
+        tx.toBankName?.toString().toLowerCase() ?? "",
         tx.transactionStatus.toLowerCase(),
       ];
 
@@ -83,7 +83,7 @@ class TransactionHistoryProvider extends ChangeNotifier {
   void onClearSearch() {
     _searchTerm = "";
     searchController.clear();
-    log('Search cleared');
+    log("Search cleared");
     notifyListeners();
   }
 
@@ -136,10 +136,10 @@ class TransactionHistoryProvider extends ChangeNotifier {
     try {
       // TODO: Implement support functionality
       // This could open a help center, chat support, or contact form
-      log('Support button pressed - implement support functionality');
+      log("Support button pressed - implement support functionality");
       showText("Support coming soon");
     } catch (e, st) {
-      log('Support error: $e', stackTrace: st);
+      log("Support error: $e", stackTrace: st);
       notifyListeners();
     }
   }

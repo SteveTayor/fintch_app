@@ -1,6 +1,6 @@
 import "dart:async";
-import "dart:developer";
 
+import "package:firebase_auth/firebase_auth.dart";
 import "package:flutter/material.dart";
 import "package:flutter_riverpod/flutter_riverpod.dart";
 
@@ -14,11 +14,13 @@ import "../../../../services/api/api_service.dart";
 import "../../../../services/api/models/business_profile/get_business_profile_response.dart";
 import "../../../../services/firebase/firebase_service.dart";
 import "../../../../services/storage/key_value_storage.dart";
+import "../../../../services/storage/secure_storage_helper.dart";
 import "../../../dashboard/views/dashboard_screen.dart";
 import "../../../home/home/providers/home_provider.dart";
 import "../../../more/set_transaction_pin/views/set_transaction_pin_screen.dart";
 import "../../../profiles/account_type/views/account_type_screen.dart";
 import "../../../profiles/business_details/views/business_details_screen.dart";
+import "../../biometrci/provider/biometric_service.dart";
 import "../../forgot_password/views/forgot_password_screen.dart";
 import "../../sign_up/views/sign_up_screen.dart";
 
@@ -86,6 +88,17 @@ class LoginProvider extends ChangeNotifier {
       showLoading("Logging in");
       await FirebaseService.instance.login(email: _email, password: _password);
 
+      // Check if biometric credentials are stored
+      final biometricService = _ref.read(biometricServiceProvider);
+      final hasCredentials = await biometricService.hasBiometricCredentials();
+      if (!hasCredentials) {
+        // Store credentials for biometric use (for existing users)
+        await SecureStorageHelper.instance.storeUserCredentials(
+          email: _email,
+          password: _password,
+          displayName: FirebaseAuth.instance.currentUser?.displayName,
+        );
+      }
       if (rememberMe) {
         unawaited(KeyValueStorage.instance.write(UserPrefs.email, _email));
       }
@@ -115,8 +128,40 @@ class LoginProvider extends ChangeNotifier {
       var pinRes = await _service.checkTransactionPin();
       if (!pinRes.data.hasPin) {
         return unawaited(
-          navigator.pushNamed(SetTransactionPinScreen.routeName),
+          navigator.pushNamed(
+            SetTransactionPinScreen.routeName,
+            arguments: false,
+          ),
         );
+      } else {
+        showLoading("Checking transaction PIN...");
+        final localPin = await SecureStorageHelper.instance.getTransactionPin();
+        if (localPin == null) {
+          showLoading("Getting your wallet");
+          var walletRes = await _service.getWallet();
+          if (walletRes.error) {
+            throw TradeLendaException(
+              "We couldn't get your wallet. "
+              "Please contact support@tradelenda.com for assistance",
+            );
+          }
+
+          var _ = _ref.refresh(homeProvider);
+          await wait(350);
+          if (profileRes.accountType == "Business") {
+            _ref.read(homeProvider).businessProfile = businessRes!;
+          }
+          _ref.read(homeProvider).userProfile = profileRes;
+          _ref.read(homeProvider).wallet = walletRes;
+
+          return unawaited(
+            navigator.pushNamed(
+              SetTransactionPinScreen.routeName,
+
+              arguments: true, // directly a bool
+            ),
+          );
+        }
       }
 
       // get wallet balances

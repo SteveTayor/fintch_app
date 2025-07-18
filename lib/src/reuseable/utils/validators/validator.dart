@@ -15,14 +15,14 @@ class Validator {
       return "Phone number is required";
     }
 
-    value = value.replaceAll(RegExp(r'\s+|-'), '');
+    value = value.replaceAll(RegExp(r"\s+|-"), "");
 
     if (value.length != 10) {
       return "Enter 10-digit phone number";
     }
 
     // Nigerian numbers typically start with 7, 8, or 9 after +234
-    if (!RegExp(r'^[7-9][0-1][0-9]{8}$').hasMatch(value)) {
+    if (!RegExp(r"^[7-9][0-1][0-9]{8}$").hasMatch(value)) {
       return "Enter a valid Nigerian phone number";
     }
 
@@ -183,7 +183,7 @@ class Validator {
   String? pin(String? value) {
     if (value == null || value.isEmpty) return "PIN is required";
     if (value.length != 4) return "PIN must be 4 digits";
-    if (!RegExp(r'^\d{4}$').hasMatch(value)) return "PIN must be numeric";
+    if (!RegExp(r"^\d{4}$").hasMatch(value)) return "PIN must be numeric";
     return null;
   }
 

@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import "package:flutter/material.dart";
 
 import "../../../../../reuseable/components/app_asset_image.dart";
 import "../../../../../reuseable/components/app_svg_image.dart";
@@ -12,9 +12,9 @@ class PaymentOptionCard extends StatelessWidget {
   final VoidCallback? onTap;
 
   const PaymentOptionCard({
-    super.key,
     required this.option,
     required this.provider,
+    super.key,
     this.isSelected = false,
     this.onTap,
   });

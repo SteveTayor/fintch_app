@@ -31,6 +31,7 @@ import "../models/investment/get_active_investment.dart";
 import "../models/investment/get_all_lenda_investment_response.dart";
 import "../models/investment/get_all_investment_plans.dart";
 import "../models/investment/get_all_lenda_investment_response.dart";
+import "../models/investment/get_single_investment_response.dart";
 import "../models/loan/apply_for_loan_request.dart";
 import "../models/loan/apply_for_loan_response.dart";
 import "../models/loan/create_guarantor_request.dart";
@@ -67,7 +68,7 @@ import "../models/wallet/get_dashbord_balance_response.dart";
 import "../models/wallet/get_wallet_balance_response.dart";
 import "../models/wallet/get_wallet_response.dart";
 
-part 'api_definition.g.dart';
+part "api_definition.g.dart";
 
 @RestApi(baseUrl: AppPrefs.baseUrl)
 abstract class ApiDefinition {
@@ -321,6 +322,13 @@ abstract class ApiDefinition {
     @Header("cf-cache-status-check") String cfCacheStatusCheck,
     @Query("page") int? page,
     @Query("limit") int? limit,
+  );
+
+  @GET("/lenda-investment/single-lenda-investment")
+  Future<GetSingleInvestmentResponse> getSingleInvestment(
+    @Header("Authorization") String token,
+    @Header("cf-cache-status-check") String cfCacheStatusCheck,
+    @Query("id") String id,
   );
 
   @POST("/loans/create-loan-web")

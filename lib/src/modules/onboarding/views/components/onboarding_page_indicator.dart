@@ -1,7 +1,6 @@
 import "package:flutter/material.dart";
 import "package:flutter_riverpod/flutter_riverpod.dart";
 
-import "../../../../configs/theme/app_colors.dart";
 import "../../providers/onboarding_provider.dart";
 
 // class OnboardingPageIndicator extends ConsumerWidget {

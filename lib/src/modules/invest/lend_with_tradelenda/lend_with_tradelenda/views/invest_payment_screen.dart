@@ -13,7 +13,7 @@ import "../../provider/investment_summary_provider.dart";
 import "../../provider/seected_investment_provider.dart";
 
 class InvestmentPaymentSummaryScreen extends ConsumerWidget {
-  static const routeName = '/investment_payment_summary';
+  static const routeName = "/investment_payment_summary";
 
   const InvestmentPaymentSummaryScreen({super.key});
 
@@ -44,7 +44,7 @@ class InvestmentPaymentSummaryScreen extends ConsumerWidget {
             const SizedBox(height: 20),
             SummaryKeyValue("Investment Plan", plan?.title ?? ""),
             SummaryKeyValue("Wallet  No", walletNumber),
-            SummaryKeyValue("Investment tenor (months)", ""),
+            const SummaryKeyValue("Investment tenor (months)", ""),
             AppTextFieldDropdown(
               label: "",
               hintText: "Select tenor",

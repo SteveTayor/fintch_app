@@ -1510,6 +1510,47 @@ class _ApiDefinition implements ApiDefinition {
   }
 
   @override
+  Future<GetSingleInvestmentResponse> getSingleInvestment(
+    String token,
+    String cfCacheStatusCheck,
+    String id,
+  ) async {
+    final _extra = <String, dynamic>{};
+    final queryParameters = <String, dynamic>{r'id': id};
+    final _headers = <String, dynamic>{
+      r'Authorization': token,
+      r'cf-cache-status-check': cfCacheStatusCheck,
+    };
+    _headers.removeWhere((k, v) => v == null);
+    const Map<String, dynamic>? _data = null;
+    final _options = _setStreamType<GetSingleInvestmentResponse>(Options(
+      method: 'GET',
+      headers: _headers,
+      extra: _extra,
+    )
+        .compose(
+          _dio.options,
+          '/lenda-investment/single-lenda-investment',
+          queryParameters: queryParameters,
+          data: _data,
+        )
+        .copyWith(
+            baseUrl: _combineBaseUrls(
+          _dio.options.baseUrl,
+          baseUrl,
+        )));
+    final _result = await _dio.fetch<Map<String, dynamic>>(_options);
+    late GetSingleInvestmentResponse _value;
+    try {
+      _value = GetSingleInvestmentResponse.fromJson(_result.data!);
+    } on Object catch (e, s) {
+      errorLogger?.logError(e, s, _options);
+      rethrow;
+    }
+    return _value;
+  }
+
+  @override
   Future<ApplyForLoanResponse?> applyForLoan(
     String token,
     String cfCacheStatusCheck,

@@ -90,14 +90,14 @@ class OnboardingPage extends StatelessWidget {
                       color: Colors.grey.withOpacity(.5),
                       blurRadius: 4,
                       spreadRadius: 5,
-                      offset: Offset(12, 16),
+                      offset: const Offset(12, 16),
                     ),
                   ],
                 ),
                 child: Container(
                   width: 324,
                   height: 328,
-                  decoration: BoxDecoration(
+                  decoration: const BoxDecoration(
                     shape: BoxShape.circle,
                     // color: const Color(0xFFFFFFFF),
                     // border: Border.all(
@@ -122,7 +122,7 @@ class OnboardingPage extends StatelessWidget {
                     ],
                   ),
                   child: Padding(
-                    padding: const EdgeInsets.all(0.0),
+                    padding: const EdgeInsets.all(0),
                     child: ClipOval(
                       child: AppAssetImage(
                         model.image,

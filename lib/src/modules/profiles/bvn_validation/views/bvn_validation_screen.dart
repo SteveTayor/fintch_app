@@ -38,13 +38,12 @@ class BvnValidationScreen extends ConsumerWidget {
         child: Padding(
           padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 10),
           child: Column(
-            crossAxisAlignment: CrossAxisAlignment.center,
             children: [
               const Row(
                 mainAxisAlignment: MainAxisAlignment.center,
                 children: [
-                  Text('BVN (Bank Verification Number)'),
-                  Text('*', style: TextStyle(color: Colors.red))
+                  Text("BVN (Bank Verification Number)"),
+                  Text("*", style: TextStyle(color: Colors.red)),
                 ],
               ),
               Padding(

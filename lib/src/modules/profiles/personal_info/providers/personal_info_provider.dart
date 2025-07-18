@@ -103,14 +103,15 @@ class PersonalInfoProvider extends ChangeNotifier {
     }
 
     var obj = statesAndLgas.firstWhere((obj) => obj["state"] == state);
-    final newCities = obj["lgas"] as List<String>;
+    final newCities = obj["lgas"]! as List<String>;
 
     cities = newCities;
 
     // Fix: only assign city if it's valid
     if (city != null && !newCities.contains(city)) {
       debugPrint(
-          "City '${city!}' not found in newCities list. Resetting to null.");
+        "City '${city!}' not found in newCities list. Resetting to null.",
+      );
       city = null;
     }
     notifyListeners();

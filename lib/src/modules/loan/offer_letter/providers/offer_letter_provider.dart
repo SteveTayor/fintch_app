@@ -75,66 +75,66 @@ class OfferLetterProvider extends ChangeNotifier {
   String amountInWords(num amount) {
     // Basic number to words conversion
     final Map<int, String> units = {
-      0: 'zero',
-      1: 'one',
-      2: 'two',
-      3: 'three',
-      4: 'four',
-      5: 'five',
-      6: 'six',
-      7: 'seven',
-      8: 'eight',
-      9: 'nine',
+      0: "zero",
+      1: "one",
+      2: "two",
+      3: "three",
+      4: "four",
+      5: "five",
+      6: "six",
+      7: "seven",
+      8: "eight",
+      9: "nine",
     };
 
     final Map<int, String> teens = {
-      10: 'ten',
-      11: 'eleven',
-      12: 'twelve',
-      13: 'thirteen',
-      14: 'fourteen',
-      15: 'fifteen',
-      16: 'sixteen',
-      17: 'seventeen',
-      18: 'eighteen',
-      19: 'nineteen',
+      10: "ten",
+      11: "eleven",
+      12: "twelve",
+      13: "thirteen",
+      14: "fourteen",
+      15: "fifteen",
+      16: "sixteen",
+      17: "seventeen",
+      18: "eighteen",
+      19: "nineteen",
     };
 
     final Map<int, String> tens = {
-      20: 'twenty',
-      30: 'thirty',
-      40: 'forty',
-      50: 'fifty',
-      60: 'sixty',
-      70: 'seventy',
-      80: 'eighty',
-      90: 'ninety',
+      20: "twenty",
+      30: "thirty",
+      40: "forty",
+      50: "fifty",
+      60: "sixty",
+      70: "seventy",
+      80: "eighty",
+      90: "ninety",
     };
 
-    if (amount == 0) return 'zero naira';
+    if (amount == 0) return "zero naira";
 
     int intAmount = amount.toInt();
 
     if (intAmount < 10) {
-      return '${units[intAmount]} naira';
+      return "${units[intAmount]} naira";
     } else if (intAmount < 20) {
-      return '${teens[intAmount]} naira';
+      return "${teens[intAmount]} naira";
     } else if (intAmount < 100) {
       int tensDigit = (intAmount ~/ 10) * 10;
       int unitsDigit = intAmount % 10;
       String result = tens[tensDigit]!;
       if (unitsDigit > 0) {
-        result += ' ${units[unitsDigit]}';
+        result += " ${units[unitsDigit]}";
       }
-      return '$result naira';
+      return "$result naira";
     } else if (intAmount < 1000) {
       int hundreds = intAmount ~/ 100;
       int remainder = intAmount % 100;
-      String result = '${units[hundreds]} hundred';
+      String result = "${units[hundreds]} hundred";
       if (remainder > 0) {
         result += ' ${amountInWords(remainder).replaceAll(' naira', '')}';
       }
-      return '$result naira';
+      return "$result naira";
     } else if (intAmount < 1000000) {
       int thousands = intAmount ~/ 1000;
       int remainder = intAmount % 1000;
@@ -143,7 +143,7 @@ class OfferLetterProvider extends ChangeNotifier {
       if (remainder > 0) {
         result += ' ${amountInWords(remainder).replaceAll(' naira', '')}';
       }
-      return '$result naira';
+      return "$result naira";
     } else {
       // For larger amounts, fall back to formatted number
       return "${amount.toMoneyFormat} naira";
@@ -184,7 +184,7 @@ class OfferLetterProvider extends ChangeNotifier {
   }
 
   String getInterestRate(GetLoanByIdResponse record) {
-    return '${record.interest}%';
+    return "${record.interest}%";
   }
 
   String getLoanTenor(GetLoanByIdResponse record) {
@@ -194,12 +194,12 @@ class OfferLetterProvider extends ChangeNotifier {
   String getMaturityDate(GetLoanByIdResponse record) {
     return record.paybackDate != null
         ? record.paybackDate.toString()
-        : 'To be determined';
+        : "To be determined";
   }
 
   String getMonthlyRepayment(GetLoanByIdResponse record) {
     return record.monthlyRepaymentAmount != null
         ? "₦${record.monthlyRepaymentAmount!.toMoneyFormat}"
-        : 'To be determined';
+        : "To be determined";
   }
 }

@@ -48,9 +48,12 @@ class AirtimeProviderData {
         command: json["command"],
         timestamp: json["timestamp"],
         reference: json["reference"],
-        result: Map.from(json["result"]!).map((k, v) =>
-            MapEntry<String, AirtimeProviderResult>(
-                k, AirtimeProviderResult.fromJson(v))),
+        result: Map.from(json["result"]!).map(
+          (k, v) => MapEntry<String, AirtimeProviderResult>(
+            k,
+            AirtimeProviderResult.fromJson(v),
+          ),
+        ),
       );
 
   Map<String, dynamic> toJson() => {

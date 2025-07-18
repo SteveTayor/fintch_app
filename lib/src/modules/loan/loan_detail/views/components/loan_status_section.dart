@@ -9,9 +9,9 @@ class LoanStatusSection extends StatelessWidget {
   final bool showCheckIcon;
 
   const LoanStatusSection({
-    super.key,
     required this.status,
     required this.statusColor,
+    super.key,
     this.showCheckIcon = false,
   });
 
@@ -71,8 +71,8 @@ class PaybackDatesSection extends StatelessWidget {
   final List<DateTime> paybackDates;
 
   const PaybackDatesSection({
-    super.key,
     required this.paybackDates,
+    super.key,
   });
 
   @override
@@ -106,18 +106,18 @@ class PaybackDatesSection extends StatelessWidget {
                   ),
                   const SizedBox(width: 8),
                   Text(
-                    date.formatDateForUser.toString(),
+                    date.formatDateForUser,
                     style: theme.textTheme.bodyMedium,
                   ),
                 ],
               ),
             ),
           ),
-          SizedBox(
+          const SizedBox(
             height: 45,
           ),
-          Divider(),
-          SizedBox(
+          const Divider(),
+          const SizedBox(
             height: 45,
           ),
         ],

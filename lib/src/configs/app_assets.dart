@@ -107,7 +107,10 @@ abstract class AppAssets {
   static final showmax = _svgPath("showmax");
   static final gotv = _pngPath("gotv");
   static final dstv = _pngPath("dstv");
-
+  static final biometricIcon = _svgPath("bi_fingerprint");
+  static final narration = _svgPath("narrate_icon");
+  static final amountIcon = _svgPath("amount_icon");
+  static final investmentDetailsIcon = _svgPath("investment_details_icon");
   static String _pngPath(String assetName) => "assets/png/$assetName.png";
   static String _svgPath(String assetName) => "assets/svg/$assetName.svg";
 }

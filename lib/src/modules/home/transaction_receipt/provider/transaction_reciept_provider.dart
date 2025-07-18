@@ -1,10 +1,13 @@
 // ignore_for_file: flutter_style_todos
 
+import "dart:async";
 import "dart:developer";
 import "dart:io";
+import "dart:ui" as ui;
 
 import "package:flutter/foundation.dart";
 import "package:flutter/material.dart";
+import "package:flutter/rendering.dart";
 import "package:flutter/services.dart";
 import "package:flutter_riverpod/flutter_riverpod.dart";
 import "package:intl/intl.dart";
@@ -20,7 +23,9 @@ import "../../../../services/api/models/transfer/get_transfer_transaction_histor
 import "../../../../services/api/models/transfer/transfer_request.dart";
 import "../../../dashboard/views/dashboard_screen.dart";
 import "../state/transaction_receipt_state.dart";
-import 'package:path_provider/path_provider.dart';
+import "package:path_provider/path_provider.dart";
+
+import "../views/components/transaction_receipt_widget.dart";
 
 final transactionReceiptProvider =
     ChangeNotifierProvider.autoDispose<TransactionReceiptProvider>(
@@ -34,7 +39,8 @@ class TransactionReceiptProvider extends ChangeNotifier {
     isCredit: false,
     reference: "",
     transactionDate: DateTime.now(),
-    fromAccountName: "—",
+    senderAccountName: "—",
+    senderAccountBank: "—",
     beneficiaryName: "—",
     statusText: "Unknown",
     transactionType: "",
@@ -42,6 +48,8 @@ class TransactionReceiptProvider extends ChangeNotifier {
     beneficiaryAccount: "—",
     remark: "—",
     isFromHistory: false,
+    beneficiaryAccountLogo: "",
+    senderAccountNumber: "",
   );
 
   TransactionReceiptState get state => _state;
@@ -72,8 +80,10 @@ class TransactionReceiptProvider extends ChangeNotifier {
       }
     } catch (e, st) {
       _errorMessage = "Failed to initialize transaction data";
-      log("TransactionReceiptProvider initialization error: $e",
-          stackTrace: st);
+      log(
+        "TransactionReceiptProvider initialization error: $e",
+        stackTrace: st,
+      );
       notifyListeners();
     }
   }
@@ -88,9 +98,13 @@ class TransactionReceiptProvider extends ChangeNotifier {
     _state = TransactionReceiptState(
       amount: amount,
       isCredit: isCredit,
+      beneficiaryAccountLogo: "",
       reference: transaction.transactionRef,
       transactionDate: transaction.createdAt,
-      fromAccountName: _extractDisplayValue(transaction.fromAccountName) ?? '',
+      senderAccountName:
+          _extractDisplayValue(transaction.fromAccountName) ?? "",
+      senderAccountBank: _extractDisplayValue(transaction.fromBankName) ?? "",
+      senderAccountNumber: transaction.fromAccount ?? "-",
       beneficiaryName: _extractDisplayValue(transaction.toAccountName) ?? "",
       statusText: transaction.transactionStatus,
       transactionType: transaction.transactionType,
@@ -104,14 +118,23 @@ class TransactionReceiptProvider extends ChangeNotifier {
     notifyListeners();
   }
 
+  String maskAccountNumber(String accountNumber) {
+    String last4 = accountNumber.substring(accountNumber.length - 4);
+    String masked = "*" * (accountNumber.length - 4);
+    return masked + last4;
+  }
+
   /// Initialize from transfer request data
   void _initializeFromTransferRequest(TransferRequest transferRequest) {
     _state = TransactionReceiptState(
       amount: transferRequest.amount,
       isCredit: false, // Transfer requests are typically debits
+      beneficiaryAccountLogo: "",
       reference: transferRequest.reference,
       transactionDate: DateTime.now(),
-      fromAccountName: transferRequest.fromClient,
+      senderAccountName: transferRequest.fromClient,
+      senderAccountBank: transferRequest.fromAccount,
+      senderAccountNumber: transferRequest.fromClientId,
       beneficiaryName: transferRequest.toClient,
       statusText: "Pending",
       transactionType: transferRequest.transferType,
@@ -183,302 +206,21 @@ class TransactionReceiptProvider extends ChangeNotifier {
     }
   }
 
-  // Future<void> loadLogo() async {
-  //   tradeLendaLogoBytes =
-  //       (await rootBundle.load(AppAssets.logo)).buffer.asUint8List();
-  // }
-
-  /// Share receipt functionality - Generate PDF and share
-  Future<void> shareReceipt(RenderBox box) async {
+  Future<void> shareReceiptAsImage() async {
     try {
       _setLoading(true);
-      _errorMessage = null;
-
-      log("Starting PDF generation for transaction receipt");
-
-      // Generate PDF
-      final pdfBytes = await _generateReceiptPDF();
-
-      // write to temp file
-      final tempDir = await getTemporaryDirectory();
-      final fileName = 'transaction_receipt_${_state.reference}.pdf';
-      final file = File('${tempDir.path}/$fileName');
-      await file.writeAsBytes(pdfBytes);
-      log("PDF generated successfully: ${file.path}");
-
-      // verify file exists
-      if (!await file.exists()) {
-        throw Exception("PDF file not found at ${file.path}");
-      }
-
-      // Use the new SharePlus API:
-      final shareResult = await SharePlus.instance.share(
-        ShareParams(
-          files: [
-            XFile(
-              file.path,
-              name: fileName,
-              mimeType: 'application/pdf',
-            )
-          ],
-          text:
-              'Transaction Receipt for ${_state.transactionType} – ₦${formattedAmount}',
-          subject: 'Transaction Receipt – ${_state.reference}',
-          sharePositionOrigin: box.localToGlobal(Offset.zero) & box.size,
+      // Navigate to the share screen
+      unawaited(
+        navigator.pushNamed(
+          TransactionReceiptShareScreen.routeName,
+          arguments: _state,
         ),
       );
-
-      log("Share result: ${shareResult.status}");
-      showText("Receipt shared successfully");
-    } catch (e, st) {
-      _errorMessage = "Failed to generate or share receipt";
-      log("Share receipt error: $e", stackTrace: st);
-      showText("Failed to share receipt: $e");
-
-      notifyListeners();
+    } catch (e) {
+      log("shareReceiptAsImage error: ${e}");
+      showText("Failed to share receipt: ${e}");
     } finally {
       _setLoading(false);
-    }
-  }
-
-  /// Generate PDF for transaction receipt
-  Future<Uint8List> _generateReceiptPDF() async {
-    final logoBytes = await tradeLendaLogoBytesFuture;
-    final tradeLendaLogoImage = pw.MemoryImage(logoBytes);
-    final pdf = pw.Document();
-
-    // Format currency
-    final currencyFormatter = NumberFormat.currency(
-      locale: 'en_NG',
-      symbol: '₦',
-      decimalDigits: 2,
-    );
-
-    // Format date
-    final dateFormatter = DateFormat('dd MMM yyyy, HH:mm');
-    final formattedDate = dateFormatter.format(_state.transactionDate);
-
-    pdf.addPage(
-      pw.Page(
-        pageFormat: PdfPageFormat.a4,
-        margin: const pw.EdgeInsets.all(32),
-        build: (pw.Context context) {
-          return pw.Column(
-            crossAxisAlignment: pw.CrossAxisAlignment.start,
-            children: [
-              // Header
-              pw.Row(
-                mainAxisAlignment: pw.MainAxisAlignment.spaceBetween,
-                children: [
-                  pw.Text(
-                    'TRANSACTION RECEIPT',
-                    style: pw.TextStyle(
-                      fontSize: 20,
-                      fontWeight: pw.FontWeight.bold,
-                      color: PdfColors.blue900,
-                    ),
-                  ),
-                  pw.Text(
-                    formattedDate,
-                    style: const pw.TextStyle(
-                      fontSize: 12,
-                      color: PdfColors.grey700,
-                    ),
-                  ),
-                ],
-              ),
-
-              pw.SizedBox(height: 32),
-
-              // Transaction Summary
-              pw.Container(
-                padding: const pw.EdgeInsets.all(16),
-                decoration: pw.BoxDecoration(
-                  border: pw.Border.all(color: PdfColors.grey300),
-                  borderRadius: pw.BorderRadius.circular(8),
-                ),
-                child: pw.Column(
-                  children: [
-                    pw.Text(
-                      '${_state.isCredit ? '+' : '-'} ${currencyFormatter.format(double.tryParse(_state.amount) ?? 0)}',
-                      style: pw.TextStyle(
-                        fontSize: 24,
-                        fontWeight: pw.FontWeight.bold,
-                        color: PdfColors.blue900,
-                      ),
-                    ),
-                    pw.SizedBox(height: 8),
-                    pw.Text(
-                      _state.statusText.toUpperCase(),
-                      style: pw.TextStyle(
-                        fontSize: 14,
-                        fontWeight: pw.FontWeight.bold,
-                        color: _getPDFStatusColor(_state.statusText),
-                      ),
-                    ),
-                    pw.SizedBox(height: 16),
-                    pw.Row(
-                      mainAxisAlignment: pw.MainAxisAlignment.spaceBetween,
-                      children: [
-                        pw.Text('Amount:', style: _labelStyle),
-                        pw.Text(
-                            currencyFormatter
-                                .format(double.tryParse(_state.amount) ?? 0),
-                            style: _valueStyle),
-                      ],
-                    ),
-                    pw.SizedBox(height: 8),
-                    pw.Row(
-                      mainAxisAlignment: pw.MainAxisAlignment.spaceBetween,
-                      children: [
-                        pw.Text('Fee:', style: _labelStyle),
-                        pw.Text('₦0.00', style: _valueStyle),
-                      ],
-                    ),
-                  ],
-                ),
-              ),
-
-              pw.SizedBox(height: 24),
-
-              // Transaction Details
-              pw.Text(
-                'Transaction Details',
-                style: pw.TextStyle(
-                  fontSize: 16,
-                  fontWeight: pw.FontWeight.bold,
-                  color: PdfColors.grey800,
-                ),
-              ),
-
-              pw.SizedBox(height: 16),
-
-              // Details table
-              ..._buildDetailRows([
-                ['Transaction Type', _state.transactionType],
-                if (_state.beneficiaryName != "—")
-                  ['Beneficiary Name', _state.beneficiaryName],
-                if (_state.beneficiaryBank != "—")
-                  ['Beneficiary Bank', _state.beneficiaryBank],
-                if (_state.beneficiaryAccount != "—")
-                  ['Beneficiary Account', _state.beneficiaryAccount],
-                ['Remark', _state.remark],
-                ['Transaction Date', formattedDate],
-                ['Transaction Reference', _state.reference],
-              ]),
-
-              pw.Spacer(),
-
-              // Footer
-              pw.Divider(color: PdfColors.grey300),
-              pw.SizedBox(height: 16),
-              pw.Center(
-                child: pw.Column(
-                  children: [
-                    pw.Text(
-                      'This is a computer-generated receipt',
-                      style: const pw.TextStyle(
-                        fontSize: 10,
-                        color: PdfColors.grey600,
-                      ),
-                    ),
-                    pw.SizedBox(height: 4),
-                    pw.Text(
-                      'Generated on ${DateFormat('dd MMM yyyy, HH:mm').format(DateTime.now())}',
-                      style: const pw.TextStyle(
-                        fontSize: 10,
-                        color: PdfColors.grey600,
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-
-              // logo + company name
-              pw.Row(
-                mainAxisAlignment: pw.MainAxisAlignment.center,
-                children: [
-                  pw.Container(
-                    height: 24,
-                    width: 24,
-                    child: pw.Image(tradeLendaLogoImage),
-                  ),
-                  pw.SizedBox(width: 8),
-                  pw.Text(
-                    "TradeLenda",
-                    style: pw.TextStyle(
-                        fontSize: 12, fontWeight: pw.FontWeight.bold),
-                  ),
-                ],
-              ),
-            ],
-          );
-        },
-      ),
-    );
-
-    return pdf.save();
-  }
-
-  /// Build detail rows for PDF
-  List<pw.Widget> _buildDetailRows(List<List<String>> details) {
-    return details.map((detail) {
-      return pw.Container(
-        padding: const pw.EdgeInsets.symmetric(vertical: 8),
-        decoration: const pw.BoxDecoration(
-          border: pw.Border(
-            bottom: pw.BorderSide(color: PdfColors.grey200),
-          ),
-        ),
-        child: pw.Row(
-          mainAxisAlignment: pw.MainAxisAlignment.spaceBetween,
-          children: [
-            pw.Expanded(
-              flex: 2,
-              child: pw.Text(detail[0], style: _labelStyle),
-            ),
-            pw.Expanded(
-              flex: 3,
-              child: pw.Text(
-                detail[1],
-                style: _valueStyle,
-                textAlign: pw.TextAlign.right,
-              ),
-            ),
-          ],
-        ),
-      );
-    }).toList();
-  }
-
-  /// PDF text styles
-  pw.TextStyle get _labelStyle => const pw.TextStyle(
-        fontSize: 12,
-        color: PdfColors.grey700,
-      );
-
-  pw.TextStyle get _valueStyle => pw.TextStyle(
-        fontSize: 12,
-        fontWeight: pw.FontWeight.normal,
-        color: PdfColors.grey900,
-      );
-
-  /// Get PDF status color
-  PdfColor _getPDFStatusColor(String status) {
-    switch (status.toLowerCase()) {
-      case 'successful':
-      case 'completed':
-      case 'success':
-        return PdfColors.green;
-      case 'pending':
-      case 'processing':
-        return PdfColors.orange;
-      case 'failed':
-      case 'declined':
-      case 'cancelled':
-        return PdfColors.red;
-      default:
-        return PdfColors.grey;
     }
   }
 

@@ -72,10 +72,12 @@ class NextOfKinInfoProvider extends ChangeNotifier {
         showText("Next of kin updated successfully");
         return navigator.pop();
       }
-      unawaited(navigator.pushNamedAndRemoveUntil(
-        SetTransactionPinScreen.routeName,
-        (_) => false,
-      ));
+      unawaited(
+        navigator.pushNamedAndRemoveUntil(
+          SetTransactionPinScreen.routeName,
+          (_) => false,
+        ),
+      );
     } catch (e) {
       showError(e);
     }

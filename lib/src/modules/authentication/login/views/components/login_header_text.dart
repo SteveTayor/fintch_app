@@ -15,7 +15,7 @@ class LoginHeaderText extends StatelessWidget {
       alignment: Alignment.topCenter,
       child: Column(
         children: [
-          SizedBox(height: 40),
+          const SizedBox(height: 40),
           AppSvgImage(
             AppAssets.fullLogo,
             width: context.width * .045,

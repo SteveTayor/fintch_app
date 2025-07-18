@@ -26,7 +26,7 @@ class SignUpScreen extends ConsumerWidget {
 
     return Scaffold(
       appBar: AppBar(
-        leading: AppBarBackButton(),
+        leading: const AppBarBackButton(),
         title: Text(
           "Sign Up",
           textAlign: TextAlign.center,

@@ -12,7 +12,7 @@ class ForgotPasswordLayout extends StatelessWidget {
   Widget build(BuildContext context) {
     return ListView(
       children: const [
-        const SizedBox(height: 24),
+        SizedBox(height: 24),
         ForgotPasswordHeader(),
         ForgotPasswordText(),
         ForgotEmailTextField(),

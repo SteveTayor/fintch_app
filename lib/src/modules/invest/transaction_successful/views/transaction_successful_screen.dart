@@ -1,18 +1,18 @@
-import 'dart:async';
+import "dart:async";
 
-import 'package:flutter/material.dart';
-import 'package:flutter_riverpod/flutter_riverpod.dart';
+import "package:flutter/material.dart";
+import "package:flutter_riverpod/flutter_riverpod.dart";
 
-import '../../../../configs/app_assets.dart';
+import "../../../../configs/app_assets.dart";
 import "../../../../configs/route_config.dart";
-import '../../../../reuseable/components/app_svg_image.dart';
-import '../../../../reuseable/utils/extensions/context_extension.dart';
-import '../../../dashboard/providers/dashboard_provider.dart';
+import "../../../../reuseable/components/app_svg_image.dart";
+import "../../../../reuseable/utils/extensions/context_extension.dart";
+import "../../../dashboard/providers/dashboard_provider.dart";
 import "../../../dashboard/views/dashboard_screen.dart";
 
 class TransactionSuccessfulScreen extends ConsumerStatefulWidget {
   static const routeName = "/transaction_successful";
-  const TransactionSuccessfulScreen({Key? key}) : super(key: key);
+  const TransactionSuccessfulScreen({super.key});
 
   @override
   _TransactionSuccessfulScreenState createState() =>

@@ -1,14 +1,14 @@
-import 'package:flutter/material.dart';
+import "package:flutter/material.dart";
 import "package:flutter/services.dart";
-import 'package:flutter_riverpod/flutter_riverpod.dart';
+import "package:flutter_riverpod/flutter_riverpod.dart";
 
-import '../../../../configs/route_config.dart';
+import "../../../../configs/route_config.dart";
 import "../../../../reuseable/components/loading/show_loading.dart";
 import "../../../../reuseable/providers/global_provider.dart";
 import "../../../../reuseable/utils/exceptions/trade_lenda_exception.dart";
-import '../../../../reuseable/utils/show_text.dart';
-import '../../../../reuseable/utils/show_lenda_dialog.dart';
-import '../../../../services/api/api_service.dart';
+import "../../../../reuseable/utils/show_text.dart";
+import "../../../../reuseable/utils/show_lenda_dialog.dart";
+import "../../../../services/api/api_service.dart";
 import "../../../../services/api/models/increase_user_limit/increase_user_transaction_limit_request.dart";
 import "../../../profiles/business_details/views/business_details_screen.dart";
 import "../views/dialogs/limit_increase_dialog.dart";
@@ -72,28 +72,30 @@ class WalletSettingsProvider extends ChangeNotifier {
   /// Submit the limit increase request
   Future<void> sendLimitIncreaseRequest() async {
     if (selectedTransactionLimit == null || selectedDailyLimit == null) {
-      showErrorText('Please select both limits');
+      showErrorText("Please select both limits");
       return;
     }
 
     try {
       closeLimitDialog();
-      showLoading('Sending request...');
+      showLoading("Sending request...");
 
-      final raw = await _service
-          .increaseUserLimitforTransaction(IncreaseUserTransactionLimitRequest(
-        transactionLimit: selectedTransactionLimit!,
-        dailyTransactionLimit: selectedDailyLimit!,
-      ));
-      if (raw.error == true) {
+      final raw = await _service.increaseUserLimitforTransaction(
+        IncreaseUserTransactionLimitRequest(
+          transactionLimit: selectedTransactionLimit!,
+          dailyTransactionLimit: selectedDailyLimit!,
+        ),
+      );
+      if (raw.error) {
         throw TradeLendaException(raw.message);
       }
-      showText('Limit increase requested');
+      showText("Limit increase requested");
       // refresh wallet limits on home provider
       _ref.read(globalProvider.notifier).repeatedlyCallBalance();
       cancelLoading();
       showText(
-          "Request sent successfully. You will be notified once approved.");
+        "Request sent successfully. You will be notified once approved.",
+      );
       notifyListeners();
     } catch (e) {
       cancelLoading();

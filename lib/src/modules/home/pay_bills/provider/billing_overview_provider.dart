@@ -61,8 +61,6 @@ class BillingOverviewNotifier extends StateNotifier<BillingOverviewState> {
     state = state.copyWith(
       meterNumber: value,
       isValidated: false,
-      meterHolderName: null,
-      errorMessage: null,
     );
   }
 
@@ -70,7 +68,6 @@ class BillingOverviewNotifier extends StateNotifier<BillingOverviewState> {
     state = state.copyWith(
       smartCardNumber: value,
       isValidated: false,
-      errorMessage: null,
     );
   }
 
@@ -78,8 +75,6 @@ class BillingOverviewNotifier extends StateNotifier<BillingOverviewState> {
     state = state.copyWith(
       selectedOption: option,
       isValidated: false,
-      meterHolderName: null,
-      errorMessage: null,
     );
     if (option.amount > 0) {
       _amountController.text = option.amount.toString();
@@ -100,8 +95,6 @@ class BillingOverviewNotifier extends StateNotifier<BillingOverviewState> {
     state = state.copyWith(
       meterNumber: meterNumber,
       isValidated: false,
-      meterHolderName: null,
-      errorMessage: null,
     );
   }
 
@@ -109,7 +102,6 @@ class BillingOverviewNotifier extends StateNotifier<BillingOverviewState> {
     state = state.copyWith(
       smartCardNumber: smartCardNumber,
       isValidated: false,
-      errorMessage: null,
     );
   }
 
@@ -117,8 +109,6 @@ class BillingOverviewNotifier extends StateNotifier<BillingOverviewState> {
     state = state.copyWith(
       selectedOption: option,
       isValidated: false,
-      meterHolderName: null,
-      errorMessage: null,
     );
     if (option.amount > 0) {
       _amountController.text = option.amount.toString();
@@ -132,7 +122,7 @@ class BillingOverviewNotifier extends StateNotifier<BillingOverviewState> {
       return;
     }
 
-    state = state.copyWith(isProcessing: true, errorMessage: null);
+    state = state.copyWith(isProcessing: true);
 
     try {
       final request = ValidateMeterNumberRequest(
@@ -156,7 +146,6 @@ class BillingOverviewNotifier extends StateNotifier<BillingOverviewState> {
           isProcessing: false,
           isValidated: true,
           meterHolderName: response.data?.result?.customerName ?? "Unknown",
-          errorMessage: null,
         );
         showText("Validation successful");
       }
@@ -175,7 +164,7 @@ class BillingOverviewNotifier extends StateNotifier<BillingOverviewState> {
       return;
     }
 
-    state = state.copyWith(isProcessing: true, errorMessage: null);
+    state = state.copyWith(isProcessing: true);
 
     try {
       final request = ValidateMeterNumberRequest(
@@ -199,7 +188,6 @@ class BillingOverviewNotifier extends StateNotifier<BillingOverviewState> {
           isProcessing: false,
           isValidated: true,
           meterHolderName: response.data?.result?.customerName ?? "Unknown",
-          errorMessage: null,
         );
         showText("Validation successful");
       }

@@ -35,7 +35,7 @@ class _PayBillsScreenState extends ConsumerState<PayBillsScreen> {
         notifier.expandSection(initial);
       } else {
         // Expand all by default
-        for (var type in BillType.values) {
+        for (final type in BillType.values) {
           notifier.expandSection(type);
         }
       }
@@ -50,7 +50,7 @@ class _PayBillsScreenState extends ConsumerState<PayBillsScreen> {
     return AppScaffold(
       appBar: AppBar(
         leading: const AppBarBackButton(),
-        title: const AppBarText('PAY BILLS'),
+        title: const AppBarText("PAY BILLS"),
         centerTitle: true,
         backgroundColor: AppColors.white,
         elevation: 0,
@@ -61,28 +61,28 @@ class _PayBillsScreenState extends ConsumerState<PayBillsScreen> {
         child: Column(
           children: [
             _buildBillTypeSection(
-              title: 'Airtime Purchase',
+              title: "Airtime Purchase",
               type: BillType.airtime,
               state: state,
               notifier: notifier,
             ),
             const SizedBox(height: 12),
             _buildBillTypeSection(
-              title: 'Data Bundle Purchase',
+              title: "Data Bundle Purchase",
               type: BillType.data,
               state: state,
               notifier: notifier,
             ),
             const SizedBox(height: 12),
             _buildBillTypeSection(
-              title: 'Pay Electricity bills',
+              title: "Pay Electricity bills",
               type: BillType.electricity,
               state: state,
               notifier: notifier,
             ),
             const SizedBox(height: 12),
             _buildBillTypeSection(
-              title: 'Cable TV Subscription',
+              title: "Cable TV Subscription",
               type: BillType.cableTV,
               state: state,
               notifier: notifier,
@@ -103,7 +103,7 @@ class _PayBillsScreenState extends ConsumerState<PayBillsScreen> {
     final hasFetched = state.providersMap.containsKey(type);
     final providers = state.providersMap[type] ?? [];
 
-    return Container(
+    return DecoratedBox(
       decoration: BoxDecoration(
         color: Colors.white,
         borderRadius: BorderRadius.circular(12),
@@ -160,7 +160,6 @@ class _PayBillsScreenState extends ConsumerState<PayBillsScreen> {
                     borderRadius: BorderRadius.circular(12),
                     border: Border.all(
                       color: Colors.grey.shade300,
-                      width: 1,
                     ),
                   ),
                   child: Builder(
@@ -170,7 +169,7 @@ class _PayBillsScreenState extends ConsumerState<PayBillsScreen> {
                         return const Center(child: CircularProgressIndicator());
                       } else if (providers.isEmpty) {
                         // 2) fetched but empty
-                        return const Center(child: Text('No providers found'));
+                        return const Center(child: Text("No providers found"));
                       } else {
                         // 3) fetched with data → grid
                         return GridView.builder(
@@ -181,7 +180,6 @@ class _PayBillsScreenState extends ConsumerState<PayBillsScreen> {
                             crossAxisCount: 3,
                             crossAxisSpacing: 16,
                             mainAxisSpacing: 16,
-                            childAspectRatio: 1.0,
                           ),
                           itemCount: providers.length,
                           itemBuilder: (_, i) {
@@ -196,7 +194,8 @@ class _PayBillsScreenState extends ConsumerState<PayBillsScreen> {
                                   context,
                                   MaterialPageRoute(
                                     builder: (_) => BillingOverviewScreen(
-                                        provider: provider),
+                                      provider: provider,
+                                    ),
                                   ),
                                 );
 

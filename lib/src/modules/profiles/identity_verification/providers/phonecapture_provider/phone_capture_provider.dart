@@ -308,23 +308,23 @@
 //   }
 // }
 
-import 'dart:async';
-import 'dart:developer';
+import "dart:async";
+import "dart:developer";
 
-import 'package:camera/camera.dart';
-import 'package:flutter/material.dart';
-import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:google_mlkit_face_detection/google_mlkit_face_detection.dart';
-import 'package:permission_handler/permission_handler.dart';
+import "package:camera/camera.dart";
+import "package:flutter/material.dart";
+import "package:flutter_riverpod/flutter_riverpod.dart";
+import "package:google_mlkit_face_detection/google_mlkit_face_detection.dart";
+import "package:permission_handler/permission_handler.dart";
 
-import '../../../../../configs/route_config.dart';
-import '../../../../../reuseable/utils/exceptions/trade_lenda_exception.dart';
-import '../../../../../reuseable/utils/show_error.dart';
-import '../../../../../reuseable/utils/show_lenda_dialog.dart';
-import '../../../../../reuseable/utils/show_text.dart';
+import "../../../../../configs/route_config.dart";
+import "../../../../../reuseable/utils/exceptions/trade_lenda_exception.dart";
+import "../../../../../reuseable/utils/show_error.dart";
+import "../../../../../reuseable/utils/show_lenda_dialog.dart";
+import "../../../../../reuseable/utils/show_text.dart";
 import "../../../../../services/storage/key_value_storage.dart";
-import '../../views/components/liveness_dialog.dart';
-import '../../views/components/processing_selfie_camera.dart';
+import "../../views/components/liveness_dialog.dart";
+import "../../views/components/processing_selfie_camera.dart";
 
 final photoCaptureProvider = ChangeNotifierProvider(
   (ref) => PhoneCaptureProvider(),
@@ -337,7 +337,7 @@ enum LivenessStatus { grey, red, green }
 class PhoneCaptureProvider extends ChangeNotifier {
   CameraController? _cameraController;
   bool _hasPermission = false;
-  List<String> _capturedImagePaths = [];
+  final List<String> _capturedImagePaths = [];
   LivenessAction _currentAction = LivenessAction.none;
   final List<LivenessAction> _actions = [
     LivenessAction.blink,
@@ -369,14 +369,14 @@ class PhoneCaptureProvider extends ChangeNotifier {
   String get actionPrompt {
     switch (_currentAction) {
       case LivenessAction.blink:
-        return 'Please blink your eyes';
+        return "Please blink your eyes";
       case LivenessAction.turnHeadLeft:
-        return 'Please turn your head to the left';
+        return "Please turn your head to the left";
       case LivenessAction.turnHeadRight:
-        return 'Please turn your head to the right';
+        return "Please turn your head to the right";
       case LivenessAction.none:
       default:
-        return 'Preparing liveness check...';
+        return "Preparing liveness check...";
     }
   }
 
@@ -412,9 +412,11 @@ class PhoneCaptureProvider extends ChangeNotifier {
     final status = await Permission.camera.request();
     if (!status.isGranted) {
       _hasPermission = false;
-      showError(TradeLendaException(
-        'Camera permission is required for liveness check. Please enable it in settings.',
-      ));
+      showError(
+        TradeLendaException(
+          "Camera permission is required for liveness check. Please enable it in settings.",
+        ),
+      );
       if (status.isPermanentlyDenied) await openAppSettings();
       notifyListeners();
       return;
@@ -423,7 +425,7 @@ class PhoneCaptureProvider extends ChangeNotifier {
 
     final cameras = await availableCameras();
     if (cameras.isEmpty) {
-      showError(TradeLendaException('No cameras available on this device'));
+      showError(TradeLendaException("No cameras available on this device"));
       notifyListeners();
       return;
     }
@@ -439,8 +441,8 @@ class PhoneCaptureProvider extends ChangeNotifier {
     try {
       await _cameraController!.initialize();
     } catch (e, st) {
-      log('Camera init error: \$e', stackTrace: st);
-      showError(TradeLendaException('Failed to initialize camera.'));
+      log("Camera init error: \$e", stackTrace: st);
+      showError(TradeLendaException("Failed to initialize camera."));
     }
 
     _currentActionIndex = 0;
@@ -451,8 +453,9 @@ class PhoneCaptureProvider extends ChangeNotifier {
   /// Process frames periodically
 
   Future<void> _processFrame() async {
-    if (_cameraController == null || !_cameraController!.value.isInitialized)
+    if (_cameraController == null || !_cameraController!.value.isInitialized) {
       return;
+    }
 
     try {
       final image = await _cameraController!.takePicture();
@@ -475,12 +478,12 @@ class PhoneCaptureProvider extends ChangeNotifier {
         _updateStatus(LivenessStatus.red);
       }
     } catch (e, st) {
-      log('Frame error: \$e', stackTrace: st);
+      log("Frame error: \$e", stackTrace: st);
       _failureCount++;
       if (_failureCount >= _maxFailures) {
         _stopLiveness();
         showErrorText(
-          'Multiple errors occurred. Please check your camera and lighting.',
+          "Multiple errors occurred. Please check your camera and lighting.",
         );
       } else {
         _updateStatus(LivenessStatus.red);
@@ -542,7 +545,7 @@ class PhoneCaptureProvider extends ChangeNotifier {
     );
   }
 
-  void clearLivenessImageStorage() async {
+  Future<void> clearLivenessImageStorage() async {
     await KeyValueStorage.instance.write("liveness_images", []);
   }
 
@@ -566,7 +569,7 @@ class PhoneCaptureProvider extends ChangeNotifier {
   Future<void> onProceed(BuildContext context) async {
     await initializeCamera();
     if (_cameraController == null || !_cameraController!.value.isInitialized) {
-      showErrorText('Camera is not ready. Please try again.');
+      showErrorText("Camera is not ready. Please try again.");
       return;
     }
 

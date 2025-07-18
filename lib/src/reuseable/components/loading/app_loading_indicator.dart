@@ -55,13 +55,12 @@ class AppLoadingIndicator extends ConsumerWidget {
 
 class _AppCustomSpinner extends StatelessWidget {
   final Color? loaderColor;
-  final double? size;
+  final double size;
   final BoxShape shape;
 
   const _AppCustomSpinner({
-    super.key,
     this.loaderColor,
-    this.size,
+    this.size = 24,
     this.shape = BoxShape.circle,
   });
 

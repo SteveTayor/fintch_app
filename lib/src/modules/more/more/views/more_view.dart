@@ -6,7 +6,6 @@ import "../../../../configs/route_config.dart";
 import "../../../../reuseable/components/app_svg_image.dart";
 import "../../../../reuseable/utils/extensions/context_extension.dart";
 import "../../../profiles/complete_your_profile/views/complete_your_profile_screen.dart";
-import "../../../profiles/personal_info/views/personal_info_screen.dart";
 import "../../security/views/security_screen.dart";
 import "../../wallet_settings/views/wallet_settings_screen.dart";
 import "../provider/more_provider.dart";

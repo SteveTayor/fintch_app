@@ -88,7 +88,7 @@ class TransactionHistoryTile extends StatelessWidget {
                 ],
               ),
               Text(
-                '${isCredit ? '+' : '-'}₦${amount} >',
+                '${isCredit ? '+' : '-'}₦$amount >',
                 style: TextStyle(
                   color: isCredit ? const Color(0xFF06A77D) : Colors.red,
                 ),

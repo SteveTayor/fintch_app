@@ -37,7 +37,6 @@ class GlobalProvider extends StateNotifier<GlobalState> {
       final accountNumber = walletData.wallet.walletIdAccountNumber;
       var res = await _service.getSenderAccount(accountNumber);
       state = state.copyWith(walletBalance: AsyncData(res.data));
-
       _ref.read(homeProvider).wallet = await _service.getWallet();
       if (_ref.read(homeProvider).wallet.error) {
         throw TradeLendaException(

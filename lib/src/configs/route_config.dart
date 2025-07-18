@@ -1,6 +1,8 @@
 import "package:flutter/cupertino.dart";
 
+import "../modules/authentication/biometrci/views/biometric_setup_screen.dart";
 import "../modules/authentication/forgot_password/views/forgot_password_screen.dart";
+import "../modules/authentication/login/views/components/biometric_login_screen.dart";
 import "../modules/authentication/login/views/login_screen.dart";
 import "../modules/authentication/reset_password/views/reset_password_screen.dart";
 import "../modules/authentication/sign_up/views/components/signup_successfull_screen.dart";
@@ -11,11 +13,15 @@ import "../modules/guarantor/add_guarantors/views/add_guarantors_screen.dart";
 import "../modules/guarantor/guarantors/views/guarantors_screen.dart";
 import "../modules/home/pay_bills/views/components/transaction_success_screen.dart";
 import "../modules/home/pay_bills/views/pay_bills_screen.dart";
+import "../modules/home/transaction_receipt/state/transaction_receipt_state.dart";
+import "../modules/home/transaction_receipt/views/components/transaction_receipt_widget.dart";
 import "../modules/home/transaction_receipt/views/transaction_receipt_screen.dart";
 import "../modules/home/transfer_funds/views/transfer_funds_screen.dart";
+import "../modules/home/transfer_funds/views/transferfunds_flow/funds_transfer_flow.dart";
 import "../modules/home/transfer_summary/views/transfer_summary_screen.dart";
 import "../modules/home/wallet_transaction_history/views/wallet_transaction_history_screen.dart";
 import "../modules/invest/enter_amount/views/enter_amount_screen.dart";
+import "../modules/invest/investment_screen/investment_screen.dart";
 import "../modules/invest/lend_with_tradelenda/lend_with_tradelenda/views/invest_payment_screen.dart";
 import "../modules/invest/lend_with_tradelenda/lend_with_tradelenda/views/lend_with_tradelenda_screen.dart";
 import "../modules/invest/payment_summary/views/payment_summary_screen.dart";
@@ -95,23 +101,25 @@ class RouteConfig {
         TransferFundsScreen.routeName: (_) => const TransferFundsScreen(),
         PayBillsScreen.routeName: (_) => const PayBillsScreen(),
         TransferSummaryScreen.routeName: (_) => const TransferSummaryScreen(),
-        TransactionReceiptScreen.routeName: (ctx) {
+        TransactionDetailsScreen.routeName: (ctx) {
           final args = ModalRoute.of(ctx)!.settings.arguments;
           if (args is TransferTransaction) {
-            return TransactionReceiptScreen.fromTransaction(args);
+            return TransactionDetailsScreen.fromTransaction(args);
           } else if (args is TransferRequest) {
-            return TransactionReceiptScreen.fromRequest(args);
+            return TransactionDetailsScreen.fromRequest(args);
           } else {
             throw Exception(
-              'Invalid arguments for TransactionReceiptScreen: $args',
+              "Invalid arguments for TransactionDetailsScreen: $args",
             );
           }
         },
         WalletTransactionHistoryScreen.routeName: (_) =>
             const WalletTransactionHistoryScreen(),
         AccountTypeScreen.routeName: (_) => const AccountTypeScreen(),
-        SetTransactionPinScreen.routeName: (_) =>
-            const SetTransactionPinScreen(),
+        SetTransactionPinScreen.routeName: (ctx) {
+          final args = ModalRoute.of(ctx)!.settings.arguments! as bool;
+          return SetTransactionPinScreen(isConfirmation: args);
+        },
         BankDetailsScreen.routeName: (_) => const BankDetailsScreen(),
         AddDocumentsScreen.routeName: (_) => const AddDocumentsScreen(),
         GuarantorsScreen.routeName: (_) => const GuarantorsScreen(),
@@ -120,7 +128,7 @@ class RouteConfig {
         InvestmentPaymentSummaryScreen.routeName: (_) =>
             const InvestmentPaymentSummaryScreen(),
         InvestmentPlansScreen.routeName: (context) {
-          final args = ModalRoute.of(context)!.settings.arguments as bool;
+          final args = ModalRoute.of(context)!.settings.arguments! as bool;
           return InvestmentPlansScreen(isArm: args);
         },
         SignupSuccessfulScreen.routeName: (_) => const SignupSuccessfulScreen(),
@@ -130,6 +138,16 @@ class RouteConfig {
             const SelfieCaptureCompleteScreen(),
         BillTransactionSuccessScreen.routeName: (_) =>
             const BillTransactionSuccessScreen(),
+        BiometricSetupScreen.routeName: (_) => const BiometricSetupScreen(),
+        BiometricLoginScreen.routeName: (_) => const BiometricLoginScreen(),
+        TransferFlowScreen.routeName: (_) => const TransferFlowScreen(),
+        TransactionReceiptShareScreen.routeName: (ctx) {
+          final args = ModalRoute.of(ctx)!.settings.arguments!
+              as TransactionReceiptState;
+          return TransactionReceiptShareScreen(state: args);
+        },
+        InvestmentDetailsScreen.routeName: (_) =>
+            const InvestmentDetailsScreen(),
         // ... other routes
       };
 }

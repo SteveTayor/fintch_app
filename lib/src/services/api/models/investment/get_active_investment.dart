@@ -23,7 +23,8 @@ class GetActiveInvestmentResponse {
         data: json["data"] == null
             ? []
             : List<InvestmentsData>.from(
-                json["data"]!.map((x) => InvestmentsData.fromJson(x))),
+                json["data"]!.map((x) => InvestmentsData.fromJson(x)),
+              ),
       );
 
   Map<String, dynamic> toJson() => {

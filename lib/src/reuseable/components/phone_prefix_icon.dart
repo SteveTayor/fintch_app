@@ -13,10 +13,10 @@ class PhonePrefixIcon extends StatelessWidget {
     return Row(
       mainAxisSize: MainAxisSize.min,
       children: [
-        SizedBox(width: 10),
+        const SizedBox(width: 10),
         const Text("  "),
         AppSvgImage(AppAssets.nigerianFlagIcon),
-        Icon(Icons.arrow_drop_down),
+        const Icon(Icons.arrow_drop_down),
         Container(
           height: 15,
           width: 2,

@@ -1,6 +1,6 @@
-import 'package:flutter/material.dart';
-import 'package:shimmer/shimmer.dart';
-import '../../../../../reuseable/utils/extensions/context_extension.dart';
+import "package:flutter/material.dart";
+import "package:shimmer/shimmer.dart";
+import "../../../../../reuseable/utils/extensions/context_extension.dart";
 
 class InvestmentRecommendedProductSkeleton extends StatelessWidget {
   const InvestmentRecommendedProductSkeleton({super.key});

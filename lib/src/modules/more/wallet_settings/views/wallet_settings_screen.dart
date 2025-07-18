@@ -85,20 +85,23 @@ class WalletSettingsScreen extends ConsumerWidget {
                               Padding(
                                 padding: const EdgeInsets.only(bottom: 8),
                                 child: Text(
-                                    "Hello ${provider.userProfile.firstName!.capitalizeFirstLetter}"),
+                                  "Hello ${provider.userProfile.firstName!.capitalizeFirstLetter}",
+                                ),
                               ),
                               Row(
                                 mainAxisSize: MainAxisSize.min,
                                 children: [
-                                  Text(provider.wallet.data!.wallet
-                                      .walletIdAccountNumber),
-                                  SizedBox(width: 5),
+                                  Text(
+                                    provider.wallet.data!.wallet
+                                        .walletIdAccountNumber,
+                                  ),
+                                  const SizedBox(width: 5),
                                   IconButton(
                                     onPressed: () => prov.copyAccountNumber(
                                       provider.wallet.data!.wallet
                                           .walletIdAccountNumber,
                                     ),
-                                    icon: Icon(Icons.copy),
+                                    icon: const Icon(Icons.copy),
                                     color: AppColors.white,
                                     iconSize: 18,
                                   ),
@@ -112,9 +115,11 @@ class WalletSettingsScreen extends ConsumerWidget {
                         mainAxisAlignment: MainAxisAlignment.spaceBetween,
                         children: [
                           Text(
-                              "₦${provider.wallet.data!.wallet.dailyTransactionLimit.toMoneyFormat}"),
+                            "₦${provider.wallet.data!.wallet.dailyTransactionLimit.toMoneyFormat}",
+                          ),
                           Text(
-                              "₦${provider.wallet.data!.wallet.transactionLimit.toMoneyFormat} "),
+                            "₦${provider.wallet.data!.wallet.transactionLimit.toMoneyFormat} ",
+                          ),
                         ],
                       ),
                     ],

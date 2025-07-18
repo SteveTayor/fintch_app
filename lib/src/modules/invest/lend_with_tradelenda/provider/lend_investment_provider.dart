@@ -38,10 +38,14 @@ class InvestmentPlansNotifier
       final plans = rawPlans?.map(InvestmentPlan.fromApi).toList();
       state = AsyncData(plans!);
     } catch (e, st) {
-      log('Failed to fetch ${isArm ? "ARM" : "Lenda"} investment plans',
-          error: e, stackTrace: st);
+      log(
+        'Failed to fetch ${isArm ? "ARM" : "Lenda"} investment plans',
+        error: e,
+        stackTrace: st,
+      );
       showErrorText(
-          "Unable to load ${isArm ? "ARM" : "Lenda"} plans. Please try again.");
+        "Unable to load ${isArm ? "ARM" : "Lenda"} plans. Please try again.",
+      );
       state = AsyncError(e, st);
     }
   }

@@ -1,5 +1,5 @@
-import 'package:flutter/material.dart';
-import 'package:flutter_riverpod/flutter_riverpod.dart';
+import "package:flutter/material.dart";
+import "package:flutter_riverpod/flutter_riverpod.dart";
 import "../../../../../reuseable/components/app_bar_text.dart";
 import "../../../../../reuseable/components/app_scaffold.dart";
 import "../../../../../reuseable/components/async_value/app_future_builder.dart";
@@ -25,8 +25,8 @@ class BillingOverviewScreen extends ConsumerWidget {
   final List<PaymentOption>? options;
 
   const BillingOverviewScreen({
-    super.key,
     required this.provider,
+    super.key,
     this.options,
   });
 
@@ -42,10 +42,10 @@ class BillingOverviewScreen extends ConsumerWidget {
           onBackPressed: () {
             final shouldRefetch = paymentOptionsAsync.hasError ||
                 (paymentOptionsAsync.value?.isEmpty ?? true);
-            Navigator.of(context).pop(shouldRefetch ? 'refetch' : null);
+            Navigator.of(context).pop(shouldRefetch ? "refetch" : null);
           },
         ),
-        title: const AppBarText('BILLING OVERVIEW'),
+        title: const AppBarText("BILLING OVERVIEW"),
         centerTitle: true,
         backgroundColor: Colors.white,
         elevation: 0,
@@ -77,7 +77,7 @@ class BillingOverviewScreen extends ConsumerWidget {
                       state: paymentOptionsAsync,
                       loading: const AppLoadingState(),
                       empty: const Center(
-                        child: Text('No payment options available'),
+                        child: Text("No payment options available"),
                       ),
                       onData: (options) {
                         if (options.isEmpty) return const SizedBox.shrink();
@@ -87,7 +87,6 @@ class BillingOverviewScreen extends ConsumerWidget {
                             borderRadius: BorderRadius.circular(12),
                             border: Border.all(
                               color: Colors.grey.shade300,
-                              width: 1,
                             ),
                           ),
                           child: GridView.builder(
@@ -112,12 +111,14 @@ class BillingOverviewScreen extends ConsumerWidget {
                                   notifier.onPaymentOptionSelected(option);
                                   if (option.amount > state.walletBalance) {
                                     showErrorText(
-                                        "Amount exceeds wallet balance of ₦${state.walletBalance.toMoneyFormat}");
+                                      "Amount exceeds wallet balance of ₦${state.walletBalance.toMoneyFormat}",
+                                    );
                                     return;
                                   }
                                   if (provider.type != BillType.airtime) {
                                     notifier.updateCustomAmount(
-                                        option.amount.toString());
+                                      option.amount.toString(),
+                                    );
                                   }
                                 },
                               );
@@ -126,7 +127,7 @@ class BillingOverviewScreen extends ConsumerWidget {
                         );
                       },
                       onError: (error, stackTrace) => Center(
-                        child: Text('Error loading options: $error'),
+                        child: Text("Error loading options: $error"),
                       ),
                     ),
 
@@ -164,8 +165,8 @@ class BillingOverviewScreen extends ConsumerWidget {
                         textInputAction: TextInputAction.done,
                         onChanged: (value) => provider.type ==
                                 BillType.electricity
-                            ? notifier.onMeterNumberChanged(value ?? '')
-                            : notifier.onSmartCardNumberChanged(value ?? ''),
+                            ? notifier.onMeterNumberChanged(value ?? "")
+                            : notifier.onSmartCardNumberChanged(value ?? ""),
                         validator: Validator.instance.vaildateString,
                       ),
                       const SizedBox(height: 16),
@@ -176,7 +177,7 @@ class BillingOverviewScreen extends ConsumerWidget {
                               provider.type == BillType.cableTV)) ...[
                         const SizedBox(height: 16),
                         const Text(
-                          'Validation Result',
+                          "Validation Result",
                           style: TextStyle(
                             fontSize: 16,
                             fontWeight: FontWeight.w600,
@@ -234,7 +235,8 @@ class BillingOverviewScreen extends ConsumerWidget {
                                     child: CircularProgressIndicator(
                                       strokeWidth: 2,
                                       valueColor: AlwaysStoppedAnimation<Color>(
-                                          Colors.white),
+                                        Colors.white,
+                                      ),
                                     ),
                                   )
                                 : Text(

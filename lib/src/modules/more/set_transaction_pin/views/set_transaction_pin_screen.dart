@@ -1,6 +1,5 @@
 import "package:flutter/material.dart";
 import "package:flutter_riverpod/flutter_riverpod.dart";
-
 import "../../../../reuseable/components/buttons/app_elevated_button.dart";
 import "../../../../reuseable/components/profile_setup_app_bar.dart";
 import "../../../../reuseable/components/text_fields/pin_text_field.dart";
@@ -8,19 +7,24 @@ import "../providers/set_transaction_pin_provider.dart";
 
 class SetTransactionPinScreen extends ConsumerWidget {
   static const routeName = "/set_transaction_pin";
-  const SetTransactionPinScreen({super.key});
+
+  final bool isConfirmation;
+
+  const SetTransactionPinScreen({super.key, this.isConfirmation = false});
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final provider = ref.read(setTransactionProvider);
 
     return Scaffold(
-      appBar: const ProfileSetupAppBar(
-        leading: SizedBox.shrink(),
+      appBar: ProfileSetupAppBar(
+        leading: const SizedBox.shrink(),
         index: 4,
-        text: "Set Transaction Pin",
-        description:
-            "Please create your transaction pin for authorizing all transfers",
+        text:
+            isConfirmation ? "Confirm Transaction PIN" : "Set Transaction PIN",
+        description: isConfirmation
+            ? "Please enter your existing transaction PIN to enable biometric authentication."
+            : "Please create your transaction PIN for authorizing all transfers.",
       ),
       body: ListView(
         children: [
@@ -28,23 +32,24 @@ class SetTransactionPinScreen extends ConsumerWidget {
             padding: const EdgeInsets.symmetric(vertical: 24),
             child: Center(
               child: PinTextField(
-                label: "New Pin",
+                label: isConfirmation ? "Enter PIN" : "New PIN",
                 controller: provider.newPinCtrl,
               ),
             ),
           ),
           Center(
             child: PinTextField(
-              label: "Confirm New Pin",
+              label: isConfirmation ? "Confirm PIN" : "Confirm New PIN",
               controller: provider.confirmNewPinCtrl,
             ),
           ),
           Padding(
             padding: const EdgeInsets.only(top: 48, left: 24, right: 24),
             child: AppElevatedButton(
-              text: "Create New Pin",
+              text: isConfirmation ? "Verify PIN" : "Create New PIN",
               shape: const StadiumBorder(),
-              onPressed: provider.onCreateNewPin,
+              onPressed: () =>
+                  provider.onCreateNewPin(isConfirmation: isConfirmation),
             ),
           ),
         ],

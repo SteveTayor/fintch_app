@@ -68,7 +68,7 @@ class WalletHistoryList extends ConsumerWidget {
         itemBuilder: (context, i) {
           final tx = list[i];
           final isCredit = tx.credit != null && tx.credit!.isNotEmpty;
-          final amount = isCredit ? tx.credit! : (tx.debit ?? '0.00');
+          final amount = isCredit ? tx.credit! : (tx.debit ?? "0.00");
           return Padding(
             padding: EdgeInsets.only(top: i == 0 ? 16 : 8),
             child: TransactionHistoryTile(
@@ -80,7 +80,7 @@ class WalletHistoryList extends ConsumerWidget {
               onTap: () {
                 Navigator.pushNamed(
                   context,
-                  TransactionReceiptScreen.routeName,
+                  TransactionDetailsScreen.routeName,
                   arguments: tx,
                 );
               },

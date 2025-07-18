@@ -31,6 +31,7 @@ class _TransferFundsScreenState extends ConsumerState<TransferFundsScreen> {
       _hasLoaded = true;
       // to Trigger wallet balance fetch
       ref.read(globalProvider.notifier).repeatedlyCallBalance();
+      // ref.read(transferFlowProvider.notifier).initializeFlow();
     }
   }
 

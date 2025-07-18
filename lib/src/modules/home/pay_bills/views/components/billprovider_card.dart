@@ -11,8 +11,8 @@ class BillProviderCard extends StatelessWidget {
   final VoidCallback? onTap;
 
   const BillProviderCard({
-    super.key,
     required this.provider,
+    super.key,
     this.isSelected = false,
     this.onTap,
   });
@@ -70,7 +70,7 @@ class BillProviderCard extends StatelessWidget {
             const SizedBox(height: 8),
             Text(
               provider.name,
-              style: TextStyle(
+              style: const TextStyle(
                 fontSize: 12,
                 fontWeight: FontWeight.w500,
                 color: Colors.black,

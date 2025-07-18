@@ -23,7 +23,7 @@ class GuarantorsScreen extends ConsumerWidget {
     return AppScaffold(
       appBar: AppBar(
         title: const AppBarText("Guarantors"),
-        leading: SizedBox(),
+        leading: const SizedBox(),
         actions: [
           IconButton(
             onPressed: provider.onAddGuarantor,

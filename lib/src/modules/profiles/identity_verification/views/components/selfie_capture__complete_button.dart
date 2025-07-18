@@ -20,8 +20,10 @@ class SelfieCaptureCompleteButton extends ConsumerWidget {
         onPressed: () {
           ref.read(photoCaptureProvider.notifier).disposeCamera();
           ref.invalidate(photoCaptureProvider);
-          Navigator.pushReplacement(context,
-              MaterialPageRoute(builder: (ctx) => IdentityVerifiedScreen()));
+          Navigator.pushReplacement(
+            context,
+            MaterialPageRoute(builder: (ctx) => const IdentityVerifiedScreen()),
+          );
           // provider.onContinue(context);
         },
       ),

@@ -11,6 +11,8 @@ import "../../../../../reuseable/components/buttons/app_outlined_button.dart";
 import "../../../../../reuseable/utils/extensions/context_extension.dart";
 import "../../../../profiles/bvn_validation/views/bvn_validation_screen.dart";
 import "../../../login/views/components/login_header_text.dart";
+import "../../../verify_account/providers/verify_account_provider.dart";
+import "../../../verify_account/views/verify_account_screen.dart";
 import "../../providers/sign_up_provider.dart";
 
 class SignupSuccessfulScreen extends ConsumerWidget {
@@ -20,6 +22,7 @@ class SignupSuccessfulScreen extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final provider = ref.read(signUpProvider);
+    final verifyProvider = ref.read(verifyAccountProvider);
 
     return Scaffold(
       body: Container(
@@ -30,7 +33,7 @@ class SignupSuccessfulScreen extends ConsumerWidget {
               alignment: Alignment.topCenter,
               child: Column(
                 children: [
-                  SizedBox(height: 140),
+                  const SizedBox(height: 140),
                   AppSvgImage(
                     AppAssets.fullLogo,
                     width: context.width * .045,
@@ -53,19 +56,19 @@ class SignupSuccessfulScreen extends ConsumerWidget {
                   mainAxisSize: MainAxisSize.min,
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
-                    SizedBox(height: 30),
+                    const SizedBox(height: 30),
                     AppSvgImage(
                       AppAssets.successCheckmark,
                       width: context.width * .15,
                       height: context.height * .15,
                     ),
-                    SizedBox(height: 10),
+                    const SizedBox(height: 10),
                     Text(
                       "Signup Successful",
                       textAlign: TextAlign.center,
                       style: context.textTheme.displaySmall,
                     ),
-                    SizedBox(height: 10),
+                    const SizedBox(height: 10),
                     Padding(
                       padding:
                           const EdgeInsets.only(top: 8, left: 12, right: 12),
@@ -75,8 +78,8 @@ class SignupSuccessfulScreen extends ConsumerWidget {
                         style: context.textTheme.bodyLarge,
                       ),
                     ),
-                    SizedBox(height: 10),
-                    Divider(
+                    const SizedBox(height: 10),
+                    const Divider(
                       color: Color(0xFFD9DBE9),
                     ),
                     Padding(
@@ -87,22 +90,22 @@ class SignupSuccessfulScreen extends ConsumerWidget {
                           AppElevatedButton(
                             onPressed: () {
                               navigator.pushReplacementNamed(
-                                BvnValidationScreen.routeName,
+                                VerifyAccountScreen.routeName,
                               );
                             },
-                            text: 'Verify and continue',
+                            text: "Verify and continue",
                           ),
-                          SizedBox(
+                          const SizedBox(
                             height: 20,
                           ),
                           AppOutlinedButton(
-                            onPressed: () {},
-                            text: 'Resend Verification Email',
+                            onPressed: verifyProvider.onResendVerificationCode,
+                            text: "Resend Verification Email",
                           ),
                         ],
                       ),
                     ),
-                    SizedBox(height: 50),
+                    const SizedBox(height: 50),
                   ],
                 ),
               ),

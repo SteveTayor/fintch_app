@@ -3,8 +3,11 @@ class TransactionReceiptState {
   final bool isCredit;
   final String reference;
   final DateTime transactionDate;
-  final String fromAccountName;
+  final String senderAccountName;
   final String beneficiaryName;
+  final String beneficiaryAccountLogo;
+  final String senderAccountBank;
+  final String senderAccountNumber;
   final String statusText;
   final String transactionType;
   final String beneficiaryBank;
@@ -17,7 +20,9 @@ class TransactionReceiptState {
     required this.isCredit,
     required this.reference,
     required this.transactionDate,
-    required this.fromAccountName,
+    required this.senderAccountName,
+    required this.senderAccountBank,
+    required this.senderAccountNumber,
     required this.beneficiaryName,
     required this.statusText,
     required this.transactionType,
@@ -25,6 +30,7 @@ class TransactionReceiptState {
     required this.beneficiaryAccount,
     required this.remark,
     required this.isFromHistory,
+    required this.beneficiaryAccountLogo,
   });
 
   TransactionReceiptState copyWith({
@@ -32,7 +38,6 @@ class TransactionReceiptState {
     bool? isCredit,
     String? reference,
     DateTime? transactionDate,
-    String? fromAccountName,
     String? beneficiaryName,
     String? statusText,
     String? transactionType,
@@ -40,13 +45,19 @@ class TransactionReceiptState {
     String? beneficiaryAccount,
     String? remark,
     bool? isFromHistory,
+    String? senderAccountBank,
+    String? senderAccountName,
+    String? beneficiaryAccountLogo,
+    String? senderAccountNumber,
   }) {
     return TransactionReceiptState(
       amount: amount ?? this.amount,
       isCredit: isCredit ?? this.isCredit,
       reference: reference ?? this.reference,
       transactionDate: transactionDate ?? this.transactionDate,
-      fromAccountName: fromAccountName ?? this.fromAccountName,
+      senderAccountName: senderAccountName ?? this.senderAccountName,
+      senderAccountBank: senderAccountBank ?? this.senderAccountBank,
+      senderAccountNumber: senderAccountNumber ?? this.senderAccountNumber,
       beneficiaryName: beneficiaryName ?? this.beneficiaryName,
       statusText: statusText ?? this.statusText,
       transactionType: transactionType ?? this.transactionType,
@@ -54,6 +65,8 @@ class TransactionReceiptState {
       beneficiaryAccount: beneficiaryAccount ?? this.beneficiaryAccount,
       remark: remark ?? this.remark,
       isFromHistory: isFromHistory ?? this.isFromHistory,
+      beneficiaryAccountLogo:
+          beneficiaryAccountLogo ?? this.beneficiaryAccountLogo,
     );
   }
 }

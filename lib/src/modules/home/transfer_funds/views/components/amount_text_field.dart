@@ -1,6 +1,9 @@
+import "package:flutter/cupertino.dart";
 import "package:flutter/material.dart";
 import "package:flutter_riverpod/flutter_riverpod.dart";
 
+import "../../../../../configs/app_assets.dart";
+import "../../../../../reuseable/components/app_svg_image.dart";
 import "../../../../../reuseable/components/async_value/app_future_builder.dart";
 import "../../../../../reuseable/components/text_fields/app_text_field.dart";
 import "../../../../../reuseable/providers/global_provider.dart";
@@ -30,6 +33,17 @@ class AmountTextField extends ConsumerWidget {
       child: AppTextField(
         label: "Amount",
         makeLabelBold: true,
+        prefixIcon: Padding(
+          padding: const EdgeInsets.only(
+            left: 16,
+            right: 10,
+          ),
+          child: AppSvgImage(
+            AppAssets.amountIcon,
+            width: 2,
+            height: 1,
+          ),
+        ),
         trailingLabel: AppFutureBuilder(
           state: state.walletBalance,
           loading: const Text("Loading..."),

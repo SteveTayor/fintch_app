@@ -17,13 +17,13 @@ class SignUpAndGetStartedHeaderText extends StatelessWidget {
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          SizedBox(height: 10),
+          const SizedBox(height: 10),
           AppSvgImage(
             AppAssets.fullLogo,
             width: context.width * .045,
             height: context.height * .045,
           ),
-          SizedBox(height: 20),
+          const SizedBox(height: 20),
           const Text(
             "Create an account to get started",
             textAlign: TextAlign.center,

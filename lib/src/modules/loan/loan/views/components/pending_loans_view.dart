@@ -30,12 +30,12 @@ class PendingLoansView extends StatelessWidget {
           var record = pendingLoans[index];
 
           return ListTile(
-            onTap: () => context.push(LoanDetailScreen(record)),
+            onTap: () => context.push(LoanDetailScreen()),
             leading: AppSvgImage(AppAssets.loanPendingBox),
             title: Text(
               record.reason,
               style: context.textTheme.bodyMedium?.copyWith(
-                color: Color(0xFF14142B),
+                color: const Color(0xFF14142B),
                 fontWeight: FontWeight.w600,
               ),
             ),
@@ -48,15 +48,16 @@ class PendingLoansView extends StatelessWidget {
                 Text(
                   "₦${record.amount.toString().formatMoney}",
                   style: context.textTheme.bodyMedium?.copyWith(
-                    color: Color(0xFF14142B),
+                    color: const Color(0xFF14142B),
                     fontWeight: FontWeight.w600,
                     fontSize: 16,
                   ),
                 ),
                 Text(
-                    "${record.dateOfApproval?.formatTimeForUser ?? 'Not yet approved'}"
-                    // "@ ${record.interest}%",
-                    ),
+                  record.dateOfApproval?.formatTimeForUser ??
+                      'Not yet approved',
+                  // "@ ${record.interest}%",
+                ),
               ],
             ),
           );

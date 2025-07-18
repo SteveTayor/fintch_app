@@ -40,6 +40,7 @@ import "models/investment/create_investment_request.dart";
 import "models/investment/get_active_investment.dart";
 import "models/investment/get_all_investment_plans.dart";
 import "models/investment/get_all_lenda_investment_response.dart";
+import "models/investment/get_single_investment_response.dart";
 import "models/loan/apply_for_loan_request.dart";
 import "models/loan/apply_for_loan_response.dart";
 import "models/loan/create_guarantor_request.dart";
@@ -111,7 +112,7 @@ class ApiService {
   Future<String> get _token async =>
       "Bearer ${await FirebaseService.instance.token}";
 
-  String get _sterilizer => String.fromEnvironment(
+  String get _sterilizer => const String.fromEnvironment(
         "STERILIZER_TOKEN",
         defaultValue: localSterilizer,
       );
@@ -660,6 +661,17 @@ class ApiService {
       },
       errorMsg,
     );
+  }
+
+  Future<GetSingleInvestmentResponse?> getSingleInvestment(String id,
+      {String? errorMsg}) async {
+    return _guard<GetSingleInvestmentResponse?>(() async {
+      return _apiDefinition.getSingleInvestment(
+        await _token,
+        _sterilizer,
+        id,
+      );
+    }, errorMsg);
   }
 
   Future<void> acceptLoanOffer(

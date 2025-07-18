@@ -39,7 +39,7 @@ class PersonalInfoScreen extends ConsumerWidget {
     return AppScaffold(
       appBar: const ProfileSetupAppBar(
         index: 3,
-        extraWidget: const ProfileSetupPageIndicator(3),
+        extraWidget: ProfileSetupPageIndicator(3),
         text: "Personal Info",
         description: "Industry regulation requires us to collect this "
             "information to verify your identity.",

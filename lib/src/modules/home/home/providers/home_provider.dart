@@ -1,3 +1,5 @@
+import "dart:async";
+
 import "package:flutter/material.dart";
 import "package:flutter_riverpod/flutter_riverpod.dart";
 
@@ -20,6 +22,8 @@ import "../../pay_bills/state/bill_model.dart";
 import "../../pay_bills/views/pay_bills_screen.dart";
 import "../../transfer_funds/providers/transfer_funds_provider.dart";
 import "../../transfer_funds/views/transfer_funds_screen.dart";
+import "../../transfer_funds/views/transferfunds_flow/funds_transfer_flow.dart";
+import "../../transfer_funds/views/transferfunds_flow/provider/funds_trransfer_flow.dart";
 import "../../wallet_transaction_history/provider/wallet_transaction_provider.dart";
 import "../../wallet_transaction_history/views/wallet_transaction_history_screen.dart";
 import "../views/dialogs/fund_wallet_dialog.dart";
@@ -38,9 +42,11 @@ class HomeProvider extends ChangeNotifier {
   final Ref _ref;
   HomeProvider(this._ref) {
     pageController.addListener(_listenToPageEvents);
+    _fetchInvestmentBalance(); // Initialize investment balance
   }
   int currentIndex = 0;
   bool showBalance = false;
+  double investmentBalance = 0;
 
   late GetProfileResponse userProfile;
   late GetBusinessProfileResponse businessProfile;
@@ -52,7 +58,9 @@ class HomeProvider extends ChangeNotifier {
   final estatementEndDateCtrl = TextEditingController();
 
   Future<void> pickEstatementDate(
-      BuildContext context, TextEditingController controller) async {
+    BuildContext context,
+    TextEditingController controller,
+  ) async {
     final now = DateTime.now();
     final initialDate = DateTime.tryParse(controller.text) ?? now;
     final picked = await showDatePicker(
@@ -82,11 +90,28 @@ class HomeProvider extends ChangeNotifier {
     showLendaDialog(dialog: const MakeTransferDialog());
   }
 
-  void onTransferToBank({required bool isIntra}) async {
-    var provider = _ref.refresh(transferFundsProvider);
-    provider.transferIsIntra = isIntra;
-    _ref.read(globalProvider.notifier).repeatedlyCallBalance();
-    navigator.pushNamed(TransferFundsScreen.routeName);
+  // void onTransferToBank({required bool isIntra}) async {
+  //   var provider = _ref.refresh(transferFundsProvider);
+  //   provider.transferIsIntra = isIntra;
+  //   _ref.read(globalProvider.notifier).repeatedlyCallBalance();
+  //   navigator.pushNamed(TransferFundsScreen.routeName);
+  // }
+  Future<void> onTransferToBank({required bool isIntra}) async {
+    var flowProvider = _ref.read(transferFlowProvider.notifier);
+    var fundsProvider = _ref.read(transferFundsProvider.notifier);
+
+    // Set initial state for the flow
+    fundsProvider.transferIsIntra = isIntra;
+
+    // If intra-bank, skip to account selection or verification step
+    if (isIntra) {
+      unawaited(navigator.pushNamed(TransferFundsScreen.routeName));
+      // flowProvider.currentStep = 1; // Start at account selection
+    } else {
+      flowProvider.currentStep = 0; // Start at bank selection
+      // Navigate to the transfer flow screen
+      unawaited(navigator.pushNamed(TransferFlowScreen.routeName));
+    }
   }
 
   void onSeeAll() {
@@ -167,7 +192,7 @@ class HomeProvider extends ChangeNotifier {
         startDate: startDate,
         endDate: endDate,
       );
-      if (response == null || response.transactions == null) {
+      if (response.transactions == null) {
         showErrorText("No statement data found for the selected period.");
         return;
       }
@@ -175,11 +200,21 @@ class HomeProvider extends ChangeNotifier {
       showText("Statement generated successfully.");
     } catch (e) {
       // Close loading if error occurs
-      showErrorText("Failed to generate statement: ${e.toString()}");
+      showErrorText("Failed to generate statement: ${e}");
     }
   }
 
   Future<void> fetchRecentTransaction() async {
     await _ref.read(transactionHistoryProvider).loadTransactions();
+  }
+
+  Future<void> _fetchInvestmentBalance() async {
+    final investments =
+        await _ref.read(apiServiceProvider).getAllLendwithInvestmentForUser();
+    investmentBalance = investments
+        .where((investment) => investment.investmentStatus == "ACTIVE")
+        .map((investment) => investment.redemptionAmount ?? 0.0)
+        .reduce((a, b) => a + b);
+    notifyListeners();
   }
 }

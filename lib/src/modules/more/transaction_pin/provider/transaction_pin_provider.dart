@@ -1,7 +1,8 @@
-import 'package:flutter/material.dart';
-import 'package:flutter_riverpod/flutter_riverpod.dart';
-import '../../../../services/api/api_service.dart';
-import '../../../../reuseable/utils/show_text.dart';
+import "package:flutter/material.dart";
+import "package:flutter_riverpod/flutter_riverpod.dart";
+import "../../../../services/api/api_service.dart";
+import "../../../../reuseable/utils/show_text.dart";
+import "../../../../services/storage/secure_storage_helper.dart";
 
 final transactionPinProvider =
     ChangeNotifierProvider((ref) => TransactionPinProvider(ref));
@@ -36,6 +37,8 @@ class TransactionPinProvider extends ChangeNotifier {
     }
     setLoading(true);
     try {
+      // Store PIN locally
+      await SecureStorageHelper.instance.storeTransactionPin(pin);
       await _ref.read(apiServiceProvider).createTransactionPin(pin);
       showText("Transaction PIN created successfully.");
       Navigator.of(context).pop(true);
@@ -62,6 +65,8 @@ class TransactionPinProvider extends ChangeNotifier {
     }
     setLoading(true);
     try {
+      // Store PIN locally
+      await SecureStorageHelper.instance.storeTransactionPin(newPin);
       await _ref.read(apiServiceProvider).changeTransactionPin(oldPin, newPin);
       showText("Transaction PIN changed successfully.");
       Navigator.of(context).pop(true);

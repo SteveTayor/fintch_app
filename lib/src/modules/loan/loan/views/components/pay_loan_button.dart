@@ -26,7 +26,7 @@ class PayLoanButton extends ConsumerWidget {
           foregroundColor: Color(0xFF06A77D),
           fixedSize: Size.fromHeight(45),
         ),
-        empty: SizedBox(), // no loans, don't show button
+        empty: const SizedBox(), // no loans, don't show button
         onData: (loans) {
           final hasApprovedUnpaidLoan = loans.any(
             (loan) =>
@@ -37,7 +37,7 @@ class PayLoanButton extends ConsumerWidget {
 
           return AppElevatedButton(
             text: "Pay Loan",
-            backgroundColor: Color(0xFF06A77D),
+            backgroundColor: const Color(0xFF06A77D),
             shape: const StadiumBorder(),
             fixedSize: const Size.fromHeight(45),
             onPressed: provider.onPayLoan,

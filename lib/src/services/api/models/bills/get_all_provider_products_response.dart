@@ -80,8 +80,10 @@ class Result {
         productTypes: json["productTypes"] == null
             ? []
             : List<String>.from(json["productTypes"]!.map((x) => x)),
-        products: Map.from(json["products"]!).map((k, v) =>
-            MapEntry<String, ProviderProduct>(k, ProviderProduct.fromJson(v))),
+        products: Map.from(json["products"]!).map(
+          (k, v) =>
+              MapEntry<String, ProviderProduct>(k, ProviderProduct.fromJson(v)),
+        ),
         currency: json["currency"] == null
             ? null
             : Currency.fromJson(json["currency"]),

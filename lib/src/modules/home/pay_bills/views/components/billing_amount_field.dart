@@ -19,10 +19,10 @@ class AmountField extends ConsumerWidget {
   final BillingOverviewState state;
 
   const AmountField({
-    super.key,
     required this.provider,
     required this.notifier,
     required this.state,
+    super.key,
   });
 
   @override
@@ -45,7 +45,6 @@ class AmountField extends ConsumerWidget {
         label: provider.type == BillType.airtime
             ? "Enter amount"
             : "(autofilled) Amount",
-        makeLabelBold: false,
         trailingLabel: AppFutureBuilder(
           state: globalState.walletBalance,
           loading: const Text("Loading..."),

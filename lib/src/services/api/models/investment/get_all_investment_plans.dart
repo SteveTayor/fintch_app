@@ -19,7 +19,8 @@ class GetAllLendaInvestmentsPlanResponse {
   String toRawJson() => json.encode(toJson());
 
   factory GetAllLendaInvestmentsPlanResponse.fromJson(
-          Map<String, dynamic> json) =>
+    Map<String, dynamic> json,
+  ) =>
       GetAllLendaInvestmentsPlanResponse(
         investmentName: json["investmentName"],
         amountRange: json["amountRange"] == null

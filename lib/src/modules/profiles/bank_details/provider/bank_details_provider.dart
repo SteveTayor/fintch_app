@@ -83,7 +83,7 @@ class BankDetailsProvider extends ChangeNotifier {
         throw Exception("Could not resolve account name");
       }
 
-      showText('Account name fetched successfully');
+      showText("Account name fetched successfully");
 
       bankAccounNameCtrl.text = response.data!.name;
     } catch (e) {

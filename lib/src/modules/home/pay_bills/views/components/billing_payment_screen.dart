@@ -20,7 +20,7 @@ class PaymentSuccessScreen extends ConsumerWidget {
     return AppScaffold(
       appBar: AppBar(
         leading: const AppBarBackButton(),
-        title: const AppBarText('PAYMENT SUCCESS'),
+        title: const AppBarText("PAYMENT SUCCESS"),
         centerTitle: true,
         backgroundColor: Colors.white,
         elevation: 0,
@@ -52,7 +52,7 @@ class PaymentSuccessScreen extends ConsumerWidget {
                   const SizedBox(height: 32),
 
                   const Text(
-                    'Payment Successful!',
+                    "Payment Successful!",
                     style: TextStyle(
                       fontSize: 24,
                       fontWeight: FontWeight.bold,
@@ -89,7 +89,7 @@ class PaymentSuccessScreen extends ConsumerWidget {
                         ),
                       ],
                     ),
-                    child: Column(
+                    child: const Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         // _buildDetailRow('Transaction ID', transaction.id),
@@ -104,7 +104,7 @@ class PaymentSuccessScreen extends ConsumerWidget {
                         // const SizedBox(height: 12),
                         // _buildDetailRow(
                         //     'Date', _formatDate(transaction.createdAt)),
-                        const SizedBox(height: 12),
+                        SizedBox(height: 12),
                         // _buildDetailRow(
                         //     'Status', _getStatusText(transaction.status)),
                       ],
@@ -132,7 +132,7 @@ class PaymentSuccessScreen extends ConsumerWidget {
                       ),
                     ),
                     child: const Text(
-                      'Share Receipt',
+                      "Share Receipt",
                       style: TextStyle(
                         fontSize: 16,
                         fontWeight: FontWeight.w600,
@@ -158,7 +158,7 @@ class PaymentSuccessScreen extends ConsumerWidget {
                       ),
                     ),
                     child: const Text(
-                      'Back to Home',
+                      "Back to Home",
                       style: TextStyle(
                         fontSize: 16,
                         fontWeight: FontWeight.w600,

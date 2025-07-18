@@ -10,11 +10,12 @@ class IncreaseUserTransactionLimitResponse {
   });
 
   factory IncreaseUserTransactionLimitResponse.fromJson(
-      Map<String, dynamic> json) {
+    Map<String, dynamic> json,
+  ) {
     return IncreaseUserTransactionLimitResponse(
-      error: json['error'] as bool,
-      message: json['message'] as String,
-      data: json['data'],
+      error: json["error"] as bool,
+      message: json["message"] as String,
+      data: json["data"],
     );
   }
 }

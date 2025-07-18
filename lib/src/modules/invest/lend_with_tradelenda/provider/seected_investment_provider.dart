@@ -20,7 +20,7 @@ class SelectedInvestmentNotifier
   final amountController = TextEditingController();
 
   void selectPlan(InvestmentPlan plan) {
-    state = state.copyWith(plan: plan, errorMessage: null, isValid: false);
+    state = state.copyWith(plan: plan, isValid: false);
   }
 
   void setAmount(String? value) {
@@ -32,7 +32,7 @@ class SelectedInvestmentNotifier
     }
 
     amountController.text = value;
-    final amount = double.tryParse(value.replaceAll('₦', '').trim());
+    final amount = double.tryParse(value.replaceAll("₦", "").trim());
     if (amount == null) {
       state = state.copyWith(errorMessage: "Invalid amount", isValid: false);
       return;
@@ -59,12 +59,11 @@ class SelectedInvestmentNotifier
         );
       } else {
         // valid range
-        state =
-            state.copyWith(amount: value, errorMessage: null, isValid: true);
+        state = state.copyWith(amount: value, isValid: true);
       }
     } else {
       // if no plan is selected or no range, treat as valid
-      state = state.copyWith(amount: value, errorMessage: null, isValid: true);
+      state = state.copyWith(amount: value, isValid: true);
     }
   }
 

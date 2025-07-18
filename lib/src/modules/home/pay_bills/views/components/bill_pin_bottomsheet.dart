@@ -7,7 +7,7 @@ import "../../provider/bill_summary_provider.dart";
 class BillPinBottomSheet extends ConsumerWidget {
   final String providerId;
 
-  const BillPinBottomSheet({super.key, required this.providerId});
+  const BillPinBottomSheet({required this.providerId, super.key});
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {

@@ -2,7 +2,7 @@
 //
 //     final ChangePinRequest = ChangePinRequestFromJson(jsonString);
 
-import 'dart:convert';
+import "dart:convert";
 
 ChangePinRequest ChangePinRequestFromJson(String str) =>
     ChangePinRequest.fromJson(json.decode(str));

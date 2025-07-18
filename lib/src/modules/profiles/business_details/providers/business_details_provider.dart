@@ -12,7 +12,6 @@ import "../../../../reuseable/utils/show_text.dart";
 import "../../../../reuseable/utils/state_and_lgas.dart";
 import "../../../../services/api/api_service.dart";
 import "../../../../services/api/models/business_profile/create_business_profile_request.dart";
-import "../../../more/set_transaction_pin/views/set_transaction_pin_screen.dart";
 import "../../next_of_kin_info/views/next_of_kin_info_screen.dart";
 
 final businessDetailsProvider = ChangeNotifierProvider(

@@ -1,17 +1,17 @@
-import 'dart:async';
-import 'dart:developer';
-import 'dart:math' hide log;
+import "dart:async";
+import "dart:developer";
+import "dart:math" hide log;
 
-import 'package:flutter/material.dart';
-import 'package:flutter_riverpod/flutter_riverpod.dart';
+import "package:flutter/material.dart";
+import "package:flutter_riverpod/flutter_riverpod.dart";
 
-import '../../../../configs/route_config.dart';
-import '../../../../reuseable/components/loading/show_loading.dart';
+import "../../../../configs/route_config.dart";
+import "../../../../reuseable/components/loading/show_loading.dart";
 import "../../../../reuseable/utils/exceptions/trade_lenda_exception.dart";
-import '../../../../reuseable/utils/open_bottom_sheet.dart';
-import '../../../../reuseable/utils/show_error.dart';
-import '../../../../reuseable/utils/show_text.dart';
-import '../../../../services/api/api_service.dart';
+import "../../../../reuseable/utils/open_bottom_sheet.dart";
+import "../../../../reuseable/utils/show_error.dart";
+import "../../../../reuseable/utils/show_text.dart";
+import "../../../../services/api/api_service.dart";
 import "../../../../services/api/models/investment/create_investment_request.dart";
 import "../../../home/home/providers/home_provider.dart";
 import "../../../home/transfer_summary/views/bottom_sheets/pin_bottom_sheet.dart";
@@ -32,7 +32,7 @@ class InvestmentSummaryProvider {
   InvestmentSummaryProvider(this._ref, this._service);
 
   // allowed tenors
-  static const tenors = ['3 months', '6 months', '12 months']; // in months
+  static const tenors = ["3 months", "6 months", "12 months"]; // in months
 
   String? selectedTenor;
   final pinCtrl = TextEditingController();
@@ -80,9 +80,9 @@ class InvestmentSummaryProvider {
       final walletBalance =
           _ref.read(homeProvider).wallet.data?.wallet.availableBalance;
       final selectedAmount =
-          double.tryParse(selected.amount!.replaceAll(',', ''));
+          double.tryParse(selected.amount!.replaceAll(",", ""));
       final availableBalance =
-          double.tryParse(walletBalance?.replaceAll(',', '') ?? '');
+          double.tryParse(walletBalance?.replaceAll(",", "") ?? "");
 
       if (selectedAmount == null || availableBalance == null) {
         showError("Invalid amount or wallet balance format");
@@ -105,7 +105,7 @@ class InvestmentSummaryProvider {
       final req = CreateLendaInvestmentRequest(
         investmentType: selected.plan!.title,
         investmentTenor: selectedTenor!,
-        investmentAmount: selected.amount!.replaceAll(',', ''),
+        investmentAmount: selected.amount!.replaceAll(",", ""),
         transactionPin: pinCtrl.text,
         fromWalletIdAccountNumber: walletId,
       );
@@ -124,7 +124,7 @@ class InvestmentSummaryProvider {
       unawaited(navigator.pushNamed(TransactionSuccessfulScreen.routeName));
     } catch (e, st) {
       log("Investment error: $e", stackTrace: st);
-      showError(e.toString().replaceFirst('Exception: ', ''));
+      showError(e.toString().replaceFirst("Exception: ", ""));
     }
   }
 

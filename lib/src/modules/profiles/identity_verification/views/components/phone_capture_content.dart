@@ -36,7 +36,6 @@ class PhotoCaptureContent extends ConsumerWidget {
     return Padding(
       padding: const EdgeInsets.only(left: 36, top: 10, right: 36),
       child: Column(
-        mainAxisAlignment: MainAxisAlignment.start,
         children: [
           if (!provider.livenessStarted) ...[
             // Initial recommendation view
@@ -56,7 +55,7 @@ class PhotoCaptureContent extends ConsumerWidget {
                     ),
                   ),
                   const SizedBox(height: 16),
-                  Icon(
+                  const Icon(
                     CupertinoIcons.lightbulb_fill,
                     color: AppColors.primary,
                     size: 20,
@@ -67,7 +66,7 @@ class PhotoCaptureContent extends ConsumerWidget {
                     style: context.textTheme.bodyMedium,
                   ),
                   const SizedBox(height: 8),
-                  Icon(
+                  const Icon(
                     CupertinoIcons.eyeglasses,
                     color: AppColors.primary,
                     size: 20,
@@ -109,7 +108,7 @@ class PhotoCaptureContent extends ConsumerWidget {
                                 ),
                               ),
                               child: Padding(
-                                padding: const EdgeInsets.all(4.0),
+                                padding: const EdgeInsets.all(4),
                                 child: ClipOval(
                                   child: FittedBox(
                                     fit: BoxFit.cover,
@@ -117,7 +116,8 @@ class PhotoCaptureContent extends ConsumerWidget {
                                       width: 300,
                                       height: 300,
                                       child: CameraPreview(
-                                          provider.cameraController!),
+                                        provider.cameraController!,
+                                      ),
                                     ),
                                   ),
                                 ),

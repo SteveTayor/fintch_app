@@ -12,7 +12,7 @@ import "components/wallet_history_list.dart";
 import "components/wallet_transaction_history_appbar.dart";
 
 class WalletTransactionHistoryScreen extends ConsumerStatefulWidget {
-  static const routeName = '/wallet_transaction_history';
+  static const routeName = "/wallet_transaction_history";
   const WalletTransactionHistoryScreen({super.key});
 
   @override
@@ -26,7 +26,8 @@ class _WalletTransactionHistoryScreenState
   void initState() {
     super.initState();
     Future.microtask(
-        () => ref.read(transactionHistoryProvider).loadTransactions());
+      () => ref.read(transactionHistoryProvider).loadTransactions(),
+    );
   }
 
   @override

@@ -12,7 +12,7 @@ final processingSelfieProvider = ChangeNotifierProvider(
 );
 
 class ProcessingSelfieProvider extends ChangeNotifier {
-  double _progress = 0.0;
+  double _progress = 0;
   Timer? _progressTimer;
 
   double get progress => _progress;

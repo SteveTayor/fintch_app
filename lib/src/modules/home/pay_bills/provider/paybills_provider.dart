@@ -33,7 +33,7 @@ class PayBillsNotifier extends StateNotifier<PayBillsState> {
 
   /// Fetch each category exactly once, in sequence
   Future<void> preloadAllProviders() async {
-    for (var type in BillType.values) {
+    for (final type in BillType.values) {
       await expandSection(type);
     }
   }
@@ -42,13 +42,13 @@ class PayBillsNotifier extends StateNotifier<PayBillsState> {
     state = const PayBillsState();
   }
 
-  String _cacheKey(BillProvider p) => '${p.type.index}-${p.id}';
+  String _cacheKey(BillProvider p) => "${p.type.index}-${p.id}";
   Future<void> expandSection(BillType type) async {
     debugPrint("» expandSection($type) called");
     final isExpanded = state.expandedType == type;
     if (isExpanded) {
       debugPrint("  • Already expanded, collapsing");
-      state = state.copyWith(expandedType: null);
+      state = state.copyWith();
       return;
     }
     debugPrint("  • Expanding $type");
@@ -74,7 +74,8 @@ class PayBillsNotifier extends StateNotifier<PayBillsState> {
               ),
             );
             debugPrint(
-                "    ↳ API returned ${resp.data?.result?.length ?? 0} airtime items");
+              "    ↳ API returned ${resp.data?.result?.length ?? 0} airtime items",
+            );
             providers =
                 resp.data?.result?.values.map(_convertAirtimeResult).toList() ??
                     [];
@@ -90,7 +91,8 @@ class PayBillsNotifier extends StateNotifier<PayBillsState> {
               ),
             );
             debugPrint(
-                "    ↳ API returned ${resp.data?.result?.length ?? 0} data items");
+              "    ↳ API returned ${resp.data?.result?.length ?? 0} data items",
+            );
             providers = resp.data?.result?.values
                     .map((r) => _convertGenericResult(r, BillType.data))
                     .toList() ??
@@ -106,7 +108,8 @@ class PayBillsNotifier extends StateNotifier<PayBillsState> {
               ),
             );
             debugPrint(
-                "    ↳ API returned ${resp.data?.result?.length ?? 0} electricity items");
+              "    ↳ API returned ${resp.data?.result?.length ?? 0} electricity items",
+            );
             providers = resp.data?.result?.values
                     .map((r) => _convertGenericResult(r, BillType.electricity))
                     .toList() ??
@@ -122,7 +125,8 @@ class PayBillsNotifier extends StateNotifier<PayBillsState> {
               ),
             );
             debugPrint(
-                "    ↳ API returned ${resp.data?.result?.length ?? 0} cableTV items");
+              "    ↳ API returned ${resp.data?.result?.length ?? 0} cableTV items",
+            );
             providers = resp.data?.result?.values
                     .map((r) => _convertGenericResult(r, BillType.cableTV))
                     .toList() ??
@@ -250,7 +254,7 @@ class PayBillsNotifier extends StateNotifier<PayBillsState> {
             .map((p) {
               try {
                 final isRange = p.priceType == "range";
-                double amount = 0.0;
+                double amount = 0;
 
                 if (isRange && p.price?.min?.user != null) {
                   amount = double.tryParse(p.price!.min!.user!) ?? 0.0;
@@ -259,7 +263,8 @@ class PayBillsNotifier extends StateNotifier<PayBillsState> {
                 }
 
                 debugPrint(
-                    "🟢 Mapped product: ${p.name} → ₦$amount (${p.priceType})");
+                  "🟢 Mapped product: ${p.name} → ₦$amount (${p.priceType})",
+                );
 
                 return PaymentOption(
                   id: p.id ?? "",
@@ -286,13 +291,15 @@ class PayBillsNotifier extends StateNotifier<PayBillsState> {
         return products;
       } on DioException catch (e, st) {
         debugPrint(
-            "⚠️ DioError in fetchPaymentOptions for ${provider.id}: ${e.message} (Status: ${e.response?.statusCode})");
+          "⚠️ DioError in fetchPaymentOptions for ${provider.id}: ${e.message} (Status: ${e.response?.statusCode})",
+        );
         debugPrint("$st");
 
         if (e.response?.statusCode == 429 && retryCount < maxRetries - 1) {
           retryCount++;
           debugPrint(
-              "Retrying in ${retryCount * 1000}ms (Attempt $retryCount)");
+            "Retrying in ${retryCount * 1000}ms (Attempt $retryCount)",
+          );
           await Future.delayed(Duration(milliseconds: retryCount * 1000));
           continue;
         } else if (e.type == DioExceptionType.connectionTimeout ||
@@ -322,9 +329,9 @@ class PayBillsNotifier extends StateNotifier<PayBillsState> {
     debugPrint("      • mapping airtime result id=${r.id}, name=${r.name}");
     String logo = AppAssets.airtimePurchase;
     final name = r.name?.toLowerCase() ?? "";
-    if (name.contains("mtn"))
+    if (name.contains("mtn")) {
       logo = AppAssets.mtn;
-    else if (name.contains("airtel"))
+    } else if (name.contains("airtel"))
       logo = AppAssets.airtel;
     else if (name.contains("glo"))
       logo = AppAssets.glo;
@@ -355,9 +362,9 @@ class PayBillsNotifier extends StateNotifier<PayBillsState> {
       case BillType.data:
         logo = AppAssets.databundlePurchase;
         final name = r.name?.toLowerCase() ?? "";
-        if (name.contains("mtn"))
+        if (name.contains("mtn")) {
           logo = AppAssets.mtn;
-        else if (name.contains("airtel"))
+        } else if (name.contains("airtel"))
           logo = AppAssets.airtel;
         else if (name.contains("glo"))
           logo = AppAssets.glo;
@@ -372,16 +379,16 @@ class PayBillsNotifier extends StateNotifier<PayBillsState> {
       case BillType.electricity:
         logo = AppAssets.electricityPurchase;
         final name = r.name?.toLowerCase() ?? "";
-        if (name.contains("prepaid"))
+        if (name.contains("prepaid")) {
           logo = AppAssets.prepaid;
-        else if (name.contains("postpaid")) logo = AppAssets.postpaid;
+        } else if (name.contains("postpaid")) logo = AppAssets.postpaid;
         break;
       case BillType.cableTV:
         logo = AppAssets.cabletvPurchase;
         final name = r.name?.toLowerCase() ?? "";
-        if (name.contains("gotv"))
+        if (name.contains("gotv")) {
           logo = AppAssets.gotv;
-        else if (name.contains("dstv")) logo = AppAssets.dstv;
+        } else if (name.contains("dstv")) logo = AppAssets.dstv;
         break;
       default:
         logo = AppAssets.airtimePurchase;

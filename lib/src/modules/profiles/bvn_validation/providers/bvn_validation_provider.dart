@@ -10,7 +10,6 @@ import "../../../../reuseable/utils/show_error.dart";
 import "../../../../services/api/api_service.dart";
 import "../../../../services/api/models/bvn/bvn_response.dart";
 import "../../identity_verification/views/identity_verification_screen.dart";
-import "../../personal_info/views/personal_info_screen.dart";
 
 final bvnValidationProvider = Provider(
   (ref) => BvnValidationProvider(ref.read(apiServiceProvider)),

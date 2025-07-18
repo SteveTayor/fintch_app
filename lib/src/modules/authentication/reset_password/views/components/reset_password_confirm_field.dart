@@ -14,7 +14,7 @@ class ResetConfirmNewPasswordField extends ConsumerWidget {
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
       child: AppTextField(
-        label: 'Confirm Password',
+        label: "Confirm Password",
         controller: provider.confirmPasswordCtrl,
         hintText: "**********",
         obscureText: true,

@@ -19,7 +19,7 @@ class SelfieCaptureCompleteContent extends ConsumerWidget {
           Container(
             padding: const EdgeInsets.all(16),
             child: LinearProgressIndicator(
-              value: 1.0, // Complete
+              value: 1, // Complete
               backgroundColor: Colors.grey[300],
               valueColor: const AlwaysStoppedAnimation<Color>(Colors.blue),
             ),

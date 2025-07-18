@@ -31,8 +31,9 @@ class LimitIncreaseDialog extends ConsumerWidget {
                 ),
               ),
               IconButton(
-                  onPressed: vm.closeLimitDialog,
-                  icon: const Icon(Icons.close)),
+                onPressed: vm.closeLimitDialog,
+                icon: const Icon(Icons.close),
+              ),
             ],
           ),
         ),
@@ -54,9 +55,10 @@ class LimitIncreaseDialog extends ConsumerWidget {
                       vm.onTransactionLimitChanged(int.tryParse(v!)),
                 ),
               ),
-              SizedBox(height: 8),
+              const SizedBox(height: 8),
               Text(
-                  'Current single limit: ₦${hmProv.wallet.data!.wallet.transactionLimit.toMoneyFormat}'),
+                "Current single limit: ₦${hmProv.wallet.data!.wallet.transactionLimit.toMoneyFormat}",
+              ),
               Padding(
                 padding: const EdgeInsets.only(top: 16, bottom: 32),
                 child: Column(
@@ -72,7 +74,8 @@ class LimitIncreaseDialog extends ConsumerWidget {
                           vm.onDailyLimitChanged(int.tryParse(v!)),
                     ),
                     Text(
-                        'Current daily limit: ₦${ref.read(homeProvider).wallet.data!.wallet.dailyTransactionLimit.toMoneyFormat}'),
+                      "Current daily limit: ₦${ref.read(homeProvider).wallet.data!.wallet.dailyTransactionLimit.toMoneyFormat}",
+                    ),
                   ],
                 ),
               ),

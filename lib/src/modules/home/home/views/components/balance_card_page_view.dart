@@ -9,7 +9,6 @@ import "../../../../../reuseable/utils/extensions/context_extension.dart";
 import "../../../../../reuseable/utils/extensions/num_extension.dart";
 import "../../../../../reuseable/utils/extensions/string_extension.dart";
 import "../../../../../reuseable/utils/show_lenda_dialog.dart";
-import "../../../../loan/loan/views/components/loan_history_screen.dart";
 import "../../../wallet_transaction_history/views/wallet_transaction_history_screen.dart";
 import "../../providers/home_provider.dart";
 import "../dialogs/fund_wallet_dialog.dart";
@@ -39,7 +38,7 @@ class BalanceCardPageView extends ConsumerWidget {
         walletBalanceData != null) {
       loanAmountText =
           loanStat.value?.totalLoanAmount?.toString().formatMoney ?? "₦0.00";
-      investmentBalance = walletBalanceData.investmentBalance.formatMoney;
+      investmentBalance = provider.investmentBalance.toMoneyFormat;
     } else if (provider.showBalance) {
       loanAmountText = "0.00";
       investmentBalance = "0.00";
@@ -102,7 +101,7 @@ class BalanceCardPageView extends ConsumerWidget {
           ),
           BalanceCard(
             title: "Loan Balance",
-            amount: loanAmountText!,
+            amount: loanAmountText,
             icon: AppAssets.loanBalanceIcon,
             textColor: AppColors.white,
             actionText: "View Loan",
@@ -111,8 +110,7 @@ class BalanceCardPageView extends ConsumerWidget {
             onActionButtonPressed: () => provider.onViewLoan(),
             isVisible: provider.showBalance,
 
-            onTransactionHistory: () =>
-                navigator.pushNamed(WalletTransactionHistoryScreen.routeName),
+            onTransactionHistory: () => provider.onViewLoan(),
             // navigator.pushNamed(LoanHistoryScreen.routeName),
           ),
           BalanceCard(
@@ -127,7 +125,7 @@ class BalanceCardPageView extends ConsumerWidget {
             actionTextColor: AppColors.black,
             onToggleBalanceVisibility: provider.toggleBalanceVisibility,
             onActionButtonPressed: () => provider.onEarnWithUs(),
-            onTransactionHistory: () {},
+            onTransactionHistory: () => provider.onViewInvestment(),
           ),
         ],
       ),

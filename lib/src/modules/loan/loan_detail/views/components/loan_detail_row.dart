@@ -9,8 +9,8 @@ class LoanDetailRow extends StatelessWidget {
   final bool showDivider;
 
   const LoanDetailRow({
-    super.key,
     required this.items,
+    super.key,
     this.showDivider = true,
   });
 

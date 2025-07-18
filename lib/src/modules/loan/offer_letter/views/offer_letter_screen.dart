@@ -195,21 +195,26 @@ class OfferLetterWidget extends ConsumerWidget {
                 TextSpan(text: "${DateTime.now().formatDateForUser}\n\n"),
                 TextSpan(text: "THE MANAGING DIRECTOR\n", style: headerStyle),
                 TextSpan(
-                    text:
-                        "${personalLoan!.loanDetails.organizationDetails.businessName},\n\n"),
+                  text:
+                      "${personalLoan!.loanDetails.organizationDetails.businessName},\n\n",
+                ),
                 TextSpan(
-                    text:
-                        "${personalLoan.loanDetails.organizationDetails.businessAddress},\n\n"),
+                  text:
+                      "${personalLoan.loanDetails.organizationDetails.businessAddress},\n\n",
+                ),
                 TextSpan(
-                    text:
-                        "${personalLoan.loanDetails.organizationDetails.city}.\n\n"),
+                  text:
+                      "${personalLoan.loanDetails.organizationDetails.city}.\n\n",
+                ),
                 TextSpan(
-                    text:
-                        "${personalLoan.loanDetails.organizationDetails.state}.\n\n"),
+                  text:
+                      "${personalLoan.loanDetails.organizationDetails.state}.\n\n",
+                ),
                 TextSpan(
-                    text:
-                        "Attention: ${personalLoan.firstName + ' ' + personalLoan.lastName}\n\n"),
-                TextSpan(text: "Dear Sir/Ma,\n\n"),
+                  text:
+                      "Attention: ${'${personalLoan.firstName} ${personalLoan.lastName}'}\n\n",
+                ),
+                const TextSpan(text: "Dear Sir/Ma,\n\n"),
                 TextSpan(
                   text:
                       "OFFER FOR ${record.loanType.toUpperCase()} OF ${provider.amountInWords(record.amount)} (₦${record.amount.toMoneyFormat})\n\n",
@@ -236,8 +241,8 @@ class OfferLetterWidget extends ConsumerWidget {
           RichText(
             text: TextSpan(
               style: baseStyle,
-              children: [
-                const TextSpan(
+              children: const [
+                TextSpan(
                   text:
                       "Notwithstanding the terms and conditions of this offer, the Lender reserves the right to demand immediate repayment and/or alter the terms at any time at its sole discretion.\n\n"
                       "Kindly signify your acceptance of this offer by acknowledging/signing and returning the counterpart copy of this letter to the Lender.\n\n"
@@ -245,9 +250,10 @@ class OfferLetterWidget extends ConsumerWidget {
                       "Yours faithfully,\n\n"
                       "For: ",
                 ),
-                const TextSpan(
-                    text: "Trade Lenda \n\n",
-                    style: TextStyle(fontWeight: FontWeight.w700))
+                TextSpan(
+                  text: "Trade Lenda \n\n",
+                  style: TextStyle(fontWeight: FontWeight.w700),
+                ),
               ],
             ),
           ),
@@ -289,7 +295,7 @@ class OfferLetterWidget extends ConsumerWidget {
           const SizedBox(height: 40),
 
           // Memorandum of Acceptance Section
-          Container(
+          SizedBox(
             width: double.infinity,
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
@@ -316,21 +322,21 @@ class OfferLetterWidget extends ConsumerWidget {
                   mainAxisAlignment: MainAxisAlignment.spaceEvenly,
                   children: [
                     _buildSignatureField(
-                        personalLoan.firstName + ' ' + personalLoan.lastName,
-                        "DIRECTOR"),
+                      '${personalLoan.firstName} ${personalLoan.lastName}',
+                      "DIRECTOR",
+                    ),
                     _buildSignatureField(
-                        sureties.firstName + ' ' + sureties.lastName ??
-                            personalLoan.firstName +
-                                ' ' +
-                                personalLoan.lastName,
-                        "DIRECTOR/GUARANTOR"),
+                      '${sureties.firstName} ${sureties.lastName}' ??
+                          '${personalLoan.firstName} ${personalLoan.lastName}',
+                      "DIRECTOR/GUARANTOR",
+                    ),
                   ],
                 ),
               ],
             ),
           ),
 
-          SizedBox(
+          const SizedBox(
             height: 30,
           ),
         ],
@@ -352,44 +358,53 @@ class OfferLetterWidget extends ConsumerWidget {
           const TextSpan(text: "Trade Lenda Com Limited\n\n"),
           TextSpan(text: "BORROWER:\n", style: boldStyle),
           TextSpan(
-              text:
-                  "${personalLoan!.firstName + ' ' + personalLoan.lastName}\n\n"),
+            text:
+                "${'${personalLoan!.firstName} ${personalLoan.lastName}'}\n\n",
+          ),
           TextSpan(text: "AMOUNT:\n", style: boldStyle),
           TextSpan(
-              text:
-                  "Total amount of ${provider.amountInWords(record.amount)} (₦${record.amount.toMoneyFormat})\n\n"),
+            text:
+                "Total amount of ${provider.amountInWords(record.amount)} (₦${record.amount.toMoneyFormat})\n\n",
+          ),
           TextSpan(text: "PURPOSE:\n", style: boldStyle),
           TextSpan(text: "${record.reason}\n\n"),
           TextSpan(text: "TENOR:\n", style: boldStyle),
           TextSpan(text: "${record.loanTenor}\n\n"),
           TextSpan(text: "DISBURSEMENT:\n", style: boldStyle),
           TextSpan(
-              text:
-                  "Disbursement will be made at once to customer's account provided on our platform (${personalLoan.loanDetails.armUserBankDetails.bankAccountNumber}, TradeLenda Wallet)\n\n"),
+            text:
+                "Disbursement will be made at once to customer's account provided on our platform (${personalLoan.loanDetails.armUserBankDetails.bankAccountNumber}, TradeLenda Wallet)\n\n",
+          ),
           TextSpan(text: "REPAYMENT:\n", style: boldStyle),
           const TextSpan(
-              text:
-                  "Monthly interest repayment while Principal+ Interest on the final month to be paid on demand and/or expiry of the facility whichever is earlier to an account provided by Trade Lenda. In case of LPOs, payment shall be in full with interest\n\n"),
+            text:
+                "Monthly interest repayment while Principal+ Interest on the final month to be paid on demand and/or expiry of the facility whichever is earlier to an account provided by Trade Lenda. In case of LPOs, payment shall be in full with interest\n\n",
+          ),
           TextSpan(text: "REPAYMENT SOURCE:\n", style: boldStyle),
           const TextSpan(
-              text:
-                  "Cash flow from operations and/or any source acceptable to the Lender (as approved).\n\n"),
+            text:
+                "Cash flow from operations and/or any source acceptable to the Lender (as approved).\n\n",
+          ),
           TextSpan(text: "SECURITY/SUPPORT:\n", style: boldStyle),
           TextSpan(
-              text:
-                  "Personal guarantee of the MD/CEO. Charge over ${personalLoan.loanDetails.organizationDetails.businessName} inventory and purchase order inflows.\n\n"),
+            text:
+                "Personal guarantee of the MD/CEO. Charge over ${personalLoan.loanDetails.organizationDetails.businessName} inventory and purchase order inflows.\n\n",
+          ),
           TextSpan(text: "PRICING:\n", style: boldStyle),
           TextSpan(
-              text:
-                  "The facility will bear a ${record.interest}% monthly all inclusive.\n\n"),
+            text:
+                "The facility will bear a ${record.interest}% monthly all inclusive.\n\n",
+          ),
           TextSpan(text: "TOTAL REPAYMENT AMOUNT:\n", style: boldStyle),
           TextSpan(
-              text:
-                  "₦${provider.calculateTotalRepayment(record).toMoneyFormat}\n\n"),
+            text:
+                "₦${provider.calculateTotalRepayment(record).toMoneyFormat}\n\n",
+          ),
           if (record.monthlyRepaymentAmount != null) ...[
             TextSpan(text: "MONTHLY REPAYMENT:\n", style: boldStyle),
             TextSpan(
-                text: "₦${record.monthlyRepaymentAmount!.toMoneyFormat}\n\n"),
+              text: "₦${record.monthlyRepaymentAmount!.toMoneyFormat}\n\n",
+            ),
           ],
           if (record.paybackDate != null) ...[
             TextSpan(text: "MATURITY DATE:\n", style: boldStyle),
@@ -397,23 +412,27 @@ class OfferLetterWidget extends ConsumerWidget {
           ],
           TextSpan(text: "DOCUMENTATION:\n", style: boldStyle),
           const TextSpan(
-              text:
-                  "The loan facility described above will be subject to this document execution and other documentation which will contain terms and conditions, and covenants satisfactory in form and substance to the lender, including but not limited to those described in this document.\n\n"),
+            text:
+                "The loan facility described above will be subject to this document execution and other documentation which will contain terms and conditions, and covenants satisfactory in form and substance to the lender, including but not limited to those described in this document.\n\n",
+          ),
           TextSpan(text: "METHOD OF LOAN PAYMENT:\n", style: boldStyle),
           const TextSpan(
-              text:
-                  "The Borrower shall fund account to accommodate monthly interest and on the maturity date to allow for auto debit. Should the customer choose early repayment, same shall be done to the below accounts with customer's ID as reference\n\n"),
+            text:
+                "The Borrower shall fund account to accommodate monthly interest and on the maturity date to allow for auto debit. Should the customer choose early repayment, same shall be done to the below accounts with customer's ID as reference\n\n",
+          ),
           TextSpan(text: "EARLY REPAYMENT ACCOUNT DETAILS\n", style: boldStyle),
           const TextSpan(
-              text: "Zenith: Trade Lenda Com Ltd – 1215738966 (NGN)\n"
-                  "FSDH: Trade Lenda Com Ltd - 1000128813 (NGN)\n\n"),
+            text: "Zenith: Trade Lenda Com Ltd – 1215738966 (NGN)\n"
+                "FSDH: Trade Lenda Com Ltd - 1000128813 (NGN)\n\n",
+          ),
           TextSpan(text: "DEFAULT:\n", style: boldStyle),
           const TextSpan(
-              text:
-                  "The occurrence of any of the following events shall constitute a Default by the BORROWER of the terms of this loan agreement and promissory note:\n"
-                  "• BORROWER'S failure to pay any amount due as principal or interest on the date required under this loan agreement.\n"
-                  "• BORROWER seeks an order of relief under the Federal Bankruptcy laws.\n"
-                  "• A federal tax lien is filed against the assets of BORROWER.\n\n"),
+            text:
+                "The occurrence of any of the following events shall constitute a Default by the BORROWER of the terms of this loan agreement and promissory note:\n"
+                "• BORROWER'S failure to pay any amount due as principal or interest on the date required under this loan agreement.\n"
+                "• BORROWER seeks an order of relief under the Federal Bankruptcy laws.\n"
+                "• A federal tax lien is filed against the assets of BORROWER.\n\n",
+          ),
         ],
       ),
     );

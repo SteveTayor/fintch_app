@@ -1,5 +1,5 @@
-import 'package:flutter/material.dart';
-import 'package:flutter_riverpod/flutter_riverpod.dart';
+import "package:flutter/material.dart";
+import "package:flutter_riverpod/flutter_riverpod.dart";
 
 import "../../../../../reuseable/components/app_bar_text.dart";
 import "../../../../../reuseable/components/app_scaffold.dart";
@@ -17,13 +17,13 @@ class BillingSummaryScreen extends ConsumerStatefulWidget {
   final String smartCardNumber;
 
   const BillingSummaryScreen({
-    super.key,
     required this.provider,
-    this.selectedOption,
     required this.phoneNumber,
+    super.key,
+    this.selectedOption,
     this.customAmount = 0,
-    this.meterNumber = '',
-    this.smartCardNumber = '',
+    this.meterNumber = "",
+    this.smartCardNumber = "",
   });
 
   @override
@@ -38,7 +38,7 @@ class _BillingSummaryScreenState extends ConsumerState<BillingSummaryScreen> {
         ? widget.customAmount
         : (widget.selectedOption?.amount ?? 0);
 
-    final transactionFee = 0.0; // 1% transaction fee
+    const transactionFee = 0.0; // 1% transaction fee
     final total = amount + transactionFee;
     final notifier =
         ref.watch(billingSummaryProvider(widget.provider.id).notifier);
@@ -46,7 +46,7 @@ class _BillingSummaryScreenState extends ConsumerState<BillingSummaryScreen> {
     return AppScaffold(
       appBar: AppBar(
         leading: const AppBarBackButton(),
-        title: const AppBarText('BILLING SUMMARY'),
+        title: const AppBarText("BILLING SUMMARY"),
         centerTitle: true,
         backgroundColor: Colors.white,
         elevation: 0,
@@ -83,7 +83,7 @@ class _BillingSummaryScreenState extends ConsumerState<BillingSummaryScreen> {
                           child: Column(
                             children: [
                               Text(
-                                'Amount',
+                                "Amount",
                                 style: TextStyle(
                                   fontSize: 14,
                                   color: Colors.grey.shade600,
@@ -92,7 +92,7 @@ class _BillingSummaryScreenState extends ConsumerState<BillingSummaryScreen> {
                               ),
                               const SizedBox(height: 4),
                               Text(
-                                '₦${amount.toStringAsFixed(2)}',
+                                "₦${amount.toStringAsFixed(2)}",
                                 style: const TextStyle(
                                   fontSize: 24,
                                   fontWeight: FontWeight.bold,
@@ -106,20 +106,22 @@ class _BillingSummaryScreenState extends ConsumerState<BillingSummaryScreen> {
                         const SizedBox(height: 32),
 
                         // To: Phone number
-                        _buildSummaryRow('To:', widget.phoneNumber),
+                        _buildSummaryRow("To:", widget.phoneNumber),
                         const SizedBox(height: 16),
 
-                        _buildSummaryRow('Bill Type', _getBillTypeText()),
+                        _buildSummaryRow("Bill Type", _getBillTypeText()),
                         const SizedBox(height: 16),
 
-                        _buildSummaryRow('Transaction fee',
-                            '₦${transactionFee.toStringAsFixed(2)}'),
+                        _buildSummaryRow(
+                          "Transaction fee",
+                          "₦${transactionFee.toStringAsFixed(2)}",
+                        ),
                         const SizedBox(height: 16),
 
-                        _buildSummaryRow('Description', _getDescription()),
+                        _buildSummaryRow("Description", _getDescription()),
                         const SizedBox(height: 16),
 
-                        _buildSummaryRow('Network', widget.provider.name),
+                        _buildSummaryRow("Network", widget.provider.name),
 
                         const SizedBox(height: 32),
 
@@ -132,8 +134,8 @@ class _BillingSummaryScreenState extends ConsumerState<BillingSummaryScreen> {
                             ),
                           ),
                           child: _buildSummaryRow(
-                            'Total',
-                            '₦${total.toStringAsFixed(2)}',
+                            "Total",
+                            "₦${total.toStringAsFixed(2)}",
                             isTotal: true,
                           ),
                         ),
@@ -186,7 +188,7 @@ class _BillingSummaryScreenState extends ConsumerState<BillingSummaryScreen> {
                         ),
                       )
                     : const Text(
-                        'Proceed',
+                        "Proceed",
                         style: TextStyle(
                           fontSize: 16,
                           fontWeight: FontWeight.w600,
@@ -227,13 +229,13 @@ class _BillingSummaryScreenState extends ConsumerState<BillingSummaryScreen> {
   String _getBillTypeText() {
     switch (widget.provider.type) {
       case BillType.airtime:
-        return 'Airtime purchase';
+        return "Airtime purchase";
       case BillType.data:
-        return 'Data purchase';
+        return "Data purchase";
       case BillType.electricity:
-        return 'Electricity bill';
+        return "Electricity bill";
       case BillType.cableTV:
-        return 'Cable TV subscription';
+        return "Cable TV subscription";
     }
   }
 
@@ -241,7 +243,7 @@ class _BillingSummaryScreenState extends ConsumerState<BillingSummaryScreen> {
     if (widget.selectedOption != null) {
       return widget.selectedOption!.name;
     }
-    return 'product purchase';
+    return "product purchase";
   }
 }
 // class BillingSummaryScreen extends ConsumerStatefulWidget {

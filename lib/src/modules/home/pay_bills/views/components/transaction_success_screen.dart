@@ -9,7 +9,7 @@ import "../../../../../reuseable/utils/extensions/context_extension.dart";
 import "../../../../dashboard/views/dashboard_screen.dart";
 
 class BillTransactionSuccessScreen extends ConsumerStatefulWidget {
-  static const String routeName = '/bill-transaction-success';
+  static const String routeName = "/bill-transaction-success";
 
   const BillTransactionSuccessScreen({super.key});
 
@@ -78,19 +78,19 @@ class _BillTransactionSuccessScreenState
               ),
               const SizedBox(height: 40),
               Text(
-                'Transaction successful',
+                "Transaction successful",
                 style: context.textTheme.bodyMedium,
               ),
               const SizedBox(height: 40),
               Text(
-                'You will be redirected in $_countdown seconds',
+                "You will be redirected in $_countdown seconds",
                 style: context.textTheme.bodySmall,
               ),
               const SizedBox(height: 20),
               // Optional: Add a manual redirect button
               TextButton(
                 onPressed: _redirectToDashboard,
-                child: const Text('Go to Dashboard'),
+                child: const Text("Go to Dashboard"),
               ),
             ],
           ),

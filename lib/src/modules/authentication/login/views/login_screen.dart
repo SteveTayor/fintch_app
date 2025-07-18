@@ -19,7 +19,7 @@ class LoginScreen extends ConsumerWidget {
 
     return Scaffold(
       appBar: AppBar(
-        leading: AppBarBackButton(),
+        leading: const AppBarBackButton(),
         title: Text(
           "Log in",
           textAlign: TextAlign.center,

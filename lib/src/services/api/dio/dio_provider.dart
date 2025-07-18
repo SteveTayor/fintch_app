@@ -14,12 +14,9 @@ final dioProvider = Provider<Dio>((ref) {
       PrettyDioLogger(requestBody: true),
       ErrorInterceptor(),
       LogInterceptor(
-        request: true,
         requestHeader: true,
         requestBody: true,
-        responseHeader: true,
         responseBody: true,
-        error: true,
       ),
     ]);
 });

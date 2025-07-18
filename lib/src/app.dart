@@ -5,6 +5,7 @@ import "package:flutter_riverpod/flutter_riverpod.dart";
 import "configs/route_config.dart";
 import "configs/theme/theme_config.dart";
 import "reuseable/utils/set_preferred_orientations.dart";
+import "services/firebase/firebase_notification_service.dart";
 
 class TradeLendaApp extends ConsumerStatefulWidget {
   const TradeLendaApp({super.key});
@@ -14,6 +15,17 @@ class TradeLendaApp extends ConsumerStatefulWidget {
 }
 
 class _TradeLendaAppState extends ConsumerState<TradeLendaApp> {
+  @override
+  void initState() {
+    super.initState();
+
+    // 🔔 Initialize push notification logic
+    Future.microtask(() async {
+      final notificationService = ref.read(firebaseNotificationServiceProvider);
+      await notificationService.initialize();
+    });
+  }
+
   @override
   Widget build(BuildContext context) {
     final routeConfig = RouteConfig();
@@ -29,7 +41,6 @@ class _TradeLendaAppState extends ConsumerState<TradeLendaApp> {
       builder: BotToastInit(),
       onGenerateRoute: routeConfig.onGenerateRoute,
       onUnknownRoute: routeConfig.onUnknownRoute,
-      // ignore: avoid_redundant_argument_values
       debugShowCheckedModeBanner: false,
     );
   }

@@ -10,7 +10,7 @@ import "investment_recommended_productItem.dart";
 class InvestmentRecommendedPlansList extends ConsumerWidget {
   final bool isArm;
 
-  const InvestmentRecommendedPlansList({super.key, required this.isArm});
+  const InvestmentRecommendedPlansList({required this.isArm, super.key});
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -48,9 +48,9 @@ class InvestmentRecommendedPlansList extends ConsumerWidget {
         return ListView.builder(
           padding: const EdgeInsets.all(16),
           itemCount: 3,
-          itemBuilder: (_, i) => Padding(
-            padding: const EdgeInsets.only(bottom: 16),
-            child: const InvestmentRecommendedProductSkeleton(),
+          itemBuilder: (_, i) => const Padding(
+            padding: EdgeInsets.only(bottom: 16),
+            child: InvestmentRecommendedProductSkeleton(),
           ),
         );
       },
@@ -58,7 +58,7 @@ class InvestmentRecommendedPlansList extends ConsumerWidget {
       //   return const Center(child: CircularProgressIndicator());
       // },
       error: (e, _) =>
-          Center(child: Text('Error loading recommended products')),
+          const Center(child: Text("Error loading recommended products")),
     );
   }
 }

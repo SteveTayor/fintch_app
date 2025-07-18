@@ -512,8 +512,8 @@ List<Map<String, Object>> statesAndLgas = [
       "Oyo-West",
       "Saki-East",
       "Saki-West",
-      "Surulere"
-    ]
+      "Surulere",
+    ],
   },
   {
     "state": "Imo",

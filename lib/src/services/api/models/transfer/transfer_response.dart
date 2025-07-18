@@ -123,11 +123,8 @@ class Wallet {
         fromAccountName: json["fromAccountName"],
         fromBankName: json["fromBankName"],
         toWalletAccountNumber: json["toWalletAccountNumber"],
-        toBankName:
-            json["toBankName"] == null ? null : json["toBankName"].toString(),
-        toAccountName: json["toAccountName"] == null
-            ? null
-            : json["toAccountName"].toString(),
+        toBankName: json["toBankName"]?.toString(),
+        toAccountName: json["toAccountName"]?.toString(),
         transactionType: json["transactionType"],
         credit: json["credit"],
         debit: json["debit"],

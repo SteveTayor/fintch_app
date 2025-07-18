@@ -32,10 +32,10 @@ class MyAccountBox extends ConsumerWidget {
               style: TextStyle(fontWeight: FontWeight.bold),
             ),
             Padding(
-              padding: EdgeInsets.symmetric(vertical: 4),
+              padding: const EdgeInsets.symmetric(vertical: 4),
               child: Text(
                 "Referral code: ${provider.userProfile.personalReferalCode}",
-                style: TextStyle(fontWeight: FontWeight.bold),
+                style: const TextStyle(fontWeight: FontWeight.bold),
               ),
             ),
             const Text("v 3.0.7"),

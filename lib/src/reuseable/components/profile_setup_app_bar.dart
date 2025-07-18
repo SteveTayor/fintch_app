@@ -45,8 +45,8 @@ class ProfileSetupAppBar extends StatelessWidget
         child: Column(
           children: [
             if (extraWidget != null) extraWidget!,
-            SizedBox(height: 30),
-            Container(
+            const SizedBox(height: 30),
+            DecoratedBox(
               decoration: BoxDecoration(
                 color: AppColors.primary,
                 borderRadius: BorderRadius.circular(20),
@@ -75,7 +75,11 @@ class ProfileSetupAppBar extends StatelessWidget
                   ),
                   Padding(
                     padding: const EdgeInsets.only(
-                        top: 15, bottom: 16, left: 23, right: 23),
+                      top: 15,
+                      bottom: 16,
+                      left: 23,
+                      right: 23,
+                    ),
                     child: Text(
                       description,
                       textAlign: TextAlign.center,

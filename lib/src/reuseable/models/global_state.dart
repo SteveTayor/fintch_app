@@ -8,7 +8,6 @@ import "../../services/api/models/loan/guarantor_model.dart";
 import "../../services/api/models/loan/loan_record_model.dart";
 import "../../services/api/models/profile/get_profile_response.dart";
 import "../../services/api/models/transfer/get_sender_account_response.dart";
-import "../../services/api/models/wallet/get_wallet_balance_response.dart";
 
 class GlobalState {
   final AsyncValue<SenderAccount?> walletBalance;

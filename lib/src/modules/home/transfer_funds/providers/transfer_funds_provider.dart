@@ -13,6 +13,8 @@ import "../../../../services/api/api_service.dart";
 import "../../../../services/api/models/transfer/get_beneficiary_account_response.dart";
 import "../../transfer_summary/views/transfer_summary_screen.dart";
 import "../views/bottom_sheets/select_bank_bottom_sheet.dart";
+import "../views/bottom_sheets/select_naration.dart";
+import "../views/transferfunds_flow/provider/funds_trransfer_flow.dart";
 
 /// Provider for managing transfer funds logic
 final transferFundsProvider = ChangeNotifierProvider(
@@ -68,6 +70,31 @@ class TransferFundsProvider extends ChangeNotifier {
     return banksAsyncValue.value!.map((bank) => bank.name).toList();
   }
 
+  /// Predefined list of narration categories
+  static const List<String> narrationCategories = [
+    "Salary",
+    "Miscellaneous",
+    "Groceries",
+    "Health",
+    "Housing",
+    "Personal care",
+    "Internet",
+    "Phone",
+    "Gift(s)",
+    "Donations",
+    "Education",
+    "Betting",
+    "Rent",
+    "Utilities",
+    "Food",
+    "Transport",
+    "Entertainment",
+    "Shopping",
+    "Investment",
+    "Loan Repayment",
+    "Tv Subscription",
+  ];
+
   /// Updates the current bank code based on the bank name in [bankCtrl.text]
   void _updateBankCode() {
     var banksValue = _ref.read(globalProvider).banks.value!;
@@ -118,6 +145,22 @@ class TransferFundsProvider extends ChangeNotifier {
 
     // Trigger onBankChanged with the newly selected bank
     onBankChanged(bank);
+  }
+
+  /// Opens a bottom sheet to allow the user to select a narration category
+  Future<void> onNarrationTapped() async {
+    const double height = 500; // Adjust height as needed
+    var selectedNarration = await openBottomSheet<String?>(
+      rawSheet: const SelectNarationBottomSheet(
+        height: height,
+        narrations: narrationCategories,
+      ),
+    );
+
+    if (selectedNarration != null) {
+      narrationCtrl.text = selectedNarration;
+      notifyListeners();
+    }
   }
 
   /// Called whenever the account number changes
@@ -213,8 +256,26 @@ class TransferFundsProvider extends ChangeNotifier {
     if (!transferIsIntra && bankCtrl.text.isEmpty) {
       return showErrorText("Select your bank");
     }
+// If the user wants to save the beneficiary and we have valid details,
+    // save it to the flow provider
+    if (saveBeneficiary && beneficiaryAccount != null) {
+      _ref
+          .read(transferFlowProvider.notifier)
+          .saveBeneficiary(beneficiaryAccount!);
+    }
 
     // If everything is good, navigate to the transfer summary screen
     navigator.pushNamed(TransferSummaryScreen.routeName);
+  }
+
+  @override
+  void dispose() {
+    // Dispose of all controllers to free up resources
+    accountNumberCtrl.dispose();
+    bankCtrl.dispose();
+    accountNameCtrl.dispose();
+    amountCtrl.dispose();
+    narrationCtrl.dispose();
+    super.dispose();
   }
 }

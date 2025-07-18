@@ -16,29 +16,29 @@ import "../../../invest/payment_summary/views/components/summary_key_value.dart"
 
 import "../provider/transaction_reciept_provider.dart";
 import "../state/transaction_receipt_state.dart";
+import "components/transaction_receipt_widget.dart";
 
-class TransactionReceiptScreen extends ConsumerWidget {
+class TransactionDetailsScreen extends ConsumerWidget {
   static const routeName = "/transaction_receipt";
 
   final TransferTransaction? transaction;
   final TransferRequest? transferReq;
 
-  const TransactionReceiptScreen._({
+  const TransactionDetailsScreen._({
     this.transaction,
     this.transferReq,
-    super.key,
   });
 
   /// Use this constructor when navigating from history
-  factory TransactionReceiptScreen.fromTransaction(
+  factory TransactionDetailsScreen.fromTransaction(
     TransferTransaction transaction,
   ) {
-    return TransactionReceiptScreen._(transaction: transaction);
+    return TransactionDetailsScreen._(transaction: transaction);
   }
 
   /// Use this constructor when navigating after making a transfer
-  factory TransactionReceiptScreen.fromRequest(TransferRequest req) {
-    return TransactionReceiptScreen._(transferReq: req);
+  factory TransactionDetailsScreen.fromRequest(TransferRequest req) {
+    return TransactionDetailsScreen._(transferReq: req);
   }
 
   @override
@@ -61,9 +61,10 @@ class TransactionReceiptScreen extends ConsumerWidget {
       body: Stack(
         children: [
           _buildBody(context, ref, state),
+
           // Loading overlay
           if (notifier.isLoading)
-            Container(
+            ColoredBox(
               color: Colors.black.withOpacity(0.3),
               child: const Center(
                 child: Card(
@@ -143,44 +144,62 @@ class TransactionReceiptScreen extends ConsumerWidget {
     BuildContext context,
     TransactionReceiptState state,
   ) {
-    return DecoratedBox(
-      decoration: BoxDecoration(
-        borderRadius: BorderRadius.circular(10),
-        border: Border.all(color: const Color(0xFFD9DBE9)),
-      ),
-      child: Padding(
-        padding: const EdgeInsets.all(16),
-        child: Column(
-          children: [
-            Text(
-              "${state.isCredit ? '+' : '-'} ₦${state.amount.formatMoney}",
-              style: context.textTheme.headlineMedium?.copyWith(
-                color: const Color(0xFF054B99),
-                fontWeight: FontWeight.bold,
+    return Column(
+      children: [
+        SizedBox(
+          width: double.infinity,
+          child: DecoratedBox(
+            decoration: BoxDecoration(
+              borderRadius: BorderRadius.circular(10),
+              border: Border.all(color: const Color(0xFFD9DBE9)),
+              color: const Color(0xFFD9DBE9).withOpacity(0.5),
+            ),
+            child: Padding(
+              padding: const EdgeInsets.all(16),
+              child: Column(
+                children: [
+                  Text(
+                    "Transfer to ${state.beneficiaryName.toUpperCase()}",
+                    style: context.textTheme.bodyLarge?.copyWith(
+                      fontWeight: FontWeight.bold,
+                    ),
+                  ),
+                  const SizedBox(height: 12),
+                  Text(
+                    "${state.isCredit ? '+' : '-'} ₦${state.amount.formatMoney}",
+                    style: context.textTheme.headlineMedium?.copyWith(
+                      color: const Color(0xFF054B99),
+                      fontWeight: FontWeight.bold,
+                    ),
+                  ),
+                  const SizedBox(height: 10),
+                  Text(
+                    state.statusText,
+                    style: context.textTheme.bodySmall?.copyWith(
+                      color: _getStatusColor(state.statusText),
+                      fontWeight: FontWeight.w600,
+                      fontSize: 16,
+                    ),
+                  ),
+                  const SizedBox(height: 16),
+                ],
               ),
             ),
-            const SizedBox(height: 4),
-            Text(
-              state.statusText,
-              style: context.textTheme.bodySmall?.copyWith(
-                color: _getStatusColor(state.statusText),
-                fontWeight: FontWeight.w500,
-              ),
-            ),
-            const SizedBox(height: 16),
-            SummaryKeyValue(
-              "Amount",
-              "₦${state.amount.formatMoney}",
-              fontSize: context.textTheme.bodySmall?.fontSize,
-            ),
-            SummaryKeyValue(
-              "Fee",
-              "₦0.00",
-              fontSize: context.textTheme.bodySmall?.fontSize,
-            ),
-          ],
+          ),
         ),
-      ),
+        const Divider(),
+        SummaryKeyValue(
+          "Amount",
+          "₦${state.amount.formatMoney}",
+          fontSize: context.textTheme.bodySmall?.fontSize,
+        ),
+        SummaryKeyValue(
+          "Fee",
+          "₦0.00",
+          fontSize: context.textTheme.bodySmall?.fontSize,
+        ),
+        const Divider(),
+      ],
     );
   }
 
@@ -190,6 +209,11 @@ class TransactionReceiptScreen extends ConsumerWidget {
     TransactionReceiptState state,
   ) {
     const keyColor = Color(0xFF6E7191);
+    String maskAccountNumber(String accountNumber) {
+      String last4 = accountNumber.substring(accountNumber.length - 4);
+      String masked = "*" * (accountNumber.length - 4);
+      return masked + last4;
+    }
 
     return Column(
       children: [
@@ -221,7 +245,7 @@ class TransactionReceiptScreen extends ConsumerWidget {
         if (state.beneficiaryAccount != "—") ...[
           SummaryKeyValue(
             "Beneficiary Account",
-            state.beneficiaryAccount,
+            maskAccountNumber(state.beneficiaryAccount),
             keyColor: keyColor,
           ),
           const SizedBox(height: 8),
@@ -314,7 +338,13 @@ class TransactionReceiptScreen extends ConsumerWidget {
                         fontWeight: FontWeight.bold,
                       ),
                     ),
-                    child: const Text("Report"),
+                    child: const Row(
+                      children: [
+                        Icon(Icons.info_outline, color: Colors.red),
+                        SizedBox(width: 12),
+                        Text("Report an issue"),
+                      ],
+                    ),
                   ),
                 ),
                 const SizedBox(width: 12),
@@ -322,12 +352,9 @@ class TransactionReceiptScreen extends ConsumerWidget {
                   child: ElevatedButton.icon(
                     onPressed: notifier.isLoading
                         ? null
-                        : () {
-                            final box = context.findRenderObject() as RenderBox;
-                            ref
-                                .read(transactionReceiptProvider.notifier)
-                                .shareReceipt(box);
-                          },
+                        : () => ref
+                            .read(transactionReceiptProvider.notifier)
+                            .shareReceiptAsImage(),
                     // onPressed: notifier.isLoading
                     //     ? null
                     //     : () => ref
@@ -342,7 +369,8 @@ class TransactionReceiptScreen extends ConsumerWidget {
                       ),
                     ),
                     label: Text(
-                        notifier.isLoading ? "Generating..." : "Share Receipt"),
+                      notifier.isLoading ? "Generating..." : "Share Receipt",
+                    ),
                     icon: notifier.isLoading
                         ? const SizedBox(
                             width: 16,
@@ -373,13 +401,13 @@ class TransactionReceiptScreen extends ConsumerWidget {
 
   Color _getStatusColor(String status) {
     switch (status.toLowerCase()) {
-      case 'successful':
-      case 'completed':
+      case "successful":
+      case "completed":
         return Colors.green;
-      case 'pending':
+      case "pending":
         return Colors.orange;
-      case 'failed':
-      case 'declined':
+      case "failed":
+      case "declined":
         return Colors.red;
       default:
         return Colors.grey;

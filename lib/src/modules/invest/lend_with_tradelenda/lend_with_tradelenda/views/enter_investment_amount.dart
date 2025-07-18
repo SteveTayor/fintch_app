@@ -1,5 +1,5 @@
-import 'package:flutter/material.dart';
-import 'package:flutter_riverpod/flutter_riverpod.dart';
+import "package:flutter/material.dart";
+import "package:flutter_riverpod/flutter_riverpod.dart";
 
 import "../../../../../reuseable/components/buttons/app_bar_back_button.dart";
 import "../../../../../reuseable/components/text_fields/app_text_field.dart";
@@ -52,7 +52,7 @@ class InvestmentplanEnterAmountScreen extends ConsumerWidget {
             Text(
               selectedState.errorMessage!,
               textAlign: TextAlign.center,
-              style: TextStyle(color: Colors.red),
+              style: const TextStyle(color: Colors.red),
             ),
           Text(
             selectedState.plan != null
