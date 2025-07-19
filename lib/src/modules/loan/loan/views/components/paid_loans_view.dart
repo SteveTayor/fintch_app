@@ -30,7 +30,7 @@ class PaidLoansView extends StatelessWidget {
           var record = paidLoans[index];
 
           return ListTile(
-            onTap: () => context.push(LoanDetailScreen()),
+            onTap: () => context.push(const LoanDetailScreen()),
             leading: AppSvgImage(AppAssets.loanPaidBox),
             title: Text(
               record.reason,

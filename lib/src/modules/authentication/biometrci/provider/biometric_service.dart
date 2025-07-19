@@ -1,7 +1,10 @@
+import "dart:developer";
+
+import "package:flutter/material.dart";
+import "package:flutter_riverpod/flutter_riverpod.dart";
 import "package:local_auth/local_auth.dart";
 import "package:local_auth_android/local_auth_android.dart";
 import "package:local_auth_ios/local_auth_ios.dart";
-import "package:flutter_riverpod/flutter_riverpod.dart";
 
 import "../../../../configs/prefs/user_prefs.dart";
 import "../../../../services/storage/key_value_storage.dart";
@@ -17,6 +20,7 @@ enum BiometricAuthType {
 
 class BiometricService {
   final LocalAuthentication _localAuth = LocalAuthentication();
+  bool _isAuthenticating = false;
 
   Future<bool> isAvailable() async {
     try {
@@ -25,6 +29,17 @@ class BiometricService {
       return isAvailable && isDeviceSupported;
     } catch (e) {
       return false;
+    }
+  }
+
+  Future<void> stopAuthentication() async {
+    try {
+      await _localAuth.stopAuthentication();
+      print("Stopped authentication");
+    } catch (e) {
+      print("Error stopping authentication: $e");
+    } finally {
+      _isAuthenticating = false;
     }
   }
 
@@ -38,8 +53,18 @@ class BiometricService {
 
   Future<bool> authenticate({
     required BiometricAuthType type,
+    String cancelButtonText = "Cancel",
+    String? biometricHint,
+    String? biometricRequiredTitle,
+    String? signInTitle,
   }) async {
+    if (_isAuthenticating) {
+      log("Authentication already in progress, skipping new request");
+      return false;
+    }
+
     try {
+      _isAuthenticating = true;
       String reason;
       switch (type) {
         case BiometricAuthType.login:
@@ -53,26 +78,43 @@ class BiometricService {
           break;
       }
 
-      return await _localAuth.authenticate(
+      log("Attempting biometric authentication for type: $type");
+      log("Auth parameters: cancelButtonText=$cancelButtonText, biometricHint=$biometricHint, biometricRequiredTitle=$biometricRequiredTitle, signInTitle=$signInTitle");
+
+      final result = await _localAuth
+          .authenticate(
         localizedReason: reason,
         authMessages: [
-          const AndroidAuthMessages(
-            biometricHint: "",
-            biometricRequiredTitle: "Verify Fingerprint",
-            signInTitle: "Verify Fingerprint",
-            cancelButton: "Cancel",
+          AndroidAuthMessages(
+            biometricHint: biometricHint ?? "Verify your identity",
+            biometricRequiredTitle:
+                biometricRequiredTitle ?? "Authentication Required",
+            signInTitle: signInTitle ?? "Authorize",
+            cancelButton: cancelButtonText,
           ),
-          const IOSAuthMessages(
-            cancelButton: "Cancel",
+          IOSAuthMessages(
+            cancelButton: cancelButtonText,
           ),
         ],
         options: const AuthenticationOptions(
           stickyAuth: true,
           biometricOnly: true,
+          useErrorDialogs: true,
         ),
-      );
-    } catch (e) {
+      )
+          .timeout(Duration(seconds: 30), onTimeout: () {
+        log("Biometric authentication timed out");
+        return false;
+      });
+
+      log("Biometric authentication result: $result");
+      return result;
+    } catch (e, st) {
+      log("Biometric authentication error: $e\nStackTrace: $st");
       return false;
+    } finally {
+      _isAuthenticating = false;
+      log("Authentication completed, reset _isAuthenticating");
     }
   }
 

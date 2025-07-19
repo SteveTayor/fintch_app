@@ -13,6 +13,9 @@ import "../../../../reuseable/utils/show_error.dart";
 import "../../../../reuseable/utils/show_text.dart";
 import "../../../../services/api/api_service.dart";
 import "../../../../services/api/models/investment/create_investment_request.dart";
+import "../../../../services/storage/secure_storage_helper.dart";
+import "../../../authentication/biometrci/provider/biometric_service.dart";
+import "../../../dashboard/providers/dashboard_provider.dart";
 import "../../../home/home/providers/home_provider.dart";
 import "../../../home/transfer_summary/views/bottom_sheets/pin_bottom_sheet.dart";
 import "../../transaction_successful/views/transaction_successful_screen.dart";
@@ -44,9 +47,51 @@ class InvestmentSummaryProvider {
     notify();
   }
 
-  /// Call when user taps “Confirm” in summary to show PIN sheet
-  void onProceed() {
+  /// Call when user taps “Confirm” in summary to show PIN sheet or biometric
+  Future<void> onProceed() async {
     pinCtrl.clear();
+    // Check if biometric is enabled and available
+    final biometricService = _ref.read(biometricServiceProvider);
+    if (biometricService.isBiometricTransactionEnabled) {
+      final isAvailable = await biometricService.isAvailable();
+      if (isAvailable) {
+        showLoading("Authenticating...");
+        final authenticated = await biometricService.authenticate(
+          type: BiometricAuthType.transaction,
+          cancelButtonText: "Use PIN", // Dynamic button text for transactions
+          biometricHint: "Verify to authorize investment",
+          biometricRequiredTitle: "Authorize Investment",
+          signInTitle: "Authorize Investment",
+        );
+        cancelLoading();
+
+        if (authenticated) {
+          // Proceed with investment if biometric authentication is successful
+          // Retrieve stored transaction PIN
+          final storedPin =
+              await SecureStorageHelper.instance.getTransactionPin();
+          if (storedPin == null) {
+            showErrorText(
+              "No valid transaction PIN found. Please enter PIN manually.",
+            );
+            openBottomSheet(
+              sheet: const InvestmentPinBottomSheet(),
+              height: 270,
+            );
+            return;
+          }
+
+          // Set the stored PIN in pinCtrl
+          pinCtrl.text = storedPin;
+
+          // Proceed with investment
+          await _makeInvestment();
+          return;
+        }
+        // If biometric fails or is cancelled, fall back to PIN
+        // showText("Biometric authentication failed. Please use PIN.");
+      }
+    }
     openBottomSheet(
       sheet: const InvestmentPinBottomSheet(), // your 4-digit PIN UI
       height: 270,
@@ -117,7 +162,7 @@ class InvestmentSummaryProvider {
       //   showError(res.message ?? "Something went wrong, try again");
       //   return;
       // }
-
+      _ref.read(dashboardProvider).init();
       showText("Investment created successfully!");
       await notify();
 

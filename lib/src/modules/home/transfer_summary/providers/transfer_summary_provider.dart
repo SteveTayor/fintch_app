@@ -15,6 +15,8 @@ import "../../../../reuseable/utils/show_error.dart";
 import "../../../../reuseable/utils/show_text.dart";
 import "../../../../services/api/api_service.dart";
 import "../../../../services/api/models/transfer/transfer_request.dart";
+import "../../../../services/storage/secure_storage_helper.dart";
+import "../../../authentication/biometrci/provider/biometric_service.dart";
 import "../../home/providers/home_provider.dart";
 import "../../transaction_receipt/views/transaction_receipt_screen.dart";
 import "../../transfer_funds/providers/transfer_funds_provider.dart";
@@ -38,8 +40,52 @@ class TransferSummaryProvider {
     makeTransfer();
   }
 
-  void onProceed() {
+  Future<void> onProceed() async {
     pinCtrl.clear();
+    // Check if biometric is enabled and available
+    final biometricService = _ref.read(biometricServiceProvider);
+    if (biometricService.isBiometricTransactionEnabled) {
+      final isAvailable = await biometricService.isAvailable();
+      if (isAvailable) {
+        showLoading("Authenticating...");
+        final authenticated = await biometricService.authenticate(
+          type: BiometricAuthType.transaction,
+          cancelButtonText: "Use PIN", // Dynamic button text for transactions
+          biometricHint: "",
+          biometricRequiredTitle: "Authorize Transfer",
+          signInTitle: "Authorize Transfer",
+        );
+        cancelLoading();
+
+        if (authenticated) {
+          // Proceed with transfer if biometric authentication is successful
+          final storedPin =
+              await SecureStorageHelper.instance.getTransactionPin();
+          if (storedPin == null) {
+            showErrorText(
+              "No valid transaction PIN found. Please enter PIN manually.",
+            );
+            unawaited(
+              openBottomSheet(
+                sheet: const PinBottomSheet(),
+                height: 270,
+              ),
+            );
+            return;
+          }
+
+          // Set the stored PIN in pinCtrl
+          pinCtrl.text = storedPin;
+
+          // Proceed with transfer
+
+          await makeTransfer();
+          return;
+        }
+        // If biometric fails or is cancelled, fall back to PIN
+        // showText("Biometric authentication failed. Please use PIN.");
+      }
+    }
     openBottomSheet(sheet: const PinBottomSheet(), height: 270);
   }
 

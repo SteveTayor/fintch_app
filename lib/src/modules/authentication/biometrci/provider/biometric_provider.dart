@@ -1,8 +1,8 @@
 import "dart:async";
-import "package:flutter/material.dart";
+
+import "package:firebase_auth/firebase_auth.dart";
 import "package:flutter_riverpod/flutter_riverpod.dart";
 import "package:local_auth/local_auth.dart";
-import "package:firebase_auth/firebase_auth.dart";
 
 import "../../../../configs/prefs/user_prefs.dart";
 import "../../../../configs/route_config.dart";
@@ -67,6 +67,7 @@ class BiometricSetupProvider {
 
           showText("Biometric authentication enabled successfully!");
         }
+
         cancelLoading();
         await _navigateToDashboard();
       } else {

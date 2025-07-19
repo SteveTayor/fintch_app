@@ -5,6 +5,7 @@ import "package:firebase_auth/firebase_auth.dart";
 import "package:flutter/material.dart";
 import "package:flutter_riverpod/flutter_riverpod.dart";
 
+import "../../../../configs/prefs/user_prefs.dart";
 import "../../../../configs/route_config.dart";
 import "../../../../reuseable/components/loading/show_loading.dart";
 import "../../../../reuseable/utils/exceptions/trade_lenda_exception.dart";
@@ -13,8 +14,8 @@ import "../../../../reuseable/utils/show_text.dart";
 import "../../../../services/api/api_service.dart";
 import "../../../../services/api/models/send_otp/send_otp_request.dart";
 import "../../../../services/firebase/firebase_service.dart";
+import "../../../../services/storage/key_value_storage.dart";
 import "../../../../services/storage/secure_storage_helper.dart";
-import "../../../profiles/account_type/views/account_type_screen.dart";
 import "../../../profiles/bvn_validation/views/bvn_validation_screen.dart";
 import "../../login/providers/biometric_login_provider.dart";
 import "../../login/views/components/biometric_login_screen.dart";
@@ -79,15 +80,25 @@ class SignUpProvider extends ChangeNotifier {
     notifyListeners();
   }
 
-  void onLogin() {
-    // Check if biometric is enabled
-    final bool isBiometricEnabled =
-        BiometricLoginProvider.isBiometricLoginAvailable(_ref);
+  Future<void> onLogin() async {
+    //   // Check if biometric is enabled
+    //   final bool isBiometricEnabled =
+    //       BiometricLoginProvider.isBiometricLoginAvailable(_ref);
 
-    if (isBiometricEnabled) {
-      navigator.pushNamed(BiometricLoginScreen.routeName);
+    //   if (isBiometricEnabled) {
+    //     navigator.pushNamed(BiometricLoginScreen.routeName);
+    //   } else {
+    //     navigator.pushNamed(LoginScreen.routeName);
+    //   }
+    final canUseBiometric =
+        await SecureStorageHelper.instance.canUseBiometricLogin();
+    final isEnabled =
+        KeyValueStorage.instance.read(UserPrefs.biometricLoginEnabled) ?? false;
+
+    if (canUseBiometric) {
+      unawaited(navigator.pushNamed(BiometricLoginScreen.routeName));
     } else {
-      navigator.pushNamed(LoginScreen.routeName);
+      unawaited(navigator.pushNamed(LoginScreen.routeName));
     }
   }
 

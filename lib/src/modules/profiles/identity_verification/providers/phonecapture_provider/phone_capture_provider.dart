@@ -310,6 +310,7 @@
 
 import "dart:async";
 import "dart:developer";
+import "dart:io";
 
 import "package:camera/camera.dart";
 import "package:flutter/material.dart";
@@ -322,12 +323,14 @@ import "../../../../../reuseable/utils/exceptions/trade_lenda_exception.dart";
 import "../../../../../reuseable/utils/show_error.dart";
 import "../../../../../reuseable/utils/show_lenda_dialog.dart";
 import "../../../../../reuseable/utils/show_text.dart";
+import "../../../../../services/api/api_service.dart";
 import "../../../../../services/storage/key_value_storage.dart";
+import "../../../../../services/storage/secure_storage_helper.dart";
 import "../../views/components/liveness_dialog.dart";
 import "../../views/components/processing_selfie_camera.dart";
 
 final photoCaptureProvider = ChangeNotifierProvider(
-  (ref) => PhoneCaptureProvider(),
+  (ref) => PhoneCaptureProvider(ref),
 );
 
 enum LivenessAction { blink, turnHeadLeft, turnHeadRight, none }
@@ -335,6 +338,8 @@ enum LivenessAction { blink, turnHeadLeft, turnHeadRight, none }
 enum LivenessStatus { grey, red, green }
 
 class PhoneCaptureProvider extends ChangeNotifier {
+  final Ref _ref;
+  PhoneCaptureProvider(this._ref);
   CameraController? _cameraController;
   bool _hasPermission = false;
   final List<String> _capturedImagePaths = [];
@@ -441,7 +446,7 @@ class PhoneCaptureProvider extends ChangeNotifier {
     try {
       await _cameraController!.initialize();
     } catch (e, st) {
-      log("Camera init error: \$e", stackTrace: st);
+      log(r"Camera init error: $e", stackTrace: st);
       showError(TradeLendaException("Failed to initialize camera."));
     }
 
@@ -465,6 +470,33 @@ class PhoneCaptureProvider extends ChangeNotifier {
         _updateStatus(LivenessStatus.green);
         _capturedImagePaths.add(image.path);
 
+        // Upload image after capture
+        try {
+          final displayName =
+              await SecureStorageHelper.instance.getBiometricDisplayName();
+
+          // Fallback if no name is stored
+          final fileName = displayName?.replaceAll(" ", "_").toLowerCase() ??
+              "anonymous_user";
+          final apiService = _ref.read(apiServiceProvider);
+
+          final uploadedUrl = await apiService.uploadLivenessCheckDocument(
+            docType:
+                "$fileName-liveness-${DateTime.now().millisecondsSinceEpoch}",
+            file: File(image.path),
+          );
+          log("Uploaded selfie to: $uploadedUrl");
+
+          // Save uploaded URL to local storage (optional)
+          // final previousUrls = KeyValueStorage.instance
+          //         .read<List<dynamic>>("liveness_uploaded_urls") ??
+          //     [];
+          // await KeyValueStorage.instance
+          //     .write("liveness_uploaded_urls", [...previousUrls, uploadedUrl]);
+        } catch (e, st) {
+          log("Liveness image upload failed: $e", stackTrace: st);
+          // optionally notify UI with error
+        }
         // save image path to local key-storage
         final previousPaths =
             KeyValueStorage.instance.read<List<dynamic>>("liveness_images") ??
@@ -478,7 +510,7 @@ class PhoneCaptureProvider extends ChangeNotifier {
         _updateStatus(LivenessStatus.red);
       }
     } catch (e, st) {
-      log("Frame error: \$e", stackTrace: st);
+      log(r"Frame error: $e", stackTrace: st);
       _failureCount++;
       if (_failureCount >= _maxFailures) {
         _stopLiveness();

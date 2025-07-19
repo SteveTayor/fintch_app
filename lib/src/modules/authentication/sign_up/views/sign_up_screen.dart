@@ -14,7 +14,6 @@ import "components/referral_code_text_field.dart";
 import "components/sign_up_and_get_started_header_text.dart";
 import "components/sign_up_button.dart";
 import "components/terms_and_conditions_check_box.dart";
-import "components/trade_lenda_logo_app_bar.dart";
 
 class SignUpScreen extends ConsumerWidget {
   static const routeName = "/sign_up";

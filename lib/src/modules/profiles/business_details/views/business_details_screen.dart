@@ -50,8 +50,8 @@ class BusinessDetailsScreen extends ConsumerWidget {
       appBar: ProfileSetupAppBar(
         leading:
             shouldUpdate ? const AppBarBackButton() : const SizedBox.shrink(),
-        index: 3,
-        extraWidget: const ProfileSetupPageIndicator(3),
+        index: 2,
+        extraWidget: const ProfileSetupPageIndicator(2),
         text: "Business Details",
         description:
             "Industry regulation requires us to collect this information to "

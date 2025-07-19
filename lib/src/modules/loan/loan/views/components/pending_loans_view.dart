@@ -30,7 +30,7 @@ class PendingLoansView extends StatelessWidget {
           var record = pendingLoans[index];
 
           return ListTile(
-            onTap: () => context.push(LoanDetailScreen()),
+            onTap: () => context.push(const LoanDetailScreen()),
             leading: AppSvgImage(AppAssets.loanPendingBox),
             title: Text(
               record.reason,
@@ -55,7 +55,7 @@ class PendingLoansView extends StatelessWidget {
                 ),
                 Text(
                   record.dateOfApproval?.formatTimeForUser ??
-                      'Not yet approved',
+                      "Not yet approved",
                   // "@ ${record.interest}%",
                 ),
               ],

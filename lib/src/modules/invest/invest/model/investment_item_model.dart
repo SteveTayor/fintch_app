@@ -5,7 +5,7 @@ class InvestmentOpportunity {
   final String amount;
   final String time;
   final String type;
-  final InvestmentStatus status;
+  final String status;
 
   InvestmentOpportunity({
     required this.id,

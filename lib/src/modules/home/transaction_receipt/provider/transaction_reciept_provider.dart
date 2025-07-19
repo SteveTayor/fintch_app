@@ -150,9 +150,12 @@ class TransactionReceiptProvider extends ChangeNotifier {
 
   /// Extract display value from dynamic/nullable fields
   String _extractDisplayValue(dynamic value) {
-    if (value == null) return "—";
-    if (value == false) return "—";
-    final stringValue = value.toString();
+    if (value == null ||
+        value == false ||
+        value.toString().toLowerCase() == "false") {
+      return "—";
+    }
+    final stringValue = value.toString().trim();
     return stringValue.isEmpty ? "—" : stringValue;
   }
 
@@ -217,8 +220,8 @@ class TransactionReceiptProvider extends ChangeNotifier {
         ),
       );
     } catch (e) {
-      log("shareReceiptAsImage error: ${e}");
-      showText("Failed to share receipt: ${e}");
+      log("shareReceiptAsImage error: $e");
+      showText("Failed to share receipt: $e");
     } finally {
       _setLoading(false);
     }

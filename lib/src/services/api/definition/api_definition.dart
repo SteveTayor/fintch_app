@@ -28,7 +28,6 @@ import "../models/increase_user_limit/increase_user_transaction_limit_request.da
 import "../models/increase_user_limit/transaction_limit_response.dart";
 import "../models/investment/create_investment_request.dart";
 import "../models/investment/get_active_investment.dart";
-import "../models/investment/get_all_lenda_investment_response.dart";
 import "../models/investment/get_all_investment_plans.dart";
 import "../models/investment/get_all_lenda_investment_response.dart";
 import "../models/investment/get_single_investment_response.dart";
@@ -276,6 +275,15 @@ abstract class ApiDefinition {
     @Header("cf-cache-status-check") String cfCacheStatusCheck,
     @Body() AddDocumentsRequest body,
   );
+
+  @MultiPart()
+  @POST("/loan-details/upload/{documentName}")
+  Future<UploadSingleDocResponse> uploadLivenessDocument(
+    @Header(_authorization) String token,
+    @Header("cf-cache-status-check") String cfCacheStatusCheck, {
+    @Path("documentName") required String docType,
+    @Part(name: "file", contentType: "image/jpeg") required File file,
+  });
 
   @GET("/sureties")
   Future<List<GuarantorModel>> getGuarantors(

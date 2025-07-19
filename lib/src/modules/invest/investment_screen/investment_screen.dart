@@ -16,7 +16,8 @@ import "../invest/provider/investment_provider.dart";
 
 // Helper function to convert GetSingleInvestmentResponse to GetAllLendaInvestmentsPerUserResponse
 GetAllLendaInvestmentsPerUserResponse? convertToAllLendaResponse(
-    GetSingleInvestmentResponse? single) {
+  GetSingleInvestmentResponse? single,
+) {
   if (single == null) return null;
   return GetAllLendaInvestmentsPerUserResponse(
     id: single.id,
@@ -114,10 +115,11 @@ class InvestmentDetailsScreen extends ConsumerWidget {
                             ),
                             const SizedBox(height: 10),
                             Text(
-                              investment.investmentStatus ?? 'N/A',
+                              investment.investmentStatus ?? "N/A",
                               style: context.textTheme.bodySmall?.copyWith(
                                 color: _getStatusColor(
-                                    investment.investmentStatus ?? 'N/A'),
+                                  investment.investmentStatus ?? "N/A",
+                                ),
                                 fontWeight: FontWeight.w600,
                                 fontSize: 16,
                               ),
@@ -138,23 +140,33 @@ class InvestmentDetailsScreen extends ConsumerWidget {
                   const SizedBox(height: 16),
                   // Investment Amount
                   _buildDetailRow(
-                      "Investment Plan", investment.investmentType ?? "N/A"),
+                    "Investment Plan",
+                    investment.investmentType ?? "N/A",
+                  ),
                   const SizedBox(height: 12),
                   // Investment Tenor
                   _buildDetailRow(
-                      "Investment Tenor", investment.investmentTenor ?? "N/A"),
+                    "Investment Tenor",
+                    investment.investmentTenor ?? "N/A",
+                  ),
                   const SizedBox(height: 12),
                   // Status
-                  _buildDetailRow("Investment Interest Rate",
-                      investment.interestRate ?? "N/A"),
+                  _buildDetailRow(
+                    "Investment Interest Rate",
+                    investment.interestRate ?? "N/A",
+                  ),
                   const SizedBox(height: 12),
                   // Interest Rate
-                  _buildDetailRow("Commencement Date",
-                      investment.createdAt?.formatDateTimeForUser ?? 'N/A'),
+                  _buildDetailRow(
+                    "Commencement Date",
+                    investment.createdAt?.formatDateTimeForUser ?? "N/A",
+                  ),
                   const SizedBox(height: 12),
                   // Expected Return Date
-                  _buildDetailRow("Initial Investment Amount",
-                      '₦${(investment.investmentAmount?.toDouble() ?? 0.0).toMoneyFormat}'),
+                  _buildDetailRow(
+                    "Initial Investment Amount",
+                    "₦${(investment.investmentAmount?.toDouble() ?? 0.0).toMoneyFormat}",
+                  ),
                   const SizedBox(height: 16),
                   // Additional Details
                   _buildAdditionalDetails(investment),
@@ -206,36 +218,55 @@ class InvestmentDetailsScreen extends ConsumerWidget {
   }
 
   Widget _buildAdditionalDetails(
-      GetAllLendaInvestmentsPerUserResponse investment) {
+    GetAllLendaInvestmentsPerUserResponse investment,
+  ) {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        _buildDetailRow("Total Investment Amount",
-            '₦${investment.totalReturn?.toMoneyFormat ?? '0.00'}'),
-        const SizedBox(height: 12),
-        _buildDetailRow("Monthly Return",
-            '₦${(investment.monthlyReturn?.toDouble() ?? 0.0).toMoneyFormat}'),
-        const SizedBox(height: 12),
-        _buildDetailRow("Daily Return",
-            '₦${investment.dailyReturn?.toMoneyFormat ?? '0.00'}'),
-        const SizedBox(height: 12),
-        _buildDetailRow("Total Redeemed Amount",
-            '₦${investment.redemptionAmount?.toMoneyFormat ?? '0.00'}'),
-        const SizedBox(height: 12),
-        _buildDetailRow("Total Top-up Amount",
-            '₦${(investment.topUpAmount?.toDouble() ?? 0.0).toMoneyFormat}'),
-        const SizedBox(height: 12),
-        _buildDetailRow("Total Expected Return",
-            '₦${investment.totalReturn?.toMoneyFormat ?? '0.00'}'),
-        const SizedBox(height: 12),
-        _buildDetailRow("Accrued Interest",
-            '₦${(investment.totalReturn! - investment.investmentAmount!).toMoneyFormat}'), // Approximation
-        const SizedBox(height: 12),
-        _buildDetailRow("Service Charge",
-            '₦${(investment.serviceCharge?.toDouble() ?? 0.0).toMoneyFormat}'),
+        _buildDetailRow(
+          "Total Investment Amount",
+          '₦${investment.totalReturn?.toMoneyFormat ?? '0.00'}',
+        ),
         const SizedBox(height: 12),
         _buildDetailRow(
-            "Referrer ID", investment.referenceCode ?? investment.trackingId!),
+          "Monthly Return",
+          "₦${(investment.monthlyReturn?.toDouble() ?? 0.0).toMoneyFormat}",
+        ),
+        const SizedBox(height: 12),
+        _buildDetailRow(
+          "Daily Return",
+          '₦${investment.dailyReturn?.toMoneyFormat ?? '0.00'}',
+        ),
+        const SizedBox(height: 12),
+        _buildDetailRow(
+          "Total Redeemed Amount",
+          '₦${investment.redemptionAmount?.toMoneyFormat ?? '0.00'}',
+        ),
+        const SizedBox(height: 12),
+        _buildDetailRow(
+          "Total Top-up Amount",
+          "₦${(investment.topUpAmount?.toDouble() ?? 0.0).toMoneyFormat}",
+        ),
+        const SizedBox(height: 12),
+        _buildDetailRow(
+          "Total Expected Return",
+          '₦${investment.totalReturn?.toMoneyFormat ?? '0.00'}',
+        ),
+        const SizedBox(height: 12),
+        _buildDetailRow(
+          "Accrued Interest",
+          "₦${(investment.totalReturn! - investment.investmentAmount!).toMoneyFormat}",
+        ), // Approximation
+        const SizedBox(height: 12),
+        _buildDetailRow(
+          "Service Charge",
+          "₦${(investment.serviceCharge ?? 0.0).toMoneyFormat}",
+        ),
+        const SizedBox(height: 12),
+        _buildDetailRow(
+          "Referrer ID",
+          investment.referenceCode ?? investment.trackingId!,
+        ),
       ],
     );
   }

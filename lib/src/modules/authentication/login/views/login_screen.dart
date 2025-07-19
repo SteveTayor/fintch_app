@@ -3,9 +3,7 @@ import "package:flutter_riverpod/flutter_riverpod.dart";
 
 import "../../../../reuseable/components/buttons/app_bar_back_button.dart";
 import "../../../../reuseable/utils/extensions/context_extension.dart";
-import "../../sign_up/views/components/trade_lenda_logo_app_bar.dart";
 import "../providers/login_provider.dart";
-import "components/login_aesthetics.dart";
 import "components/login_credentials_box.dart";
 import "components/login_header_text.dart";
 

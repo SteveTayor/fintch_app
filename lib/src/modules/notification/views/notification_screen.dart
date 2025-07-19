@@ -13,23 +13,27 @@ import "../providers/notification_provider.dart";
 import "components/notification_list.dart";
 
 class NotificationsScreen extends ConsumerWidget {
+  const NotificationsScreen({super.key});
+
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final state = ref.watch(notificationsProvider);
 
     return AppScaffold(
       appBar: AppBar(
-        leading: AppBarBackButton(),
-        title: AppBarText("NOTIFICATIONS"),
+        leading: const AppBarBackButton(),
+        title: const AppBarText("NOTIFICATIONS"),
       ),
       body: AppFutureBuilder<List<NotificationModel>>(
         state: state,
-        loading: Center(child: CircularProgressIndicator()),
-        empty: Center(child: Text("No notifications yet.")),
+        loading: const Center(child: CircularProgressIndicator()),
+        empty: const Center(child: Text("No notifications yet.")),
         onData: (notes) {
           // Group by date header
-          final groups = groupBy(notes,
-              (n) => n.timestamp.toLocal().toIso8601String().split('T').first);
+          final groups = groupBy(
+            notes,
+            (n) => n.timestamp.toLocal().toIso8601String().split("T").first,
+          );
 
           return ListView(
             children: [
@@ -44,7 +48,7 @@ class NotificationsScreen extends ConsumerWidget {
                   ),
                 ),
                 ...groups[date]!.map((note) => NotificationCard(note: note)),
-              ]
+              ],
             ],
           );
         },

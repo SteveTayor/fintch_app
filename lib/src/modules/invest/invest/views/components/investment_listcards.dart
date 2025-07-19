@@ -99,24 +99,28 @@ class InvestmentOpportunityCard extends StatelessWidget {
   }
 
   Widget _getStatusIcon() {
-    switch (investment.status) {
-      case InvestmentStatus.lendaLite:
+    switch (investment.status.toLowerCase()) {
+      case 'active':
         return AppSvgImage(AppAssets.loanApprovedBox);
-      case InvestmentStatus.money:
+      case 'closed':
         return AppSvgImage(AppAssets.loanPendingBox);
-      case InvestmentStatus.loanApplication:
+      case 'pending':
         return AppSvgImage(AppAssets.loanPaidBox);
+      default:
+        return AppSvgImage(AppAssets.loanApprovedBox);
     }
   }
 
   Color _getStatusColor() {
-    switch (investment.status) {
-      case InvestmentStatus.lendaLite:
+    switch (investment.status.toLowerCase()) {
+      case 'active':
         return const Color(0xFF4285F4); // Blue
-      case InvestmentStatus.money:
+      case 'closed':
         return const Color(0xFFEA4335); // Red
-      case InvestmentStatus.loanApplication:
+      case 'pending':
         return const Color(0xFF34A853); // Green
+      default:
+        return const Color(0xFF4285F4); // Blue
     }
   }
 }

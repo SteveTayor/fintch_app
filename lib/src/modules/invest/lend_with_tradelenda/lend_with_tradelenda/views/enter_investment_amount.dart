@@ -5,7 +5,6 @@ import "../../../../../reuseable/components/buttons/app_bar_back_button.dart";
 import "../../../../../reuseable/components/text_fields/app_text_field.dart";
 import "../../../../../reuseable/utils/extensions/context_extension.dart";
 import "../../../../../reuseable/utils/extensions/num_extension.dart";
-import "../../../../../reuseable/utils/extensions/string_extension.dart";
 import "../../provider/seected_investment_provider.dart";
 
 class InvestmentplanEnterAmountScreen extends ConsumerWidget {

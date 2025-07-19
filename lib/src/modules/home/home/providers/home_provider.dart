@@ -14,6 +14,7 @@ import "../../../../services/api/models/loan/get_loan_statistics_response.dart";
 import "../../../../services/api/models/profile/get_profile_response.dart";
 import "../../../../services/api/models/transfer/get_transfer_transaction_history_response.dart";
 import "../../../../services/api/models/wallet/get_wallet_response.dart";
+import "../../../authentication/biometrci/provider/biometric_service.dart";
 import "../../../dashboard/providers/dashboard_provider.dart";
 import "../../../invest/lend_with_tradelenda/lend_with_tradelenda/views/lend_with_tradelenda_screen.dart";
 import "../../../invest/save_with_arm/views/save_with_arm_screen.dart";
@@ -99,7 +100,7 @@ class HomeProvider extends ChangeNotifier {
   Future<void> onTransferToBank({required bool isIntra}) async {
     var flowProvider = _ref.read(transferFlowProvider.notifier);
     var fundsProvider = _ref.read(transferFundsProvider.notifier);
-
+    await _ref.read(biometricServiceProvider).stopAuthentication();
     // Set initial state for the flow
     fundsProvider.transferIsIntra = isIntra;
 
@@ -200,7 +201,7 @@ class HomeProvider extends ChangeNotifier {
       showText("Statement generated successfully.");
     } catch (e) {
       // Close loading if error occurs
-      showErrorText("Failed to generate statement: ${e}");
+      showErrorText("Failed to generate statement: $e");
     }
   }
 

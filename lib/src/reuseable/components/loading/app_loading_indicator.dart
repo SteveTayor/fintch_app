@@ -59,8 +59,8 @@ class _AppCustomSpinner extends StatelessWidget {
   final BoxShape shape;
 
   const _AppCustomSpinner({
-    this.loaderColor,
     this.size = 24,
+    this.loaderColor,
     this.shape = BoxShape.circle,
   });
 

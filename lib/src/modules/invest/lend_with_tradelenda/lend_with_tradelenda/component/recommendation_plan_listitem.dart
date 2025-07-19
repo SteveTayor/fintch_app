@@ -2,7 +2,6 @@ import "package:flutter/material.dart";
 import "package:flutter_riverpod/flutter_riverpod.dart";
 
 import "../../../../../reuseable/utils/extensions/context_extension.dart";
-import "../../../save_with_arm/views/components/recommended_product_item.dart";
 import "../../provider/lend_investment_provider.dart";
 import "investment_prod_shimmers.dart";
 import "investment_recommended_productItem.dart";

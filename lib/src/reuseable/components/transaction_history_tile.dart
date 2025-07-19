@@ -22,6 +22,7 @@ class TransactionHistoryTile extends StatelessWidget {
     this.onTap,
     super.key,
   });
+
   @override
   Widget build(BuildContext context) {
     return InkWell(
@@ -44,49 +45,52 @@ class TransactionHistoryTile extends StatelessWidget {
         child: Padding(
           padding: const EdgeInsets.all(8),
           child: Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              Row(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  Padding(
-                    padding: const EdgeInsets.only(right: 8),
-                    child: CircleAvatar(
-                      radius: 30,
-                      backgroundColor: const Color(0xFFF7F7FC),
-                      child: CircleAvatar(
-                        backgroundColor: isCredit
-                            ? const Color(0xFF06A77D)
-                            : const Color(0xFFED2E39).withValues(alpha: .88),
-                        radius: 20,
-                        child: Transform.rotate(
-                          angle: isCredit ? -(pi * .75) : (pi * .25),
-                          child: const Icon(
-                            Icons.arrow_back,
-                            color: AppColors.white,
-                          ),
-                        ),
+              // Avatar section (fixed width)
+              Padding(
+                padding: const EdgeInsets.only(right: 8),
+                child: CircleAvatar(
+                  radius: 30,
+                  backgroundColor: const Color(0xFFF7F7FC),
+                  child: CircleAvatar(
+                    backgroundColor: isCredit
+                        ? const Color(0xFF06A77D)
+                        : const Color(0xFFED2E39).withValues(alpha: .88),
+                    radius: 20,
+                    child: Transform.rotate(
+                      angle: isCredit ? -(pi * .75) : (pi * .25),
+                      child: const Icon(
+                        Icons.arrow_back,
+                        color: AppColors.white,
                       ),
                     ),
                   ),
-                  Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        title,
-                        style: context.textTheme.bodyLarge
-                            ?.copyWith(fontWeight: FontWeight.bold),
-                      ),
-                      Text(
-                        subTitle,
-                        style: context.textTheme.bodySmall?.copyWith(
-                            // fontWeight: FontWeight.bold,
-                            ),
-                      ),
-                    ],
-                  ),
-                ],
+                ),
               ),
+              // Text content (flexible to take remaining space)
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      title,
+                      style: context.textTheme.bodyMedium?.copyWith(
+                        fontWeight: FontWeight.bold,
+                      ),
+                      overflow: TextOverflow.ellipsis,
+                      maxLines: 1,
+                    ),
+                    Text(
+                      subTitle,
+                      style: context.textTheme.bodySmall,
+                      overflow: TextOverflow.ellipsis,
+                      maxLines: 1,
+                    ),
+                  ],
+                ),
+              ),
+              // Amount section (fixed width)
+              const SizedBox(width: 12),
               Text(
                 '${isCredit ? '+' : '-'}₦$amount >',
                 style: TextStyle(

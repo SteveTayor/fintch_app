@@ -322,12 +322,12 @@ class OfferLetterWidget extends ConsumerWidget {
                   mainAxisAlignment: MainAxisAlignment.spaceEvenly,
                   children: [
                     _buildSignatureField(
-                      '${personalLoan.firstName} ${personalLoan.lastName}',
+                      "${personalLoan.firstName} ${personalLoan.lastName}",
                       "DIRECTOR",
                     ),
                     _buildSignatureField(
-                      '${sureties.firstName} ${sureties.lastName}' ??
-                          '${personalLoan.firstName} ${personalLoan.lastName}',
+                      "${sureties.firstName} ${sureties.lastName}" ??
+                          "${personalLoan.firstName} ${personalLoan.lastName}",
                       "DIRECTOR/GUARANTOR",
                     ),
                   ],

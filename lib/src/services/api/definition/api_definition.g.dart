@@ -1231,6 +1231,57 @@ class _ApiDefinition implements ApiDefinition {
   }
 
   @override
+  Future<UploadSingleDocResponse> uploadLivenessDocument(
+    String token,
+    String cfCacheStatusCheck, {
+    required String docType,
+    required File file,
+  }) async {
+    final _extra = <String, dynamic>{};
+    final queryParameters = <String, dynamic>{};
+    final _headers = <String, dynamic>{
+      r'Authorization': token,
+      r'cf-cache-status-check': cfCacheStatusCheck,
+    };
+    _headers.removeWhere((k, v) => v == null);
+    final _data = FormData();
+    _data.files.add(MapEntry(
+      'file',
+      MultipartFile.fromFileSync(
+        file.path,
+        filename: file.path.split(Platform.pathSeparator).last,
+        contentType: DioMediaType.parse('image/jpeg'),
+      ),
+    ));
+    final _options = _setStreamType<UploadSingleDocResponse>(Options(
+      method: 'POST',
+      headers: _headers,
+      extra: _extra,
+      contentType: 'multipart/form-data',
+    )
+        .compose(
+          _dio.options,
+          '/loan-details/upload/${docType}',
+          queryParameters: queryParameters,
+          data: _data,
+        )
+        .copyWith(
+            baseUrl: _combineBaseUrls(
+          _dio.options.baseUrl,
+          baseUrl,
+        )));
+    final _result = await _dio.fetch<Map<String, dynamic>>(_options);
+    late UploadSingleDocResponse _value;
+    try {
+      _value = UploadSingleDocResponse.fromJson(_result.data!);
+    } on Object catch (e, s) {
+      errorLogger?.logError(e, s, _options);
+      rethrow;
+    }
+    return _value;
+  }
+
+  @override
   Future<List<GuarantorModel>> getGuarantors(
     String token,
     String cfCacheStatusCheck,

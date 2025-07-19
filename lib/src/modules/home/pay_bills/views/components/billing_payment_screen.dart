@@ -4,8 +4,6 @@ import "package:flutter_riverpod/flutter_riverpod.dart";
 import "../../../../../reuseable/components/app_bar_text.dart";
 import "../../../../../reuseable/components/app_scaffold.dart";
 import "../../../../../reuseable/components/buttons/app_bar_back_button.dart";
-import "../../provider/paybills_provider.dart";
-import "../../state/bill_model.dart";
 
 class PaymentSuccessScreen extends ConsumerWidget {
   // final Transaction transaction;

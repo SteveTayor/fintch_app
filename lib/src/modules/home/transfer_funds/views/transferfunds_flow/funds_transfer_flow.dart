@@ -4,8 +4,8 @@ import "package:flutter_riverpod/flutter_riverpod.dart";
 import "../../../../../configs/theme/app_colors.dart";
 import "../../../../../reuseable/components/buttons/app_bar_back_button.dart";
 import "../../../../../reuseable/components/text_fields/app_text_field.dart";
+import "../../../../authentication/biometrci/provider/biometric_service.dart";
 import "../../../home/providers/home_provider.dart";
-import "../transfer_funds_screen.dart";
 import "components/account_list_screen.dart";
 import "components/account_number_input.dart";
 import "components/bank_list_item.dart";
@@ -43,7 +43,7 @@ class TransferFlowScreen extends ConsumerWidget {
           child: Divider(),
         ),
       ),
-      body: Expanded(child: _buildCurrentStep(provider, notifier, ref)),
+      body: _buildCurrentStep(provider, notifier, ref),
     );
   }
 
@@ -56,8 +56,10 @@ class TransferFlowScreen extends ConsumerWidget {
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (!provider.isInitialized) {
         notifier.initializeFlow();
+        // notifier.clearRecentBeneficiaries();
         provider.isInitialized = true;
       }
+      ref.read(biometricServiceProvider).stopAuthentication();
     });
 
     switch (provider.currentStep) {
@@ -315,8 +317,7 @@ class TransferFlowScreen extends ConsumerWidget {
                   child: TabBarView(
                     children: [
                       // Recent tab
-                      const SizedBox(height: 12),
-                      if (recent.isNotEmpty)
+                      if (recent.isNotEmpty) ...[
                         Padding(
                           padding: const EdgeInsets.symmetric(horizontal: 16),
                           child: DecoratedBox(
@@ -343,13 +344,14 @@ class TransferFlowScreen extends ConsumerWidget {
                             ),
                           ),
                         )
-                      else
+                      ] else ...[
                         const Center(
                           child: Text(
                             "No recent account available.",
                             style: TextStyle(color: Colors.grey),
                           ),
                         ),
+                      ],
                       // Beneficiaries tab
                       if (saved.isNotEmpty)
                         Padding(

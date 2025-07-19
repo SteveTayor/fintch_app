@@ -102,12 +102,12 @@ class _LoanDetailsScreenState extends ConsumerState<LoanDetailScreen> {
                                 padding: const EdgeInsets.all(16),
                                 child: Column(
                                   children: [
-                                    if (record?.approvalStatus == 'approved')
+                                    if (record?.approvalStatus == "approved")
                                       AppSvgImage(AppAssets.loanApprovedBox)
                                     else if (record?.approvalStatus ==
-                                        'pending')
+                                        "pending")
                                       AppSvgImage(AppAssets.loanPendingBox)
-                                    else if (record?.approvalStatus == 'paid')
+                                    else if (record?.approvalStatus == "paid")
                                       AppSvgImage(AppAssets.loanPaidBox)
                                     else
                                       AppSvgImage(AppAssets.loanPendingBox),
@@ -253,8 +253,9 @@ class _LoanDetailsScreenState extends ConsumerState<LoanDetailScreen> {
         return status
             .replaceAll("_", " ")
             .split(" ")
-            .map((word) =>
-                word[0].toUpperCase() + word.substring(1).toLowerCase())
+            .map(
+              (word) => word[0].toUpperCase() + word.substring(1).toLowerCase(),
+            )
             .join(" ");
     }
   }

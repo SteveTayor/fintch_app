@@ -3,7 +3,6 @@ import "package:flutter_riverpod/flutter_riverpod.dart";
 
 import "../../../../configs/route_config.dart";
 import "../../../../reuseable/utils/extensions/num_extension.dart";
-import "../../payment_summary/views/payment_summary_screen.dart";
 import "../lend_with_tradelenda/views/invest_payment_screen.dart";
 import "../model/investment_plan_model.dart";
 import "../model/selected_investment_state..dart";

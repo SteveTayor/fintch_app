@@ -1,15 +1,13 @@
+import "dart:developer";
+
 import "package:dio/dio.dart";
 import "package:flutter/material.dart";
 import "package:flutter_riverpod/flutter_riverpod.dart";
 
 import "../../../../configs/app_assets.dart";
-import "../../../../reuseable/utils/exceptions/trade_lenda_exception.dart";
-import "../../../../reuseable/utils/show_error.dart";
 import "../../../../reuseable/utils/show_text.dart";
-import "../../../../reuseable/utils/wait.dart";
 import "../../../../services/api/api_service.dart";
 import "../../../../services/api/models/bills/airtime_topup/airtime_provider_request.dart";
-import "../../../../services/api/models/bills/airtime_topup/get_airtimetop_up_response.dart";
 import "../../../../services/api/models/bills/cabletv/cabletv_provider_response.dart";
 import "../../../../services/api/models/bills/cabletv/cabletv_request.dart";
 import "../../../../services/api/models/bills/electricity/electricity_provider_request.dart";
@@ -36,6 +34,15 @@ class PayBillsNotifier extends StateNotifier<PayBillsState> {
     for (final type in BillType.values) {
       await expandSection(type);
     }
+  }
+
+  Future<void> refreshProviders() async {
+    log("Refreshing providers");
+    state = state.copyWith(
+      providersMap: {},
+    );
+    await preloadAllProviders();
+    log("Providers refreshed");
   }
 
   void reset() {

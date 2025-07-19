@@ -10,7 +10,6 @@ import "../../../../reuseable/utils/wait.dart";
 import "../../../../services/api/api_service.dart";
 import "../../../../services/storage/secure_storage_helper.dart";
 import "../../../authentication/biometrci/views/biometric_setup_screen.dart";
-import "../../../dashboard/views/dashboard_screen.dart";
 import "../../../home/home/providers/home_provider.dart";
 
 final setTransactionProvider = Provider(

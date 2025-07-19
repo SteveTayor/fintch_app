@@ -1,16 +1,15 @@
-import "dart:async";
-
 import "package:flutter/material.dart";
 import "package:flutter_riverpod/flutter_riverpod.dart";
+
 import "../../../../configs/app_assets.dart";
 import "../../../../configs/route_config.dart";
 import "../../../../configs/theme/app_colors.dart";
 import "../../../../reuseable/components/app_svg_image.dart";
 import "../../../../reuseable/components/buttons/app_elevated_button.dart";
 import "../../../../reuseable/utils/show_text.dart";
+import "../../../../services/storage/secure_storage_helper.dart";
 import "../../../more/set_transaction_pin/views/set_transaction_pin_screen.dart";
 import "../provider/biometric_provider.dart";
-import "../../../../services/storage/secure_storage_helper.dart";
 
 class BiometricSetupScreen extends ConsumerWidget {
   static const routeName = "/biometric-setup";

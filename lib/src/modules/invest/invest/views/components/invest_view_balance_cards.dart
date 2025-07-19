@@ -8,7 +8,6 @@ import "../../../../../reuseable/utils/extensions/num_extension.dart";
 import "../../../../../reuseable/utils/show_text.dart";
 import "../../../../home/home/providers/home_provider.dart";
 import "../../../lend_with_tradelenda/lend_with_tradelenda/views/lend_with_tradelenda_screen.dart";
-import "../../../save_with_arm/views/save_with_arm_screen.dart";
 import "investment_balance_card.dart";
 
 class InvestViewBalanceCards extends ConsumerWidget {

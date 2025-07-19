@@ -38,13 +38,18 @@ class BankListItem extends StatelessWidget {
                         logoUrl!,
                         fit: BoxFit.cover,
                         errorBuilder: (context, error, stackTrace) {
-                          return const Icon(Icons.account_balance,
-                              color: Colors.grey);
+                          return const Icon(
+                            Icons.account_balance,
+                            color: Colors.grey,
+                          );
                         },
                       ),
                     )
-                  : const Icon(Icons.account_balance,
-                      color: Colors.grey, size: 20),
+                  : const Icon(
+                      Icons.account_balance,
+                      color: Colors.grey,
+                      size: 20,
+                    ),
             ),
             const SizedBox(width: 12),
             Expanded(

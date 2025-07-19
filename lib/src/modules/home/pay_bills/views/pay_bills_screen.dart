@@ -1,6 +1,5 @@
 // views/pay_bills_screen.dart
 
-import "package:flutter/cupertino.dart";
 import "package:flutter/material.dart";
 import "package:flutter_riverpod/flutter_riverpod.dart";
 
@@ -8,6 +7,7 @@ import "../../../../configs/theme/app_colors.dart";
 import "../../../../reuseable/components/app_bar_text.dart";
 import "../../../../reuseable/components/app_scaffold.dart";
 import "../../../../reuseable/components/buttons/app_bar_back_button.dart";
+import "../../../authentication/biometrci/provider/biometric_service.dart";
 import "../provider/paybills_provider.dart";
 import "../state/bill_model.dart";
 import "../state/paybills_state.dart";
@@ -39,6 +39,7 @@ class _PayBillsScreenState extends ConsumerState<PayBillsScreen> {
           notifier.expandSection(type);
         }
       }
+      ref.read(biometricServiceProvider).stopAuthentication();
     });
   }
 
@@ -56,38 +57,44 @@ class _PayBillsScreenState extends ConsumerState<PayBillsScreen> {
         elevation: 0,
       ),
       backgroundColor: Colors.grey.shade50,
-      body: SingleChildScrollView(
-        padding: const EdgeInsets.all(16),
-        child: Column(
-          children: [
-            _buildBillTypeSection(
-              title: "Airtime Purchase",
-              type: BillType.airtime,
-              state: state,
-              notifier: notifier,
-            ),
-            const SizedBox(height: 12),
-            _buildBillTypeSection(
-              title: "Data Bundle Purchase",
-              type: BillType.data,
-              state: state,
-              notifier: notifier,
-            ),
-            const SizedBox(height: 12),
-            _buildBillTypeSection(
-              title: "Pay Electricity bills",
-              type: BillType.electricity,
-              state: state,
-              notifier: notifier,
-            ),
-            const SizedBox(height: 12),
-            _buildBillTypeSection(
-              title: "Cable TV Subscription",
-              type: BillType.cableTV,
-              state: state,
-              notifier: notifier,
-            ),
-          ],
+      body: RefreshIndicator(
+        onRefresh: () async {
+          await notifier.refreshProviders();
+        },
+        child: SingleChildScrollView(
+          padding: const EdgeInsets.all(16),
+          physics: const AlwaysScrollableScrollPhysics(),
+          child: Column(
+            children: [
+              _buildBillTypeSection(
+                title: "Airtime Purchase",
+                type: BillType.airtime,
+                state: state,
+                notifier: notifier,
+              ),
+              const SizedBox(height: 12),
+              _buildBillTypeSection(
+                title: "Data Bundle Purchase",
+                type: BillType.data,
+                state: state,
+                notifier: notifier,
+              ),
+              const SizedBox(height: 12),
+              _buildBillTypeSection(
+                title: "Pay Electricity bills",
+                type: BillType.electricity,
+                state: state,
+                notifier: notifier,
+              ),
+              const SizedBox(height: 12),
+              _buildBillTypeSection(
+                title: "Cable TV Subscription",
+                type: BillType.cableTV,
+                state: state,
+                notifier: notifier,
+              ),
+            ],
+          ),
         ),
       ),
     );

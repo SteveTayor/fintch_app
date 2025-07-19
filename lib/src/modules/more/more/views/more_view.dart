@@ -66,9 +66,7 @@ class MoreView extends ConsumerWidget {
             padding: const EdgeInsets.only(top: 64),
             child: Center(
               child: TextButton.icon(
-                onPressed: () async {
-                  await ref.read(moreProvider).logout(context);
-                },
+                onPressed: () => ref.read(moreProvider).performLogout(),
                 style: TextButton.styleFrom(
                   foregroundColor: const Color(0xFFED2E39),
                   textStyle: TextStyle(

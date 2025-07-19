@@ -72,9 +72,9 @@ class LoanDetailProvider
   Future<void> onReportIssue(GetLoanByIdResponse record) async {
     try {
       showLoading();
-      showText('Reporting issue coming soon');
+      showText("Reporting issue coming soon");
       cancelLoading();
-      showText('Issue reported successfully. Our team will review it shortly.');
+      showText("Issue reported successfully. Our team will review it shortly.");
     } catch (e) {
       navigator.pop();
       showError(e);
@@ -102,9 +102,9 @@ class LoanDetailProvider
 
   Future<void> _openUrl(String url) async {
     try {
-      showText('Opening statement...');
+      showText("Opening statement...");
     } catch (e) {
-      showErrorText('Unable to open statement');
+      showErrorText("Unable to open statement");
     }
   }
 
@@ -116,27 +116,27 @@ class LoanDetailProvider
           children: [
             ListTile(
               leading: const Icon(Icons.phone),
-              title: const Text('Call Support'),
-              subtitle: const Text('+234-XXX-XXX-XXXX'),
+              title: const Text("Call Support"),
+              subtitle: const Text("+234-XXX-XXX-XXXX"),
               onTap: () => navigator.pop(),
             ),
             ListTile(
               leading: const Icon(Icons.email),
-              title: const Text('Email Support'),
-              subtitle: const Text('support@TradeLenda.com'),
+              title: const Text("Email Support"),
+              subtitle: const Text("support@TradeLenda.com"),
               onTap: () => navigator.pop(),
             ),
             ListTile(
               leading: const Icon(Icons.chat),
-              title: const Text('Live Chat'),
-              subtitle: const Text('Chat with our support team'),
+              title: const Text("Live Chat"),
+              subtitle: const Text("Chat with our support team"),
               onTap: () => navigator.pop(),
             ),
           ],
         ),
       );
     } catch (e) {
-      showErrorText('Unable to open support channel');
+      showErrorText("Unable to open support channel");
     }
   }
 }

@@ -1,11 +1,13 @@
 import "dart:async";
 import "dart:convert";
 import "dart:developer";
-import "package:shared_preferences/shared_preferences.dart"; // Add dependency
+
 import "package:flutter/material.dart";
 import "package:flutter_riverpod/flutter_riverpod.dart";
+import "package:shared_preferences/shared_preferences.dart"; // Add dependency
 
 import "../../../../../../configs/route_config.dart";
+import "../../../../../../reuseable/components/loading/show_loading.dart";
 import "../../../../../../reuseable/providers/global_provider.dart";
 import "../../../../../../reuseable/utils/exceptions/trade_lenda_exception.dart";
 import "../../../../../../reuseable/utils/show_error.dart";
@@ -186,11 +188,11 @@ class TransferFlowProvider extends ChangeNotifier {
     notifyListeners(); // Trigger UI rebuild with filtered banks
   }
 
-  // void clearRecentBeneficiaries() {
-  //   _recentBeneficiaries.clear();
-  //   _saveBeneficiariesToPrefs(); // Update persistent storage
-  //   notifyListeners();
-  // }
+  void clearRecentBeneficiaries() {
+    _recentBeneficiaries.clear();
+    _saveBeneficiariesToPrefs(); // Update persistent storage
+    notifyListeners();
+  }
 
   /// Handle account number submission
   void submitAccountNumber(String number) {
@@ -201,7 +203,7 @@ class TransferFlowProvider extends ChangeNotifier {
   Future<void> getBeneficiaryDetails() async {
     try {
       var transferProvider = _ref.read(transferFundsProvider.notifier);
-
+      showLoading('fetching account details');
       loadingAccountName = true;
       notifyListeners();
 
@@ -223,9 +225,11 @@ class TransferFlowProvider extends ChangeNotifier {
       _cacheBeneficiary(res.data!);
       accountNumberCtrl.clear();
       loadingAccountName = false;
+      cancelLoading();
       navigateToTransferScreen();
     } catch (e, s) {
       showError(e);
+      cancelLoading();
       loadingAccountName = false;
       log("getBeneficiaryDetails error: $e", stackTrace: s);
       notifyListeners();

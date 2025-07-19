@@ -30,7 +30,7 @@ class ApprovedLoansView extends StatelessWidget {
           var record = activeLoans[index];
 
           return ListTile(
-            onTap: () => context.push(LoanDetailScreen()),
+            onTap: () => context.push(const LoanDetailScreen()),
             leading: AppSvgImage(AppAssets.loanApprovedBox),
             title: Text(
               record.reason,

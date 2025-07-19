@@ -1,8 +1,6 @@
 import "package:flutter/material.dart";
 import "package:flutter_riverpod/flutter_riverpod.dart";
 
-import "../../../../../configs/app_assets.dart";
-import "../../../../../reuseable/components/app_svg_image.dart";
 import "../../../../../reuseable/utils/extensions/context_extension.dart";
 
 class SelfieCaptureCompleteContent extends ConsumerWidget {

@@ -21,7 +21,7 @@ class InvestmentPlan {
     return InvestmentPlan(
       title: plan.investmentName ?? "",
       subtitle: "$rate% ANNUAL",
-      amount: plan.amountRange?.minAmount?.toMoneyFormat ?? '0.00',
+      amount: plan.amountRange?.minAmount?.toMoneyFormat ?? "0.00",
       amountRange: plan.amountRange,
       trendDirectionIsUp: rate >= 1,
     );

@@ -1,11 +1,8 @@
 import "package:flutter/material.dart";
+import "package:flutter_riverpod/flutter_riverpod.dart";
 
 import "../../../../../reuseable/components/buttons/app_bar_back_button.dart";
 import "../component/recommendation_plan_listitem.dart";
-
-import "package:flutter/material.dart";
-import "package:flutter_riverpod/flutter_riverpod.dart";
-import "../../../../../reuseable/components/buttons/app_bar_back_button.dart";
 
 class InvestmentPlansScreen extends ConsumerWidget {
   static const routeName = "/investment_plans";

@@ -6,10 +6,7 @@ import "../../../../../reuseable/components/app_svg_image.dart";
 import "../../../../../reuseable/components/buttons/app_bar_back_button.dart";
 import "../../../../../reuseable/components/buttons/app_elevated_button.dart";
 import "../../../../../reuseable/utils/extensions/context_extension.dart";
-import "../../../enter_amount/views/enter_amount_screen.dart";
 import "../../../save_with_arm_detail/views/components/bullet_text.dart";
-import "../../../save_with_arm_detail/views/components/price_text.dart";
-import "../../provider/lend_investment_provider.dart";
 import "../../provider/seected_investment_provider.dart";
 import "enter_investment_amount.dart";
 

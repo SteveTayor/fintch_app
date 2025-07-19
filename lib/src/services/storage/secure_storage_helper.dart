@@ -1,8 +1,8 @@
 import "dart:convert";
-import "dart:typed_data";
+
 import "package:crypto/crypto.dart";
-import "package:flutter_secure_storage/flutter_secure_storage.dart";
 import "package:encrypt/encrypt.dart";
+import "package:flutter_secure_storage/flutter_secure_storage.dart";
 
 class SecureStorageHelper {
   SecureStorageHelper._();
@@ -153,12 +153,14 @@ class SecureStorageHelper {
   }
 
   /// Clear all biometric data
+
   Future<void> clearBiometricData() async {
     await _secureStorage.delete(key: _biometricPasswordKey);
     await _secureStorage.delete(key: "biometric_email_secure");
     await _secureStorage.delete(key: "biometric_display_name_secure");
     await _secureStorage.delete(key: _encryptionKeyAlias);
     await _secureStorage.delete(key: _biometricSaltKey);
+    await _secureStorage.delete(key: _pinKey); // ❗ this was missing
   }
 
   /// Check if biometric credentials are stored
@@ -219,5 +221,23 @@ class SecureStorageHelper {
   bool verifyHashedPassword(String password, String hashedPassword) {
     final hashedInput = hashPassword(password);
     return hashedInput == hashedPassword;
+  }
+
+  Future<bool> canUseBiometricLogin() async {
+    final email = await getBiometricEmail();
+    final password = await getBiometricPassword();
+    final encryptionKey = await _secureStorage.read(key: _encryptionKeyAlias);
+    final salt = await _secureStorage.read(key: _biometricSaltKey);
+    final pin = await getTransactionPin();
+
+    return email != null &&
+        password != null &&
+        encryptionKey != null &&
+        salt != null &&
+        pin != null &&
+        email.isNotEmpty &&
+        password.isNotEmpty &&
+        salt.isNotEmpty &&
+        pin.isNotEmpty;
   }
 }

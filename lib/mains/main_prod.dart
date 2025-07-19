@@ -9,7 +9,7 @@ import "../src/services/storage/key_value_storage.dart";
 
 Future<void> _firebaseMessagingBackgroundHandler(RemoteMessage message) async {
   await Firebase.initializeApp();
-  print('Handling background message: ${message.messageId}');
+  print("Handling background message: ${message.messageId}");
 }
 
 void main() async {

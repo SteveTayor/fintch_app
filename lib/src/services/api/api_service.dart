@@ -3,7 +3,6 @@
 
 import "dart:developer";
 import "dart:io";
-import "dart:io";
 
 import "package:dio/dio.dart";
 import "package:flutter_riverpod/flutter_riverpod.dart";
@@ -54,23 +53,8 @@ import "models/loan/loan_record_model.dart";
 import "models/profile/add_bank_details_request.dart";
 import "models/profile/add_documents_request.dart";
 import "models/profile/create_next_of_kin_request.dart";
-import "models/get_banks_response.dart";
-import "models/loan/apply_for_loan_request.dart";
-import "models/loan/apply_for_loan_response.dart";
-import "models/loan/create_guarantor_request.dart";
-import "models/loan/get_loan_balance_response.dart";
-import "models/loan/get_loan_by_id_response.dart";
-import "models/loan/get_loan_details_response.dart";
-import "models/loan/get_loan_statistics_response.dart";
-import "models/loan/get_loan_summary_response.dart";
-import "models/loan/guarantor_model.dart";
-import "models/loan/loan_record_model.dart";
-import "models/profile/add_bank_details_request.dart";
-import "models/profile/add_documents_request.dart";
-import "models/profile/create_next_of_kin_request.dart";
 import "models/profile/create_profile_request.dart";
 import "models/profile/get_profile_response.dart";
-import "models/profile/update_profile_request.dart";
 import "models/profile/update_profile_request.dart";
 import "models/send_otp/send_otp_request.dart";
 import "models/send_otp/send_otp_response.dart";
@@ -83,17 +67,10 @@ import "models/transfer/get_sender_account_response.dart";
 import "models/transfer/get_transfer_transaction_history_response.dart";
 import "models/transfer/transfer_request.dart";
 import "models/transfer/transfer_response.dart";
-import "models/transfer/get_beneficiary_account_response.dart";
-import "models/transfer/get_sender_account_response.dart";
-import "models/transfer/get_transfer_transaction_history_response.dart";
-import "models/transfer/transfer_request.dart";
-import "models/transfer/transfer_response.dart";
 import "models/update_firebase_phone/update_firebase_phone_request.dart";
 import "models/update_firebase_phone/update_firebase_phone_response.dart";
 import "models/verify_otp/verify_otp_request.dart";
 import "models/verify_otp/verify_otp_response.dart";
-import "models/wallet/get_wallet_balance_response.dart";
-import "models/wallet/get_wallet_response.dart";
 import "models/wallet/get_wallet_balance_response.dart";
 import "models/wallet/get_wallet_response.dart";
 
@@ -503,6 +480,27 @@ class ApiService {
           _sterilizer,
           body,
         );
+      },
+      errorMsg,
+    );
+  }
+
+  Future<String> uploadLivenessCheckDocument({
+    required String docType,
+    required File file,
+    String? errorMsg,
+  }) async {
+    return _guard<String>(
+      () async {
+        var response = await _apiDefinition.uploadLivenessDocument(
+          await _token,
+          _sterilizer,
+          docType: docType,
+          file: file,
+        );
+        return response.data == null
+            ? throw response.message
+            : response.data!.url;
       },
       errorMsg,
     );

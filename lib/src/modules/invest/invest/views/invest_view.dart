@@ -9,6 +9,7 @@ import "../../../../services/api/models/investment/get_all_lenda_investment_resp
 import "../../../../services/api/models/investment/get_single_investment_response.dart";
 import "../../investment_screen/investment_screen.dart";
 import "../model/investment_item_model.dart";
+import "../provider/batched_investment_provider.dart";
 import "../provider/investment_provider.dart";
 import "components/invest_view_balance_cards.dart";
 import "components/investment_listcards.dart";
@@ -70,10 +71,12 @@ class _InvestViewState extends ConsumerState<InvestView>
 
   Widget _buildLendaInvestmentTab() {
     // Replace this with your actual provider for Lenda investments
-    final investmentState = ref.watch(lendaInvestmentRawProvider);
+    // final investmentState = ref.watch(lendaInvestmentRawProvider);
+    final batchedState = ref.watch(batchedLendaInvestmentProvider);
 
     return AppFutureBuilder(
-      state: investmentState,
+      // state: investmentState,
+      state: batchedState,
       loading: const Center(
         child: CircularProgressIndicator(),
       ),
@@ -144,40 +147,65 @@ class _InvestViewState extends ConsumerState<InvestView>
   }
 
   Widget _buildInvestmentList(
-    List<GetAllLendaInvestmentsPerUserResponse?> investments,
+    List<InvestmentOpportunity?> investments,
   ) {
-    return ListView.builder(
-      padding: const EdgeInsets.all(16),
-      itemCount: investments.length,
-      itemBuilder: (context, index) {
-        final investmentResponse = investments[index];
-        final investment = InvestmentOpportunity(
-          id: investmentResponse?.id ?? "",
-          title: investmentResponse?.investmentType ?? "",
-          amount:
-              '₦${investmentResponse?.investmentAmount?.toStringAsFixed(2) ?? '0.00'}',
-          time: investmentResponse?.createdAt?.toIso8601String() ?? "",
-          type: investmentResponse?.investmentType ?? "Trade Lenda",
-          status: InvestmentStatus.lendaLite,
-        );
-        return Padding(
-          padding: const EdgeInsets.only(bottom: 12),
-          child: InvestmentOpportunityCard(
-            investment: investment,
-            onTap: () {
-              // Map or convert investmentResponse to GetSingleInvestmentResponse if needed
-              // Example assumes a fromAllLendaInvestments factory or similar mapping exists
-              ref.read(selectedInvestmentProvider.notifier).state =
-                  investmentResponse != null
-                      ? GetSingleInvestmentResponse.fromJson(
-                          investmentResponse.toJson(),
-                        )
-                      : null;
-              Navigator.pushNamed(context, InvestmentDetailsScreen.routeName);
-            },
-          ),
-        );
+    return RefreshIndicator(
+      onRefresh: () async {
+        ref.invalidate(lendaInvestmentRawProvider);
+        ref.invalidate(batchedLendaInvestmentProvider);
       },
+      child: ListView.builder(
+        padding: const EdgeInsets.all(16),
+        itemCount: investments.length,
+        itemBuilder: (context, index) {
+          WidgetsBinding.instance.addPostFrameCallback((_) {
+            ref
+                .read(batchedLendaInvestmentProvider.notifier)
+                .loadMoreIfNeeded(index);
+          });
+
+          final investmentResponse = investments[index];
+          // final investmentResponse = investments[index];
+          // final investment = InvestmentOpportunity(
+          //   id: investmentResponse?.id ?? "",
+          //   title: investmentResponse?.investmentType ?? "",
+          //   amount:
+          //       '₦${investmentResponse?.investmentAmount?.toStringAsFixed(2) ?? '0.00'}',
+          //   time: investmentResponse?.createdAt?.toIso8601String() ?? "",
+          //   type: investmentResponse?.investmentType ?? "Trade Lenda",
+          //   status: investmentResponse?.investmentStatus ?? '',
+          // );
+          return Padding(
+            padding: const EdgeInsets.only(bottom: 12),
+            child: InvestmentOpportunityCard(
+              investment: investmentResponse!,
+              onTap: () {
+                // Map or convert investmentResponse to GetSingleInvestmentResponse if needed
+                final fullList =
+                    ref.read(lendaInvestmentRawProvider).valueOrNull ?? [];
+                final selected = fullList.firstWhere(
+                  (e) => e.id == investmentResponse.id,
+                );
+
+                ref
+                    .read(selectedInvestmentProvider.notifier)
+                    .state = selected !=
+                        null
+                    ? GetSingleInvestmentResponse.fromJson(selected.toJson())
+                    : null;
+
+                // ref.read(selectedInvestmentProvider.notifier).state =
+                //     investmentResponse != null
+                //         ? GetSingleInvestmentResponse.fromJson(
+                //             investmentResponse.toJson(),
+                //           )
+                //         : null;
+                Navigator.pushNamed(context, InvestmentDetailsScreen.routeName);
+              },
+            ),
+          );
+        },
+      ),
     );
   }
 }

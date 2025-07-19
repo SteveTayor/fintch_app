@@ -9,11 +9,9 @@ import "../../../../reuseable/components/curved_box.dart";
 import "../../../../reuseable/utils/extensions/context_extension.dart";
 import "../../../../reuseable/utils/extensions/num_extension.dart";
 import "../../../../reuseable/utils/extensions/string_extension.dart";
-import "../../../../reuseable/utils/show_lenda_dialog.dart";
 import "../../../home/home/providers/home_provider.dart";
 import "../provider/wallet_settings_provider.dart";
 import "components/wallet_settings_list_tile.dart";
-import "dialogs/limit_increase_dialog.dart";
 
 class WalletSettingsScreen extends ConsumerWidget {
   static const routeName = "/wallet_settings";

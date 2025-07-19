@@ -29,4 +29,9 @@ class DashboardProvider extends ChangeNotifier {
     selectedIndex = index;
     notifyListeners();
   }
+
+  void reset() {
+    selectedIndex = 0;
+    notifyListeners();
+  }
 }

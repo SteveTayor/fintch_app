@@ -7,6 +7,7 @@ import "package:flutter_riverpod/flutter_riverpod.dart";
 import "../../../../configs/prefs/user_prefs.dart";
 import "../../../../configs/route_config.dart";
 import "../../../../reuseable/components/loading/show_loading.dart";
+import "../../../../reuseable/providers/global_provider.dart";
 import "../../../../reuseable/utils/exceptions/trade_lenda_exception.dart";
 import "../../../../reuseable/utils/show_error.dart";
 import "../../../../reuseable/utils/wait.dart";
@@ -15,6 +16,7 @@ import "../../../../services/api/models/business_profile/get_business_profile_re
 import "../../../../services/firebase/firebase_service.dart";
 import "../../../../services/storage/key_value_storage.dart";
 import "../../../../services/storage/secure_storage_helper.dart";
+import "../../../dashboard/providers/dashboard_provider.dart";
 import "../../../dashboard/views/dashboard_screen.dart";
 import "../../../home/home/providers/home_provider.dart";
 import "../../../more/set_transaction_pin/views/set_transaction_pin_screen.dart";

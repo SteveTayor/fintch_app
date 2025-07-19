@@ -1,9 +1,9 @@
 import "package:flutter/material.dart";
+import "package:flutter_riverpod/flutter_riverpod.dart";
 
 import "../../../../reuseable/components/app_scaffold.dart";
 import "../../../../reuseable/components/buttons/app_bar_back_button.dart";
 import "../../sign_up/views/components/trade_lenda_logo_app_bar.dart";
-import "package:flutter_riverpod/flutter_riverpod.dart";
 import "../provider/reset_password_provider.dart";
 import "components/reset_password_layout.dart";
 

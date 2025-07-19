@@ -29,10 +29,11 @@ class NextOfKinInfoScreen extends ConsumerWidget {
       canPop: shouldUpdate || canPop,
       onPopInvokedWithResult: shouldUpdate ? null : onPop,
       appBar: ProfileSetupAppBar(
-        leading:
-            shouldUpdate ? const AppBarBackButton() : const SizedBox.shrink(),
-        index: 4,
-        extraWidget: const ProfileSetupPageIndicator(4),
+        leading: shouldUpdate
+            ? const AppBarBackButton(alignment: Alignment.topLeft)
+            : const SizedBox.shrink(),
+        index: 3,
+        extraWidget: const ProfileSetupPageIndicator(3),
         text: "Next of Kin Info",
         description: "Tell us who to call in case of emergencies",
       ),

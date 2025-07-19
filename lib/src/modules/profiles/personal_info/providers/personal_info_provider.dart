@@ -14,7 +14,6 @@ import "../../../../services/api/api_service.dart";
 import "../../../../services/api/models/profile/create_profile_request.dart";
 import "../../../../services/api/models/profile/update_profile_request.dart";
 import "../../../../services/firebase/firebase_service.dart";
-import "../../../more/set_transaction_pin/views/set_transaction_pin_screen.dart";
 import "../../account_type/providers/account_type_provider.dart";
 import "../../business_details/views/business_details_screen.dart";
 import "../../bvn_validation/providers/bvn_validation_provider.dart";

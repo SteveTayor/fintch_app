@@ -1,11 +1,9 @@
 import "package:flutter/material.dart";
 import "package:flutter_riverpod/flutter_riverpod.dart";
 
-import "../../../../reuseable/components/loading/show_loading.dart";
+import "../../../../reuseable/providers/global_provider.dart";
 import "../../../../services/api/api_service.dart";
 import "../../../../services/api/models/loan/loan_record_model.dart";
-import "../../../../reuseable/providers/global_provider.dart";
-import "../../../../services/api/models/transfer/get_transfer_transaction_history_response.dart";
 import "../state/loan_history_state.dart";
 
 final loanHistoryProvider =

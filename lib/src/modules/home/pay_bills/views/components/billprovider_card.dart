@@ -1,6 +1,5 @@
 import "package:flutter/material.dart";
 
-import "../../../../../configs/theme/app_colors.dart";
 import "../../../../../reuseable/components/app_asset_image.dart";
 import "../../../../../reuseable/components/app_svg_image.dart";
 import "../../state/bill_model.dart";

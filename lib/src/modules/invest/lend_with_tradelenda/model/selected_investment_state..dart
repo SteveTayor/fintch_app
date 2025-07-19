@@ -1,4 +1,3 @@
-import "package:flutter_riverpod/flutter_riverpod.dart";
 import "../model/investment_plan_model.dart";
 
 class SelectedInvestmentState {

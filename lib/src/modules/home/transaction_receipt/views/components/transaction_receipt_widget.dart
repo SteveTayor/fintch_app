@@ -76,10 +76,10 @@ class _TransactionReceiptShareScreenState
       // Navigate back after sharing
       if (mounted) Navigator.of(context).pop();
     } catch (e) {
-      debugPrint("Share failed: ${e}");
+      debugPrint("Share failed: $e");
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text("Failed to share receipt: ${e}")),
+          SnackBar(content: Text("Failed to share receipt: $e")),
         );
       }
     }
@@ -264,7 +264,7 @@ class TransactionReceiptWidget extends ConsumerWidget {
                               child: _buildDetailRow(
                                 "",
                                 // 'Account Name | GTBank Plc | Account No.',
-                                '${state.senderAccountName} | ${state.senderAccountBank} | \n ${maskAccountNumber(state.senderAccountNumber)}',
+                                "${state.senderAccountName} | ${state.senderAccountBank} | \n ${maskAccountNumber(state.senderAccountNumber)}",
                               ),
                             ),
                           ],
@@ -586,7 +586,7 @@ class _TransactionReceiptShareWrapperState
     } catch (e) {
       // Hide loading indicator
       // dismissDialog(context);
-      debugPrint("Share failed: ${e}");
+      debugPrint("Share failed: $e");
       if (mounted) {
         // showErrorSnackBar(context, 'Failed to share receipt');
       }

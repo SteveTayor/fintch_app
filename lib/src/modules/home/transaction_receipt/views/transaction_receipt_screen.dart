@@ -2,7 +2,6 @@ import "package:flutter/material.dart";
 import "package:flutter_riverpod/flutter_riverpod.dart";
 
 import "../../../../configs/app_assets.dart";
-import "../../../../configs/route_config.dart";
 import "../../../../configs/theme/app_colors.dart";
 import "../../../../reuseable/components/app_scaffold.dart";
 import "../../../../reuseable/components/app_svg_image.dart";
@@ -11,12 +10,10 @@ import "../../../../reuseable/utils/extensions/date_time_extension.dart";
 import "../../../../reuseable/utils/extensions/string_extension.dart";
 import "../../../../services/api/models/transfer/get_transfer_transaction_history_response.dart";
 import "../../../../services/api/models/transfer/transfer_request.dart";
-import "../../../dashboard/views/dashboard_screen.dart";
 import "../../../invest/payment_summary/views/components/summary_key_value.dart";
 
 import "../provider/transaction_reciept_provider.dart";
 import "../state/transaction_receipt_state.dart";
-import "components/transaction_receipt_widget.dart";
 
 class TransactionDetailsScreen extends ConsumerWidget {
   static const routeName = "/transaction_receipt";
@@ -158,12 +155,13 @@ class TransactionDetailsScreen extends ConsumerWidget {
               padding: const EdgeInsets.all(16),
               child: Column(
                 children: [
-                  Text(
-                    "Transfer to ${state.beneficiaryName.toUpperCase()}",
-                    style: context.textTheme.bodyLarge?.copyWith(
-                      fontWeight: FontWeight.bold,
+                  if (state.beneficiaryName != "—")
+                    Text(
+                      "Transfer to ${state.beneficiaryName.toUpperCase()}",
+                      style: context.textTheme.bodyLarge?.copyWith(
+                        fontWeight: FontWeight.bold,
+                      ),
                     ),
-                  ),
                   const SizedBox(height: 12),
                   Text(
                     "${state.isCredit ? '+' : '-'} ₦${state.amount.formatMoney}",

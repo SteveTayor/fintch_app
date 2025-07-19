@@ -7,7 +7,7 @@ class NotificationCard extends StatelessWidget {
   final NotificationModel note;
   final VoidCallback? onTap;
 
-  const NotificationCard({required this.note, this.onTap});
+  const NotificationCard({super.key, required this.note, this.onTap});
 
   @override
   Widget build(BuildContext context) {
@@ -16,13 +16,15 @@ class NotificationCard extends StatelessWidget {
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
       child: ExpansionTile(
         key: ValueKey(note.id),
-        initiallyExpanded: false,
-        title: Text(note.title,
-            style: TextStyle(
-                fontWeight: note.read ? FontWeight.normal : FontWeight.bold)),
-        subtitle: Text(note.timestamp.formatDateForUser +
-            ' • ' +
-            note.timestamp.formatTimeForUser),
+        title: Text(
+          note.title,
+          style: TextStyle(
+            fontWeight: note.read ? FontWeight.normal : FontWeight.bold,
+          ),
+        ),
+        subtitle: Text(
+          '${note.timestamp.formatDateForUser} • ${note.timestamp.formatTimeForUser}',
+        ),
         children: [
           Padding(
             padding: const EdgeInsets.all(16),
