@@ -30,7 +30,7 @@ extension ContextExtension on BuildContext {
   double get _mediumHeight => 732;
   double get _largeHeight => 853;
 
-  double get _smallWidth => 360;
+  double get _smallWidth => 320;
   double get _mediumWidth => 412;
   double get _largeWidth => 480;
 

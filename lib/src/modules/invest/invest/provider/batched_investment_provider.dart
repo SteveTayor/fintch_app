@@ -51,6 +51,16 @@ class BatchedInvestmentNotifier
     }
 
     _batchedList.addAll(newItems);
+
+    // Sort the entire list so "Active" investments are always at the top
+    _batchedList.sort((a, b) {
+      if (a.status.toLowerCase() == "active" &&
+          b.status.toLowerCase() != "active") return -1;
+      if (a.status.toLowerCase() != "active" &&
+          b.status.toLowerCase() == "active") return 1;
+      return 0;
+    });
+
     state = AsyncData([..._batchedList]);
   }
 

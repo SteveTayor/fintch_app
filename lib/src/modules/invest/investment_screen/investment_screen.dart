@@ -270,4 +270,62 @@ class InvestmentDetailsScreen extends ConsumerWidget {
       ],
     );
   }
+
+  Widget _buildMoreActionsCard(BuildContext context, WidgetRef ref) {
+    return DecoratedBox(
+      decoration: BoxDecoration(
+        borderRadius: BorderRadius.circular(10),
+        border: Border.all(color: const Color(0xFFD9DBE9)),
+      ),
+      child: Padding(
+        padding: const EdgeInsets.all(16),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            const SizedBox(height: 16),
+            Row(
+              mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+              children: [
+                Expanded(
+                  child: OutlinedButton(
+                    onPressed: () {},
+                    //  notifier.isLoading
+                    //     ? null
+                    //     : () => ref
+                    //         .read(batchedTransactionProvider.notifier)
+                    //         .navigateToDashboard()
+                    style: OutlinedButton.styleFrom(
+                      shape: const StadiumBorder(),
+                      textStyle: context.textTheme.bodySmall?.copyWith(
+                        fontWeight: FontWeight.bold,
+                      ),
+                    ),
+                    child: const Text("Top-Up"),
+                  ),
+                ),
+                const SizedBox(width: 12),
+                Expanded(
+                  child: OutlinedButton(
+                    onPressed: () {},
+                    // notifier.isLoading
+                    //     ? null
+                    //     : () => ref
+                    //         .read(transactionReceiptProvider.notifier)
+                    //         .navigateToDashboard(),
+                    style: OutlinedButton.styleFrom(
+                      shape: const StadiumBorder(),
+                      textStyle: context.textTheme.bodySmall?.copyWith(
+                        fontWeight: FontWeight.bold,
+                      ),
+                    ),
+                    child: const Text("Redeem Investment"),
+                  ),
+                ),
+              ],
+            ),
+          ],
+        ),
+      ),
+    );
+  }
 }

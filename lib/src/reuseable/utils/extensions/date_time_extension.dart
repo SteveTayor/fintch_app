@@ -41,4 +41,28 @@ extension DateTimeExtension on DateTime {
     final ampm = hour >= 12 ? "PM" : "AM";
     return "$hour12:$mm$ampm";
   }
+
+  /// Returns time + date in `HH:mm yyyy-MM-dd` format (e.g. "15:56 2025-01-12")
+  String get formatTimeAndDateForList {
+    final hh = hour.toString().padLeft(2, "0");
+    final mm = minute.toString().padLeft(2, "0");
+    final year = this.year;
+    final month = "${this.month}".padLeft(2, "0");
+    final day = "${this.day}".padLeft(2, "0");
+    return "$hh:$mm $year-$month-$day";
+  }
+
+  /// Returns "2025-07-14: 3:39:26 PM"
+  String get transactionFormattedDate {
+    final year = this.year;
+    final month = "${this.month}".padLeft(2, "0");
+    final day = "${this.day}".padLeft(2, "0");
+
+    final hour12 = hour % 12 == 0 ? 12 : hour % 12;
+    final mm = minute.toString().padLeft(2, "0");
+    final ss = second.toString().padLeft(2, "0");
+    final ampm = hour >= 12 ? "PM" : "AM";
+
+    return "$year-$month-$day: $hour12:$mm:$ss $ampm";
+  }
 }

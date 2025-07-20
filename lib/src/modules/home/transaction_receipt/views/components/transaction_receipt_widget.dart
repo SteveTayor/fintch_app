@@ -11,6 +11,7 @@ import "../../../../../configs/app_assets.dart";
 import "../../../../../configs/theme/app_colors.dart";
 import "../../../../../reuseable/components/app_scaffold.dart";
 import "../../../../../reuseable/components/app_svg_image.dart";
+import "../../../../../reuseable/utils/extensions/context_extension.dart";
 import "../../../../../reuseable/utils/extensions/date_time_extension.dart";
 import "../../../../../reuseable/utils/extensions/string_extension.dart";
 import "../../provider/transaction_reciept_provider.dart";
@@ -112,11 +113,23 @@ class TransactionReceiptWidget extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final state = ref.watch(transactionReceiptProvider).state;
+    final showFallbackRecipient = ref.watch(showFallbackRecipientProvider);
+    final showFallbackSender = ref.watch(showFallbackSenderProvider);
+
+    bool isValidRecipient = state.beneficiaryName != "false" ||
+        state.beneficiaryName != "—" && state.beneficiaryBank != "false" ||
+        state.beneficiaryBank != "—" && state.beneficiaryAccount != "—";
+
+    bool isValidSender = state.senderAccountName != "false" &&
+        state.senderAccountName != "—" &&
+        state.senderAccountBank != "false" &&
+        state.senderAccountBank != "—" &&
+        state.senderAccountNumber != "—";
 
     return RepaintBoundary(
       key: repaintKey,
       child: Container(
-        height: 500,
+        height: context.height * 0.8,
         margin: const EdgeInsets.all(16),
         decoration: BoxDecoration(
           color: Colors.white,
@@ -236,39 +249,78 @@ class TransactionReceiptWidget extends ConsumerWidget {
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         // Recipient Details
-                        Row(
-                          children: [
-                            _buildSectionHeader("Recipient Details"),
-                            const SizedBox(width: 12),
-                            Expanded(
-                              child: _buildDetailRow(
-                                "",
-                                // 'Account Name | Bank Name | Account No.',
-                                '${state.beneficiaryName != "false" ? state.beneficiaryName : "Account Name"} | '
-                                    '${state.beneficiaryBank != "false" ? state.beneficiaryBank : "Bank Name"} | '
-                                    '${state.beneficiaryAccount != "—" ? '\n${maskAccountNumber(state.beneficiaryAccount)}' : "Account No."}',
-                              ),
-                            ),
-                          ],
-                        ),
+                        // Row(
+                        //   children: [
+                        //     _buildSectionHeader("Recipient Details"),
+                        //     const SizedBox(width: 12),
+                        //     Expanded(
+                        //       child: _buildDetailRow(
+                        //         "",
+                        //         // 'Account Name | Bank Name | Account No.',
+                        //         '${state.beneficiaryName != "false" ? state.beneficiaryName : "Account Name"} | '
+                        //             '${state.beneficiaryBank != "false" ? state.beneficiaryBank : "Bank Name"} | '
+                        //             '${state.beneficiaryAccount != "—" ? '\n${maskAccountNumber(state.beneficiaryAccount)}' : "Account No."}',
+                        //       ),
+                        //     ),
+                        //   ],
+                        // ),
 
-                        const SizedBox(height: 20),
+                        // const SizedBox(height: 20),
 
-                        // Sender Details
-                        Row(
-                          children: [
-                            _buildSectionHeader("Sender Details"),
-                            const SizedBox(width: 12),
-                            Expanded(
-                              flex: 3,
-                              child: _buildDetailRow(
-                                "",
-                                // 'Account Name | GTBank Plc | Account No.',
-                                "${state.senderAccountName} | ${state.senderAccountBank} | \n ${maskAccountNumber(state.senderAccountNumber)}",
+                        // // Sender Details
+                        // Row(
+                        //   children: [
+                        //     _buildSectionHeader("Sender Details"),
+                        //     const SizedBox(width: 12),
+                        //     Expanded(
+                        //       flex: 3,
+                        //       child: _buildDetailRow(
+                        //         "",
+                        //         // 'Account Name | GTBank Plc | Account No.',
+                        //         "${state.senderAccountName} | ${state.senderAccountBank} | \n ${maskAccountNumber(state.senderAccountNumber)}",
+                        //       ),
+                        //     ),
+                        //   ],
+                        // ),
+
+// Recipient Row
+                        if (isValidRecipient || showFallbackRecipient) ...[
+                          Row(
+                            children: [
+                              _buildSectionHeader("Recipient Details"),
+                              const SizedBox(width: 12),
+                              Expanded(
+                                child: _buildDetailRow(
+                                  "",
+                                  '${isValidRecipient ? state.beneficiaryName : "Account Name"} | '
+                                      '${isValidRecipient ? state.beneficiaryBank : "Bank Name"} | '
+                                      '${isValidRecipient ? '\n${maskAccountNumber(state.beneficiaryAccount)}' : "Account No."}',
+                                ),
                               ),
-                            ),
-                          ],
-                        ),
+                            ],
+                          ),
+                          const SizedBox(height: 20),
+                        ],
+
+// Sender Row
+                        if (isValidSender || showFallbackSender) ...[
+                          Row(
+                            children: [
+                              _buildSectionHeader("Sender Details"),
+                              const SizedBox(width: 12),
+                              Expanded(
+                                flex: 3,
+                                child: _buildDetailRow(
+                                  "",
+                                  '${isValidSender ? state.senderAccountName : "Account Name"} | '
+                                      '${isValidSender ? state.senderAccountBank : "Bank Name"} | '
+                                      '${isValidSender ? '\n${maskAccountNumber(state.senderAccountNumber)}' : "Account No."}',
+                                ),
+                              ),
+                            ],
+                          ),
+                          const SizedBox(height: 20),
+                        ],
 
                         const SizedBox(height: 20),
 
@@ -280,7 +332,7 @@ class TransactionReceiptWidget extends ConsumerWidget {
                             Expanded(
                               child: _buildDetailRow(
                                 "",
-                                state.transactionDate.toIso8601String(),
+                                state.transactionDate.transactionFormattedDate,
                               ),
                             ),
                           ],
@@ -299,6 +351,7 @@ class TransactionReceiptWidget extends ConsumerWidget {
                                 children: [
                                   Text(
                                     state.reference,
+                                    overflow: TextOverflow.clip,
                                     style: const TextStyle(
                                       fontSize: 14,
                                       color: Color(0xFF333333),

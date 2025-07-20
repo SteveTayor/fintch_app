@@ -1,11 +1,13 @@
 import "package:firebase_core/firebase_core.dart";
 import "package:firebase_messaging/firebase_messaging.dart";
+import "package:flutter/foundation.dart";
 import "package:flutter/material.dart";
 import "package:flutter_riverpod/flutter_riverpod.dart";
 
 import "../src/app.dart";
 import "../src/configs/firebase/firebase_options_prod.dart";
 import "../src/services/storage/key_value_storage.dart";
+import 'package:device_preview/device_preview.dart';
 
 Future<void> _firebaseMessagingBackgroundHandler(RemoteMessage message) async {
   await Firebase.initializeApp();
@@ -19,8 +21,11 @@ void main() async {
   await KeyValueStorage.init();
 
   runApp(
-    const ProviderScope(
-      child: TradeLendaApp(),
+   DevicePreview(
+      enabled: !kReleaseMode, // Enable only in debug mode
+      builder: (context) => const ProviderScope(
+        child: TradeLendaApp(),
+      ),
     ),
   );
 }

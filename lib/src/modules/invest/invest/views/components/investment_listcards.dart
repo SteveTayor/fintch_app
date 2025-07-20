@@ -4,6 +4,7 @@ import "../../../../../configs/app_assets.dart";
 import "../../../../../configs/theme/app_colors.dart";
 import "../../../../../reuseable/components/app_svg_image.dart";
 import "../../../../../reuseable/utils/extensions/context_extension.dart";
+import "../../../../../reuseable/utils/extensions/date_time_extension.dart";
 import "../../model/investment_item_model.dart";
 
 class InvestmentOpportunityCard extends StatelessWidget {
@@ -82,7 +83,8 @@ class InvestmentOpportunityCard extends StatelessWidget {
                         ),
                       ),
                       Text(
-                        investment.time,
+                        DateTime.parse(investment.time)
+                            .formatTimeAndDateForList,
                         style: context.textTheme.bodySmall?.copyWith(
                           color: Colors.grey[600],
                         ),

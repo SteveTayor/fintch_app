@@ -29,10 +29,13 @@ import "../views/components/transaction_receipt_widget.dart";
 
 final transactionReceiptProvider =
     ChangeNotifierProvider.autoDispose<TransactionReceiptProvider>(
-  (ref) => TransactionReceiptProvider(),
+  (ref) => TransactionReceiptProvider(ref),
 );
+final showFallbackRecipientProvider = StateProvider<bool>((ref) => true);
+final showFallbackSenderProvider = StateProvider<bool>((ref) => true);
 
 class TransactionReceiptProvider extends ChangeNotifier {
+  final Ref _ref;
   late final Future<Uint8List> tradeLendaLogoBytesFuture;
   TransactionReceiptState _state = TransactionReceiptState(
     amount: "0.00",
@@ -56,14 +59,23 @@ class TransactionReceiptProvider extends ChangeNotifier {
 
   bool _isLoading = false;
   String? _errorMessage;
-  TransactionReceiptProvider() {
+  TransactionReceiptProvider(this._ref) {
     tradeLendaLogoBytesFuture = rootBundle
         .load(AppAssets.logo)
         .then((data) => data.buffer.asUint8List());
+
+    _startFallbackTimer(); // <-- Start timeout logic here
   }
 
   bool get isLoading => _isLoading;
   String? get errorMessage => _errorMessage;
+
+  void _startFallbackTimer() async {
+    await Future.delayed(const Duration(seconds: 2));
+    _ref.read(showFallbackRecipientProvider.notifier).state = false;
+    _ref.read(showFallbackSenderProvider.notifier).state = false;
+    notifyListeners();
+  }
 
   /// Initializing the provider with either transaction history or transfer request data
   void initializeData({

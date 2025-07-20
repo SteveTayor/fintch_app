@@ -13,7 +13,7 @@ class MyAccountBox extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final provider = ref.read(homeProvider);
+    final provider = ref.watch(homeProvider);
     return CurvedBox(
       child: Padding(
         padding: const EdgeInsets.all(8),
@@ -27,9 +27,9 @@ class MyAccountBox extends ConsumerWidget {
                 height: 50,
               ),
             ),
-            const Text(
-              "My Account",
-              style: TextStyle(fontWeight: FontWeight.bold),
+            Text(
+              '${provider.userProfile.firstName} ${provider.userProfile.lastName}',
+              style: const TextStyle(fontWeight: FontWeight.bold),
             ),
             Padding(
               padding: const EdgeInsets.symmetric(vertical: 4),

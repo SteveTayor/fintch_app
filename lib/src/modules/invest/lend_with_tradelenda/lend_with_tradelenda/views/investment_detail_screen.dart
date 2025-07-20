@@ -22,14 +22,14 @@ class InvestmentDetailScreen extends ConsumerWidget {
       body: ListView(
         padding: const EdgeInsets.symmetric(horizontal: 16),
         children: [
-          Chip(
-            label: const Text("HIGH RISK"),
-            backgroundColor: const Color(0xFFED2E7E).withOpacity(.1),
-            labelStyle: context.textTheme.labelSmall?.copyWith(
-              color: const Color(0xFFED2E7E),
-              fontWeight: FontWeight.bold,
-            ),
-          ),
+          // Chip(
+          //   label: const Text("HIGH RISK"),
+          //   backgroundColor: const Color(0xFFED2E7E).withOpacity(.1),
+          //   labelStyle: context.textTheme.labelSmall?.copyWith(
+          //     color: const Color(0xFFED2E7E),
+          //     fontWeight: FontWeight.bold,
+          //   ),
+          // ),
           Padding(
             padding: const EdgeInsets.symmetric(vertical: 6),
             child: Text(
