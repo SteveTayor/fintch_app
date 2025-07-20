@@ -49,10 +49,10 @@ class _SelectNarationBottomSheetState extends State<SelectNarationBottomSheet> {
         child: Column(
           children: [
             const BottomSheetScrollPin(),
-            const SizedBox(height: 20),
+            const SizedBox(height: 10),
             const Text("Narration"),
             Padding(
-              padding: const EdgeInsets.only(top: 16),
+              padding: const EdgeInsets.only(top: 12),
               child: Text(
                 "Choose Category",
                 style: context.textTheme.bodyLarge?.copyWith(

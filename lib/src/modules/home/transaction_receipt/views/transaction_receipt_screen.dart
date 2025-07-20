@@ -5,6 +5,7 @@ import "../../../../configs/app_assets.dart";
 import "../../../../configs/theme/app_colors.dart";
 import "../../../../reuseable/components/app_scaffold.dart";
 import "../../../../reuseable/components/app_svg_image.dart";
+import "../../../../reuseable/components/buttons/app_outlined_button.dart";
 import "../../../../reuseable/utils/extensions/context_extension.dart";
 import "../../../../reuseable/utils/extensions/date_time_extension.dart";
 import "../../../../reuseable/utils/extensions/string_extension.dart";
@@ -340,7 +341,7 @@ class TransactionDetailsScreen extends ConsumerWidget {
                       children: [
                         Icon(Icons.info_outline, color: Colors.red),
                         SizedBox(width: 12),
-                        Text("Report an issue"),
+                        Flexible(child: Text("Report an issue")),
                       ],
                     ),
                   ),

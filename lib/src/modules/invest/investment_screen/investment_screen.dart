@@ -7,12 +7,15 @@ import "../../../reuseable/components/app_bar_text.dart";
 import "../../../reuseable/components/app_scaffold.dart";
 import "../../../reuseable/components/app_svg_image.dart";
 import "../../../reuseable/components/buttons/app_bar_back_button.dart";
+import "../../../reuseable/components/buttons/app_outlined_button.dart";
 import "../../../reuseable/utils/extensions/context_extension.dart";
 import "../../../reuseable/utils/extensions/date_time_extension.dart";
 import "../../../reuseable/utils/extensions/num_extension.dart";
 import "../../../services/api/models/investment/get_all_lenda_investment_response.dart"; // Match this model
 import "../../../services/api/models/investment/get_single_investment_response.dart";
 import "../invest/provider/investment_provider.dart";
+import "../top_up_investment/views/topUp_investment.dart";
+import "components/redeem_investment.dart";
 
 // Helper function to convert GetSingleInvestmentResponse to GetAllLendaInvestmentsPerUserResponse
 GetAllLendaInvestmentsPerUserResponse? convertToAllLendaResponse(
@@ -73,8 +76,8 @@ class InvestmentDetailsScreen extends ConsumerWidget {
           ? const Center(child: CircularProgressIndicator())
           : Padding(
               padding: const EdgeInsets.all(16),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
+              child: ListView(
+                // crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   // Investment Title
                   SizedBox(
@@ -170,6 +173,8 @@ class InvestmentDetailsScreen extends ConsumerWidget {
                   const SizedBox(height: 16),
                   // Additional Details
                   _buildAdditionalDetails(investment),
+                  _buildMoreActionsCard(context, ref),
+                  const SizedBox(height: 40),
                 ],
               ),
             ),
@@ -188,12 +193,17 @@ class InvestmentDetailsScreen extends ConsumerWidget {
             fontWeight: FontWeight.w500,
           ),
         ),
-        Text(
-          value,
-          style: const TextStyle(
-            fontSize: 14,
-            color: Color(0xFF333333),
-            fontWeight: FontWeight.w500,
+        SizedBox(width: 18),
+        Flexible(
+          child: Text(
+            value,
+            textAlign: TextAlign.end,
+            // softWrap: true,
+            style: const TextStyle(
+              fontSize: 14,
+              color: Color(0xFF333333),
+              fontWeight: FontWeight.w500,
+            ),
           ),
         ),
       ],
@@ -267,6 +277,7 @@ class InvestmentDetailsScreen extends ConsumerWidget {
           "Referrer ID",
           investment.referenceCode ?? investment.trackingId!,
         ),
+        const SizedBox(height: 60),
       ],
     );
   }
@@ -287,38 +298,40 @@ class InvestmentDetailsScreen extends ConsumerWidget {
               mainAxisAlignment: MainAxisAlignment.spaceEvenly,
               children: [
                 Expanded(
-                  child: OutlinedButton(
-                    onPressed: () {},
-                    //  notifier.isLoading
-                    //     ? null
-                    //     : () => ref
-                    //         .read(batchedTransactionProvider.notifier)
-                    //         .navigateToDashboard()
-                    style: OutlinedButton.styleFrom(
-                      shape: const StadiumBorder(),
-                      textStyle: context.textTheme.bodySmall?.copyWith(
-                        fontWeight: FontWeight.bold,
-                      ),
-                    ),
-                    child: const Text("Top-Up"),
+                  child: AppOutlinedButton(
+                    text: 'Top-Up',
+                    onPressed: () {
+                      // Handle top-up action
+                      //  notifier.isLoading
+                      //     ? null
+                      //     : () => ref
+                      //         .read(batchedTransactionProvider.notifier)
+                      //         .navigateToDashboard()
+                      Navigator.of(context).push(
+                        MaterialPageRoute(
+                          builder: (context) => const InvestmentTopUpScreen(),
+                        ),
+                      );
+                    },
                   ),
                 ),
                 const SizedBox(width: 12),
                 Expanded(
-                  child: OutlinedButton(
-                    onPressed: () {},
-                    // notifier.isLoading
-                    //     ? null
-                    //     : () => ref
-                    //         .read(transactionReceiptProvider.notifier)
-                    //         .navigateToDashboard(),
-                    style: OutlinedButton.styleFrom(
-                      shape: const StadiumBorder(),
-                      textStyle: context.textTheme.bodySmall?.copyWith(
-                        fontWeight: FontWeight.bold,
-                      ),
-                    ),
-                    child: const Text("Redeem Investment"),
+                  child: AppOutlinedButton(
+                    text: 'Redeem Investment',
+                    onPressed: () {
+                      // Handle top-up action
+                      //  notifier.isLoading
+                      //     ? null
+                      //     : () => ref
+                      //         .read(batchedTransactionProvider.notifier)
+                      //         .navigateToDashboard()
+                      Navigator.of(context).push(
+                        MaterialPageRoute(
+                          builder: (context) => const RedeemInvestmentScreen(),
+                        ),
+                      );
+                    },
                   ),
                 ),
               ],

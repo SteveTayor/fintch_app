@@ -47,12 +47,15 @@ class _InvestViewState extends ConsumerState<InvestView>
             const SizedBox(height: 20),
             const InvestViewBalanceCards(),
             const SizedBox(height: 10),
-            TabBar(
-              controller: controller,
-              tabs: const [
-                Tab(text: "Lenda Investment"),
-                Tab(text: "ARM Investment"),
-              ],
+            Flexible(
+              flex: 1,
+              child: TabBar(
+                controller: controller,
+                tabs: const [
+                  Tab(text: "Lenda Investment"),
+                  Tab(text: "ARM Investment"),
+                ],
+              ),
             ),
           ],
         ),

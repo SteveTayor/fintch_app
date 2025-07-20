@@ -20,6 +20,16 @@ class MoreProvider extends ChangeNotifier {
   final Ref _ref;
   MoreProvider(this._ref);
 
+  Future<void> inactivityLogout() async {
+    try {
+      await FirebaseService.instance.logout();
+      _ref.read(dashboardProvider).reset();
+      onLogin();
+    } catch (e) {
+      showError(e);
+    }
+  }
+
   Future<void> performLogout() async {
     try {
       showLoading('Signing out...');

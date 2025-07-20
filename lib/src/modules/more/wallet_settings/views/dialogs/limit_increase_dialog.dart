@@ -88,7 +88,8 @@ class LimitIncreaseDialog extends ConsumerWidget {
           child: Row(
             mainAxisAlignment: MainAxisAlignment.end,
             children: [
-              AppTextButton(onPressed: () {}, text: "Cancel"),
+              AppTextButton(
+                  onPressed: () => vm.closeLimitDialog(), text: "Cancel"),
               const SizedBox(width: 10),
               AppElevatedButton(
                 text: "Send Request",

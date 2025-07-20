@@ -30,7 +30,11 @@ class PendingLoansView extends StatelessWidget {
           var record = pendingLoans[index];
 
           return ListTile(
-            onTap: () => context.push(const LoanDetailScreen()),
+            onTap: () => context.push(
+              LoanDetailScreen(
+                id: record.id,
+              ),
+            ),
             leading: AppSvgImage(AppAssets.loanPendingBox),
             title: Text(
               record.reason,

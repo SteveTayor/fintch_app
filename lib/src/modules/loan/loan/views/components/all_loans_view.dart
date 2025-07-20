@@ -23,7 +23,9 @@ class AllLoansView extends StatelessWidget {
           var record = loanRecords[index];
 
           return ListTile(
-            onTap: () => context.push(const LoanDetailScreen()),
+            onTap: () => context.push(LoanDetailScreen(
+              id: record.id,
+            )),
             leading: record.approvalStatus == "approved"
                 ? AppSvgImage(AppAssets.loanApprovedBox)
                 : record.approvalStatus == "pending"

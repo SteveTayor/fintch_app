@@ -3,6 +3,7 @@ import "dart:io";
 import "dart:ui" as ui;
 import "package:flutter/material.dart";
 import "package:flutter/rendering.dart";
+import "package:flutter/services.dart";
 import "package:flutter_riverpod/flutter_riverpod.dart";
 import "package:path_provider/path_provider.dart";
 import "package:share_plus/share_plus.dart";
@@ -35,8 +36,17 @@ class _TransactionReceiptShareScreenState
   @override
   void initState() {
     super.initState();
-    // Capture and share immediately after the first frame is rendered
+    // Set the screen to full-screen mode by hiding the status and navigation bars
+    SystemChrome.setEnabledSystemUIMode(SystemUiMode.immersive);
+    // for capturing and sharing
     WidgetsBinding.instance.addPostFrameCallback((_) => _captureAndShare());
+  }
+
+  @override
+  void dispose() {
+    // Restore the system UI to its normal state when leaving the screen
+    SystemChrome.setEnabledSystemUIMode(SystemUiMode.edgeToEdge);
+    super.dispose();
   }
 
   Future<void> _captureAndShare() async {
@@ -92,7 +102,7 @@ class _TransactionReceiptShareScreenState
       child: AppScaffold(
         body: RepaintBoundary(
           key: _repaintKey,
-          child: const TransactionReceiptWidget(),
+          child: const TransactionReceiptWidget(isForSharing: true),
         ),
       ),
     );
@@ -101,8 +111,8 @@ class _TransactionReceiptShareScreenState
 
 class TransactionReceiptWidget extends ConsumerWidget {
   static final GlobalKey repaintKey = GlobalKey();
-  const TransactionReceiptWidget({super.key});
-
+  final bool isForSharing;
+  const TransactionReceiptWidget({this.isForSharing = false, super.key});
   String maskAccountNumber(String accountNumber) {
     if (accountNumber.length <= 4) return accountNumber;
     String last4 = accountNumber.substring(accountNumber.length - 4);
@@ -116,20 +126,29 @@ class TransactionReceiptWidget extends ConsumerWidget {
     final showFallbackRecipient = ref.watch(showFallbackRecipientProvider);
     final showFallbackSender = ref.watch(showFallbackSenderProvider);
 
-    bool isValidRecipient = state.beneficiaryName != "false" ||
-        state.beneficiaryName != "—" && state.beneficiaryBank != "false" ||
-        state.beneficiaryBank != "—" && state.beneficiaryAccount != "—";
+    // Strict validation: all fields must be non-empty and not "false" or "—"
+    bool isValidRecipient = state.beneficiaryName.isNotEmpty &&
+        state.beneficiaryName != 'false' &&
+        state.beneficiaryName != '—' &&
+        state.beneficiaryBank.isNotEmpty &&
+        state.beneficiaryBank != 'false' &&
+        state.beneficiaryBank != '—' &&
+        state.beneficiaryAccount.isNotEmpty &&
+        state.beneficiaryAccount != '—';
 
-    bool isValidSender = state.senderAccountName != "false" &&
-        state.senderAccountName != "—" &&
-        state.senderAccountBank != "false" &&
-        state.senderAccountBank != "—" &&
-        state.senderAccountNumber != "—";
+    bool isValidSender = state.senderAccountName.isNotEmpty &&
+        state.senderAccountName != 'false' &&
+        state.senderAccountName != '—' &&
+        state.senderAccountBank.isNotEmpty &&
+        state.senderAccountBank != 'false' &&
+        state.senderAccountBank != '—' &&
+        state.senderAccountNumber.isNotEmpty &&
+        state.senderAccountNumber != '—';
 
     return RepaintBoundary(
       key: repaintKey,
       child: Container(
-        height: context.height * 0.8,
+        height: context.height * 0.80,
         margin: const EdgeInsets.all(16),
         decoration: BoxDecoration(
           color: Colors.white,
@@ -149,7 +168,7 @@ class TransactionReceiptWidget extends ConsumerWidget {
               // Watermark Layer (Diagonal Pattern)
               _buildWatermarkLayer(),
               Column(
-                mainAxisSize: MainAxisSize.min,
+                // mainAxisSize: MainAxisSize.max,
                 children: [
                   // Header Section with Blue Background
                   Container(
@@ -284,7 +303,9 @@ class TransactionReceiptWidget extends ConsumerWidget {
                         // ),
 
 // Recipient Row
-                        if (isValidRecipient || showFallbackRecipient) ...[
+                        if (isForSharing
+                            ? isValidRecipient
+                            : (isValidRecipient || showFallbackRecipient)) ...[
                           Row(
                             children: [
                               _buildSectionHeader("Recipient Details"),
@@ -299,17 +320,18 @@ class TransactionReceiptWidget extends ConsumerWidget {
                               ),
                             ],
                           ),
-                          const SizedBox(height: 20),
+                          const SizedBox(height: 10),
                         ],
 
 // Sender Row
-                        if (isValidSender || showFallbackSender) ...[
+                        if (isForSharing
+                            ? isValidSender
+                            : (isValidSender || showFallbackSender)) ...[
                           Row(
                             children: [
                               _buildSectionHeader("Sender Details"),
                               const SizedBox(width: 12),
                               Expanded(
-                                flex: 3,
                                 child: _buildDetailRow(
                                   "",
                                   '${isValidSender ? state.senderAccountName : "Account Name"} | '
@@ -319,10 +341,8 @@ class TransactionReceiptWidget extends ConsumerWidget {
                               ),
                             ],
                           ),
-                          const SizedBox(height: 20),
+                          const SizedBox(height: 10),
                         ],
-
-                        const SizedBox(height: 20),
 
                         // Transaction Date
                         Row(
@@ -345,16 +365,19 @@ class TransactionReceiptWidget extends ConsumerWidget {
                           children: [
                             _buildSectionHeader("Transaction Number"),
                             const SizedBox(width: 12),
-                            Flexible(
+                            Expanded(
                               child: Row(
                                 mainAxisAlignment: MainAxisAlignment.end,
                                 children: [
-                                  Text(
-                                    state.reference,
-                                    overflow: TextOverflow.clip,
-                                    style: const TextStyle(
-                                      fontSize: 14,
-                                      color: Color(0xFF333333),
+                                  Flexible(
+                                    child: Text(
+                                      state.reference,
+                                      softWrap: true,
+                                      textAlign: TextAlign.end,
+                                      style: const TextStyle(
+                                        fontSize: 14,
+                                        color: Color(0xFF333333),
+                                      ),
                                     ),
                                   ),
                                   const SizedBox(width: 8),
@@ -369,8 +392,8 @@ class TransactionReceiptWidget extends ConsumerWidget {
                           ],
                         ),
 
-                        const SizedBox(height: 32),
-
+                        const SizedBox(height: 22),
+                        const Divider(),
                         // Footer Text
                         const Text(
                           "Grow your business with trade Lenda. Get free transfers, withdrawals, bill payments, 6hours approved loans and good interest on you investment with us.",
@@ -392,36 +415,6 @@ class TransactionReceiptWidget extends ConsumerWidget {
                       ],
                     ),
                   ),
-
-                  // Bottom Decorative Border
-                  // Container(
-                  //   height: 20,
-                  //   decoration: const BoxDecoration(
-                  //     gradient: LinearGradient(
-                  //       colors: [Color(0xFF054B99), Color(0xFF0066CC)],
-                  //       begin: Alignment.topLeft,
-                  //       end: Alignment.bottomRight,
-                  //     ),
-                  //     borderRadius: BorderRadius.only(
-                  //       bottomLeft: Radius.circular(16),
-                  //       bottomRight: Radius.circular(16),
-                  //     ),
-                  //   ),
-                  //   child: Row(
-                  //     children: List.generate(
-                  //       50,
-                  //       (index) => Expanded(
-                  //         child: Container(
-                  //           margin: const EdgeInsets.symmetric(horizontal: 1),
-                  //           decoration: BoxDecoration(
-                  //             color: Colors.white,
-                  //             borderRadius: BorderRadius.circular(10),
-                  //           ),
-                  //         ),
-                  //       ),
-                  //     ),
-                  //   ),
-                  // ),
 
                   _buildReceiptCutEdge(),
                 ],
@@ -502,6 +495,7 @@ class TransactionReceiptWidget extends ConsumerWidget {
         if (label.isNotEmpty) const SizedBox(height: 4),
         Text(
           value,
+          textAlign: TextAlign.right,
           style: const TextStyle(
             fontSize: 14,
             color: Color(0xFF333333),
@@ -566,91 +560,4 @@ class ReceiptCutPainter extends CustomPainter {
 
   @override
   bool shouldRepaint(covariant CustomPainter oldDelegate) => false;
-}
-
-// New Share Wrapper Widget
-class TransactionReceiptShareWrapper extends StatefulWidget {
-  final TransactionReceiptState state;
-
-  const TransactionReceiptShareWrapper({required this.state, super.key});
-
-  @override
-  State<TransactionReceiptShareWrapper> createState() =>
-      _TransactionReceiptShareWrapperState();
-}
-
-class _TransactionReceiptShareWrapperState
-    extends State<TransactionReceiptShareWrapper> {
-  final GlobalKey _boundaryKey = GlobalKey();
-
-  @override
-  void initState() {
-    super.initState();
-    // Wait for render, then capture and share
-    WidgetsBinding.instance.addPostFrameCallback((_) => _captureAndShare());
-  }
-
-  Future<void> _captureAndShare() async {
-    try {
-      final boundary = _boundaryKey.currentContext?.findRenderObject()
-          as RenderRepaintBoundary?;
-
-      if (boundary == null) {
-        debugPrint("Boundary not ready");
-        return;
-      }
-
-      // Ensure it's painted before capturing
-      if (boundary.debugNeedsPaint) {
-        await Future.delayed(const Duration(milliseconds: 300));
-        return _captureAndShare(); // retry once
-      }
-
-      // Show loading indicator (you can implement this based on your app's loading pattern)
-      // showLoadingDialog(context, 'Generating receipt...');
-
-      final image = await boundary.toImage(pixelRatio: 3);
-      final byteData = await image.toByteData(format: ui.ImageByteFormat.png);
-      final pngBytes = byteData!.buffer.asUint8List();
-
-      final tempDir = await getTemporaryDirectory();
-      final filePath =
-          "${tempDir.path}/tradelenda_receipt_${widget.state.reference}.png";
-
-      final file = File(filePath);
-      await file.writeAsBytes(pngBytes);
-
-      // Hide loading indicator
-      // dismissDialog(context);
-
-      await SharePlus.instance.share(
-        ShareParams(
-          text:
-              "Receipt #${widget.state.reference} – ₦${widget.state.amount.formatMoney}",
-          files: [XFile(file.path)],
-          title: "Transaction Receipt",
-        ),
-      );
-
-      // Show success message
-      // showSuccessSnackBar(context, 'Transaction receipt shared successfully');
-
-      if (mounted) Navigator.pop(context); // close the popup after sharing
-    } catch (e) {
-      // Hide loading indicator
-      // dismissDialog(context);
-      debugPrint("Share failed: $e");
-      if (mounted) {
-        // showErrorSnackBar(context, 'Failed to share receipt');
-      }
-    }
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    return RepaintBoundary(
-      key: _boundaryKey,
-      child: const TransactionReceiptWidget(),
-    );
-  }
 }

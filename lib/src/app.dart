@@ -7,6 +7,7 @@ import "configs/theme/theme_config.dart";
 import "reuseable/components/inactivity_wrapper.dart";
 import "reuseable/utils/set_preferred_orientations.dart";
 import "services/firebase/firebase_notification_service.dart";
+import "services/inactivity/inactivity_service.dart";
 
 class TradeLendaApp extends ConsumerStatefulWidget {
   const TradeLendaApp({super.key});
@@ -25,6 +26,13 @@ class _TradeLendaAppState extends ConsumerState<TradeLendaApp> {
       final notificationService = ref.read(firebaseNotificationServiceProvider);
       await notificationService.initialize();
     });
+  }
+
+  @override
+  void dispose() {
+    // Clean up inactivity service when app is disposed
+    InactivityService.instance.cancel();
+    super.dispose();
   }
 
   @override

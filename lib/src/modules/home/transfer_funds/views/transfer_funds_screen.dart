@@ -68,6 +68,7 @@ class _TransferFundsScreenState extends ConsumerState<TransferFundsScreen> {
             AmountTextField(),
             NarrationTextField(),
             TransferButton(),
+            SizedBox(height: 50),
           ],
         ),
       ),
