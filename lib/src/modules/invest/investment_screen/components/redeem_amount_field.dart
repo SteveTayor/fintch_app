@@ -54,7 +54,7 @@ class RedeemInvestmentAmountTextField extends ConsumerWidget {
         inputFormatters: [CurrencyTextInputFormatter()],
         validator: (amount) =>
             Validator.instance.validateAmount(amount, investmentBalance),
-        errorText: state.errorMessage,
+        // errorText: state.errorMessage,
         onChanged: (value) {
           notifier.state = notifier.state.copyWith(errorMessage: null);
         },

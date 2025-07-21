@@ -24,10 +24,12 @@ class _InvestmentTopUpStateScreen extends ConsumerState<InvestmentTopUpScreen> {
   @override
   void initState() {
     super.initState();
-    // Set investmentId in provider
-    ref
-        .read(topUpInvestmentProvider.notifier)
-        .setInvestmentId(widget.investmentId);
+
+    Future.microtask(() {
+      ref
+          .read(topUpInvestmentProvider.notifier)
+          .setInvestmentId(widget.investmentId);
+    });
   }
 
   @override

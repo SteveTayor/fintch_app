@@ -69,11 +69,12 @@ class TopUpInvestmentProvider extends StateNotifier<TopUpInvestmentState> {
   }
 
   void onPinEntered(String? pin) {
-    if (pin == null || pin.length != 4) {
+    if (pin == null) {
       showErrorText("PIN must be 4 digits");
       state = state.copyWith(errorMessage: "PIN must be 4 digits");
       return;
     }
+    if (pin.length != 4) return;
     state = state.copyWith(pinCtrl: TextEditingController(text: pin));
     submitTopUp();
   }
@@ -161,7 +162,8 @@ class TopUpInvestmentProvider extends StateNotifier<TopUpInvestmentState> {
       final topUpResponse = await _service.topUpLendaInvestment(
         TopupLendaInvestmentRequest(
           investmentId: state.investmentId!,
-          amount: int.parse(state.amountCtrl.text.replaceAll(",", "")),
+          amount:
+              double.parse(state.amountCtrl.text.replaceAll(",", "")).toInt(),
           transactionPin: state.pinCtrl.text.trim(),
         ),
       );

@@ -95,38 +95,42 @@ class BalanceCard extends StatelessWidget {
                     Row(
                       mainAxisAlignment: MainAxisAlignment.spaceBetween,
                       children: [
-                        Row(
-                          mainAxisSize: MainAxisSize.min,
-                          children: [
-                            AppSvgImage(icon),
-                            Padding(
-                              padding: const EdgeInsets.only(left: 12),
-                              child: Text(
-                                title,
-                                style: TextStyle(
-                                  color: textColor,
-                                  fontSize:
-                                      context.textTheme.bodySmall!.fontSize,
+                        Expanded(
+                          child: Row(
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              AppSvgImage(icon),
+                              Padding(
+                                padding: const EdgeInsets.only(left: 12),
+                                child: Text(
+                                  title,
+                                  style: TextStyle(
+                                    color: textColor,
+                                    fontSize:
+                                        context.textTheme.bodySmall!.fontSize,
+                                  ),
                                 ),
                               ),
-                            ),
-                            Transform.flip(
-                              flipX: true,
-                              child: IconButton(
-                                onPressed: onToggleBalanceVisibility,
-                                visualDensity: VisualDensity.compact,
-                                icon: Icon(
-                                  isVisible
-                                      ? Icons.remove_red_eye_outlined
-                                      : Icons.visibility_off_outlined,
-                                  size: 18,
-                                  color: amountColor ?? textColor,
+                              Flexible(
+                                child: Transform.flip(
+                                  flipX: true,
+                                  child: IconButton(
+                                    onPressed: onToggleBalanceVisibility,
+                                    visualDensity: VisualDensity.compact,
+                                    icon: Icon(
+                                      isVisible
+                                          ? Icons.remove_red_eye_outlined
+                                          : Icons.visibility_off_outlined,
+                                      size: 18,
+                                      color: amountColor ?? textColor,
+                                    ),
+                                    iconSize: 18,
+                                    color: amountColor ?? textColor,
+                                  ),
                                 ),
-                                iconSize: 18,
-                                color: amountColor ?? textColor,
                               ),
-                            ),
-                          ],
+                            ],
+                          ),
                         ),
                         Row(
                           mainAxisSize: MainAxisSize.min,
@@ -154,7 +158,7 @@ class BalanceCard extends StatelessWidget {
                       ],
                     ),
                     Padding(
-                      padding: const EdgeInsets.only(bottom: 32),
+                      padding: const EdgeInsets.only(bottom: 0),
                       child: Text(
                         "₦$amount",
                         textAlign: TextAlign.start,

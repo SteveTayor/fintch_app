@@ -22,7 +22,7 @@ class RedeemInvestmentOtpTextField extends ConsumerWidget {
         keyboardType: TextInputType.number,
         controller: state.otpCtrl,
         maxLength: 6,
-        errorText: state.errorMessage,
+        // errorText: state.errorMessage,
         onChanged: notifier.onOtpEntered,
       ),
     );

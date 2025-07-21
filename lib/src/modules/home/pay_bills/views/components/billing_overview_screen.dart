@@ -35,7 +35,7 @@ class BillingOverviewScreen extends ConsumerWidget {
     final paymentOptionsAsync = ref.watch(paymentOptionsProvider(provider));
     final state = ref.watch(billingOverviewProvider(provider.id));
     final notifier = ref.watch(billingOverviewProvider(provider.id).notifier);
-
+    final screenWidth = MediaQuery.of(context).size.width;
     return AppScaffold(
       appBar: AppBar(
         leading: AppBarBackButton(
@@ -97,7 +97,7 @@ class BillingOverviewScreen extends ConsumerWidget {
                               crossAxisCount: 3,
                               crossAxisSpacing: 16,
                               mainAxisSpacing: 16,
-                              childAspectRatio: 0.70,
+                              childAspectRatio: screenWidth > 360 ? 0.80 : 0.60,
                             ),
                             itemCount: options.length,
                             itemBuilder: (context, index) {

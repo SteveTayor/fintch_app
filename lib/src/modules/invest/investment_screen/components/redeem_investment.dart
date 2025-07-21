@@ -25,9 +25,12 @@ class _RedeemInvestmentScreenState
   @override
   void initState() {
     super.initState();
-    ref
-        .read(redeemInvestmentProvider.notifier)
-        .setInvestmentId(widget.investmentId);
+
+    Future.microtask(() {
+      ref
+          .read(redeemInvestmentProvider.notifier)
+          .setInvestmentId(widget.investmentId);
+    });
   }
 
   @override

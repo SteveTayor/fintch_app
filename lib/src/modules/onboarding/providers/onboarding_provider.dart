@@ -43,6 +43,6 @@ class OnboardingProvider extends StateNotifier<int> {
       ];
 
   void onGetStarted() {
-    navigator.pushReplacementNamed(SignUpScreen.routeName);
+    navigator.pushNamed(SignUpScreen.routeName);
   }
 }

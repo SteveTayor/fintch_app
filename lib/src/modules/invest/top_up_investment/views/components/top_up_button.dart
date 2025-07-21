@@ -15,13 +15,13 @@ class TopUpInvestmentButton extends ConsumerWidget {
       padding: const EdgeInsets.symmetric(horizontal: 16),
       child: Column(
         children: [
-          if (state.errorMessage != null) ...[
-            Text(
-              state.errorMessage!,
-              style: const TextStyle(color: Colors.red, fontSize: 14),
-            ),
-            const SizedBox(height: 8),
-          ],
+          // if (state.errorMessage != null) ...[
+          //   Text(
+          //     state.errorMessage!,
+          //     style: const TextStyle(color: Colors.red, fontSize: 14),
+          //   ),
+          //   const SizedBox(height: 8),
+          // ],
           const SizedBox(height: 36),
           SizedBox(
             width: double.infinity,

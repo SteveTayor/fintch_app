@@ -1,31 +1,29 @@
 import 'dart:convert';
 
-GetOtpLendaInvestmentRequest getOtpLendaInvestmentRequestFromJson(
-        String str) =>
+GetOtpLendaInvestmentRequest getOtpLendaInvestmentRequestFromJson(String str) =>
     GetOtpLendaInvestmentRequest.fromJson(json.decode(str));
 
-String getOtpLendaInvestmentRequestToJson(
-        GetOtpLendaInvestmentRequest data) =>
+String getOtpLendaInvestmentRequestToJson(GetOtpLendaInvestmentRequest data) =>
     json.encode(data.toJson());
 
 class GetOtpLendaInvestmentRequest {
-  final String investmentId;
-  final int amount;
+  final String? investmentId;
+  // final String? amount;
 
   GetOtpLendaInvestmentRequest({
     required this.investmentId,
-    required this.amount,
+    // required this.amount,
   });
-
-  factory GetOtpLendaInvestmentRequest.fromJson(
-          Map<String, dynamic> json) =>
+  factory GetOtpLendaInvestmentRequest.fromJson(Map<String, dynamic> json) =>
       GetOtpLendaInvestmentRequest(
-        investmentId: json["investmentId"],
-        amount: json["amount"],
+        investmentId: json["id"].toString(),
+        // amount: json["amount"] is String
+        //     ? num.parse(json["amount"])
+        //     : json["amount"],
       );
 
   Map<String, dynamic> toJson() => {
-        "investmentId": investmentId,
-        "amount": amount,
+        "id": investmentId,
+        // "amount": amount,
       };
 }

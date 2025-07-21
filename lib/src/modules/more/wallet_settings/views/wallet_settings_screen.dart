@@ -43,9 +43,9 @@ class WalletSettingsScreen extends ConsumerWidget {
         padding: const EdgeInsets.symmetric(horizontal: 16),
         children: [
           Padding(
-            padding: const EdgeInsets.only(top: 32),
+            padding: const EdgeInsets.only(top: 22),
             child: SizedBox(
-              height: context.height * .23,
+              height: context.height * .27,
               child: CurvedBox(
                 backgroundColor: const Color(0xFF376FAD),
                 child: Padding(

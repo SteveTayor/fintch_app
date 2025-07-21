@@ -21,11 +21,8 @@ void main() async {
   await KeyValueStorage.init();
 
   runApp(
-   DevicePreview(
-      enabled: !kReleaseMode, // Enable only in debug mode
-      builder: (context) => const ProviderScope(
-        child: TradeLendaApp(),
-      ),
+    const ProviderScope(
+      child: TradeLendaApp(),
     ),
   );
 }

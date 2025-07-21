@@ -109,6 +109,7 @@ class _PayBillsScreenState extends ConsumerState<PayBillsScreen> {
     final isExpanded = state.expandedType == type;
     final hasFetched = state.providersMap.containsKey(type);
     final providers = state.providersMap[type] ?? [];
+    final screenWidth = MediaQuery.of(context).size.width;
 
     return DecoratedBox(
       decoration: BoxDecoration(
@@ -183,11 +184,11 @@ class _PayBillsScreenState extends ConsumerState<PayBillsScreen> {
                           shrinkWrap: true,
                           physics: const NeverScrollableScrollPhysics(),
                           gridDelegate:
-                              const SliverGridDelegateWithFixedCrossAxisCount(
+                              SliverGridDelegateWithFixedCrossAxisCount(
                             crossAxisCount: 3,
                             crossAxisSpacing: 16,
                             mainAxisSpacing: 16,
-                            childAspectRatio: .8,
+                            childAspectRatio: screenWidth > 360 ? 0.70 : 0.60,
                           ),
                           itemCount: providers.length,
                           itemBuilder: (_, i) {

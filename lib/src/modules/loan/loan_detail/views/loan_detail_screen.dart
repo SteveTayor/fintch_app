@@ -151,6 +151,7 @@ class _LoanDetailsScreenState extends ConsumerState<LoanDetailScreen> {
                             LoanDetailItemData(
                               label: "Interest",
                               value: "${record.interest}%",
+                              textAlign: TextAlign.end,
                             ),
                           ],
                         ),
@@ -174,6 +175,7 @@ class _LoanDetailsScreenState extends ConsumerState<LoanDetailScreen> {
                                 value: record.status != "pending_disburse"
                                     ? record.updatedAt!.formatDateForUser
                                     : "pending disbursement",
+                                textAlign: TextAlign.right,
                               ),
                             ],
                           )

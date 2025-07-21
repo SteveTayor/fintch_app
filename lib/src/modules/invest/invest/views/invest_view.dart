@@ -44,7 +44,7 @@ class _InvestViewState extends ConsumerState<InvestView>
         preferredSize: const Size.fromHeight(290),
         child: Column(
           children: [
-            const SizedBox(height: 20),
+            const SizedBox(height: 10),
             const InvestViewBalanceCards(),
             const SizedBox(height: 10),
             Flexible(
@@ -100,24 +100,27 @@ class _InvestViewState extends ConsumerState<InvestView>
   Widget _buildEmptyState() {
     return Center(
       child: Padding(
-        padding: const EdgeInsets.only(bottom: 56),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            AppSvgImage(
-              AppAssets.loanViewEmptyState,
-              width: 200,
-              height: 200,
-            ),
-            Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 16),
-              child: Text(
-                "Start lending in verified opportunities",
-                textAlign: TextAlign.center,
-                style: context.textTheme.headlineSmall,
+        padding: const EdgeInsets.only(bottom: 0),
+        child: SingleChildScrollView(
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              AppSvgImage(
+                AppAssets.loanViewEmptyState,
+                width: 200,
+                height: 200,
               ),
-            ),
-          ],
+              Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 16),
+                child: Text(
+                  "Start lending in verified opportunities",
+                  textAlign: TextAlign.center,
+                  style: context.textTheme.headlineSmall,
+                ),
+              ),
+              SizedBox(height: 30),
+            ],
+          ),
         ),
       ),
     );
@@ -126,24 +129,27 @@ class _InvestViewState extends ConsumerState<InvestView>
   Widget _buildArmEmptyState() {
     return Center(
       child: Padding(
-        padding: const EdgeInsets.only(bottom: 56),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            AppSvgImage(
-              AppAssets.loanViewEmptyState,
-              width: 200,
-              height: 200,
-            ),
-            Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 16),
-              child: Text(
-                "Lend to the supply chain and earn more",
-                textAlign: TextAlign.center,
-                style: context.textTheme.headlineSmall,
+        padding: const EdgeInsets.only(bottom: 0),
+        child: SingleChildScrollView(
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              AppSvgImage(
+                AppAssets.loanViewEmptyState,
+                width: 200,
+                height: 200,
               ),
-            ),
-          ],
+              Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 16),
+                child: Text(
+                  "Lend to the supply chain and earn more",
+                  textAlign: TextAlign.center,
+                  style: context.textTheme.headlineSmall,
+                ),
+              ),
+              SizedBox(height: 30),
+            ],
+          ),
         ),
       ),
     );

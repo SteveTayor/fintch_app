@@ -104,20 +104,20 @@ class InactivityService {
   void _showWarningToast(int remainingSeconds, void Function() onTimeout) {
     String timeDisplay = _formatTime(remainingSeconds);
 
-    _currentToast = BotToast.showCustomNotification(
-      duration: Duration(seconds: remainingSeconds <= 10 ? 1 : 5),
-      toastBuilder: (cancelFunc) => InactivityWarningCard(
-        remainingTime: timeDisplay,
-        onStayActive: () {
-          cancelFunc();
-          _extendSession(onTimeout);
-        },
-        onLogout: () {
-          cancelFunc();
-          onTimeout();
-        },
-      ),
-    );
+    // _currentToast = BotToast.showCustomNotification(
+    //   duration: Duration(seconds: remainingSeconds <= 10 ? 1 : 5),
+    //   toastBuilder: (cancelFunc) => InactivityWarningCard(
+    //     remainingTime: timeDisplay,
+    //     onStayActive: () {
+    //       cancelFunc();
+    //       _extendSession(onTimeout);
+    //     },
+    //     onLogout: () {
+    //       cancelFunc();
+    //       onTimeout();
+    //     },
+    //   ),
+    // );
   }
 
   void _extendSession(void Function() onTimeout) {
@@ -162,138 +162,138 @@ class InactivityService {
   }
 }
 
-// Custom warning card widget for BotToast
-class InactivityWarningCard extends StatelessWidget {
-  final String remainingTime;
-  final VoidCallback onStayActive;
-  final VoidCallback onLogout;
+// // Custom warning card widget for BotToast
+// class InactivityWarningCard extends StatelessWidget {
+//   final String remainingTime;
+//   final VoidCallback onStayActive;
+//   final VoidCallback onLogout;
 
-  const InactivityWarningCard({
-    Key? key,
-    required this.remainingTime,
-    required this.onStayActive,
-    required this.onLogout,
-  }) : super(key: key);
+//   const InactivityWarningCard({
+//     Key? key,
+//     required this.remainingTime,
+//     required this.onStayActive,
+//     required this.onLogout,
+//   }) : super(key: key);
 
-  @override
-  Widget build(BuildContext context) {
-    return Container(
-      margin: EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-      decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(12),
-        boxShadow: [
-          BoxShadow(
-            color: Colors.black.withOpacity(0.1),
-            blurRadius: 10,
-            offset: Offset(0, 4),
-          ),
-        ],
-        border: Border.all(color: Colors.orange.shade200, width: 2),
-      ),
-      child: Padding(
-        padding: EdgeInsets.all(16),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            // Header
-            Row(
-              children: [
-                Container(
-                  padding: EdgeInsets.all(8),
-                  decoration: BoxDecoration(
-                    color: Colors.orange.shade100,
-                    borderRadius: BorderRadius.circular(8),
-                  ),
-                  child: Icon(
-                    Icons.timer_off,
-                    color: Colors.orange.shade700,
-                    size: 24,
-                  ),
-                ),
-                SizedBox(width: 12),
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        "Session Expiring",
-                        style: TextStyle(
-                          fontSize: 16,
-                          fontWeight: FontWeight.bold,
-                          color: Colors.black87,
-                        ),
-                      ),
-                      Text(
-                        "Due to inactivity",
-                        style: TextStyle(
-                          fontSize: 12,
-                          color: Colors.grey.shade600,
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-                // Countdown display
-                Container(
-                  padding: EdgeInsets.symmetric(horizontal: 12, vertical: 6),
-                  decoration: BoxDecoration(
-                    color: Colors.red.shade50,
-                    borderRadius: BorderRadius.circular(20),
-                    border: Border.all(color: Colors.red.shade200),
-                  ),
-                  child: Text(
-                    remainingTime,
-                    style: TextStyle(
-                      fontSize: 16,
-                      fontWeight: FontWeight.bold,
-                      color: Colors.red.shade700,
-                      fontFamily: "monospace",
-                    ),
-                  ),
-                ),
-              ],
-            ),
+//   @override
+//   Widget build(BuildContext context) {
+//     return Container(
+//       margin: EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+//       decoration: BoxDecoration(
+//         color: Colors.white,
+//         borderRadius: BorderRadius.circular(12),
+//         boxShadow: [
+//           BoxShadow(
+//             color: Colors.black.withOpacity(0.1),
+//             blurRadius: 10,
+//             offset: Offset(0, 4),
+//           ),
+//         ],
+//         border: Border.all(color: Colors.orange.shade200, width: 2),
+//       ),
+//       child: Padding(
+//         padding: EdgeInsets.all(16),
+//         child: Column(
+//           mainAxisSize: MainAxisSize.min,
+//           children: [
+//             // Header
+//             Row(
+//               children: [
+//                 Container(
+//                   padding: EdgeInsets.all(8),
+//                   decoration: BoxDecoration(
+//                     color: Colors.orange.shade100,
+//                     borderRadius: BorderRadius.circular(8),
+//                   ),
+//                   child: Icon(
+//                     Icons.timer_off,
+//                     color: Colors.orange.shade700,
+//                     size: 24,
+//                   ),
+//                 ),
+//                 SizedBox(width: 12),
+//                 Expanded(
+//                   child: Column(
+//                     crossAxisAlignment: CrossAxisAlignment.start,
+//                     children: [
+//                       Text(
+//                         "Session Expiring",
+//                         style: TextStyle(
+//                           fontSize: 16,
+//                           fontWeight: FontWeight.bold,
+//                           color: Colors.black87,
+//                         ),
+//                       ),
+//                       Text(
+//                         "Due to inactivity",
+//                         style: TextStyle(
+//                           fontSize: 12,
+//                           color: Colors.grey.shade600,
+//                         ),
+//                       ),
+//                     ],
+//                   ),
+//                 ),
+//                 // Countdown display
+//                 Container(
+//                   padding: EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+//                   decoration: BoxDecoration(
+//                     color: Colors.red.shade50,
+//                     borderRadius: BorderRadius.circular(20),
+//                     border: Border.all(color: Colors.red.shade200),
+//                   ),
+//                   child: Text(
+//                     remainingTime,
+//                     style: TextStyle(
+//                       fontSize: 16,
+//                       fontWeight: FontWeight.bold,
+//                       color: Colors.red.shade700,
+//                       fontFamily: "monospace",
+//                     ),
+//                   ),
+//                 ),
+//               ],
+//             ),
 
-            SizedBox(height: 16),
+//             SizedBox(height: 16),
 
-            // Actions
-            Row(
-              children: [
-                Expanded(
-                  child: TextButton(
-                    onPressed: onLogout,
-                    style: TextButton.styleFrom(
-                      foregroundColor: Colors.red.shade600,
-                      padding: EdgeInsets.symmetric(vertical: 12),
-                    ),
-                    child: Text("Logout Now"),
-                  ),
-                ),
-                SizedBox(width: 12),
-                Expanded(
-                  flex: 2,
-                  child: ElevatedButton(
-                    onPressed: onStayActive,
-                    style: ElevatedButton.styleFrom(
-                      backgroundColor: Colors.green.shade600,
-                      foregroundColor: Colors.white,
-                      padding: EdgeInsets.symmetric(vertical: 12),
-                      shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(8),
-                      ),
-                    ),
-                    child: Text(
-                      "Stay Active",
-                      style: TextStyle(fontWeight: FontWeight.w600),
-                    ),
-                  ),
-                ),
-              ],
-            ),
-          ],
-        ),
-      ),
-    );
-  }
-}
+//             // Actions
+//             Row(
+//               children: [
+//                 Expanded(
+//                   child: TextButton(
+//                     onPressed: onLogout,
+//                     style: TextButton.styleFrom(
+//                       foregroundColor: Colors.red.shade600,
+//                       padding: EdgeInsets.symmetric(vertical: 12),
+//                     ),
+//                     child: Text("Logout Now"),
+//                   ),
+//                 ),
+//                 SizedBox(width: 12),
+//                 Expanded(
+//                   flex: 2,
+//                   child: ElevatedButton(
+//                     onPressed: onStayActive,
+//                     style: ElevatedButton.styleFrom(
+//                       backgroundColor: Colors.green.shade600,
+//                       foregroundColor: Colors.white,
+//                       padding: EdgeInsets.symmetric(vertical: 12),
+//                       shape: RoundedRectangleBorder(
+//                         borderRadius: BorderRadius.circular(8),
+//                       ),
+//                     ),
+//                     child: Text(
+//                       "Stay Active",
+//                       style: TextStyle(fontWeight: FontWeight.w600),
+//                     ),
+//                   ),
+//                 ),
+//               ],
+//             ),
+//           ],
+//         ),
+//       ),
+//     );
+//   }
+// }

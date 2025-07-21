@@ -38,24 +38,28 @@ class RewardForReferralCard extends StatelessWidget {
                   padding: const EdgeInsets.only(right: 16),
                   child: AppSvgImage(AppAssets.rewardIcon),
                 ),
-                Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      "Reward for referral",
-                      style: context.textTheme.bodyLarge?.copyWith(
-                        fontWeight: FontWeight.bold,
-                        color: const Color(0xFF054B99),
+                Flexible(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        "Reward for referral",
+                        style: context.textTheme.bodyLarge?.copyWith(
+                          fontWeight: FontWeight.bold,
+                          color: const Color(0xFF054B99),
+                        ),
                       ),
-                    ),
-                    Text(
-                      "Invite friends to earn upto ₦5,000 cash",
-                      style: context.textTheme.bodySmall?.copyWith(
-                        fontWeight: FontWeight.bold,
-                        color: const Color(0xFF6E7191),
+                      Text(
+                        "Invite friends to earn upto ₦5,000 cash",
+                        softWrap: true,
+                        style: context.textTheme.bodySmall?.copyWith(
+                          overflow: TextOverflow.clip,
+                          fontWeight: FontWeight.bold,
+                          color: const Color(0xFF6E7191),
+                        ),
                       ),
-                    ),
-                  ],
+                    ],
+                  ),
                 ),
               ],
             ),

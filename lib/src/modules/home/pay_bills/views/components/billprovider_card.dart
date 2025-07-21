@@ -34,7 +34,7 @@ class BillProviderCard extends StatelessWidget {
         child: Column(
           children: [
             Stack(
-              alignment: Alignment.center,
+              alignment: Alignment.topCenter,
               children: [
                 if (provider.logoPath.contains(".svg")) ...[
                   AppSvgImage(

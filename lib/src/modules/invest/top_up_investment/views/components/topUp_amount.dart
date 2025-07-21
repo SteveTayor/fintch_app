@@ -50,7 +50,7 @@ class TopUpAmountTextField extends ConsumerWidget {
         inputFormatters: [CurrencyTextInputFormatter()],
         validator: (amount) =>
             Validator.instance.validateAmount(amount, currentBalance),
-        errorText: state.errorMessage,
+        // errorText: state.errorMessage,
         onChanged: (value) {
           notifier.state = notifier.state.copyWith(errorMessage: null);
         },

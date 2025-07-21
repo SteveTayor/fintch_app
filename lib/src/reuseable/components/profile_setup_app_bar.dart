@@ -53,7 +53,6 @@ class ProfileSetupAppBar extends StatelessWidget
                   ),
                   child: Column(
                     mainAxisAlignment: MainAxisAlignment.center,
-                    mainAxisSize: MainAxisSize.min,
                     children: [
                       // AppSvgImage(
                       //   AppAssets.logo,
@@ -64,9 +63,14 @@ class ProfileSetupAppBar extends StatelessWidget
                       Container(
                         width: constraints.maxWidth,
                         padding: const EdgeInsets.only(
-                            top: 15, bottom: 2, right: 8, left: 8),
+                          top: 15,
+                          bottom: 2,
+                          right: 8,
+                          left: 8,
+                        ),
                         child: Text(
                           text.toUpperCase(),
+                          softWrap: true,
                           textAlign: TextAlign.center,
                           style: context.textTheme.bodyLarge?.copyWith(
                             fontWeight: FontWeight.w700,
@@ -79,7 +83,7 @@ class ProfileSetupAppBar extends StatelessWidget
                       Container(
                         width: constraints.maxWidth,
                         padding: const EdgeInsets.only(
-                          top: 15,
+                          top: 10,
                           bottom: 16,
                           left: 23,
                           right: 23,
@@ -87,7 +91,7 @@ class ProfileSetupAppBar extends StatelessWidget
                         child: Text(
                           description,
                           textAlign: TextAlign.center,
-                          maxLines: 4,
+                          maxLines: 5,
                           style: context.textTheme.bodySmall
                               ?.copyWith(color: AppColors.white, fontSize: 16),
                         ),
