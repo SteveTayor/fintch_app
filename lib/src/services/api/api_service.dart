@@ -13,6 +13,7 @@ import "../../reuseable/utils/exceptions/trade_lenda_exception.dart";
 import "../firebase/firebase_service.dart";
 import "definition/api_definition.dart";
 import "dio/dio_provider.dart";
+import "models/base/base_model_response.dart";
 import "models/bills/airtime_topup/airtime_provider_request.dart";
 import "models/bills/airtime_topup/get_airtimetop_up_response.dart";
 import "models/bills/airtime_topup/purchase_airtime_request.dart";
@@ -39,7 +40,10 @@ import "models/investment/create_investment_request.dart";
 import "models/investment/get_active_investment.dart";
 import "models/investment/get_all_investment_plans.dart";
 import "models/investment/get_all_lenda_investment_response.dart";
+import "models/investment/get_otp_for_investment_request.dart";
 import "models/investment/get_single_investment_response.dart";
+import "models/investment/redeem_investment_request.dart";
+import "models/investment/topup_investment_request.dart";
 import "models/loan/apply_for_loan_request.dart";
 import "models/loan/apply_for_loan_response.dart";
 import "models/loan/create_guarantor_request.dart";
@@ -946,6 +950,45 @@ class ApiService {
           startDate,
           endDate,
         );
+      },
+      errorMsg,
+    );
+  }
+
+  ///  OTP Request for topup investment
+  Future<ApiResponse> getLendaOTP(
+    GetOtpLendaInvestmentRequest body, {
+    String? errorMsg,
+  }) async {
+    return _guard(
+      () async {
+        return _apiDefinition.getLendaOTP(await _token, body);
+      },
+      errorMsg,
+    );
+  }
+
+  /// Redeem Investment Final Submission
+  Future<ApiResponse> redeemLendaInvestment(
+    RedeemLendaInvestmentRequest body, {
+    String? errorMsg,
+  }) async {
+    return _guard(
+      () async {
+        return _apiDefinition.redeemLendaInvestment(await _token, body);
+      },
+      errorMsg,
+    );
+  }
+
+  /// Top Up Lenda Investment
+  Future<ApiResponse> topUpLendaInvestment(
+    TopupLendaInvestmentRequest body, {
+    String? errorMsg,
+  }) async {
+    return _guard(
+      () async {
+        return _apiDefinition.topUpLendaInvestment(await _token, body);
       },
       errorMsg,
     );

@@ -2,6 +2,7 @@ import "package:bot_toast/bot_toast.dart";
 import "package:flutter/material.dart";
 import "package:flutter_riverpod/flutter_riverpod.dart";
 import "../../modules/more/more/provider/more_provider.dart";
+import "../../services/firebase/auth_provider.dart";
 import "../../services/inactivity/inactivity_service.dart";
 
 // class InactivityWrapper extends ConsumerWidget {
@@ -29,16 +30,22 @@ class InactivityWrapper extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    final isLoggedIn = ref.watch(authProvider);
     // Prevent multiple logouts
-    final isLoggingOut = ValueNotifier(false);
+    final isLoggingOut = ValueNotifier<bool>(false);
 
     WidgetsBinding.instance.addPostFrameCallback((_) {
-      InactivityService.instance.initialize(
-        () => _handleInactivityLogout(context, ref, isLoggingOut),
-        onWarning: (remainingSeconds) {
-          // Optionally handle warning UI here
-        },
-      );
+      if (isLoggedIn) {
+        InactivityService.instance.initialize(
+          () => _handleInactivityLogout(context, ref, isLoggingOut),
+          onWarning: (remainingSeconds) {
+            // Optionally handle warning UI here if needed
+          },
+        );
+      } else {
+        // Cancel timers and toasts when user is not logged in
+        InactivityService.instance.cancel();
+      }
     });
 
     return Listener(
@@ -81,6 +88,7 @@ class InactivityWrapper extends ConsumerWidget {
         contentColor: Colors.red,
         duration: const Duration(seconds: 3),
       );
+      isLoggingOut.value = false;
     }
   }
 }

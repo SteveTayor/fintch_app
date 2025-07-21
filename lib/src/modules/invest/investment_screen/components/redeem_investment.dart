@@ -5,19 +5,31 @@ import "../../../../configs/theme/app_colors.dart";
 import "../../../../reuseable/components/app_bar_text.dart";
 import "../../../../reuseable/components/app_scaffold.dart";
 import "../../../../reuseable/components/buttons/app_bar_back_button.dart";
+import "../provider/redeem_investment_provider.dart";
 import "redeem_amount_field.dart";
 import "redeem_buttons.dart";
 import "redeem_otp_field.dart";
 
 class RedeemInvestmentScreen extends ConsumerStatefulWidget {
-  const RedeemInvestmentScreen({super.key});
+  final String investmentId;
+
+  const RedeemInvestmentScreen({super.key, required this.investmentId});
+
   @override
-  ConsumerState<ConsumerStatefulWidget> createState() =>
+  ConsumerState<RedeemInvestmentScreen> createState() =>
       _RedeemInvestmentScreenState();
 }
 
 class _RedeemInvestmentScreenState
     extends ConsumerState<RedeemInvestmentScreen> {
+  @override
+  void initState() {
+    super.initState();
+    ref
+        .read(redeemInvestmentProvider.notifier)
+        .setInvestmentId(widget.investmentId);
+  }
+
   @override
   Widget build(BuildContext context) {
     return AppScaffold(

@@ -14,6 +14,7 @@ import "../../../reuseable/utils/extensions/num_extension.dart";
 import "../../../services/api/models/investment/get_all_lenda_investment_response.dart"; // Match this model
 import "../../../services/api/models/investment/get_single_investment_response.dart";
 import "../invest/provider/investment_provider.dart";
+import "../top_up_investment/provider/top_up_investment_provider.dart";
 import "../top_up_investment/views/topUp_investment.dart";
 import "components/redeem_investment.dart";
 
@@ -307,9 +308,14 @@ class InvestmentDetailsScreen extends ConsumerWidget {
                       //     : () => ref
                       //         .read(batchedTransactionProvider.notifier)
                       //         .navigateToDashboard()
+                      final selected = ref.watch(selectedInvestmentProvider);
+                      final investmentId = selected?.id ?? '';
+
                       Navigator.of(context).push(
                         MaterialPageRoute(
-                          builder: (context) => const InvestmentTopUpScreen(),
+                          builder: (context) => InvestmentTopUpScreen(
+                            investmentId: investmentId,
+                          ),
                         ),
                       );
                     },
@@ -326,9 +332,14 @@ class InvestmentDetailsScreen extends ConsumerWidget {
                       //     : () => ref
                       //         .read(batchedTransactionProvider.notifier)
                       //         .navigateToDashboard()
+                      final selected = ref.watch(selectedInvestmentProvider);
+                      final investmentId = selected?.id ?? '';
+
                       Navigator.of(context).push(
                         MaterialPageRoute(
-                          builder: (context) => const RedeemInvestmentScreen(),
+                          builder: (context) => RedeemInvestmentScreen(
+                            investmentId: investmentId,
+                          ),
                         ),
                       );
                     },

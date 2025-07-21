@@ -5,18 +5,31 @@ import "../../../../configs/theme/app_colors.dart";
 import "../../../../reuseable/components/app_bar_text.dart";
 import "../../../../reuseable/components/app_scaffold.dart";
 import "../../../../reuseable/components/buttons/app_bar_back_button.dart";
+import "../provider/top_up_investment_provider.dart";
 import "components/select_account_field.dart";
 import "components/topUp_amount.dart";
 import "components/top_up_button.dart";
 
 class InvestmentTopUpScreen extends ConsumerStatefulWidget {
-  const InvestmentTopUpScreen({super.key});
+  final String investmentId;
+
+  const InvestmentTopUpScreen({super.key, required this.investmentId});
+
   @override
   ConsumerState<ConsumerStatefulWidget> createState() =>
       _InvestmentTopUpStateScreen();
 }
 
 class _InvestmentTopUpStateScreen extends ConsumerState<InvestmentTopUpScreen> {
+  @override
+  void initState() {
+    super.initState();
+    // Set investmentId in provider
+    ref
+        .read(topUpInvestmentProvider.notifier)
+        .setInvestmentId(widget.investmentId);
+  }
+
   @override
   Widget build(BuildContext context) {
     return AppScaffold(

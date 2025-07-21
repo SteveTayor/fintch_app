@@ -4,6 +4,7 @@ import "package:dio/dio.dart";
 import "package:retrofit/retrofit.dart";
 
 import "../../../configs/prefs/app_prefs.dart";
+import "../models/base/base_model_response.dart";
 import "../models/bills/airtime_topup/airtime_provider_request.dart";
 import "../models/bills/airtime_topup/get_airtimetop_up_response.dart";
 import "../models/bills/airtime_topup/purchase_airtime_request.dart";
@@ -30,7 +31,10 @@ import "../models/investment/create_investment_request.dart";
 import "../models/investment/get_active_investment.dart";
 import "../models/investment/get_all_investment_plans.dart";
 import "../models/investment/get_all_lenda_investment_response.dart";
+import "../models/investment/get_otp_for_investment_request.dart";
 import "../models/investment/get_single_investment_response.dart";
+import "../models/investment/redeem_investment_request.dart";
+import "../models/investment/topup_investment_request.dart";
 import "../models/loan/apply_for_loan_request.dart";
 import "../models/loan/apply_for_loan_response.dart";
 import "../models/loan/create_guarantor_request.dart";
@@ -443,5 +447,23 @@ abstract class ApiDefinition {
     @Header("cf-cache-status-check") String cfCacheStatusCheck,
     @Query("startDate") String startDate,
     @Query("endDate") String endDate,
+  );
+
+  @POST('/lenda-investment/topUp-lenda-investment')
+  Future<ApiResponse> topUpLendaInvestment(
+    @Header(_authorization) String token,
+    @Body() TopupLendaInvestmentRequest body,
+  );
+
+  @POST('/lenda-investment/initiate-redemption-to-get-otp')
+  Future<ApiResponse> getLendaOTP(
+    @Header(_authorization) String token,
+    @Body() GetOtpLendaInvestmentRequest body,
+  );
+
+  @POST('/lenda-investment/complete-redemption')
+  Future<ApiResponse> redeemLendaInvestment(
+    @Header(_authorization) String token,
+    @Body() RedeemLendaInvestmentRequest body,
   );
 }

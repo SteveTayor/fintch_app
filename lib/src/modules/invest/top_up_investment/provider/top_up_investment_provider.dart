@@ -1,63 +1,42 @@
-import "dart:async";
+import 'dart:async';
+import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import "../../../../configs/route_config.dart";
+import '../../../../reuseable/components/loading/show_loading.dart';
+import '../../../../reuseable/providers/global_provider.dart';
+import '../../../../reuseable/utils/exceptions/trade_lenda_exception.dart';
+import '../../../../reuseable/utils/open_bottom_sheet.dart';
+import '../../../../reuseable/utils/show_error.dart';
+import '../../../../reuseable/utils/show_text.dart';
+import '../../../../services/api/api_service.dart';
+import "../../../../services/api/models/investment/topup_investment_request.dart";
+import '../../../../services/storage/secure_storage_helper.dart';
+import '../../../authentication/biometrci/provider/biometric_service.dart';
+import '../../../dashboard/providers/dashboard_provider.dart';
+import '../../../dashboard/views/dashboard_screen.dart';
+import "../model/top_up_investment_state.dart";
+import '../views/components/topUp_investment_bottomsheet.dart';
 
-import "package:flutter/material.dart";
-import "package:flutter_riverpod/flutter_riverpod.dart";
-import "../../../../reuseable/components/loading/show_loading.dart";
-import "../../../../reuseable/providers/global_provider.dart";
-import "../../../../reuseable/utils/exceptions/trade_lenda_exception.dart";
-import "../../../../reuseable/utils/open_bottom_sheet.dart";
-import "../../../../reuseable/utils/show_error.dart";
-import "../../../../reuseable/utils/show_text.dart";
-import "../../../../services/api/api_service.dart";
-import "../../../../services/storage/secure_storage_helper.dart";
-import "../../../authentication/biometrci/provider/biometric_service.dart";
-import "../../../dashboard/providers/dashboard_provider.dart";
-import "../views/components/topUp_investment_bottomsheet.dart";
-
-final topUpInvestmentProvider =
-    ChangeNotifierProvider.autoDispose<TopUpInvestmentProvider>(
+final topUpInvestmentProvider = StateNotifierProvider.autoDispose<
+    TopUpInvestmentProvider, TopUpInvestmentState>(
   (ref) => TopUpInvestmentProvider(ref, ref.read(apiServiceProvider)),
 );
 
-class TopUpInvestmentProvider extends ChangeNotifier {
+class TopUpInvestmentProvider extends StateNotifier<TopUpInvestmentState> {
   final Ref _ref;
   final ApiService _service;
 
-  TopUpInvestmentProvider(this._ref, this._service);
-
-  final amountCtrl = TextEditingController();
-  final pinCtrl = TextEditingController();
-
-  bool _isAccountExpanded = false;
-  String? selectedAccount;
-  bool isLoading = false;
-  bool showPin = false;
-  // Getters
-  bool get isAccountExpanded => _isAccountExpanded;
-
-  void toggleShowPin() {
-    showPin = !showPin;
-    notifyListeners();
-  }
-
-  // Methods
-  void toggleAccountExpansion() {
-    _isAccountExpanded = !_isAccountExpanded;
-    notifyListeners();
-  }
-
-  /// Handle account selection from dropdown
-  void setSelectedAccount(String? account) {
-    _isAccountExpanded = false;
-    selectedAccount = account;
-    notifyListeners();
-  }
+  TopUpInvestmentProvider(this._ref, this._service)
+      : super(TopUpInvestmentState(
+          amountCtrl: TextEditingController(),
+          pinCtrl: TextEditingController(),
+        ));
 
   String get walletBalanceFormatted {
     final balanceStr =
         _ref.read(globalProvider).walletBalance.value?.accountBalance ?? "0";
     final balance = double.tryParse(balanceStr) ?? 0.0;
-    return "₦${balance.toStringAsFixed(2)}";
+    return "₦${balance.toStringAsFixed(0)}";
   }
 
   double get walletBalance {
@@ -66,26 +45,68 @@ class TopUpInvestmentProvider extends ChangeNotifier {
     return double.tryParse(balanceStr) ?? 0.0;
   }
 
+  bool get isEnabled =>
+      state.selectedAccount != null &&
+      state.amountCtrl.text.isNotEmpty &&
+      state.investmentId != null;
+
+  void toggleAccountExpansion() {
+    state = state.copyWith(isAccountExpanded: !state.isAccountExpanded);
+  }
+
+  void setSelectedAccount(String? account) {
+    state = state.copyWith(isAccountExpanded: false, selectedAccount: account);
+  }
+
+  void setInvestmentId(String? id) {
+    state = state.copyWith(investmentId: id);
+  }
+
   bool validateAmount() {
     final enteredAmount =
-        double.tryParse(amountCtrl.text.replaceAll(",", "")) ?? 0;
+        double.tryParse(state.amountCtrl.text.replaceAll(",", "")) ?? 0;
     return enteredAmount > 0 && enteredAmount <= walletBalance;
   }
 
-  /// Called by your PIN sheet when PIN length is 4
   void onPinEntered(String? pin) {
-    if (pin == null) {
-      return showError("PIN must be 4 digits");
+    if (pin == null || pin.length != 4) {
+      showErrorText("PIN must be 4 digits");
+      state = state.copyWith(errorMessage: "PIN must be 4 digits");
+      return;
     }
-    if (pin.length != 4) return;
-    pinCtrl.text = pin;
+    state = state.copyWith(pinCtrl: TextEditingController(text: pin));
     submitTopUp();
   }
 
-  /// Call when user taps “Confirm” in summary to show PIN sheet or biometric
   Future<void> onProceed() async {
-    pinCtrl.clear();
-    // Check if biometric is enabled and available
+    state =
+        state.copyWith(pinCtrl: TextEditingController(), errorMessage: null);
+
+    // Validate inputs
+    if (state.investmentId == null) {
+      showErrorText("Please select an investment");
+      state = state.copyWith(errorMessage: "Please select an investment");
+      return;
+    }
+    if (state.selectedAccount == null || state.selectedAccount!.isEmpty) {
+      showErrorText("Please select an account");
+      state = state.copyWith(errorMessage: "Please select an account");
+      return;
+    }
+    final amount = double.tryParse(state.amountCtrl.text.replaceAll(",", ""));
+    if (amount == null || amount <= 0) {
+      showErrorText("Enter a valid amount");
+      state = state.copyWith(errorMessage: "Enter a valid amount");
+      return;
+    }
+    if (amount > walletBalance) {
+      showErrorText("Amount exceeds your wallet balance");
+      state =
+          state.copyWith(errorMessage: "Amount exceeds your wallet balance");
+      return;
+    }
+
+    // Biometric authentication
     final biometricService = _ref.read(biometricServiceProvider);
     if (biometricService.isBiometricTransactionEnabled) {
       final isAvailable = await biometricService.isAvailable();
@@ -93,7 +114,7 @@ class TopUpInvestmentProvider extends ChangeNotifier {
         showLoading("Authenticating...");
         final authenticated = await biometricService.authenticate(
           type: BiometricAuthType.transaction,
-          cancelButtonText: "Use PIN", // Dynamic button text for transactions
+          cancelButtonText: "Use PIN",
           biometricHint: "Verify to authorize investment",
           biometricRequiredTitle: "Authorize Investment",
           signInTitle: "Authorize Investment",
@@ -101,14 +122,13 @@ class TopUpInvestmentProvider extends ChangeNotifier {
         cancelLoading();
 
         if (authenticated) {
-          // Proceed with investment if biometric authentication is successful
-          // Retrieve stored transaction PIN
           final storedPin =
               await SecureStorageHelper.instance.getTransactionPin();
           if (storedPin == null) {
             showErrorText(
-              "No valid transaction PIN found. Please enter PIN manually.",
-            );
+                "No valid transaction PIN found. Please enter PIN manually.");
+            state =
+                state.copyWith(errorMessage: "No valid transaction PIN found");
             unawaited(
               openBottomSheet(
                 sheet: const TopUpInvestmentPinBottomSheet(),
@@ -117,74 +137,65 @@ class TopUpInvestmentProvider extends ChangeNotifier {
             );
             return;
           }
-
-          // Set the stored PIN in pinCtrl
-          pinCtrl.text = storedPin;
-
-          // Proceed with investment
+          state =
+              state.copyWith(pinCtrl: TextEditingController(text: storedPin));
           await submitTopUp();
           return;
         }
-        // If biometric fails or is cancelled, fall back to PIN
-        // showText("Biometric authentication failed. Please use PIN.");
       }
     }
+
+    // Show PIN bottom sheet
     unawaited(
       openBottomSheet(
-        sheet: const TopUpInvestmentPinBottomSheet(), // your 4-digit PIN UI
+        sheet: const TopUpInvestmentPinBottomSheet(),
         height: 270,
       ),
     );
   }
 
   Future<void> submitTopUp() async {
-    if (selectedAccount == null || selectedAccount!.isEmpty) {
-      showErrorText("Please select an account");
-      return;
-    }
-
-    final amount = double.tryParse(amountCtrl.text.replaceAll(",", ""));
-    if (amount == null || amount <= 0) {
-      showErrorText("Enter a valid amount");
-      return;
-    }
-
-    if (amount > walletBalance) {
-      showErrorText("Amount exceeds your wallet balance");
-      return;
-    }
-
-    // if (!Regex.pin.hasMatch(pinCtrl.text.trim())) {
-    //   Helpers.showErrorText("Enter a valid 4-digit PIN");
-    //   return;
-    // }
-
     try {
-      isLoading = true;
-      notifyListeners();
+      state = state.copyWith(isLoading: true, errorMessage: null);
+      showLoading("Processing investment top-up...");
+      final topUpResponse = await _service.topUpLendaInvestment(
+        TopupLendaInvestmentRequest(
+          investmentId: state.investmentId!,
+          amount: int.parse(state.amountCtrl.text.replaceAll(",", "")),
+          transactionPin: state.pinCtrl.text.trim(),
+        ),
+      );
+      cancelLoading();
 
-      // await _service.topUpLendaInvestment(
-      //   accountNumber: selectedAccount!,
-      //   amount: amount.toStringAsFixed(2),
-      //   pin: pinCtrl.text.trim(),
-      // );
+      if (!topUpResponse.success) {
+        showErrorText(topUpResponse.error ?? "Failed to top up investment");
+        state = state.copyWith(
+            errorMessage: topUpResponse.error ?? "Failed to top up investment");
+        return;
+      }
 
       _ref.read(dashboardProvider).init();
       showText("Investment top-up successful");
-      // Navigator.pop(context);
+      unawaited(
+        navigator.pushNamedAndRemoveUntil(
+          DashboardScreen.routeName,
+          (_) => false,
+        ),
+      );
     } catch (e) {
+      cancelLoading();
       showErrorText(e.toString());
+      state = state.copyWith(errorMessage: e.toString());
       throw TradeLendaException(e.toString());
     } finally {
-      isLoading = false;
-      notifyListeners();
+      state = state.copyWith(isLoading: false);
     }
   }
 
   @override
   void dispose() {
-    amountCtrl.dispose();
-    pinCtrl.dispose();
+    state.amountCtrl.dispose();
+    state.pinCtrl.dispose();
     super.dispose();
   }
 }

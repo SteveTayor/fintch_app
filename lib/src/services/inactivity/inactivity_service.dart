@@ -39,9 +39,9 @@ class InactivityService {
   Timer? _countdownTimer;
   CancelFunc? _currentToast;
 
-  final Duration timeout = Duration(minutes: 10);
+  final Duration timeout = Duration(minutes: 3); // Reduced from 10 minutes
   final Duration warningTime =
-      Duration(minutes: 8); // Show warning 2 minutes before logout
+      Duration(seconds: 150); // 2.5 minutes (30 seconds before logout)
 
   void initialize(
     void Function() onTimeout, {
@@ -59,7 +59,7 @@ class InactivityService {
     _countdownTimer?.cancel();
     _currentToast?.call();
 
-    // Set warning timer (2 minutes before logout)
+    // Set warning timer (30 seconds before logout)
     if (onWarning != null) {
       _warningTimer = Timer(warningTime, () {
         _startWarningCountdown(onTimeout, onWarning);
