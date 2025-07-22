@@ -24,7 +24,6 @@
 //     _timer?.cancel();
 //   }
 // }
-
 import "dart:async";
 
 import "package:bot_toast/bot_toast.dart";
@@ -39,9 +38,8 @@ class InactivityService {
   Timer? _countdownTimer;
   CancelFunc? _currentToast;
 
-  final Duration timeout = Duration(minutes: 3); // Reduced from 10 minutes
-  final Duration warningTime =
-      Duration(seconds: 150); // 2.5 minutes (30 seconds before logout)
+  final Duration timeout = Duration(minutes: 3); // 3 minutes
+  final Duration warningTime = Duration(seconds: 150); // 2.5 minutes
 
   void initialize(
     void Function() onTimeout, {
@@ -59,14 +57,12 @@ class InactivityService {
     _countdownTimer?.cancel();
     _currentToast?.call();
 
-    // Set warning timer (30 seconds before logout)
     if (onWarning != null) {
       _warningTimer = Timer(warningTime, () {
         _startWarningCountdown(onTimeout, onWarning);
       });
     }
 
-    // Set main logout timer
     _timer = Timer(timeout, onTimeout);
   }
 
@@ -77,63 +73,46 @@ class InactivityService {
     int remainingSeconds =
         (timeout.inMilliseconds - warningTime.inMilliseconds) ~/ 1000;
 
-    // Show initial warning toast
-    _showWarningToast(remainingSeconds, onTimeout);
+    // Optional simple warning (can be removed if no UI is desired)
+    _currentToast = BotToast.showText(
+      text: "Session will expire in $remainingSeconds seconds.",
+      duration:
+          Duration(seconds: remainingSeconds <= 10 ? remainingSeconds : 10),
+    );
 
-    // Start countdown
     _countdownTimer = Timer.periodic(Duration(seconds: 1), (timer) {
       remainingSeconds--;
 
       if (remainingSeconds <= 0) {
         timer.cancel();
         _currentToast?.call();
-        onTimeout();
+        onTimeout(); // Ensure logout happens
         return;
       }
 
-      // Update the toast every 5 seconds to avoid spam
       if (remainingSeconds % 5 == 0 || remainingSeconds <= 10) {
         _currentToast?.call();
-        _showWarningToast(remainingSeconds, onTimeout);
+        _currentToast = BotToast.showText(
+          text: "Session will expire in $remainingSeconds seconds.",
+          duration: Duration(seconds: remainingSeconds <= 10 ? 1 : 5),
+        );
       }
 
       onWarning(remainingSeconds);
     });
   }
 
-  void _showWarningToast(int remainingSeconds, void Function() onTimeout) {
-    String timeDisplay = _formatTime(remainingSeconds);
-
-    // _currentToast = BotToast.showCustomNotification(
-    //   duration: Duration(seconds: remainingSeconds <= 10 ? 1 : 5),
-    //   toastBuilder: (cancelFunc) => InactivityWarningCard(
-    //     remainingTime: timeDisplay,
-    //     onStayActive: () {
-    //       cancelFunc();
-    //       _extendSession(onTimeout);
-    //     },
-    //     onLogout: () {
-    //       cancelFunc();
-    //       onTimeout();
-    //     },
-    //   ),
-    // );
-  }
-
   void _extendSession(void Function() onTimeout) {
     _countdownTimer?.cancel();
     _currentToast?.call();
 
-    // Show success feedback
     BotToast.showText(
       text: "Session extended successfully",
       contentColor: Colors.green,
       duration: Duration(seconds: 2),
     );
 
-    // Reset the timer
     _reset(onTimeout, onWarning: (seconds) {
-      // Restart warning system
       _startWarningCountdown(onTimeout, (s) {});
     });
   }
@@ -148,7 +127,6 @@ class InactivityService {
     void Function() onTimeout, {
     void Function(int remainingSeconds)? onWarning,
   }) {
-    // Only reset if user is not currently in warning state
     if (_countdownTimer == null || !_countdownTimer!.isActive) {
       _reset(onTimeout, onWarning: onWarning);
     }
@@ -161,6 +139,138 @@ class InactivityService {
     _currentToast?.call();
   }
 }
+
+// class InactivityService {
+//   static final InactivityService instance = InactivityService._();
+//   InactivityService._();
+
+//   Timer? _timer;
+//   Timer? _warningTimer;
+//   Timer? _countdownTimer;
+//   CancelFunc? _currentToast;
+
+//   final Duration timeout = Duration(minutes: 3); // Reduced from 10 minutes
+//   final Duration warningTime =
+//       Duration(seconds: 150); // 2.5 minutes (30 seconds before logout)
+
+//   void initialize(
+//     void Function() onTimeout, {
+//     void Function(int remainingSeconds)? onWarning,
+//   }) {
+//     _reset(onTimeout, onWarning: onWarning);
+//   }
+
+//   void _reset(
+//     void Function() onTimeout, {
+//     void Function(int remainingSeconds)? onWarning,
+//   }) {
+//     _timer?.cancel();
+//     _warningTimer?.cancel();
+//     _countdownTimer?.cancel();
+//     _currentToast?.call();
+
+//     // Set warning timer (30 seconds before logout)
+//     if (onWarning != null) {
+//       _warningTimer = Timer(warningTime, () {
+//         _startWarningCountdown(onTimeout, onWarning);
+//       });
+//     }
+
+//     // Set main logout timer
+//     _timer = Timer(timeout, onTimeout);
+//   }
+
+//   void _startWarningCountdown(
+//     void Function() onTimeout,
+//     void Function(int remainingSeconds) onWarning,
+//   ) {
+//     int remainingSeconds =
+//         (timeout.inMilliseconds - warningTime.inMilliseconds) ~/ 1000;
+
+//     // Show initial warning toast
+//     _showWarningToast(remainingSeconds, onTimeout);
+
+//     // Start countdown
+//     _countdownTimer = Timer.periodic(Duration(seconds: 1), (timer) {
+//       remainingSeconds--;
+
+//       if (remainingSeconds <= 0) {
+//         timer.cancel();
+//         _currentToast?.call();
+//         onTimeout();
+//         return;
+//       }
+
+//       // Update the toast every 5 seconds to avoid spam
+//       if (remainingSeconds % 5 == 0 || remainingSeconds <= 10) {
+//         _currentToast?.call();
+//         _showWarningToast(remainingSeconds, onTimeout);
+//       }
+
+//       onWarning(remainingSeconds);
+//     });
+//   }
+
+//   void _showWarningToast(int remainingSeconds, void Function() onTimeout) {
+//     String timeDisplay = _formatTime(remainingSeconds);
+
+//     // _currentToast = BotToast.showCustomNotification(
+//     //   duration: Duration(seconds: remainingSeconds <= 10 ? 1 : 5),
+//     //   toastBuilder: (cancelFunc) => InactivityWarningCard(
+//     //     remainingTime: timeDisplay,
+//     //     onStayActive: () {
+//     //       cancelFunc();
+//     //       _extendSession(onTimeout);
+//     //     },
+//     //     onLogout: () {
+//     //       cancelFunc();
+//     //       onTimeout();
+//     //     },
+//     //   ),
+//     // );
+//   }
+
+//   void _extendSession(void Function() onTimeout) {
+//     _countdownTimer?.cancel();
+//     _currentToast?.call();
+
+//     // Show success feedback
+//     BotToast.showText(
+//       text: "Session extended successfully",
+//       contentColor: Colors.green,
+//       duration: Duration(seconds: 2),
+//     );
+
+//     // Reset the timer
+//     _reset(onTimeout, onWarning: (seconds) {
+//       // Restart warning system
+//       _startWarningCountdown(onTimeout, (s) {});
+//     });
+//   }
+
+//   String _formatTime(int seconds) {
+//     int minutes = seconds ~/ 60;
+//     int secs = seconds % 60;
+//     return '${minutes.toString().padLeft(2, '0')}:${secs.toString().padLeft(2, '0')}';
+//   }
+
+//   void userActivity(
+//     void Function() onTimeout, {
+//     void Function(int remainingSeconds)? onWarning,
+//   }) {
+//     // Only reset if user is not currently in warning state
+//     if (_countdownTimer == null || !_countdownTimer!.isActive) {
+//       _reset(onTimeout, onWarning: onWarning);
+//     }
+//   }
+
+//   void cancel() {
+//     _timer?.cancel();
+//     _warningTimer?.cancel();
+//     _countdownTimer?.cancel();
+//     _currentToast?.call();
+//   }
+// }
 
 // // Custom warning card widget for BotToast
 // class InactivityWarningCard extends StatelessWidget {

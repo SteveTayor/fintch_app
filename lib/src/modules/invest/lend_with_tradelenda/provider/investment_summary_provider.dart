@@ -7,6 +7,7 @@ import "package:flutter_riverpod/flutter_riverpod.dart";
 
 import "../../../../configs/route_config.dart";
 import "../../../../reuseable/components/loading/show_loading.dart";
+import "../../../../reuseable/providers/global_provider.dart";
 import "../../../../reuseable/utils/exceptions/trade_lenda_exception.dart";
 import "../../../../reuseable/utils/open_bottom_sheet.dart";
 import "../../../../reuseable/utils/show_error.dart";
@@ -163,6 +164,7 @@ class InvestmentSummaryProvider {
       //   return;
       // }
       _ref.read(dashboardProvider).init();
+      _ref.read(globalProvider.notifier).repeatedlyCallBalance();
       showText("Investment created successfully!");
       await notify();
 

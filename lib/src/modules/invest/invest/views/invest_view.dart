@@ -160,7 +160,7 @@ class _InvestViewState extends ConsumerState<InvestView>
   ) {
     return RefreshIndicator(
       onRefresh: () async {
-        ref.invalidate(lendaInvestmentRawProvider);
+        await ref.refresh(lendaInvestmentRawProvider.future);
         ref.invalidate(batchedLendaInvestmentProvider);
       },
       child: ListView.builder(

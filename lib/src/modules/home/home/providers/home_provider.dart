@@ -43,12 +43,11 @@ class HomeProvider extends ChangeNotifier {
   final Ref _ref;
   HomeProvider(this._ref) {
     pageController.addListener(_listenToPageEvents);
-    _fetchInvestmentBalance(); // Initialize investment balance
+    fetchInvestmentBalance(); // Initialize investment balance
   }
   int currentIndex = 0;
   bool showBalance = false;
-  double investmentBalance = 0;
-
+  late double investmentBalance;
   late GetProfileResponse userProfile;
   late GetBusinessProfileResponse businessProfile;
   late GetWalletResponse wallet;
@@ -209,13 +208,16 @@ class HomeProvider extends ChangeNotifier {
     await _ref.read(transactionHistoryProvider).loadTransactions();
   }
 
-  Future<void> _fetchInvestmentBalance() async {
-    final investments =
-        await _ref.read(apiServiceProvider).getAllLendwithInvestmentForUser();
-    investmentBalance = investments
-        .where((investment) => investment.investmentStatus == "ACTIVE")
-        .map((investment) => investment.redemptionAmount ?? 0.0)
-        .reduce((a, b) => a + b);
-    notifyListeners();
+  void fetchInvestmentBalance() {
+    investmentBalance =
+        _ref.read(globalProvider).investmentBalance.valueOrNull ?? 0.0;
   }
+  //   final investments =
+  //       await _ref.read(apiServiceProvider).getAllLendwithInvestmentForUser();
+  //   investmentBalance = investments
+  //       .where((investment) => investment.investmentStatus == "ACTIVE")
+  //       .map((investment) => investment.redemptionAmount ?? 0.0)
+  //       .reduce((a, b) => a + b);
+  //   notifyListeners();
+  // }
 }

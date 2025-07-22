@@ -22,6 +22,7 @@ import "../../../home/home/providers/home_provider.dart";
 import "../../../more/set_transaction_pin/views/set_transaction_pin_screen.dart";
 import "../../../profiles/account_type/views/account_type_screen.dart";
 import "../../../profiles/business_details/views/business_details_screen.dart";
+import "../../../profiles/bvn_validation/views/bvn_validation_screen.dart";
 import "../../biometrci/provider/biometric_service.dart";
 import "../../forgot_password/views/forgot_password_screen.dart";
 import "../../sign_up/views/sign_up_screen.dart";
@@ -108,6 +109,12 @@ class LoginProvider extends ChangeNotifier {
       // get user profle
       showLoading("Fetching your profile");
       var profileRes = await _service.getProfile();
+      // check if the user has a bvn already, if not, route to the bvnscreen
+      if (profileRes.bvn == null || profileRes.bvn!.isEmpty) {
+        return unawaited(
+          navigator.pushReplacementNamed(BvnValidationScreen.routeName),
+        );
+      }
       if (profileRes.id == null) {
         return unawaited(navigator.pushNamed(AccountTypeScreen.routeName));
       }
@@ -159,7 +166,6 @@ class LoginProvider extends ChangeNotifier {
           return unawaited(
             navigator.pushNamed(
               SetTransactionPinScreen.routeName,
-
               arguments: true, // directly a bool
             ),
           );

@@ -22,6 +22,7 @@ class GlobalState {
   final AsyncValue<GetLoanStatisticsResponse?> loanStatistics;
   final AsyncValue<GetLoanBalanceResponse?> loanBalance;
   final AsyncValue<List<Bank>> banks;
+  final AsyncValue<double> investmentBalance;
 
   GlobalState({
     this.walletBalance = const AsyncData(null),
@@ -33,6 +34,7 @@ class GlobalState {
     this.loanStatistics = const AsyncData(null),
     this.banks = const AsyncData([]),
     this.loanBalance = const AsyncData(null),
+    this.investmentBalance = const AsyncData(0.0),
   });
 
   @override
@@ -48,7 +50,8 @@ class GlobalState {
         other.pendingLoans == pendingLoans &&
         other.loanStatistics == loanStatistics &&
         other.banks == banks &&
-        other.loanBalance == loanBalance;
+        other.loanBalance == loanBalance &&
+        other.investmentBalance == investmentBalance;
   }
 
   @override
@@ -61,7 +64,8 @@ class GlobalState {
       pendingLoans.hashCode ^
       loanStatistics.hashCode ^
       banks.hashCode ^
-      loanBalance.hashCode;
+      loanBalance.hashCode ^
+      investmentBalance.hashCode;
 
   GlobalState copyWith({
     AsyncValue<SenderAccount?>? walletBalance,
@@ -73,6 +77,7 @@ class GlobalState {
     AsyncValue<GetLoanStatisticsResponse?>? loanStatistics,
     AsyncValue<List<Bank>>? banks,
     AsyncValue<GetLoanBalanceResponse?>? loanBalance,
+    AsyncValue<double>? investmentBalance,
   }) {
     return GlobalState(
       walletBalance: walletBalance ?? this.walletBalance,
@@ -84,6 +89,7 @@ class GlobalState {
       loanStatistics: loanStatistics ?? this.loanStatistics,
       banks: banks ?? this.banks,
       loanBalance: loanBalance ?? this.loanBalance,
+      investmentBalance: investmentBalance ?? this.investmentBalance,
     );
   }
 }

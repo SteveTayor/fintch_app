@@ -23,11 +23,14 @@ class GlobalProvider extends StateNotifier<GlobalState> {
 
   void repeatedlyCallBalance() {
     _getWalletBalance();
-    // Timer.periodic(
-    //   const Duration(seconds: 2),
-    //   // then call this function every two seconds
-    //   (t) => _getWalletBalance(),
-    // );
+    _getInvestmentBalance();
+    Timer.periodic(
+      const Duration(seconds: 12),
+      (t) {
+        _getWalletBalance();
+        _getInvestmentBalance();
+      },
+    );
   }
 
   Future<void> _getWalletBalance() async {
@@ -49,6 +52,20 @@ class GlobalProvider extends StateNotifier<GlobalState> {
     } catch (e) {
       log("Error from fetching balance $e");
       // state = state.copyWith(walletBalance: AsyncError(e, s));
+    }
+  }
+
+  Future<void> _getInvestmentBalance() async {
+    try {
+      final investments = await _service.getAllLendwithInvestmentForUser();
+      final balance = investments
+          .where((investment) => investment.investmentStatus == "ACTIVE")
+          .map((investment) => investment.redemptionAmount ?? 0.0)
+          .reduce((a, b) => a + b);
+      state = state.copyWith(investmentBalance: AsyncData(balance));
+    } catch (e) {
+      log("Error from fetching investment balance $e");
+      state = state.copyWith(investmentBalance: const AsyncData(0.0));
     }
   }
 

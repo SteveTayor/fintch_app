@@ -82,8 +82,8 @@ class SignUpProvider extends ChangeNotifier {
 
   Future<void> onLogin() async {
     //   // Check if biometric is enabled
-    //   final bool isBiometricEnabled =
-    //       BiometricLoginProvider.isBiometricLoginAvailable(_ref);
+    final bool isBiometricEnabled =
+        BiometricLoginProvider.isBiometricLoginAvailable(_ref);
 
     //   if (isBiometricEnabled) {
     //     navigator.pushNamed(BiometricLoginScreen.routeName);
@@ -95,7 +95,7 @@ class SignUpProvider extends ChangeNotifier {
     final isEnabled =
         KeyValueStorage.instance.read(UserPrefs.biometricLoginEnabled) ?? false;
 
-    if (canUseBiometric) {
+    if (canUseBiometric && isBiometricEnabled) {
       unawaited(navigator.pushNamed(BiometricLoginScreen.routeName));
     } else {
       unawaited(navigator.pushNamed(LoginScreen.routeName));
