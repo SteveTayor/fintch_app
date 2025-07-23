@@ -133,6 +133,8 @@ class RedeemInvestmentProvider extends StateNotifier<RedeemInvestmentState> {
         state = state.copyWith(
             errorMessage: otpResponse.error ?? "Failed to request OTP");
         return;
+      } else {
+        showText("${otpResponse.message}");
       }
 
       showText("OTP sent to your registered email");

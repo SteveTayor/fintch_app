@@ -35,26 +35,31 @@ class DashboardShortcuts extends ConsumerWidget {
               children: [
                 ShortcutButton(
                   text: "Get Loan",
+                  isLoan: true,
                   icon: AppAssets.getLoanShortcut,
                   onTap: provider.onGetLoan,
                 ),
                 ShortcutButton(
                   text: "Buy Airtime",
+                  isLoan: false,
                   icon: AppAssets.buyAirtimeShortcut,
                   onTap: provider.onBuyAirtime,
                 ),
                 ShortcutButton(
                   text: "Buy Data",
+                  isLoan: false,
                   icon: AppAssets.buyDataShortcut,
                   onTap: provider.onBuyData,
                 ),
                 ShortcutButton(
                   text: "Cable",
                   icon: AppAssets.cableTvShortcut,
+                  isLoan: false,
                   onTap: provider.onBuyCableTv,
                 ),
                 ShortcutButton(
                   text: "Electricity",
+                  isLoan: false,
                   icon: AppAssets.electricityShortcut,
                   onTap: provider.onPayElectricity,
                 ),

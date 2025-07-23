@@ -32,7 +32,7 @@ class InvestmentDetailsNotifier
       return true;
     } catch (e, st) {
       log('❌ fetchInvestment error: $e', error: e, stackTrace: st);
-      showError('Unable to load investment details. Please try again.\n\n($e)');
+      showError('Unable to load investment details. Please try again.');
       state = AsyncError(e, st);
       return false;
     }

@@ -6,6 +6,7 @@ import '../../../../../reuseable/components/async_value/app_future_builder.dart'
 import '../../../../../reuseable/components/text_fields/app_text_field.dart';
 import '../../../../../reuseable/providers/global_provider.dart';
 import '../../../../../reuseable/utils/extensions/num_extension.dart';
+import "../../../../../reuseable/utils/extensions/string_extension.dart";
 import '../../../../../reuseable/utils/validators/validator.dart';
 import '../../../../home/home/providers/home_provider.dart';
 import '../../../../home/transfer_funds/providers/currency_input_formatter.dart';
@@ -19,6 +20,8 @@ class TopUpAmountTextField extends ConsumerWidget {
     final state = ref.watch(topUpInvestmentProvider);
     final notifier = ref.read(topUpInvestmentProvider.notifier);
     final globalState = ref.watch(globalProvider);
+    final provider = ref.watch(homeProvider);
+
     final currentBalance = double.tryParse(
             globalState.walletBalance.value?.accountBalance ?? "0") ??
         0.0;
@@ -37,13 +40,12 @@ class TopUpAmountTextField extends ConsumerWidget {
           ),
         ),
         trailingLabel: AppFutureBuilder(
-          state: globalState.walletBalance,
-          loading: const Text("Loading..."),
-          empty: const Text("Empty Data"),
-          onData: (balance) => Text(
-            "Wallet Balance: ₦${currentBalance.toMoneyFormat}",
-          ),
-        ),
+            state: globalState.walletBalance,
+            loading: const Text("Loading..."),
+            empty: const Text("Empty Data"),
+            onData: (balance) => Text(
+                  "Wallet Balance: ₦${provider.wallet.data!.wallet.availableBalance.formatMoney}",
+                )),
         hintText: "Enter Amount",
         keyboardType: const TextInputType.numberWithOptions(decimal: true),
         controller: state.amountCtrl,

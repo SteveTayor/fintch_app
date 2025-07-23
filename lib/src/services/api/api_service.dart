@@ -10,6 +10,7 @@ import "package:flutter_riverpod/flutter_riverpod.dart";
 import "../../env.dart";
 import "../../reuseable/models/error_model.dart";
 import "../../reuseable/utils/exceptions/trade_lenda_exception.dart";
+import "../../reuseable/utils/show_error.dart";
 import "../firebase/firebase_service.dart";
 import "definition/api_definition.dart";
 import "dio/dio_provider.dart";
@@ -126,6 +127,8 @@ class ApiService {
       if (error.type == DioExceptionType.badResponse &&
           error.response?.statusCode == 429) {
         // Handle throttle (rate limiting) error
+        showError(
+            "You’re making requests too quickly. Please wait a moment and try again.");
         throw TradeLendaException(
           "You’re making requests too quickly. Please wait a moment and try again.",
         );
