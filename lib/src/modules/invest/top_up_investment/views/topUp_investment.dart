@@ -5,6 +5,7 @@ import "../../../../configs/theme/app_colors.dart";
 import "../../../../reuseable/components/app_bar_text.dart";
 import "../../../../reuseable/components/app_scaffold.dart";
 import "../../../../reuseable/components/buttons/app_bar_back_button.dart";
+import "../../../../reuseable/providers/global_provider.dart";
 import "../provider/top_up_investment_provider.dart";
 import "components/select_account_field.dart";
 import "components/topUp_amount.dart";
@@ -25,6 +26,7 @@ class _InvestmentTopUpStateScreen extends ConsumerState<InvestmentTopUpScreen> {
   void initState() {
     super.initState();
 
+    ref.read(globalProvider.notifier).repeatedlyCallBalance();
     Future.microtask(() {
       ref
           .read(topUpInvestmentProvider.notifier)

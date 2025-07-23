@@ -44,10 +44,10 @@ class HomeProvider extends ChangeNotifier {
   late final ProviderSubscription<AsyncValue<double>> _removeBalanceListener;
 
   HomeProvider(this._ref) {
-    // 1) Keep your page‑view listener
+    // Keeping page‑view listener
     pageController.addListener(_listenToPageEvents);
 
-    // 2) Subscribe to investmentBalance updates from globalProvider
+    // Subscribing to investmentBalance updates from globalProvider
     _removeBalanceListener = _ref.listen<AsyncValue<double>>(
       globalProvider.select((g) => g.investmentBalance),
       (prev, next) {
@@ -57,7 +57,7 @@ class HomeProvider extends ChangeNotifier {
       fireImmediately: true,
     );
 
-    // 3) Kick off your app‑wide fetches (wallet, investments, etc.)
+    //app‑wide fetches (wallet, investments, etc.)
     _ref.read(dashboardProvider).init();
   }
 

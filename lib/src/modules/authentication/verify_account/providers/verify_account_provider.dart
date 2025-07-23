@@ -48,10 +48,11 @@ class VerifyAccountProvider {
       );
       if (res.error) throw TradeLendaException(res.message);
       // unawaited(navigator.pushReplacementNamed(AccountTypeScreen.routeName));
-      unawaited(navigator.pushReplacementNamed(BvnValidationScreen.routeName));
+      unawaited(navigator.pushNamed(BvnValidationScreen.routeName));
 
       clear();
     } catch (e) {
+      cancelLoading();
       showError(e);
     }
   }
@@ -68,9 +69,11 @@ class VerifyAccountProvider {
       );
       if (res.error) throw TradeLendaException(res.message);
       showText("OTP resent successfully");
+      cancelLoading();
       // unawaited(navigator.
       // pushReplacementNamed(VerifyAccountScreen.routeName));
     } catch (e) {
+      cancelLoading();
       showError(e);
     }
   }

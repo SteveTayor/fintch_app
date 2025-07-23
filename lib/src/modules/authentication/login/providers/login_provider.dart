@@ -23,6 +23,7 @@ import "../../../more/set_transaction_pin/views/set_transaction_pin_screen.dart"
 import "../../../profiles/account_type/views/account_type_screen.dart";
 import "../../../profiles/business_details/views/business_details_screen.dart";
 import "../../../profiles/bvn_validation/views/bvn_validation_screen.dart";
+import "../../../profiles/identity_verification/views/identity_verification_screen.dart";
 import "../../biometrci/provider/biometric_service.dart";
 import "../../forgot_password/views/forgot_password_screen.dart";
 import "../../sign_up/views/sign_up_screen.dart";
@@ -109,14 +110,15 @@ class LoginProvider extends ChangeNotifier {
       // get user profle
       showLoading("Fetching your profile");
       var profileRes = await _service.getProfile();
-      // check if the user has a bvn already, if not, route to the bvnscreen
+      // check if the user has a bvn already, if not, route to the bvn screen
       if (profileRes.bvn == null || profileRes.bvn!.isEmpty) {
         return unawaited(
-          navigator.pushReplacementNamed(BvnValidationScreen.routeName),
+          navigator.pushNamed(BvnValidationScreen.routeName),
         );
       }
       if (profileRes.id == null) {
-        return unawaited(navigator.pushNamed(AccountTypeScreen.routeName));
+        return unawaited(navigator.pushNamed(PhotoCaptureScreen.routeName));
+        // return unawaited(navigator.pushNamed(AccountTypeScreen.routeName));
       }
       provider.userProfile = profileRes;
 
