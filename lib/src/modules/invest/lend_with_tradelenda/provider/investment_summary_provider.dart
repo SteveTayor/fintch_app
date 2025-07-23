@@ -140,6 +140,11 @@ class InvestmentSummaryProvider {
         return;
       }
 
+      if (selectedTenor == null || selectedTenor!.isEmpty) {
+        showError("Please select an investment tenor");
+        return;
+      }
+
       final walletId =
           _ref.read(homeProvider).wallet.data?.wallet.walletIdAccountNumber;
 

@@ -90,6 +90,7 @@ class BalanceCardPageView extends ConsumerWidget {
             showAccountDetails: true,
             accountNumber: walletId,
             isVisible: provider.showBalance,
+            label: "Transaction",
             onToggleBalanceVisibility: provider.toggleBalanceVisibility,
             onActionButtonPressed: () => showLendaDialog(
               dialog: FundWalletDialog(
@@ -109,7 +110,7 @@ class BalanceCardPageView extends ConsumerWidget {
             onToggleBalanceVisibility: provider.toggleBalanceVisibility,
             onActionButtonPressed: () => provider.onViewLoan(),
             isVisible: provider.showBalance,
-
+            label: "Loan",
             onTransactionHistory: () => provider.onViewLoan(),
             // navigator.pushNamed(LoanHistoryScreen.routeName),
           ),
@@ -119,6 +120,7 @@ class BalanceCardPageView extends ConsumerWidget {
             icon: AppAssets.investmentBalanceIcon,
             textColor: AppColors.white,
             actionText: "View Investment",
+            label: "Investment",
             isVisible: provider.showBalance,
             backgroundColor: const Color(0xFF06A77D),
             buttonBackgroundColor: AppColors.white,

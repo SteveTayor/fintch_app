@@ -115,13 +115,20 @@ class ApiService {
         } on FormatException catch (_) {
           // Bad JSON (e.g. HTML page),
           throw TradeLendaException(errorMsg ??
-              "We had trouble understanding the server’s response. Please try again.");
+              "Sorry, we couldn’t complete your request due to a server issue. Please try again shortly.");
         }
       }
 
       // If the server returned a Map
       if (res is Map<String, dynamic> && res["message"] != null) {
         throw TradeLendaException(errorMsg ?? res["message"] as String);
+      }
+      if (error.type == DioExceptionType.badResponse &&
+          error.response?.statusCode == 429) {
+        // Handle throttle (rate limiting) error
+        throw TradeLendaException(
+          "You’re making requests too quickly. Please wait a moment and try again.",
+        );
       }
 
       // Fallback for anything else

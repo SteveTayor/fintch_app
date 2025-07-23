@@ -29,24 +29,37 @@ class DashboardShortcuts extends ConsumerWidget {
                   ?.copyWith(fontWeight: FontWeight.bold),
             ),
           ),
-          Row(
-            children: [
-              ShortcutButton(
-                text: "Get Loan",
-                icon: AppAssets.getLoanShortcut,
-                onTap: provider.onGetLoan,
-              ),
-              ShortcutButton(
-                text: "Buy Airtime",
-                icon: AppAssets.buyAirtimeShortcut,
-                onTap: provider.onBuyAirtime,
-              ),
-              ShortcutButton(
-                text: "Buy Data",
-                icon: AppAssets.buyDataShortcut,
-                onTap: provider.onBuyData,
-              ),
-            ],
+          SingleChildScrollView(
+            scrollDirection: Axis.horizontal,
+            child: Row(
+              children: [
+                ShortcutButton(
+                  text: "Get Loan",
+                  icon: AppAssets.getLoanShortcut,
+                  onTap: provider.onGetLoan,
+                ),
+                ShortcutButton(
+                  text: "Buy Airtime",
+                  icon: AppAssets.buyAirtimeShortcut,
+                  onTap: provider.onBuyAirtime,
+                ),
+                ShortcutButton(
+                  text: "Buy Data",
+                  icon: AppAssets.buyDataShortcut,
+                  onTap: provider.onBuyData,
+                ),
+                ShortcutButton(
+                  text: "Cable",
+                  icon: AppAssets.cableTvShortcut,
+                  onTap: provider.onBuyCableTv,
+                ),
+                ShortcutButton(
+                  text: "Electricity",
+                  icon: AppAssets.electricityShortcut,
+                  onTap: provider.onPayElectricity,
+                ),
+              ],
+            ),
           ),
         ],
       ),

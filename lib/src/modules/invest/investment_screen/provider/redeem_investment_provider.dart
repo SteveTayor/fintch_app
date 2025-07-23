@@ -42,7 +42,8 @@ class RedeemInvestmentProvider extends StateNotifier<RedeemInvestmentState> {
     final investmentBalance = _ref.read(homeProvider).investmentBalance;
     if (investmentBalance != null) {
       state = state.copyWith(
-        amountCtrl: TextEditingController(text: investmentBalance.toString()),
+        amountCtrl:
+            TextEditingController(text: investmentBalance.toStringAsFixed(2)),
       );
     }
   }
@@ -97,18 +98,6 @@ class RedeemInvestmentProvider extends StateNotifier<RedeemInvestmentState> {
         otpCtrl: TextEditingController(text: otp), errorMessage: null);
   }
 
-  // int getParsedAmount() {
-  //   final parsed =
-  //       double.tryParse(state.amountCtrl.text.replaceAll(",", "")) ?? 0.0;
-  //   // Convert to cents (multiply by 100 and round) or use whole units
-  //   return parsed.floor(); // e.g., 5232.5 -> 523250
-  // }
-
-  // double getParsedAmount() {
-  //   final parsed =
-  //       double.tryParse(state.amountCtrl.text.replaceAll(",", "")) ?? 0.0;
-  //   return double.parse(parsed.toStringAsFixed(2)); // Clamp to 2 decimal places
-  // }
   String getParsedAmount() {
     final parsed =
         double.tryParse(state.amountCtrl.text.replaceAll(",", "")) ?? 0.0;
@@ -120,14 +109,7 @@ class RedeemInvestmentProvider extends StateNotifier<RedeemInvestmentState> {
       final amount = getParsedAmount(); // returns a String like "5232.50"
 
       final parsedAmount = double.tryParse(amount) ?? 0.0;
-      // if (amount > investmentBalance) {
-      //   showErrorText("Amount exceeds your investment balance");
-      //   state = state.copyWith(
-      //       errorMessage: "Amount exceeds your investment balance");
-      //   return;
-      // }
       if (parsedAmount > investmentBalance) {
-        // Adjust comparison for cents
         showErrorText("Amount exceeds your investment balance");
         state = state.copyWith(
             errorMessage: "Amount exceeds your investment balance");
@@ -135,21 +117,14 @@ class RedeemInvestmentProvider extends StateNotifier<RedeemInvestmentState> {
       }
       state = state.copyWith(isLoading: true, errorMessage: null);
       showLoading("Requesting OTP...");
-      // Create the request object
       final request = GetOtpLendaInvestmentRequest(
         investmentId: state.investmentId,
-        // amount: amount, // Already sending as string
       );
 
-      // Log the request data
       debugPrint('Requesting OTP with payload: ${request.toJson()}');
       debugPrint(
           'investmentId type: ${state.investmentId.runtimeType}, value: ${state.investmentId}');
-      debugPrint(
-          'amount type: ${amount.runtimeType}, value: ${amount.toString()}');
 
-      state = state.copyWith(isLoading: true, errorMessage: null);
-      showLoading("Requesting OTP...");
       final otpResponse = await _service.getLendaOTP(request);
       cancelLoading();
 
@@ -175,7 +150,6 @@ class RedeemInvestmentProvider extends StateNotifier<RedeemInvestmentState> {
     state =
         state.copyWith(pinCtrl: TextEditingController(), errorMessage: null);
 
-    // Validate inputs
     if (state.investmentId == null) {
       showErrorText("Please select an investment");
       state = state.copyWith(errorMessage: "Please select an investment");
@@ -193,15 +167,12 @@ class RedeemInvestmentProvider extends StateNotifier<RedeemInvestmentState> {
           errorMessage: "Amount exceeds your investment balance");
       return;
     }
-
-    if (state.otpCtrl.text.length == null || state.otpCtrl.text.length > 6) {
+    if (state.otpCtrl.text.length != 6) {
       showErrorText("Please enter a valid 6-digit OTP");
       state = state.copyWith(errorMessage: "Please enter a valid 6-digit OTP");
       return;
     }
-    if (state.otpCtrl.text.length != 6) return;
 
-    // Biometric authentication
     final biometricService = _ref.read(biometricServiceProvider);
     if (biometricService.isBiometricTransactionEnabled) {
       final isAvailable = await biometricService.isAvailable();
@@ -240,7 +211,6 @@ class RedeemInvestmentProvider extends StateNotifier<RedeemInvestmentState> {
       }
     }
 
-    // Show PIN bottom sheet
     unawaited(
       openBottomSheet(
         sheet: const RedeemInvestmentPinBottomSheet(),
@@ -253,13 +223,12 @@ class RedeemInvestmentProvider extends StateNotifier<RedeemInvestmentState> {
     try {
       state = state.copyWith(isLoading: true, errorMessage: null);
       showLoading("Processing redemption...");
-      final amount =
-          double.tryParse(state.amountCtrl.text.replaceAll(",", "")) ?? 0.0;
+      final amount = getParsedAmount(); // Use string as per DTO
 
       final response = await _service.redeemLendaInvestment(
         RedeemLendaInvestmentRequest(
           investmentId: state.investmentId!,
-          amount: amount.toInt(),
+          amount: amount, // String
           transactionPin: state.pinCtrl.text.trim(),
           otp: state.otpCtrl.text.trim(),
         ),
@@ -288,12 +257,10 @@ class RedeemInvestmentProvider extends StateNotifier<RedeemInvestmentState> {
         final serverMessage =
             responseData?['message']?.toString().toLowerCase() ?? '';
 
-        // ✅ Match the message or part of it
         if (serverMessage.contains("transaction is closed") ||
             serverMessage.contains("Bad Request perform")) {
           showErrorText("Transaction is closed for this Investment.");
         } else {
-          // Fallback to original server message
           showErrorText(responseData?['message'] ??
               "Transaction is closed for this Investment.");
         }
@@ -308,8 +275,8 @@ class RedeemInvestmentProvider extends StateNotifier<RedeemInvestmentState> {
 
   void onPinEntered(String? pin) {
     if (pin == null) {
-      showErrorText("PIN must be 4 digits");
-      state = state.copyWith(errorMessage: "PIN must be 4 digits");
+      showErrorText("PIN must be 6 digits");
+      state = state.copyWith(errorMessage: "PIN must be 6 digits");
       return;
     }
     if (pin.length != 4) return;

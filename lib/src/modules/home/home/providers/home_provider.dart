@@ -41,10 +41,35 @@ final homeProvider = ChangeNotifierProvider((ref) => HomeProvider(ref));
 
 class HomeProvider extends ChangeNotifier {
   final Ref _ref;
+  late final ProviderSubscription<AsyncValue<double>> _removeBalanceListener;
+
   HomeProvider(this._ref) {
+    // 1) Keep your page‑view listener
     pageController.addListener(_listenToPageEvents);
-    fetchInvestmentBalance(); // Initialize investment balance
+
+    // 2) Subscribe to investmentBalance updates from globalProvider
+    _removeBalanceListener = _ref.listen<AsyncValue<double>>(
+      globalProvider.select((g) => g.investmentBalance),
+      (prev, next) {
+        investmentBalance = next.valueOrNull ?? 0.0;
+        notifyListeners();
+      },
+      fireImmediately: true,
+    );
+
+    // 3) Kick off your app‑wide fetches (wallet, investments, etc.)
+    _ref.read(dashboardProvider).init();
   }
+
+  @override
+  void dispose() {
+    // Clean up both listeners
+    _removeBalanceListener.close();
+    pageController.removeListener(_listenToPageEvents);
+    pageController.dispose();
+    super.dispose();
+  }
+
   int currentIndex = 0;
   bool showBalance = false;
   late double investmentBalance;
@@ -181,6 +206,20 @@ class HomeProvider extends ChangeNotifier {
     );
   }
 
+  void onBuyCableTv() {
+    navigator.pushNamed(
+      PayBillsScreen.routeName,
+      arguments: BillType.cableTV,
+    );
+  }
+
+  void onPayElectricity() {
+    navigator.pushNamed(
+      PayBillsScreen.routeName,
+      arguments: BillType.electricity,
+    );
+  }
+
   Future<void> generateEstatement({
     required String startDate,
     required String endDate,
@@ -210,7 +249,7 @@ class HomeProvider extends ChangeNotifier {
 
   void fetchInvestmentBalance() {
     investmentBalance =
-        _ref.read(globalProvider).investmentBalance.valueOrNull ?? 0.0;
+        _ref.watch(globalProvider).investmentBalance.valueOrNull ?? 0.0;
   }
   //   final investments =
   //       await _ref.read(apiServiceProvider).getAllLendwithInvestmentForUser();

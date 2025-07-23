@@ -17,6 +17,7 @@ class BalanceCard extends StatelessWidget {
     required this.onToggleBalanceVisibility,
     required this.onActionButtonPressed,
     required this.onTransactionHistory,
+    required this.label,
     this.textColor = AppColors.black,
     this.backgroundColor = const Color(0xFFF7F7FC),
     this.hasGradient = false,
@@ -45,6 +46,7 @@ class BalanceCard extends StatelessWidget {
   final void Function() onActionButtonPressed;
   final void Function() onTransactionHistory;
   final bool isVisible;
+  final String label;
 
   Future<void> _copyAccountNumber() async {
     await Clipboard.setData(ClipboardData(text: accountNumber!));
@@ -144,7 +146,7 @@ class BalanceCard extends StatelessWidget {
                               ),
                               iconAlignment: IconAlignment.end,
                               label: Text(
-                                "Transaction History",
+                                "${label}  History",
                                 style: TextStyle(
                                   color: textColor,
                                   fontWeight: FontWeight.normal,

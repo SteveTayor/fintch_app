@@ -83,7 +83,6 @@ class TopUpInvestmentProvider extends StateNotifier<TopUpInvestmentState> {
     state =
         state.copyWith(pinCtrl: TextEditingController(), errorMessage: null);
 
-    // Validate inputs
     if (state.investmentId == null) {
       showErrorText("Please select an investment");
       state = state.copyWith(errorMessage: "Please select an investment");
@@ -107,7 +106,6 @@ class TopUpInvestmentProvider extends StateNotifier<TopUpInvestmentState> {
       return;
     }
 
-    // Biometric authentication
     final biometricService = _ref.read(biometricServiceProvider);
     if (biometricService.isBiometricTransactionEnabled) {
       final isAvailable = await biometricService.isAvailable();
@@ -146,7 +144,6 @@ class TopUpInvestmentProvider extends StateNotifier<TopUpInvestmentState> {
       }
     }
 
-    // Show PIN bottom sheet
     unawaited(
       openBottomSheet(
         sheet: const TopUpInvestmentPinBottomSheet(),
@@ -159,12 +156,15 @@ class TopUpInvestmentProvider extends StateNotifier<TopUpInvestmentState> {
     try {
       state = state.copyWith(isLoading: true, errorMessage: null);
       showLoading("Processing investment top-up...");
+      final amount =
+          state.amountCtrl.text.replaceAll(",", ""); // Use string as per DTO
+
       final topUpResponse = await _service.topUpLendaInvestment(
         TopupLendaInvestmentRequest(
           investmentId: state.investmentId!,
-          amount:
-              double.parse(state.amountCtrl.text.replaceAll(",", "")).toInt(),
+          amount: amount, // String
           transactionPin: state.pinCtrl.text.trim(),
+          // fromWalletIdAccountNumber: state.selectedAccount, // Optional
         ),
       );
       cancelLoading();

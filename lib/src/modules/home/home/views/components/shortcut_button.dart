@@ -40,6 +40,7 @@ class ShortcutButton extends StatelessWidget {
                 icon,
                 width: 60,
                 height: 60,
+                fit: BoxFit.fill,
               ),
             ),
             Padding(

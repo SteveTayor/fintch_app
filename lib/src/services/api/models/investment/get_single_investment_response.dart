@@ -100,7 +100,9 @@ class GetSingleInvestmentResponse {
         v: json["__v"],
         otpExpiryDate: json["otpExpiryDate"],
         redemptionStatus: json["redemptionStatus"],
-        serviceCharge: json["serviceCharge"],
+        serviceCharge: json["serviceCharge"] == null
+            ? null
+            : (json["serviceCharge"] as num).toDouble(),
       );
 
   Map<String, dynamic> toJson() => {

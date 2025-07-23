@@ -9,7 +9,7 @@ String redeemLendaInvestmentRequestToJson(RedeemLendaInvestmentRequest data) =>
 class RedeemLendaInvestmentRequest {
   final String investmentId;
   final String otp;
-  final int amount;
+  final String amount;
   final String transactionPin;
 
   RedeemLendaInvestmentRequest({
@@ -23,7 +23,7 @@ class RedeemLendaInvestmentRequest {
       RedeemLendaInvestmentRequest(
         investmentId: json["investmentId"],
         otp: json["otp"],
-        amount: json["amount"],
+        amount: json["amount"].toString(),
         transactionPin: json["transactionPin"],
       );
 

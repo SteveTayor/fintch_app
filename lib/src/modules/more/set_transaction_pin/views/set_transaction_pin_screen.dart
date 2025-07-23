@@ -18,7 +18,7 @@ class SetTransactionPinScreen extends ConsumerWidget {
 
     return Scaffold(
       appBar: ProfileSetupAppBar(
-        leading: const SizedBox.shrink(),
+        // leading: const SizedBox(width: 1),
         index: 4,
         text:
             isConfirmation ? "Confirm Transaction PIN" : "Set Transaction PIN",

@@ -281,11 +281,11 @@ abstract class ApiDefinition {
   );
 
   @MultiPart()
-  @POST("/loan-details/upload/{documentName}")
+  @POST("/loan-details/upload/{livenessImage}")
   Future<UploadSingleDocResponse> uploadLivenessDocument(
     @Header(_authorization) String token,
     @Header("cf-cache-status-check") String cfCacheStatusCheck, {
-    @Path("documentName") required String docType,
+    @Path("livenessImage") required String docType,
     @Part(name: "file", contentType: "image/jpeg") required File file,
   });
 

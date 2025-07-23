@@ -8,22 +8,17 @@ String getOtpLendaInvestmentRequestToJson(GetOtpLendaInvestmentRequest data) =>
 
 class GetOtpLendaInvestmentRequest {
   final String? investmentId;
-  // final String? amount;
 
   GetOtpLendaInvestmentRequest({
     required this.investmentId,
-    // required this.amount,
   });
+
   factory GetOtpLendaInvestmentRequest.fromJson(Map<String, dynamic> json) =>
       GetOtpLendaInvestmentRequest(
         investmentId: json["id"].toString(),
-        // amount: json["amount"] is String
-        //     ? num.parse(json["amount"])
-        //     : json["amount"],
       );
 
   Map<String, dynamic> toJson() => {
         "id": investmentId,
-        // "amount": amount,
       };
 }

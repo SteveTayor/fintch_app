@@ -1,3 +1,5 @@
+import "dart:async";
+
 import "package:flutter/material.dart";
 import "package:flutter_riverpod/flutter_riverpod.dart";
 
@@ -8,6 +10,7 @@ import "../../../../reuseable/utils/extensions/context_extension.dart";
 import "../../../../services/api/models/investment/get_all_lenda_investment_response.dart";
 import "../../../../services/api/models/investment/get_single_investment_response.dart";
 import "../../investment_screen/investment_screen.dart";
+import "../../investment_screen/provider/investment_details_provider.dart";
 import "../model/investment_item_model.dart";
 import "../provider/batched_investment_provider.dart";
 import "../provider/investment_provider.dart";
@@ -39,6 +42,7 @@ class _InvestViewState extends ConsumerState<InvestView>
 
   @override
   Widget build(BuildContext context) {
+    final investState = ref.watch(batchedLendaInvestmentProvider);
     return Scaffold(
       appBar: PreferredSize(
         preferredSize: const Size.fromHeight(290),
@@ -64,7 +68,7 @@ class _InvestViewState extends ConsumerState<InvestView>
         controller: controller,
         children: [
           // Lenda Investment Tab
-          _buildLendaInvestmentTab(),
+          _buildLendaInvestmentTab(investState),
           // ARM Investment Tab
           _buildArmInvestmentTab(),
         ],
@@ -72,32 +76,39 @@ class _InvestViewState extends ConsumerState<InvestView>
     );
   }
 
-  Widget _buildLendaInvestmentTab() {
-    // Replace this with your actual provider for Lenda investments
-    // final investmentState = ref.watch(lendaInvestmentRawProvider);
-    final batchedState = ref.watch(batchedLendaInvestmentProvider);
-
-    return AppFutureBuilder(
+  // Widget _buildLendaInvestmentTab() {
+  // Replace this with your actual provider for Lenda investments
+  // final investmentState = ref.watch(lendaInvestmentRawProvider);
+  // final batchedState = ref.watch(batchedLendaInvestmentProvider);
+  Widget _buildLendaInvestmentTab(
+      AsyncValue<List<InvestmentOpportunity>> state) {
+    return AppFutureBuilder<List<InvestmentOpportunity>>(
+      // return AppFutureBuilder(
       // state: investmentState,
-      state: batchedState,
+      state: state,
       loading: const Center(
         child: CircularProgressIndicator(),
       ),
-      empty: _buildEmptyState(),
+      empty: _buildEmptyState(
+        "Start lending in verified opportunities",
+      ),
       onData: (investments) => _buildInvestmentList(investments),
-      onRefreshOrTryAgain: () {
+      onRefreshOrTryAgain: () async {
         // Refresh logic
-        ref.refresh(lendaInvestmentProvider);
+        // Refresh the batched list by refetching raw data
+        await ref
+            .read(batchedLendaInvestmentProvider.notifier)
+            .refreshBatchedInvestments();
+        ;
       },
     );
   }
 
-  Widget _buildArmInvestmentTab() {
-    // For now, showing empty state for ARM investments
-    return _buildArmEmptyState();
-  }
+  Widget _buildArmInvestmentTab() => _buildEmptyState(
+        "Lend to the supply chain and earn more",
+      );
 
-  Widget _buildEmptyState() {
+  Widget _buildEmptyState(String message) {
     return Center(
       child: Padding(
         padding: const EdgeInsets.only(bottom: 0),
@@ -113,41 +124,12 @@ class _InvestViewState extends ConsumerState<InvestView>
               Padding(
                 padding: const EdgeInsets.symmetric(horizontal: 16),
                 child: Text(
-                  "Start lending in verified opportunities",
+                  message,
                   textAlign: TextAlign.center,
                   style: context.textTheme.headlineSmall,
                 ),
               ),
-              SizedBox(height: 30),
-            ],
-          ),
-        ),
-      ),
-    );
-  }
-
-  Widget _buildArmEmptyState() {
-    return Center(
-      child: Padding(
-        padding: const EdgeInsets.only(bottom: 0),
-        child: SingleChildScrollView(
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              AppSvgImage(
-                AppAssets.loanViewEmptyState,
-                width: 200,
-                height: 200,
-              ),
-              Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 16),
-                child: Text(
-                  "Lend to the supply chain and earn more",
-                  textAlign: TextAlign.center,
-                  style: context.textTheme.headlineSmall,
-                ),
-              ),
-              SizedBox(height: 30),
+              const SizedBox(height: 30),
             ],
           ),
         ),
@@ -160,20 +142,29 @@ class _InvestViewState extends ConsumerState<InvestView>
   ) {
     return RefreshIndicator(
       onRefresh: () async {
-        await ref.refresh(lendaInvestmentRawProvider.future);
-        ref.invalidate(batchedLendaInvestmentProvider);
+        await ref
+            .read(batchedLendaInvestmentProvider.notifier)
+            .refreshBatchedInvestments();
       },
       child: ListView.builder(
         padding: const EdgeInsets.all(16),
         itemCount: investments.length,
         itemBuilder: (context, index) {
-          WidgetsBinding.instance.addPostFrameCallback((_) {
-            ref
-                .read(batchedLendaInvestmentProvider.notifier)
-                .loadMoreIfNeeded(index);
-          });
+          if (index >= investments.length - 1) {
+            WidgetsBinding.instance.addPostFrameCallback((_) {
+              final notifier =
+                  ref.read(batchedLendaInvestmentProvider.notifier);
+              if (notifier.canLoadMore) notifier.loadMoreIfNeeded(index);
+            });
+          }
+          final inv = investments[index];
+          // WidgetsBinding.instance.addPostFrameCallback((_) {
+          //   ref
+          //       .read(batchedLendaInvestmentProvider.notifier)
+          //       .loadMoreIfNeeded(index);
+          // });
 
-          final investmentResponse = investments[index];
+          // final investmentResponse = investments[index];
           // final investmentResponse = investments[index];
           // final investment = InvestmentOpportunity(
           //   id: investmentResponse?.id ?? "",
@@ -187,21 +178,27 @@ class _InvestViewState extends ConsumerState<InvestView>
           return Padding(
             padding: const EdgeInsets.only(bottom: 12),
             child: InvestmentOpportunityCard(
-              investment: investmentResponse!,
-              onTap: () {
+              // investment: investmentResponse!,
+              investment: inv!,
+              onTap: () async {
                 // Map or convert investmentResponse to GetSingleInvestmentResponse if needed
                 final fullList =
                     ref.read(lendaInvestmentRawProvider).valueOrNull ?? [];
                 final selected = fullList.firstWhere(
-                  (e) => e.id == investmentResponse.id,
+                  (e) => e.id == inv.id,
                 );
+                // final full = inv.rawData;
 
-                ref
-                    .read(selectedInvestmentProvider.notifier)
-                    .state = selected !=
-                        null
-                    ? GetSingleInvestmentResponse.fromJson(selected.toJson())
-                    : null;
+                // Convert the  "all‑lenda" response back into the single‑investment response:
+                // final single =
+                //     GetSingleInvestmentResponse.fromJson(full.toJson());
+
+                // ref
+                //     .read(selectedInvestmentProvider.notifier)
+                //     .state = selected !=
+                //         null
+                //     ? GetSingleInvestmentResponse.fromJson(selected.toJson())
+                //     : null;
 
                 // ref.read(selectedInvestmentProvider.notifier).state =
                 //     investmentResponse != null
@@ -209,7 +206,23 @@ class _InvestViewState extends ConsumerState<InvestView>
                 //             investmentResponse.toJson(),
                 //           )
                 //         : null;
-                Navigator.pushNamed(context, InvestmentDetailsScreen.routeName);
+                // Navigator.pushNamed(context, InvestmentDetailsScreen.routeName);
+                // ref.read(selectedInvestmentProvider.notifier).state = null;
+                if (selected != null) {
+                  ref.read(selectedInvestmentProvider.notifier).state =
+                      GetSingleInvestmentResponse.fromJson(selected.toJson());
+                  unawaited(Navigator.pushNamed(
+                      context, InvestmentDetailsScreen.routeName));
+                }
+                // final notifier =
+                //     ref.read(investmentDetailsScreenProvider.notifier);
+
+                // final success = await notifier.fetchInvestment(single.id);
+                // if (context.mounted && success) {
+                //   ref.read(selectedInvestmentProvider.notifier).state = single;
+                //   Navigator.pushNamed(
+                //       context, InvestmentDetailsScreen.routeName);
+                // }
               },
             ),
           );

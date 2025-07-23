@@ -73,7 +73,6 @@ class InactivityService {
     int remainingSeconds =
         (timeout.inMilliseconds - warningTime.inMilliseconds) ~/ 1000;
 
-    // Optional simple warning (can be removed if no UI is desired)
     _currentToast = BotToast.showText(
       text: "Session will expire in $remainingSeconds seconds.",
       duration:
@@ -85,8 +84,8 @@ class InactivityService {
 
       if (remainingSeconds <= 0) {
         timer.cancel();
-        _currentToast?.call();
-        onTimeout(); // Ensure logout happens
+        // _currentToast?.call();
+        onTimeout();
         return;
       }
 
@@ -127,9 +126,10 @@ class InactivityService {
     void Function() onTimeout, {
     void Function(int remainingSeconds)? onWarning,
   }) {
-    if (_countdownTimer == null || !_countdownTimer!.isActive) {
-      _reset(onTimeout, onWarning: onWarning);
-    }
+    // Always reset timers, even during countdown, to allow session extension
+    _countdownTimer?.cancel();
+    _currentToast?.call();
+    _reset(onTimeout, onWarning: onWarning);
   }
 
   void cancel() {
@@ -139,7 +139,6 @@ class InactivityService {
     _currentToast?.call();
   }
 }
-
 // class InactivityService {
 //   static final InactivityService instance = InactivityService._();
 //   InactivityService._();

@@ -8,7 +8,7 @@ String topupLendaInvestmentRequestToJson(TopupLendaInvestmentRequest data) =>
 
 class TopupLendaInvestmentRequest {
   final String investmentId;
-  final int amount;
+  final String amount;
   final String transactionPin;
 
   TopupLendaInvestmentRequest({

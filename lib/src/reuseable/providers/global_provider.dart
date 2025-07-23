@@ -25,7 +25,7 @@ class GlobalProvider extends StateNotifier<GlobalState> {
     _getWalletBalance();
     _getInvestmentBalance();
     Timer.periodic(
-      const Duration(seconds: 12),
+      const Duration(seconds: 30),
       (t) {
         _getWalletBalance();
         _getInvestmentBalance();
@@ -58,13 +58,22 @@ class GlobalProvider extends StateNotifier<GlobalState> {
   Future<void> _getInvestmentBalance() async {
     try {
       final investments = await _service.getAllLendwithInvestmentForUser();
-      final balance = investments
-          .where((investment) => investment.investmentStatus == "ACTIVE")
-          .map((investment) => investment.redemptionAmount ?? 0.0)
-          .reduce((a, b) => a + b);
+
+      // Safely handle zero ACTIVE investments
+      final activeReturns = investments
+          .where((inv) => inv.investmentStatus == "ACTIVE")
+          .map((inv) => inv.totalReturn ?? 0.0)
+          .toList();
+
+      final balance =
+          activeReturns.isEmpty ? 0.0 : activeReturns.reduce((a, b) => a + b);
+
+      // Push the new AsyncData into state
       state = state.copyWith(investmentBalance: AsyncData(balance));
-    } catch (e) {
-      log("Error from fetching investment balance $e");
+    } catch (e, st) {
+      log("Error fetching investment balance", error: e, stackTrace: st);
+
+      // Even on failure, we provide a 0.0 AsyncData so the UI can render
       state = state.copyWith(investmentBalance: const AsyncData(0.0));
     }
   }

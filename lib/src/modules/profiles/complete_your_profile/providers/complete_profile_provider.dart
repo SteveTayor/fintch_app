@@ -1,3 +1,4 @@
+import "package:flutter/material.dart";
 import "package:flutter_riverpod/flutter_riverpod.dart";
 
 import "../../../../configs/route_config.dart";
@@ -65,31 +66,36 @@ class CompleteProfileProvider {
 
   void _populatePersonalDetails() {
     var profile = _ref.read(homeProvider).userProfile;
+    if (profile == null) {
+      debugPrint("Error: userProfile is null in _populatePersonalDetails");
+      return; // Exit early or handle the null case
+    }
 
     var provider = _ref.read(personalInfoProvider);
     provider.shouldUpdate = true;
-    provider.accountType = profile.accountType!;
-    provider.title = profile.title!;
-    provider.firstNameCtrl.text = profile.firstName!;
-    provider.lastNameCtrl.text = profile.lastName!;
-    provider.emailCtrl.text = profile.email!;
-    provider.phoneCtrl.text = profile.phoneNumber!;
-    provider.genderCtrl.text = profile.gender!;
-    provider.bvnCtrl.text = profile.bvn!;
-    provider.ninCtrl.text = profile.nin!;
-    provider.dateOfBirthCtrl.text = profile.dob!;
-    provider.addressCtrl.text = profile.address!;
-    provider.countryCtrl.text = profile.country!;
-    provider.state = profile.state!;
+    provider.accountType = profile.accountType ?? '';
+    provider.title = profile.title ?? '';
+    provider.firstNameCtrl.text = profile.firstName ?? '';
+    provider.lastNameCtrl.text = profile.lastName ?? '';
+    provider.emailCtrl.text = profile.email ?? '';
+    provider.phoneCtrl.text = profile.phoneNumber ?? '';
+    provider.genderCtrl.text = profile.gender ?? '';
+    provider.bvnCtrl.text = profile.bvn ?? '';
+    provider.ninCtrl.text = profile.nin ?? '';
+    provider.dateOfBirthCtrl.text = profile.dob ?? '';
+    provider.addressCtrl.text = profile.address ?? '';
+    provider.countryCtrl.text = profile.country ?? '';
+    provider.state = profile.state ?? '';
     provider.updateCities();
-    provider.city = profile.city!;
-    provider.residentialStatus = profile.residentialStatus!;
-    provider.wdymtta = profile.wdymtta!;
-    provider.maritalStatus = profile.maritalStatus!;
-    provider.educationalLevel = profile.eduLevel!;
-    provider.numberofDependantsCtrl.text = profile.noOfDependents.toString();
-    provider.howDidYouHear = profile.referredByOption;
-    provider.answerCtrl.text = profile.referredByAnswer!;
+    provider.city = profile.city ?? '';
+    provider.residentialStatus = profile.residentialStatus ?? '';
+    provider.wdymtta = profile.wdymtta ?? '';
+    provider.maritalStatus = profile.maritalStatus ?? '';
+    provider.educationalLevel = profile.eduLevel ?? '';
+    provider.numberofDependantsCtrl.text =
+        profile.noOfDependents?.toString() ?? '0';
+    provider.howDidYouHear = profile.referredByOption ?? '';
+    provider.answerCtrl.text = profile.referredByAnswer ?? '';
   }
 
   void _populateBusinessDetails() {

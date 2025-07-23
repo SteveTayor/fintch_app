@@ -223,7 +223,7 @@ class TransactionReceiptWidget extends ConsumerWidget {
                     ),
                   ),
 
-                  const SizedBox(height: 32),
+                  const SizedBox(height: 20),
                   // Amount
                   Text(
                     "${state.isCredit ? '+' : ''}₦${state.amount.formatMoney}",
@@ -258,7 +258,7 @@ class TransactionReceiptWidget extends ConsumerWidget {
                     ),
                   ),
 
-                  const SizedBox(height: 16),
+                  const SizedBox(height: 8),
                   const Divider(),
                   // Details Section
                   Container(

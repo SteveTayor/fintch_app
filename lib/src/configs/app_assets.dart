@@ -41,9 +41,11 @@ abstract class AppAssets {
   static final supportIcon = _svgPath("support_icon");
   static final transferIcon = _svgPath("transfer_icon");
   static final walletIcon = _svgPath("wallet_icon");
-  static final buyAirtimeShortcut = _svgPath("buy_airtime_shortcut");
-  static final buyDataShortcut = _svgPath("buy_data_shortcut");
-  static final getLoanShortcut = _svgPath("get_loan_shortcut");
+  static final buyAirtimeShortcut = _svgPath("airtime_shortcut");
+  static final buyDataShortcut = _svgPath("data_shortcut");
+  static final getLoanShortcut = _svgPath("loan_shortcut");
+  static final cableTvShortcut = _svgPath("cabletv_shortcut");
+  static final electricityShortcut = _svgPath("electricity_shortcut");
 
   static final loanApprovedBox = _svgPath("loan_approved_box");
   static final loanPaidBox = _svgPath("loan_paid_box");
@@ -111,6 +113,7 @@ abstract class AppAssets {
   static final narration = _svgPath("narrate_icon");
   static final amountIcon = _svgPath("amount_icon");
   static final investmentDetailsIcon = _svgPath("investment_details_icon");
+
   static String _pngPath(String assetName) => "assets/png/$assetName.png";
   static String _svgPath(String assetName) => "assets/svg/$assetName.svg";
 }
