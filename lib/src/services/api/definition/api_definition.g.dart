@@ -1234,8 +1234,9 @@ class _ApiDefinition implements ApiDefinition {
   Future<UploadSingleDocResponse> uploadLivenessDocument(
     String token,
     String cfCacheStatusCheck, {
-    required String docType,
+    required String documentName,
     required File file,
+    required String path,
   }) async {
     final _extra = <String, dynamic>{};
     final queryParameters = <String, dynamic>{};
@@ -1253,6 +1254,10 @@ class _ApiDefinition implements ApiDefinition {
         contentType: DioMediaType.parse('image/jpeg'),
       ),
     ));
+    _data.fields.add(MapEntry(
+      'path',
+      path,
+    ));
     final _options = _setStreamType<UploadSingleDocResponse>(Options(
       method: 'POST',
       headers: _headers,
@@ -1261,7 +1266,7 @@ class _ApiDefinition implements ApiDefinition {
     )
         .compose(
           _dio.options,
-          '/loan-details/upload/${docType}',
+          '/loan-details/upload/${documentName}',
           queryParameters: queryParameters,
           data: _data,
         )
@@ -1806,7 +1811,7 @@ class _ApiDefinition implements ApiDefinition {
   }
 
   @override
-  Future<void> createLendaInvestment(
+  Future<CreateInvestmentResponse> createLendaInvestment(
     String token,
     CreateLendaInvestmentRequest body,
   ) async {
@@ -1816,7 +1821,7 @@ class _ApiDefinition implements ApiDefinition {
     _headers.removeWhere((k, v) => v == null);
     final _data = <String, dynamic>{};
     _data.addAll(body.toJson());
-    final _options = _setStreamType<void>(Options(
+    final _options = _setStreamType<CreateInvestmentResponse>(Options(
       method: 'POST',
       headers: _headers,
       extra: _extra,
@@ -1832,7 +1837,15 @@ class _ApiDefinition implements ApiDefinition {
           _dio.options.baseUrl,
           baseUrl,
         )));
-    await _dio.fetch<void>(_options);
+    final _result = await _dio.fetch<Map<String, dynamic>>(_options);
+    late CreateInvestmentResponse _value;
+    try {
+      _value = CreateInvestmentResponse.fromJson(_result.data!);
+    } on Object catch (e, s) {
+      errorLogger?.logError(e, s, _options);
+      rethrow;
+    }
+    return _value;
   }
 
   @override

@@ -225,11 +225,9 @@ class TransactionReceiptProvider extends ChangeNotifier {
     try {
       _setLoading(true);
       // Navigate to the share screen
-      unawaited(
-        navigator.pushNamed(
-          TransactionReceiptShareScreen.routeName,
-          arguments: _state,
-        ),
+      await navigator.pushNamed(
+        TransactionReceiptShareScreen.routeName,
+        arguments: _state,
       );
     } catch (e) {
       log("shareReceiptAsImage error: $e");

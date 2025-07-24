@@ -40,12 +40,13 @@ class TopUpAmountTextField extends ConsumerWidget {
           ),
         ),
         trailingLabel: AppFutureBuilder(
-            state: globalState.walletBalance,
-            loading: const Text("Loading..."),
-            empty: const Text("Empty Data"),
-            onData: (balance) => Text(
-                  "Wallet Balance: ₦${provider.wallet.data!.wallet.availableBalance.formatMoney}",
-                )),
+          state: globalState.walletBalance,
+          loading: const Text("Loading..."),
+          empty: const Text("Empty Data"),
+          onData: (balance) => Text(
+            "Wallet Balance: ₦${globalState.walletBalance.value?.accountBalance ?? "0"}",
+          ),
+        ),
         hintText: "Enter Amount",
         keyboardType: const TextInputType.numberWithOptions(decimal: true),
         controller: state.amountCtrl,

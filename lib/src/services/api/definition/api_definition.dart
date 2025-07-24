@@ -35,6 +35,7 @@ import "../models/investment/get_otp_for_investment_request.dart";
 import "../models/investment/get_single_investment_response.dart";
 import "../models/investment/redeem_investment_request.dart";
 import "../models/investment/topup_investment_request.dart";
+import "../models/investment/create_investment_response.dart";
 import "../models/loan/apply_for_loan_request.dart";
 import "../models/loan/apply_for_loan_response.dart";
 import "../models/loan/create_guarantor_request.dart";
@@ -280,13 +281,22 @@ abstract class ApiDefinition {
     @Body() AddDocumentsRequest body,
   );
 
+  // @MultiPart()
+  // @POST("/loan-details/upload/{livenessImage}")
+  // Future<UploadSingleDocResponse> uploadLivenessDocument(
+  //   @Header(_authorization) String token,
+  //   @Header("cf-cache-status-check") String cfCacheStatusCheck, {
+  //   @Path("livenessImage") required String docType,
+  //   @Part(name: "file", contentType: "image/jpeg") required File file,
+  // });
   @MultiPart()
-  @POST("/loan-details/upload/{livenessImage}")
+  @POST("/loan-details/upload/{documentName}")
   Future<UploadSingleDocResponse> uploadLivenessDocument(
     @Header(_authorization) String token,
     @Header("cf-cache-status-check") String cfCacheStatusCheck, {
-    @Path("livenessImage") required String docType,
+    @Path("documentName") required String documentName,
     @Part(name: "file", contentType: "image/jpeg") required File file,
+    @Part(name: "path") required String path,
   });
 
   @GET("/sureties")
@@ -376,7 +386,7 @@ abstract class ApiDefinition {
   );
 
   @POST("/lenda-investment/create-user-lenda-investment")
-  Future<void> createLendaInvestment(
+  Future<CreateInvestmentResponse> createLendaInvestment(
     @Header(_authorization) String token,
     @Body() CreateLendaInvestmentRequest body,
   );

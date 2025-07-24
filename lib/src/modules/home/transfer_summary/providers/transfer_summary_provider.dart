@@ -14,12 +14,14 @@ import "../../../../reuseable/utils/open_bottom_sheet.dart";
 import "../../../../reuseable/utils/show_error.dart";
 import "../../../../reuseable/utils/show_text.dart";
 import "../../../../services/api/api_service.dart";
+import "../../../../services/api/models/transfer/get_beneficiary_account_response.dart";
 import "../../../../services/api/models/transfer/transfer_request.dart";
 import "../../../../services/storage/secure_storage_helper.dart";
 import "../../../authentication/biometrci/provider/biometric_service.dart";
 import "../../home/providers/home_provider.dart";
 import "../../transaction_receipt/views/transaction_receipt_screen.dart";
 import "../../transfer_funds/providers/transfer_funds_provider.dart";
+import "../../transfer_funds/views/transferfunds_flow/provider/funds_trransfer_flow.dart";
 import "../views/bottom_sheets/pin_bottom_sheet.dart";
 
 final transferSummaryProvider = Provider(
@@ -157,6 +159,11 @@ class TransferSummaryProvider {
           (res.error.runtimeType == String)) {
         throw TradeLendaException(res.message);
       }
+      // Cache the successful transaction as a recent one
+      final transactionTime = DateTime.now();
+      _cacheBeneficiary(benficiaryDetails,
+          isWalletTransfer: fundsProvider.transferIsIntra,
+          transactionTime: transactionTime);
 
       unawaited(
         // ignore: use_build_context_synchronously
@@ -166,6 +173,31 @@ class TransferSummaryProvider {
     } catch (e) {
       showError(e);
     }
+  }
+
+// Cache beneficiary with 24-hour limit
+  void _cacheBeneficiary(BeneficiaryAccount beneficiary,
+      {required bool isWalletTransfer, required DateTime transactionTime}) {
+    final flowProvider = _ref.read(transferFlowProvider.notifier);
+    final now = DateTime.now();
+    final twentyFourHoursAgo = now.subtract(const Duration(hours: 24));
+    final accountKey = beneficiary.account.number;
+
+    // Filter out transactions older than 24 hours
+    flowProvider.recentBeneficiaries.removeWhere((acc) =>
+        flowProvider.transactionTimestamps[acc.account.number] != null &&
+        flowProvider.transactionTimestamps[acc.account.number]!
+            .isBefore(twentyFourHoursAgo));
+    flowProvider.recentBeneficiaries
+        .removeWhere((acc) => acc.account.number == accountKey);
+    flowProvider.recentBeneficiaries.insert(0, beneficiary);
+    if (flowProvider.recentBeneficiaries.length > 5)
+      flowProvider.recentBeneficiaries.removeLast();
+
+    // Update timestamp
+    flowProvider.transactionTimestamps[accountKey] = transactionTime;
+
+    flowProvider.saveBeneficiariesToPrefs();
   }
 }
 

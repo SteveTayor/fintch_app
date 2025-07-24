@@ -9,28 +9,20 @@ String redeemLendaInvestmentRequestToJson(RedeemLendaInvestmentRequest data) =>
 class RedeemLendaInvestmentRequest {
   final String investmentId;
   final String otp;
-  final String amount;
-  final String transactionPin;
 
   RedeemLendaInvestmentRequest({
     required this.investmentId,
     required this.otp,
-    required this.amount,
-    required this.transactionPin,
   });
 
   factory RedeemLendaInvestmentRequest.fromJson(Map<String, dynamic> json) =>
       RedeemLendaInvestmentRequest(
-        investmentId: json["investmentId"],
+        investmentId: json["id"], // Match backend 'id' field
         otp: json["otp"],
-        amount: json["amount"].toString(),
-        transactionPin: json["transactionPin"],
       );
 
   Map<String, dynamic> toJson() => {
-        "investmentId": investmentId,
+        "id": investmentId, // Use 'id' to match backend DTO
         "otp": otp,
-        "amount": amount,
-        "transactionPin": transactionPin,
       };
 }

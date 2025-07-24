@@ -26,25 +26,39 @@ class ShortcutButton extends StatelessWidget {
         onTap: onTap,
         child: Column(
           children: [
-            DecoratedBox(
+            Container(
+              height: 60,
+              width: 60,
+              padding: EdgeInsets.all(8),
               decoration: BoxDecoration(
-                color: AppColors.white,
+                color: Color(0xFFEFF0F6),
+                // color: AppColors.white,
                 shape: BoxShape.circle,
                 boxShadow: [
                   BoxShadow(
-                    offset: const Offset(1, 2),
-                    blurRadius: 5,
-                    color: AppColors.black.withValues(alpha: .1),
+                    offset: const Offset(3, 4),
+                    blurRadius: 10,
+                    color: AppColors.black.withValues(alpha: .2),
                   ),
                 ],
               ),
-              child: FittedBox(
-                alignment: Alignment.bottomCenter,
-                child: AppSvgImage(
-                  icon,
-                  width: 60,
-                  height: 60,
-                  fit: BoxFit.fill,
+              child: Container(
+                padding: EdgeInsets.all(2),
+                decoration: BoxDecoration(
+                  color: AppColors.white,
+                  shape: BoxShape.circle,
+                ),
+                child: Container(
+                  decoration: BoxDecoration(
+                    color: Colors.grey.shade300,
+                    shape: BoxShape.circle,
+                  ),
+                  child: AppSvgImage(
+                    icon,
+                    width: 20,
+                    height: 20,
+                    fit: BoxFit.none,
+                  ),
                 ),
               ),
             ),

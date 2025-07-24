@@ -12,17 +12,32 @@ import "../../../../services/storage/secure_storage_helper.dart";
 import "../../../authentication/biometrci/views/biometric_setup_screen.dart";
 import "../../../home/home/providers/home_provider.dart";
 
-final setTransactionProvider = Provider(
-  (ref) => SetTransactionProvider(ref.read(apiServiceProvider), ref),
+final setTransactionProvider = Provider.autoDispose<SetTransactionProvider>(
+  (ref) {
+    // Create your provider instance
+    final provider = SetTransactionProvider(
+      ref.read(apiServiceProvider),
+      ref,
+    );
+
+    return provider;
+  },
 );
 
-class SetTransactionProvider {
+class SetTransactionProvider extends ChangeNotifier {
   final ApiService _service;
   final Ref _ref;
   SetTransactionProvider(this._service, this._ref);
 
   final newPinCtrl = TextEditingController();
   final confirmNewPinCtrl = TextEditingController();
+
+  @override
+  void dispose() {
+    newPinCtrl.dispose();
+    confirmNewPinCtrl.dispose();
+    super.dispose();
+  }
 
   String get _newPin => newPinCtrl.text.trim();
   String get _confirmNewPin => confirmNewPinCtrl.text.trim();

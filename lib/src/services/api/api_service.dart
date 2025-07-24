@@ -45,6 +45,7 @@ import "models/investment/get_otp_for_investment_request.dart";
 import "models/investment/get_single_investment_response.dart";
 import "models/investment/redeem_investment_request.dart";
 import "models/investment/topup_investment_request.dart";
+import "models/investment/create_investment_response.dart";
 import "models/loan/apply_for_loan_request.dart";
 import "models/loan/apply_for_loan_response.dart";
 import "models/loan/create_guarantor_request.dart";
@@ -506,11 +507,18 @@ class ApiService {
   }) async {
     return _guard<String>(
       () async {
-        var response = await _apiDefinition.uploadLivenessDocument(
+        var response =
+            // await _apiDefinition.uploadLivenessDocument(
+            //   await _token,
+            //   _sterilizer,
+            //   docType: docType,
+            //   file: file,
+            await _apiDefinition.uploadLivenessDocument(
           await _token,
           _sterilizer,
-          docType: docType,
+          documentName: "livenessImage",
           file: file,
+          path: "livenessImage", // ✅ Required in body
         );
         return response.data == null
             ? throw response.message
@@ -794,13 +802,15 @@ class ApiService {
     );
   }
 
-  Future<void> createInvestment(
+  Future<CreateInvestmentResponse> createInvestment(
     CreateLendaInvestmentRequest body, {
     String? errorMsg,
   }) async {
-    return _guard<void>(
+    return _guard<CreateInvestmentResponse>(
       () async {
-        return _apiDefinition.createLendaInvestment(await _token, body);
+        var response =
+            await _apiDefinition.createLendaInvestment(await _token, body);
+        return response;
       },
       errorMsg,
     );

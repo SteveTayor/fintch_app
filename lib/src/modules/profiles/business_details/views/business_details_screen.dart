@@ -48,8 +48,9 @@ class BusinessDetailsScreen extends ConsumerWidget {
       canPop: shouldUpdate || canPop,
       onPopInvokedWithResult: shouldUpdate ? null : onPop,
       appBar: ProfileSetupAppBar(
-        leading:
-            shouldUpdate ? const AppBarBackButton() : const SizedBox.shrink(),
+        leading: shouldUpdate
+            ? const AppBarBackButton(alignment: Alignment.topLeft)
+            : const SizedBox.shrink(),
         index: 2,
         extraWidget: const ProfileSetupPageIndicator(2),
         text: "Business Details",

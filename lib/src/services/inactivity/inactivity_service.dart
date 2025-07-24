@@ -38,8 +38,9 @@ class InactivityService {
   Timer? _countdownTimer;
   CancelFunc? _currentToast;
 
-  final Duration timeout = Duration(minutes: 3); // 3 minutes
-  final Duration warningTime = Duration(seconds: 150); // 2.5 minutes
+  final Duration timeout = Duration(seconds: 40); // was: Duration(minutes: 3)
+  final Duration warningTime =
+      Duration(seconds: 20); // was: Duration(seconds: 150)
 
   void initialize(
     void Function() onTimeout, {
@@ -84,17 +85,17 @@ class InactivityService {
 
       if (remainingSeconds <= 0) {
         timer.cancel();
-        // _currentToast?.call();
+        _currentToast?.call();
         onTimeout();
         return;
       }
 
       if (remainingSeconds % 5 == 0 || remainingSeconds <= 10) {
         _currentToast?.call();
-        _currentToast = BotToast.showText(
-          text: "Session will expire in $remainingSeconds seconds.",
-          duration: Duration(seconds: remainingSeconds <= 10 ? 1 : 5),
-        );
+        // _currentToast = BotToast.showText(
+        //   text: "Session will expire in $remainingSeconds seconds.",
+        //   duration: Duration(seconds: remainingSeconds <= 10 ? 1 : 5),
+        // );
       }
 
       onWarning(remainingSeconds);

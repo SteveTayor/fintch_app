@@ -21,16 +21,26 @@ class GlobalProvider extends StateNotifier<GlobalState> {
   final Ref _ref;
   GlobalProvider(super._state, this._service, this._ref);
 
+  Timer? _balanceTimer;
+
   void repeatedlyCallBalance() {
     _getWalletBalance();
-    _getInvestmentBalance();
-    Timer.periodic(
+    getInvestmentBalance();
+
+    _balanceTimer?.cancel(); // cancel if already exists
+    _balanceTimer = Timer.periodic(
       const Duration(seconds: 30),
       (t) {
         _getWalletBalance();
-        _getInvestmentBalance();
+        // getInvestmentBalance();
       },
     );
+  }
+
+  @override
+  void dispose() {
+    _balanceTimer?.cancel();
+    super.dispose();
   }
 
   Future<void> _getWalletBalance() async {
@@ -55,7 +65,7 @@ class GlobalProvider extends StateNotifier<GlobalState> {
     }
   }
 
-  Future<void> _getInvestmentBalance() async {
+  Future<void> getInvestmentBalance() async {
     try {
       final investments = await _service.getAllLendwithInvestmentForUser();
 

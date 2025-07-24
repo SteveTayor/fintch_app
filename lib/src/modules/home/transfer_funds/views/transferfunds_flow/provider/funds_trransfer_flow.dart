@@ -82,6 +82,7 @@ class TransferFlowProvider extends ChangeNotifier {
   /// Locally cached recent and saved beneficiaries
   final List<BeneficiaryAccount> _recentBeneficiaries = [];
   final List<BeneficiaryAccount> _savedBeneficiaries = [];
+  final Map<String, DateTime> transactionTimestamps = {};
 
   /// Flag to determine if transfer is intra-bank
   bool get isIntraBank => selectedBank == null || selectedBank!.isEmpty;
@@ -190,7 +191,7 @@ class TransferFlowProvider extends ChangeNotifier {
 
   void clearRecentBeneficiaries() {
     _recentBeneficiaries.clear();
-    _saveBeneficiariesToPrefs(); // Update persistent storage
+    saveBeneficiariesToPrefs(); // Update persistent storage
     notifyListeners();
   }
 
@@ -222,7 +223,7 @@ class TransferFlowProvider extends ChangeNotifier {
       }
 
       beneficiaryAccount = res.data;
-      _cacheBeneficiary(res.data!);
+      _cacheBeneficiary(res.data!, isWalletTransfer: isIntraBank);
       accountNumberCtrl.clear();
       loadingAccountName = false;
       cancelLoading();
@@ -290,14 +291,25 @@ class TransferFlowProvider extends ChangeNotifier {
   }
 
   /// Cache a beneficiary as a recent account
-  void _cacheBeneficiary(BeneficiaryAccount beneficiary) {
-    _recentBeneficiaries
-        .removeWhere((acc) => acc.account.number == beneficiary.account.number);
+  void _cacheBeneficiary(BeneficiaryAccount beneficiary,
+      {required bool isWalletTransfer}) {
+    final now = DateTime.now();
+    final twentyFourHoursAgo = now.subtract(const Duration(hours: 24));
+    final accountKey = beneficiary.account.number; // Use account number as key
+
+    // Filter out transactions older than 24 hours
+    _recentBeneficiaries.removeWhere((acc) =>
+        transactionTimestamps[acc.account.number] != null &&
+        transactionTimestamps[acc.account.number]!
+            .isBefore(twentyFourHoursAgo));
+    _recentBeneficiaries.removeWhere((acc) => acc.account.number == accountKey);
     _recentBeneficiaries.insert(0, beneficiary);
-    if (_recentBeneficiaries.length > 5) {
-      _recentBeneficiaries.removeLast();
-    }
-    _saveBeneficiariesToPrefs(); // Save to persistent storage
+    if (_recentBeneficiaries.length > 5) _recentBeneficiaries.removeLast();
+
+    // Update timestamp
+    transactionTimestamps[accountKey] = now;
+
+    saveBeneficiariesToPrefs();
     notifyListeners();
   }
 
@@ -309,7 +321,7 @@ class TransferFlowProvider extends ChangeNotifier {
     if (_savedBeneficiaries.length > 10) {
       _savedBeneficiaries.removeLast();
     }
-    await _saveBeneficiariesToPrefs();
+    await saveBeneficiariesToPrefs();
     notifyListeners();
   }
 
@@ -320,29 +332,57 @@ class TransferFlowProvider extends ChangeNotifier {
   }
 
   /// Save beneficiaries to SharedPreferences
-  Future<void> _saveBeneficiariesToPrefs() async {
+  Future<void> saveBeneficiariesToPrefs() async {
     final prefs = await SharedPreferences.getInstance();
-    final recentJson =
-        _recentBeneficiaries.map((b) => jsonEncode(b.toJson())).toList();
-    final savedJson =
-        _savedBeneficiaries.map((b) => jsonEncode(b.toJson())).toList();
-    await prefs.setStringList("recent_beneficiaries", recentJson);
-    await prefs.setStringList("saved_beneficiaries", savedJson);
+    final recentData = _recentBeneficiaries.map((b) {
+      final accountKey = b.account.number;
+      return {
+        "account": b.toJson(),
+        "timestamp": transactionTimestamps[accountKey]?.toIso8601String(),
+      };
+    }).toList();
+    final savedData = _savedBeneficiaries.map((b) => b.toJson()).toList();
+    await prefs.setString("recent_beneficiaries", jsonEncode(recentData));
+    await prefs.setString("saved_beneficiaries", jsonEncode(savedData));
   }
 
   /// Load beneficiaries from SharedPreferences
   Future<void> _loadBeneficiariesFromPrefs() async {
     final prefs = await SharedPreferences.getInstance();
-    final recentJson = prefs.getStringList("recent_beneficiaries") ?? [];
-    final savedJson = prefs.getStringList("saved_beneficiaries") ?? [];
+    final recentJson =
+        jsonDecode(prefs.getString("recent_beneficiaries") ?? "[]") as List;
+    final savedJson =
+        jsonDecode(prefs.getString("saved_beneficiaries") ?? "[]") as List;
     _recentBeneficiaries.clear();
     _savedBeneficiaries.clear();
-    _recentBeneficiaries.addAll(
-      recentJson.map((json) => BeneficiaryAccount.fromRawJson(json)).toList(),
-    );
+    transactionTimestamps.clear();
+
+    _recentBeneficiaries.addAll(recentJson.map((item) {
+      final account = BeneficiaryAccount.fromJson(item["account"]);
+      final timestamp =
+          item["timestamp"] != null ? DateTime.parse(item["timestamp"]) : null;
+      if (timestamp != null)
+        transactionTimestamps[account.account.number] = timestamp;
+      return account;
+    }).toList());
+
     _savedBeneficiaries.addAll(
-      savedJson.map((json) => BeneficiaryAccount.fromRawJson(json)).toList(),
-    );
+        savedJson.map((item) => BeneficiaryAccount.fromJson(item)).toList());
+
+    // Apply 24-hour limit on load
+    final now = DateTime.now();
+    final twentyFourHoursAgo = now.subtract(const Duration(hours: 24));
+    final toRemove = _recentBeneficiaries
+        .where((acc) =>
+            transactionTimestamps[acc.account.number] != null &&
+            transactionTimestamps[acc.account.number]!
+                .isBefore(twentyFourHoursAgo))
+        .toList();
+    for (var acc in toRemove) {
+      _recentBeneficiaries.remove(acc);
+      transactionTimestamps.remove(acc.account.number);
+    }
+    await saveBeneficiariesToPrefs(); // Update storage after filtering
   }
 
   /// Get bank logo URL from bank name

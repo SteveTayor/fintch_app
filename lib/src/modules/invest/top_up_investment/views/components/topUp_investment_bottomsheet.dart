@@ -15,7 +15,7 @@ class TopUpInvestmentPinBottomSheet extends ConsumerWidget {
         const Padding(
           padding: EdgeInsets.fromLTRB(16, 16, 16, 0),
           child: Text(
-            "Input your PIN to request OTP",
+            "Input your PIN ",
             textAlign: TextAlign.center,
           ),
         ),

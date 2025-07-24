@@ -30,7 +30,7 @@ class LoanStatusCard extends StatelessWidget {
           AppSvgImage(
             backgroundImage,
             fit: BoxFit.cover,
-            width: 150,
+            width: MediaQuery.of(context).size.width * 0.4,
             height: 170,
           ),
           Padding(

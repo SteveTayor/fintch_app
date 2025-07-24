@@ -36,7 +36,7 @@ class InvestmentSummaryProvider {
   InvestmentSummaryProvider(this._ref, this._service);
 
   // allowed tenors
-  static const tenors = ["3 months", "6 months", "12 months"]; // in months
+  static const tenors = ["3 Months", "6 Months", "12 Months"]; // in months
 
   String? selectedTenor;
   final pinCtrl = TextEditingController();
@@ -157,22 +157,39 @@ class InvestmentSummaryProvider {
         investmentType: selected.plan!.title,
         investmentTenor: selectedTenor!,
         investmentAmount: selected.amount!.replaceAll(",", ""),
-        transactionPin: pinCtrl.text,
-        fromWalletIdAccountNumber: walletId,
+        transactionPin: pinCtrl.text.trim(),
+        fromWalletIdAccountNumber: walletId.toString(),
       );
+      // Log request data
+      log("Creating investment with request: ${req.toJson()}");
 
-      await _service.createInvestment(req);
+      final response = await _service.createInvestment(req);
+
+      // Log response details
+      log("Investment response: error=${response.error}, message=${response.message}, "
+          "investmentId=${response.data?.investmentDetail?.trackingId}, "
+          "amount=${response.data?.investmentDetail?.investmentAmount}, "
+          "status=${response.data?.investmentDetail?.investmentStatus}");
 
       // Handle API response with error == true
       // if (res == true) {
       //   showError(res.message ?? "Something went wrong, try again");
       //   return;
       // }
+      if (response.error == true) {
+        final errorMessage =
+            response.message ?? "Something went wrong, try again";
+        log("Investment failed: $errorMessage");
+        showError(errorMessage);
+        return;
+      }
+
       _ref.read(dashboardProvider).init();
       _ref.read(globalProvider.notifier).repeatedlyCallBalance();
       showText("Investment created successfully!");
       await notify();
 
+      log("Navigating to TransactionSuccessfulScreen");
       unawaited(navigator.pushNamed(TransactionSuccessfulScreen.routeName));
     } catch (e, st) {
       log("Investment error: $e", stackTrace: st);

@@ -101,7 +101,8 @@ class RedeemInvestmentProvider extends StateNotifier<RedeemInvestmentState> {
   String getParsedAmount() {
     final parsed =
         double.tryParse(state.amountCtrl.text.replaceAll(",", "")) ?? 0.0;
-    return parsed.toStringAsFixed(2); // e.g., returns "5232.50" as String
+    // return parsed.toStringAsFixed(0); // e.g., returns "5232.50" as String
+    return parsed.toInt().toString();
   }
 
   Future<void> requestOtp() async {
@@ -128,10 +129,10 @@ class RedeemInvestmentProvider extends StateNotifier<RedeemInvestmentState> {
       final otpResponse = await _service.getLendaOTP(request);
       cancelLoading();
 
-      if (!otpResponse.success) {
-        showErrorText(otpResponse.error ?? "Failed to request OTP");
+      if (!otpResponse.error) {
+        showErrorText(otpResponse.message ?? "Failed to request OTP");
         state = state.copyWith(
-            errorMessage: otpResponse.error ?? "Failed to request OTP");
+            errorMessage: otpResponse.message ?? "Failed to request OTP");
         return;
       } else {
         showText("${otpResponse.message}");
@@ -230,17 +231,17 @@ class RedeemInvestmentProvider extends StateNotifier<RedeemInvestmentState> {
       final response = await _service.redeemLendaInvestment(
         RedeemLendaInvestmentRequest(
           investmentId: state.investmentId!,
-          amount: amount, // String
-          transactionPin: state.pinCtrl.text.trim(),
+          // amount: amount, // String
+          // transactionPin: state.pinCtrl.text.trim(),
           otp: state.otpCtrl.text.trim(),
         ),
       );
       cancelLoading();
 
-      if (!response.success) {
-        showErrorText(response.error ?? "Failed to redeem investment");
+      if (response.error) {
+        showErrorText(response.message ?? "Failed to redeem investment");
         state = state.copyWith(
-            errorMessage: response.error ?? "Failed to redeem investment");
+            errorMessage: response.message ?? "Failed to redeem investment");
         return;
       }
 

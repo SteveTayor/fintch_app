@@ -116,10 +116,12 @@ class LoginProvider extends ChangeNotifier {
           navigator.pushNamed(BvnValidationScreen.routeName),
         );
       }
+
       if (profileRes.id == null) {
         return unawaited(navigator.pushNamed(PhotoCaptureScreen.routeName));
         // return unawaited(navigator.pushNamed(AccountTypeScreen.routeName));
       }
+
       provider.userProfile = profileRes;
 
       // get buisness profile

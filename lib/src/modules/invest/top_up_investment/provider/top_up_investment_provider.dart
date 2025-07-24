@@ -1,4 +1,5 @@
 import 'dart:async';
+import "dart:developer";
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import "../../../../configs/route_config.dart";
@@ -14,6 +15,7 @@ import '../../../../services/storage/secure_storage_helper.dart';
 import '../../../authentication/biometrci/provider/biometric_service.dart';
 import '../../../dashboard/providers/dashboard_provider.dart';
 import '../../../dashboard/views/dashboard_screen.dart';
+import "../../../home/home/providers/home_provider.dart";
 import "../model/top_up_investment_state.dart";
 import '../views/components/topUp_investment_bottomsheet.dart';
 
@@ -41,7 +43,7 @@ class TopUpInvestmentProvider extends StateNotifier<TopUpInvestmentState> {
 
   double get walletBalance {
     final balanceStr =
-        _ref.read(globalProvider).walletBalance.value?.accountBalance ?? "0";
+        _ref.read(homeProvider).wallet.data?.wallet.availableBalance ?? "0";
     return double.tryParse(balanceStr) ?? 0.0;
   }
 
@@ -158,26 +160,32 @@ class TopUpInvestmentProvider extends StateNotifier<TopUpInvestmentState> {
       showLoading("Processing investment top-up...");
       final amount =
           state.amountCtrl.text.replaceAll(",", ""); // Use string as per DTO
+      final walletId =
+          _ref.read(homeProvider).wallet.data?.wallet.walletIdAccountNumber;
 
       final topUpResponse = await _service.topUpLendaInvestment(
         TopupLendaInvestmentRequest(
-          investmentId: state.investmentId!,
-          amount: amount, // String
+          id: state.investmentId!,
+          topUpAmount: amount, // String
           transactionPin: state.pinCtrl.text.trim(),
-          // fromWalletIdAccountNumber: state.selectedAccount, // Optional
+          fromWalletIdAccountNumber: walletId, // Optional
         ),
       );
       cancelLoading();
 
-      if (!topUpResponse.success) {
-        showErrorText(topUpResponse.error ?? "Failed to top up investment");
-        state = state.copyWith(
-            errorMessage: topUpResponse.error ?? "Failed to top up investment");
+      if (topUpResponse.error) {
+        final errorMessage =
+            topUpResponse.message ?? "Failed to top up investment";
+        log("Top-up failed: $errorMessage");
+        state = state.copyWith(errorMessage: errorMessage);
+        showError(errorMessage); // Use showError for error messages
         return;
       }
 
+      // Success case
+      log("Top-up successful: ${topUpResponse.message}");
       _ref.read(dashboardProvider).init();
-      showText("Investment top-up successful");
+      showText(topUpResponse.message ?? "Investment top-up successful");
       unawaited(
         navigator.pushNamedAndRemoveUntil(
           DashboardScreen.routeName,

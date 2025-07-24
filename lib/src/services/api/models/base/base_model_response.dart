@@ -1,14 +1,12 @@
 class ApiResponse<T> {
-  final bool success;
-  final String? message;
+  final String message;
   final T? data;
-  final String? error;
+  final bool error;
 
   ApiResponse({
-    required this.success,
-    this.message,
+    required this.message,
     this.data,
-    this.error,
+    required this.error,
   });
 
   factory ApiResponse.fromJson(
@@ -16,15 +14,13 @@ class ApiResponse<T> {
     T Function(Object? json)? fromJsonT,
   ) {
     return ApiResponse<T>(
-      success: json['success'] ?? false,
-      message: json['message']?.toString(),
+      message: json['message'],
       data: fromJsonT != null ? fromJsonT(json['data']) : json['data'],
-      error: json['error']?.toString(),
+      error: json['error'],
     );
   }
 
   Map<String, dynamic> toJson(Object Function(T value)? toJsonT) => {
-        'success': success,
         'message': message,
         'data': toJsonT != null && data != null ? toJsonT(data as T) : data,
         'error': error,

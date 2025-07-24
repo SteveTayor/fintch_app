@@ -317,7 +317,8 @@ import "package:flutter/material.dart";
 import "package:flutter_riverpod/flutter_riverpod.dart";
 import "package:google_mlkit_face_detection/google_mlkit_face_detection.dart";
 import "package:permission_handler/permission_handler.dart";
-
+import 'package:image/image.dart' as img;
+import 'package:path_provider/path_provider.dart';
 import "../../../../../configs/route_config.dart";
 import "../../../../../reuseable/utils/exceptions/trade_lenda_exception.dart";
 import "../../../../../reuseable/utils/show_error.dart";
@@ -478,14 +479,50 @@ class PhoneCaptureProvider extends ChangeNotifier {
           // Fallback if no name is stored
           final fileName = displayName?.replaceAll(" ", "_").toLowerCase() ??
               "anonymous_user";
+          final docNumber = DateTime.now()
+              .millisecondsSinceEpoch
+              .toString()
+              .substring(7); // Last 6 digits for uniqueness
+          final docType = "IMG_$docNumber";
           final apiService = _ref.read(apiServiceProvider);
+          final file = File(image.path);
+// Validate file
+          if (!file.existsSync()) {
+            throw TradeLendaException(
+                "Captured image does not exist: ${file.path}");
+          }
+          final fileSize = file.lengthSync();
+          if (fileSize == 0) {
+            throw TradeLendaException("Captured image is empty: ${file.path}");
+          }
 
+          // Convert to JPEG if needed (camera might save as different format)
+          File uploadFile = file;
+          final ext = image.path.split(".").last.toLowerCase();
+          if (ext != "jpg" && ext != "jpeg") {
+            log("Converting image to JPEG: ${image.path}");
+            final imageBytes = await file.readAsBytes();
+            final decodedImage = img.decodeImage(imageBytes);
+            if (decodedImage == null) {
+              throw TradeLendaException(
+                  "Failed to decode captured image: ${image.path}");
+            }
+            final tempDir = await getTemporaryDirectory();
+            final tempPath = '${tempDir.path}/${docType}.jpg';
+            final jpegFile = File(tempPath)
+              ..writeAsBytesSync(img.encodeJpg(decodedImage, quality: 85));
+            uploadFile = jpegFile;
+          }
+
+          // Upload the image
+          final errorMsg = "Failed to upload liveness image. Please try again.";
+          log("Uploading liveness image: path=${uploadFile.path}, size=${uploadFile.lengthSync()} bytes, docType=$docType");
           final uploadedUrl = await apiService.uploadLivenessCheckDocument(
-            docType:
-                "$fileName-liveness-${DateTime.now().millisecondsSinceEpoch}",
-            file: File(image.path),
+            docType: docType,
+            file: uploadFile,
+            errorMsg: errorMsg,
           );
-          log("Uploaded selfie to: $uploadedUrl");
+          log("Uploaded liveness image to: $uploadedUrl");
 
           // Save uploaded URL to local storage (optional)
           // final previousUrls = KeyValueStorage.instance
