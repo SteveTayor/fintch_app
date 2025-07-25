@@ -19,6 +19,7 @@ class TransferRequest {
   final String transferType;
   final String reference;
   final TransferMetadata metaData;
+  final bool saveBeneficiary;
 
   TransferRequest({
     required this.fromAccount,
@@ -39,6 +40,7 @@ class TransferRequest {
     required this.transferType,
     required this.reference,
     required this.metaData,
+    this.saveBeneficiary = false,
   });
 
   factory TransferRequest.fromRawJson(String str) =>
@@ -66,6 +68,7 @@ class TransferRequest {
         transferType: json["transferType"],
         reference: json["reference"],
         metaData: TransferMetadata.fromJson(json["metaData"]),
+        saveBeneficiary: json["saveBeneficiary"],
       );
 
   Map<String, dynamic> toJson() => {
@@ -87,6 +90,7 @@ class TransferRequest {
         "transferType": transferType,
         "reference": reference,
         "metaData": metaData.toJson(),
+        "saveBeneficiary": saveBeneficiary,
       };
 }
 

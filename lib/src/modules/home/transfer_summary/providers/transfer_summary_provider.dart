@@ -149,6 +149,7 @@ class TransferSummaryProvider {
           userId: userDetails.wallet.data!.accountDetails.userId,
           transactionPin: pinCtrl.text,
         ),
+        saveBeneficiary: fundsProvider.saveBeneficiary,
       );
       var res = await _service.transfer(
         transferRequest,
@@ -161,9 +162,11 @@ class TransferSummaryProvider {
       }
       // Cache the successful transaction as a recent one
       final transactionTime = DateTime.now();
-      _cacheBeneficiary(benficiaryDetails,
-          isWalletTransfer: fundsProvider.transferIsIntra,
-          transactionTime: transactionTime);
+      _cacheBeneficiary(
+        benficiaryDetails,
+        isWalletTransfer: fundsProvider.transferIsIntra,
+        transactionTime: transactionTime,
+      );
 
       unawaited(
         // ignore: use_build_context_synchronously
@@ -175,15 +178,17 @@ class TransferSummaryProvider {
     }
   }
 
-// Cache beneficiary with 24-hour limit
-  void _cacheBeneficiary(BeneficiaryAccount beneficiary,
-      {required bool isWalletTransfer, required DateTime transactionTime}) {
+  /// Caches recent beneficiary
+  void _cacheBeneficiary(
+    BeneficiaryAccount beneficiary, {
+    required bool isWalletTransfer,
+    required DateTime transactionTime,
+  }) {
     final flowProvider = _ref.read(transferFlowProvider.notifier);
     final now = DateTime.now();
     final twentyFourHoursAgo = now.subtract(const Duration(hours: 24));
     final accountKey = beneficiary.account.number;
 
-    // Filter out transactions older than 24 hours
     flowProvider.recentBeneficiaries.removeWhere((acc) =>
         flowProvider.transactionTimestamps[acc.account.number] != null &&
         flowProvider.transactionTimestamps[acc.account.number]!
@@ -191,12 +196,11 @@ class TransferSummaryProvider {
     flowProvider.recentBeneficiaries
         .removeWhere((acc) => acc.account.number == accountKey);
     flowProvider.recentBeneficiaries.insert(0, beneficiary);
-    if (flowProvider.recentBeneficiaries.length > 5)
+    if (flowProvider.recentBeneficiaries.length > 5) {
       flowProvider.recentBeneficiaries.removeLast();
+    }
 
-    // Update timestamp
     flowProvider.transactionTimestamps[accountKey] = transactionTime;
-
     flowProvider.saveBeneficiariesToPrefs();
   }
 }

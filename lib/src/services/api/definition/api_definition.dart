@@ -50,6 +50,7 @@ import "../models/profile/add_bank_details_request.dart";
 import "../models/profile/add_documents_request.dart";
 import "../models/profile/create_next_of_kin_request.dart";
 import "../models/profile/create_profile_request.dart";
+import "../models/profile/get_beneficiaries_response.dart";
 import "../models/profile/get_profile_response.dart";
 import "../models/profile/update_profile_request.dart";
 import "../models/profile/upload_single_doc_response.dart";
@@ -154,6 +155,18 @@ abstract class ApiDefinition {
   Future<CreatePinResponse> createTransactionPin(
     @Header(_authorization) String token,
     @Body() CreatePinRequest body,
+  );
+
+  @GET("/beneficiary/get-all-beneficiaries")
+  Future<List<GetAllUserBeneficiaryResponse>> getAllBeneficiaries(
+    @Header("Authorization") String token,
+    @Query("type") String type,
+  );
+
+  @GET("/beneficiary/get-a-beneficiary/{accountNumber}")
+  Future<GetAllUserBeneficiaryResponse> getSingleBeneficiary(
+    @Header("Authorization") String token,
+    @Path("accountNumber") String accountNumber,
   );
 
   @POST("/transaction-pin/reset-pin")
@@ -289,6 +302,7 @@ abstract class ApiDefinition {
   //   @Path("livenessImage") required String docType,
   //   @Part(name: "file", contentType: "image/jpeg") required File file,
   // });
+
   @MultiPart()
   @POST("/loan-details/upload/{documentName}")
   Future<UploadSingleDocResponse> uploadLivenessDocument(

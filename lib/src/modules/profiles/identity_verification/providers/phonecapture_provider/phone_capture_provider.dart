@@ -448,7 +448,7 @@ class PhoneCaptureProvider extends ChangeNotifier {
       await _cameraController!.initialize();
     } catch (e, st) {
       log(r"Camera init error: $e", stackTrace: st);
-      showError(TradeLendaException("Failed to initialize camera."));
+      // showError(TradeLendaException("Failed to initialize camera."));
     }
 
     _currentActionIndex = 0;
@@ -551,9 +551,9 @@ class PhoneCaptureProvider extends ChangeNotifier {
       _failureCount++;
       if (_failureCount >= _maxFailures) {
         _stopLiveness();
-        showErrorText(
-          "Multiple errors occurred. Please check your camera and lighting.",
-        );
+        // showErrorText(
+        //   "Multiple errors occurred. Please check your camera and lighting.",
+        // );
       } else {
         _updateStatus(LivenessStatus.red);
       }
@@ -585,13 +585,12 @@ class PhoneCaptureProvider extends ChangeNotifier {
     _currentActionIndex++;
     if (_currentActionIndex < _actions.length) {
       _currentAction = _actions[_currentActionIndex];
-      Timer(const Duration(milliseconds: 800), () {
+      Timer(const Duration(milliseconds: 500), () {
         _updateStatus(LivenessStatus.grey);
       });
     } else {
       _currentAction = LivenessAction.none;
       _stopLiveness();
-
       // ❗ Dispose camera before navigating to next screen
       disposeCamera();
 
@@ -636,6 +635,7 @@ class PhoneCaptureProvider extends ChangeNotifier {
 
   /// Called when user taps "Proceed"
   Future<void> onProceed(BuildContext context) async {
+    await Future.delayed(Duration(milliseconds: 300));
     await initializeCamera();
     if (_cameraController == null || !_cameraController!.value.isInitialized) {
       showErrorText("Camera is not ready. Please try again.");

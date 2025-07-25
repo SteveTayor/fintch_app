@@ -60,6 +60,7 @@ import "models/profile/add_bank_details_request.dart";
 import "models/profile/add_documents_request.dart";
 import "models/profile/create_next_of_kin_request.dart";
 import "models/profile/create_profile_request.dart";
+import "models/profile/get_beneficiaries_response.dart";
 import "models/profile/get_profile_response.dart";
 import "models/profile/update_profile_request.dart";
 import "models/send_otp/send_otp_request.dart";
@@ -773,6 +774,38 @@ class ApiService {
         return response;
       },
       errorMsg,
+    );
+  }
+
+  Future<List<GetAllUserBeneficiaryResponse>> getAllBeneficiaries({
+    required String type,
+    String? errorMsg,
+  }) async {
+    return _guard<List<GetAllUserBeneficiaryResponse>>(
+      () async {
+        var response = await _apiDefinition.getAllBeneficiaries(
+          await _token,
+          type,
+        );
+        return response;
+      },
+      errorMsg ?? "Failed to fetch beneficiaries",
+    );
+  }
+
+  Future<GetAllUserBeneficiaryResponse> getSingleBeneficiary({
+    required String accountNumber,
+    String? errorMsg,
+  }) async {
+    return _guard<GetAllUserBeneficiaryResponse>(
+      () async {
+        var response = await _apiDefinition.getSingleBeneficiary(
+          await _token,
+          accountNumber,
+        );
+        return response;
+      },
+      errorMsg ?? "Failed to fetch beneficiary details",
     );
   }
 

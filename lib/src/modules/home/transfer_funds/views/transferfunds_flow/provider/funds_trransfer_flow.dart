@@ -4,7 +4,7 @@ import "dart:developer";
 
 import "package:flutter/material.dart";
 import "package:flutter_riverpod/flutter_riverpod.dart";
-import "package:shared_preferences/shared_preferences.dart"; // Add dependency
+import "package:shared_preferences/shared_preferences.dart";
 
 import "../../../../../../configs/route_config.dart";
 import "../../../../../../reuseable/components/loading/show_loading.dart";
@@ -12,6 +12,7 @@ import "../../../../../../reuseable/providers/global_provider.dart";
 import "../../../../../../reuseable/utils/exceptions/trade_lenda_exception.dart";
 import "../../../../../../reuseable/utils/show_error.dart";
 import "../../../../../../services/api/api_service.dart";
+import "../../../../../../services/api/models/profile/get_beneficiaries_response.dart";
 import "../../../../../../services/api/models/transfer/get_beneficiary_account_response.dart";
 import "../../../providers/transfer_funds_provider.dart";
 import "../../transfer_funds_screen.dart";
@@ -39,17 +40,12 @@ class TransferFlowProvider extends ChangeNotifier {
   /// Search controller for filtering banks
   final searchCtrl = TextEditingController();
   bool _isAccountExpanded = false;
-  // String? _selectedMainAccount;
+
+  /// Current tab index (0 = Recent, 1 = Beneficiaries)
+  int currentTab = 0;
 
   // Getters
   bool get isAccountExpanded => _isAccountExpanded;
-  // String? get selectedMainAccount => _selectedMainAccount;
-
-  // Methods
-  void toggleAccountExpansion() {
-    _isAccountExpanded = !_isAccountExpanded;
-    notifyListeners();
-  }
 
   /// Selected account for transfer
   BeneficiaryAccount? selectedAccount;
@@ -70,14 +66,6 @@ class TransferFlowProvider extends ChangeNotifier {
 
   /// Flag to track if flow has been initialized
   bool isInitialized = false;
-
-  /// Current tab index (0 = Recent, 1 = Beneficiaries)
-  int currentTab = 0;
-
-  void switchTab(int tabIndex) {
-    currentTab = tabIndex;
-    notifyListeners();
-  }
 
   /// Locally cached recent and saved beneficiaries
   final List<BeneficiaryAccount> _recentBeneficiaries = [];
@@ -109,7 +97,7 @@ class TransferFlowProvider extends ChangeNotifier {
         .toList();
   }
 
-  /// Get filtered banks based on search
+  /// Get filtered bank logos based on search
   List<String> get filteredBanksLogo {
     var globalProviderInstance = _ref.read(globalProvider);
     var banksAsyncValue = globalProviderInstance.banks;
@@ -134,7 +122,7 @@ class TransferFlowProvider extends ChangeNotifier {
   /// Get recent beneficiaries (cached locally)
   List<BeneficiaryAccount> get recentBeneficiaries => _recentBeneficiaries;
 
-  /// Get saved beneficiaries (cached locally)
+  /// Get saved beneficiaries (fetched from API)
   List<BeneficiaryAccount> get savedBeneficiaries => _savedBeneficiaries;
 
   /// Navigate to next step
@@ -155,21 +143,31 @@ class TransferFlowProvider extends ChangeNotifier {
     }
   }
 
+  /// Switch between Recent and Beneficiaries tabs
+  void switchTab(int tabIndex) {
+    currentTab = tabIndex;
+    notifyListeners();
+  }
+
   /// Handle account selection from dropdown
   void selectAccountFromDropdown(String accountNumber) {
-    // _selectedMainAccount = accountNumber;
     this.accountNumber = accountNumber;
     _isAccountExpanded = false;
     nextStep();
     notifyListeners();
   }
 
-  /// Handle manual account number entry (when user types 10 digits)
+  /// Toggle account expansion
+  void toggleAccountExpansion() {
+    _isAccountExpanded = !_isAccountExpanded;
+    notifyListeners();
+  }
+
+  /// Handle manual account number entry
   void handleAccountNumberEntry(String number) {
     accountNumber = number;
     if (number.length == 10) {
       nextStep();
-      // getBeneficiaryDetails();
     }
   }
 
@@ -177,21 +175,26 @@ class TransferFlowProvider extends ChangeNotifier {
   void selectBank(String bank) {
     selectedBank = bank;
     var banksValue = _ref.read(globalProvider).banks.value!;
-    var bankObj = banksValue.firstWhere((b) => b.name == bank);
+    var bankObj = banksValue.firstWhere((b) => b.name == bank,
+        orElse: () => banksValue.first);
     selectedBankCode = bankObj.code;
     selectedBankLogo = bankObj.logo;
     log("Selected bank: $bank, Bank code: $selectedBankCode"); // Debug log
+    notifyListeners();
   }
 
+  /// Filter banks based on search query
   void onBankChanged(String query) {
-    searchCtrl.text = query ?? "";
+    searchCtrl.text = query;
     log("Filtering banks with query: ${searchCtrl.text}, filteredBanks length: ${filteredBanks.length}");
-    notifyListeners(); // Trigger UI rebuild with filtered banks
+    notifyListeners();
   }
 
+  /// Clear recent beneficiaries
   void clearRecentBeneficiaries() {
     _recentBeneficiaries.clear();
-    saveBeneficiariesToPrefs(); // Update persistent storage
+    transactionTimestamps.clear();
+    saveBeneficiariesToPrefs();
     notifyListeners();
   }
 
@@ -200,7 +203,8 @@ class TransferFlowProvider extends ChangeNotifier {
     handleAccountNumberEntry(number);
   }
 
-  /// Fetch beneficiary details using getBeneficiaryAccount
+  /// Fetch beneficiary details using getSingleBeneficiary for saved beneficiaries
+  /// and fall back to getBeneficiaryAccount for others
   Future<void> getBeneficiaryDetails() async {
     try {
       var transferProvider = _ref.read(transferFundsProvider.notifier);
@@ -210,20 +214,57 @@ class TransferFlowProvider extends ChangeNotifier {
 
       transferProvider.accountNameCtrl.text = "";
 
-      var res = await _service.getBeneficiaryAccount(
-        accountNumber: accountNumberCtrl.text.trim().isNotEmpty
-            ? accountNumberCtrl.text.trim()
-            : accountNumber!,
-        bankCode: isIntraBank ? "" : selectedBankCode!,
-        transferType: isIntraBank ? "intra" : "inter",
-      );
-
-      if (res.data == null) {
-        throw TradeLendaException("We couldn't find that account");
+      if (isIntraBank) {
+        try {
+          // Try fetching from saved beneficiaries first
+          final response = await _service.getSingleBeneficiary(
+            accountNumber: accountNumberCtrl.text.trim().isNotEmpty
+                ? accountNumberCtrl.text.trim()
+                : accountNumber!,
+          );
+          beneficiaryAccount = response.toBeneficiaryAccount();
+          transferProvider.accountNameCtrl.text = beneficiaryAccount!.name;
+          transferProvider.bankCtrl.text = beneficiaryAccount!.bank;
+          transferProvider.beneficiaryAccount = beneficiaryAccount;
+          transferProvider.transferIsIntra = true;
+        } catch (e) {
+          // Fallback to getBeneficiaryAccount
+          final res = await _service.getBeneficiaryAccount(
+            accountNumber: accountNumberCtrl.text.trim().isNotEmpty
+                ? accountNumberCtrl.text.trim()
+                : accountNumber!,
+            bankCode: "",
+            transferType: "intra",
+          );
+          if (res.data == null) {
+            throw TradeLendaException("We couldn't find that account");
+          }
+          beneficiaryAccount = res.data;
+          transferProvider.accountNameCtrl.text = res.data!.name;
+          transferProvider.bankCtrl.text = res.data!.bank;
+          transferProvider.beneficiaryAccount = res.data;
+          transferProvider.transferIsIntra = true;
+        }
+      } else {
+        // For inter-bank transfers
+        final res = await _service.getBeneficiaryAccount(
+          accountNumber: accountNumberCtrl.text.trim().isNotEmpty
+              ? accountNumberCtrl.text.trim()
+              : accountNumber!,
+          bankCode: selectedBankCode!,
+          transferType: "inter",
+        );
+        if (res.data == null) {
+          throw TradeLendaException("We couldn't find that account");
+        }
+        beneficiaryAccount = res.data;
+        transferProvider.accountNameCtrl.text = res.data!.name;
+        transferProvider.bankCtrl.text = res.data!.bank;
+        transferProvider.beneficiaryAccount = res.data;
+        transferProvider.transferIsIntra = false;
       }
 
-      beneficiaryAccount = res.data;
-      _cacheBeneficiary(res.data!, isWalletTransfer: isIntraBank);
+      _cacheBeneficiary(beneficiaryAccount!, isWalletTransfer: isIntraBank);
       accountNumberCtrl.clear();
       loadingAccountName = false;
       cancelLoading();
@@ -250,6 +291,7 @@ class TransferFlowProvider extends ChangeNotifier {
       transferProvider.bankCode = selectedBankCode;
       transferProvider.transferIsIntra = false;
     } else {
+      transferProvider.bankCtrl.text = beneficiaryAccount?.bank ?? "VFD";
       transferProvider.transferIsIntra = true;
     }
 
@@ -258,8 +300,7 @@ class TransferFlowProvider extends ChangeNotifier {
       transferProvider.beneficiaryAccount = beneficiaryAccount;
     }
 
-    transferProvider.saveBeneficiary =
-        false; // Reset unless set in TransferFundsScreen
+    transferProvider.saveBeneficiary = false;
     navigator.pushNamed(TransferFundsScreen.routeName);
   }
 
@@ -274,6 +315,7 @@ class TransferFlowProvider extends ChangeNotifier {
     beneficiaryAccount = null;
     loadingAccountName = false;
     searchCtrl.clear();
+    accountNumberCtrl.clear();
     notifyListeners();
   }
 
@@ -295,9 +337,9 @@ class TransferFlowProvider extends ChangeNotifier {
       {required bool isWalletTransfer}) {
     final now = DateTime.now();
     final twentyFourHoursAgo = now.subtract(const Duration(hours: 24));
-    final accountKey = beneficiary.account.number; // Use account number as key
+    final accountKey = beneficiary.account.number;
 
-    // Filter out transactions older than 24 hours
+    // Filter out expired beneficiaries
     _recentBeneficiaries.removeWhere((acc) =>
         transactionTimestamps[acc.account.number] != null &&
         transactionTimestamps[acc.account.number]!
@@ -322,12 +364,14 @@ class TransferFlowProvider extends ChangeNotifier {
       _savedBeneficiaries.removeLast();
     }
     await saveBeneficiariesToPrefs();
+    await loadSavedBeneficiaries(); // Refresh from API
     notifyListeners();
   }
 
-  /// Initialize flow and load saved beneficiaries
+  /// Initialize flow and load beneficiaries
   Future<void> initializeFlow() async {
     await _loadBeneficiariesFromPrefs();
+    await loadSavedBeneficiaries(); // Fetch saved beneficiaries from API
     notifyListeners();
   }
 
@@ -361,15 +405,16 @@ class TransferFlowProvider extends ChangeNotifier {
       final account = BeneficiaryAccount.fromJson(item["account"]);
       final timestamp =
           item["timestamp"] != null ? DateTime.parse(item["timestamp"]) : null;
-      if (timestamp != null)
+      if (timestamp != null) {
         transactionTimestamps[account.account.number] = timestamp;
+      }
       return account;
     }).toList());
 
     _savedBeneficiaries.addAll(
         savedJson.map((item) => BeneficiaryAccount.fromJson(item)).toList());
 
-    // Apply 24-hour limit on load
+    // Apply 24-hour limit on recent beneficiaries
     final now = DateTime.now();
     final twentyFourHoursAgo = now.subtract(const Duration(hours: 24));
     final toRemove = _recentBeneficiaries
@@ -382,7 +427,21 @@ class TransferFlowProvider extends ChangeNotifier {
       _recentBeneficiaries.remove(acc);
       transactionTimestamps.remove(acc.account.number);
     }
-    await saveBeneficiariesToPrefs(); // Update storage after filtering
+    await saveBeneficiariesToPrefs();
+  }
+
+  /// Fetch saved beneficiaries from API
+  Future<void> loadSavedBeneficiaries() async {
+    try {
+      final response = await _service.getAllBeneficiaries(type: "intra");
+      _savedBeneficiaries.clear();
+      _savedBeneficiaries
+          .addAll(response.map((e) => e.toBeneficiaryAccount()).toList());
+      notifyListeners();
+    } catch (e, s) {
+      log("loadSavedBeneficiaries error: $e", stackTrace: s);
+      showError(e);
+    }
   }
 
   /// Get bank logo URL from bank name
@@ -399,6 +458,7 @@ class TransferFlowProvider extends ChangeNotifier {
       var bank = banksAsyncValue.value!.firstWhere(
         (bank) =>
             bank.name.toLowerCase().trim() == bankName.toLowerCase().trim(),
+        orElse: () => banksAsyncValue.value!.first,
       );
       log("Found logo for bank $bankName: ${bank.logo}");
       return bank.logo;
@@ -412,7 +472,6 @@ class TransferFlowProvider extends ChangeNotifier {
   void dispose() {
     searchCtrl.dispose();
     accountNumberCtrl.dispose();
-    // dispose other controllers like searchCtrl...
     super.dispose();
   }
 }
