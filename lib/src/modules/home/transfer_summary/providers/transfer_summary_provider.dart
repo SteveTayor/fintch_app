@@ -160,6 +160,7 @@ class TransferSummaryProvider {
           (res.error.runtimeType == String)) {
         throw TradeLendaException(res.message);
       }
+      await _ref.read(transferFlowProvider.notifier).loadSavedBeneficiaries();
       // Cache the successful transaction as a recent one
       final transactionTime = DateTime.now();
       _cacheBeneficiary(
