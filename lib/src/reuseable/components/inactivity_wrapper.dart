@@ -30,11 +30,15 @@ class InactivityWrapper extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final isLoggedIn = ref.watch(authProvider);
+    final authAsync = ref.watch(authProvider);
     // Prevent multiple logouts
     final isLoggingOut = ValueNotifier<bool>(false);
 
     WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (authAsync is AsyncLoading || authAsync.hasError) return;
+
+      final isLoggedIn = authAsync.value ?? false;
+
       if (isLoggedIn) {
         InactivityService.instance.initialize(
           () => _handleInactivityLogout(context, ref, isLoggingOut),
@@ -51,6 +55,8 @@ class InactivityWrapper extends ConsumerWidget {
     return Listener(
       behavior: HitTestBehavior.translucent,
       onPointerDown: (_) {
+        final isLoggedIn = authAsync.value ?? false;
+        if (!isLoggedIn) return;
         InactivityService.instance.userActivity(
           () => _handleInactivityLogout(context, ref, isLoggingOut),
           onWarning: (remainingSeconds) {

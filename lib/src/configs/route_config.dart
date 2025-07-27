@@ -30,6 +30,7 @@ import "../modules/invest/transaction_successful/views/transaction_successful_sc
 import "../modules/loan/loan/views/components/loan_history_screen.dart";
 import "../modules/loan/loan_transaction/views/loan_transaction_screen.dart";
 import "../modules/loan/request_new_loan/views/request_new_loan_screen.dart";
+import "../modules/more/more/views/tawk_view.dart";
 import "../modules/more/security/views/security_screen.dart";
 import "../modules/more/set_transaction_pin/views/components/onbaord_success_screen.dart";
 import "../modules/more/set_transaction_pin/views/set_transaction_pin_screen.dart";
@@ -152,6 +153,8 @@ class RouteConfig {
 
         OnboardFlowSuccessfulScreen.routeName: (_) =>
             const OnboardFlowSuccessfulScreen(),
+
+        TawkChatScreen.routeName: (_) => const TawkChatScreen(),
         // ... other routes
       };
 }

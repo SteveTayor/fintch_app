@@ -19,9 +19,10 @@ class RequestNewLoanScreen extends ConsumerWidget {
 
     return AppScaffold(
       canPop: state.canPop,
-      onPopInvokedWithResult: (p0, p1) => provider.onBackPressed(),
+      onPopInvokedWithResult: (p0, p1) => provider.onBackPressed(context),
       appBar: AppBar(
-        leading: AppBarBackButton(onBackPressed: provider.onBackPressed),
+        leading: AppBarBackButton(
+            onBackPressed: () => provider.onBackPressed(context)),
         title: const AppBarText("Request New Loan"),
         centerTitle: true,
       ),

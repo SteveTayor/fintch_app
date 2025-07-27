@@ -72,7 +72,7 @@ class AccountListItem extends StatelessWidget {
                     ),
                     const SizedBox(height: 5),
                     Row(
-                      spacing: 4,
+                      crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         Text(
                           account.account.number,
@@ -81,16 +81,24 @@ class AccountListItem extends StatelessWidget {
                             fontSize: 14,
                           ),
                         ),
+                        const SizedBox(width: 4),
                         Container(
-                          height: 10,
+                          height: 12,
                           width: 1,
                           color: const Color(0xFF4E4B66),
+                          margin: const EdgeInsets.symmetric(vertical: 2),
                         ),
-                        Text(
-                          account.bank.capitalizeFirstLetter,
-                          style: const TextStyle(
-                            color: Color(0xFF4E4B66),
-                            fontSize: 14,
+                        const SizedBox(width: 4),
+                        Expanded(
+                          child: Text(
+                            // 'agshjgujwah8oqiwheoihjqidbwqkjbdjhbadsjhbjsabhjabsvbdjabdjhb',
+                            account.bank.capitalizeFirstLetter,
+                            style: const TextStyle(
+                              color: Color(0xFF4E4B66),
+                              fontSize: 14,
+                            ),
+                            softWrap: true,
+                            overflow: TextOverflow.visible,
                           ),
                         ),
                       ],
@@ -98,6 +106,7 @@ class AccountListItem extends StatelessWidget {
                   ],
                 ),
               ),
+              const SizedBox(width: 20),
               // User avatar on the right
               Container(
                 width: 40,

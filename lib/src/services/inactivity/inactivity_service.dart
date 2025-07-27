@@ -92,10 +92,10 @@ class InactivityService {
 
       if (remainingSeconds % 5 == 0 || remainingSeconds <= 10) {
         _currentToast?.call();
-        // _currentToast = BotToast.showText(
-        //   text: "Session will expire in $remainingSeconds seconds.",
-        //   duration: Duration(seconds: remainingSeconds <= 10 ? 1 : 5),
-        // );
+        _currentToast = BotToast.showText(
+          text: "Session will expire in $remainingSeconds seconds.",
+          duration: Duration(seconds: remainingSeconds <= 10 ? 1 : 5),
+        );
       }
 
       onWarning(remainingSeconds);

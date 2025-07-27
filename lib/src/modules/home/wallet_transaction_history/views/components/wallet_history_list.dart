@@ -66,6 +66,9 @@ class WalletHistoryList extends ConsumerWidget {
         padding: const EdgeInsets.symmetric(horizontal: 16),
         itemCount: list.length + extraLoader,
         itemBuilder: (context, i) {
+          if (i >= list.length) {
+            return const Center(child: CircularProgressIndicator());
+          }
           final tx = list[i];
           final isCredit = tx.credit != null && tx.credit!.isNotEmpty;
           final amount = isCredit ? tx.credit! : (tx.debit ?? "0.00");

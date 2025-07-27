@@ -30,7 +30,9 @@ class TransferFlowProvider extends ChangeNotifier {
   final NavigatorState navigator =
       Navigator.of(navigatorKey.currentState!.context);
 
-  TransferFlowProvider(this._ref, this._service);
+  TransferFlowProvider(this._ref, this._service) {
+    loadSavedBeneficiaries(); // ← this ensures data is loaded right away
+  }
 
   final TextEditingController accountNumberCtrl = TextEditingController();
 
@@ -364,14 +366,14 @@ class TransferFlowProvider extends ChangeNotifier {
       _savedBeneficiaries.removeLast();
     }
     await saveBeneficiariesToPrefs();
-    await loadSavedBeneficiaries(); // Refresh from API
+    await loadSavedBeneficiaries();
     notifyListeners();
   }
 
   /// Initialize flow and load beneficiaries
   Future<void> initializeFlow() async {
-    await _loadBeneficiariesFromPrefs();
     await loadSavedBeneficiaries(); // Fetch saved beneficiaries from API
+    await _loadBeneficiariesFromPrefs();
     notifyListeners();
   }
 
@@ -385,9 +387,9 @@ class TransferFlowProvider extends ChangeNotifier {
         "timestamp": transactionTimestamps[accountKey]?.toIso8601String(),
       };
     }).toList();
-    final savedData = _savedBeneficiaries.map((b) => b.toJson()).toList();
+    // final savedData = _savedBeneficiaries.map((b) => b.toJson()).toList();
     await prefs.setString("recent_beneficiaries", jsonEncode(recentData));
-    await prefs.setString("saved_beneficiaries", jsonEncode(savedData));
+    // await prefs.setString("saved_beneficiaries", jsonEncode(savedData));
   }
 
   /// Load beneficiaries from SharedPreferences
@@ -395,10 +397,10 @@ class TransferFlowProvider extends ChangeNotifier {
     final prefs = await SharedPreferences.getInstance();
     final recentJson =
         jsonDecode(prefs.getString("recent_beneficiaries") ?? "[]") as List;
-    final savedJson =
-        jsonDecode(prefs.getString("saved_beneficiaries") ?? "[]") as List;
+    // final savedJson =
+    //     jsonDecode(prefs.getString("saved_beneficiaries") ?? "[]") as List;
     _recentBeneficiaries.clear();
-    _savedBeneficiaries.clear();
+    // _savedBeneficiaries.clear();
     transactionTimestamps.clear();
 
     _recentBeneficiaries.addAll(recentJson.map((item) {
@@ -411,8 +413,8 @@ class TransferFlowProvider extends ChangeNotifier {
       return account;
     }).toList());
 
-    _savedBeneficiaries.addAll(
-        savedJson.map((item) => BeneficiaryAccount.fromJson(item)).toList());
+    // _savedBeneficiaries.addAll(
+    //     savedJson.map((item) => BeneficiaryAccount.fromJson(item)).toList());
 
     // Apply 24-hour limit on recent beneficiaries
     final now = DateTime.now();
@@ -430,17 +432,51 @@ class TransferFlowProvider extends ChangeNotifier {
     await saveBeneficiariesToPrefs();
   }
 
-  /// Fetch saved beneficiaries from API
   Future<void> loadSavedBeneficiaries() async {
     try {
-      final response = await _service.getAllBeneficiaries(type: "intra");
+      // Fetch intra-bank beneficiaries
+      final intraResponse = await _service.getAllBeneficiaries(type: "intra");
+      log("Intra-bank Beneficiaries Response: $intraResponse");
+
+      // Fetch inter-bank beneficiaries
+      final interResponse = await _service.getAllBeneficiaries(type: "inter");
+      log("Inter-bank Beneficiaries Response: $interResponse");
+
+      // Clear existing saved beneficiaries
       _savedBeneficiaries.clear();
-      _savedBeneficiaries
-          .addAll(response.map((e) => e.toBeneficiaryAccount()).toList());
+
+      // Combine intra and inter beneficiaries, avoiding duplicates
+      final allBeneficiaries = <String, BeneficiaryAccount>{};
+
+      // Add intra-bank beneficiaries
+      for (var beneficiary
+          in intraResponse.map((e) => e.toBeneficiaryAccount())) {
+        allBeneficiaries[beneficiary.account.number] = beneficiary;
+      }
+
+      // Add inter-bank beneficiaries, overwriting duplicates
+      for (var beneficiary
+          in interResponse.map((e) => e.toBeneficiaryAccount())) {
+        allBeneficiaries[beneficiary.account.number] = beneficiary;
+      }
+
+      // Convert map values to list and add to _savedBeneficiaries
+      _savedBeneficiaries.addAll(allBeneficiaries.values);
+
+      log("Combined Saved Beneficiaries: $_savedBeneficiaries");
+
+      // Optionally, sort beneficiaries by name
+      _savedBeneficiaries.sort((a, b) => a.name.compareTo(b.name));
+
+      // Save to SharedPreferences
+      await saveBeneficiariesToPrefs();
       notifyListeners();
     } catch (e, s) {
       log("loadSavedBeneficiaries error: $e", stackTrace: s);
       showError(e);
+      // Load from cache as fallback
+      await _loadBeneficiariesFromPrefs();
+      notifyListeners();
     }
   }
 

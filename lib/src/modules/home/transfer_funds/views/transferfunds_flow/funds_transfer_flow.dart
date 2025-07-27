@@ -333,7 +333,6 @@ class TransferFlowScreen extends ConsumerWidget {
                                 bankLogoUrl: notifier.getBankLogoFromName(
                                   recent[i].bank ?? "",
                                 ), // Get logo from bank name
-
                                 onTap: () {
                                   notifier.accountNumber =
                                       recent[i].account.number;

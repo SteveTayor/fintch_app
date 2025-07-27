@@ -13,6 +13,7 @@ import "../../../../services/storage/secure_storage_helper.dart";
 import "../../../authentication/login/views/login_screen.dart";
 import "../../../dashboard/providers/dashboard_provider.dart";
 import "../../../home/home/providers/home_provider.dart";
+import "../views/tawk_view.dart";
 
 final moreProvider = ChangeNotifierProvider((ref) => MoreProvider(ref));
 
@@ -41,11 +42,11 @@ class MoreProvider extends ChangeNotifier {
       await SecureStorageHelper.instance.clearBiometricData();
 
       // Reset states
-      _ref.invalidate(globalProvider);
-      _ref.invalidate(homeProvider);
+      onLogin();
+      // _ref.invalidate(dashboardProvider);
+      // _ref.invalidate(homeProvider);
 
       cancelLoading();
-      onLogin();
     } catch (e) {
       cancelLoading();
       showError(e);
@@ -63,7 +64,22 @@ class MoreProvider extends ChangeNotifier {
   // }
 
   void onLogin() {
-    _ref.read(dashboardProvider).reset();
-    navigator.pushNamedAndRemoveUntil(LoginScreen.routeName, (route) => false);
+    // _ref.read(dashboardProvider).reset();
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      navigator.pushNamedAndRemoveUntil(
+          LoginScreen.routeName, (route) => false);
+    });
+  }
+
+  Future<void> onSupportPressed() async {
+    try {
+      showLoading('Loading support chat...');
+      // await navigator.pushNamed(TawkChatScreen.routeName);
+      TawkChatHelper.openChat(navigator.context);
+      cancelLoading();
+    } catch (e) {
+      cancelLoading();
+      showError(e);
+    }
   }
 }

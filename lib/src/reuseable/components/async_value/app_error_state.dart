@@ -33,30 +33,32 @@ class _AppErrorStateState extends State<AppErrorState> {
   Widget build(BuildContext context) {
     return SizedBox(
       // height: AppConstant.onBuddyStateHeight + 90,
-      child: Material(
-        type: MaterialType.transparency,
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            // AppAssetImage(
-            //   AppAssets.appleIcon,
-            //   // height: AppConstant.onBuddyStateHeight,
-            // ),
-            Padding(
-              padding: const EdgeInsets.only(top: 8),
-              child: Text(
-                widget.errorMsg,
-                textAlign: TextAlign.center,
-                style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                      color: Colors.black54,
-                    ),
+      child: Center(
+        child: Material(
+          type: MaterialType.transparency,
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              // AppAssetImage(
+              //   AppAssets.appleIcon,
+              //   // height: AppConstant.onBuddyStateHeight,
+              // ),
+              Padding(
+                padding: const EdgeInsets.only(top: 8),
+                child: Text(
+                  widget.errorMsg,
+                  textAlign: TextAlign.center,
+                  style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                        color: Colors.black54,
+                      ),
+                ),
               ),
-            ),
-            AppTextButton(
-              text: shouldLogin ? "Login" : "Try Again",
-              onPressed: shouldLogin ? onLogin : widget.onTryAgain,
-            ),
-          ],
+              AppTextButton(
+                text: shouldLogin ? "Login" : "Try Again",
+                onPressed: shouldLogin ? onLogin : widget.onTryAgain,
+              ),
+            ],
+          ),
         ),
       ),
     );

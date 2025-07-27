@@ -186,6 +186,8 @@ class InvestmentSummaryProvider {
 
       _ref.read(dashboardProvider).init();
       _ref.read(globalProvider.notifier).repeatedlyCallBalance();
+      unawaited(_ref.read(globalProvider.notifier).getInvestmentBalance());
+
       showText("Investment created successfully!");
       await notify();
 

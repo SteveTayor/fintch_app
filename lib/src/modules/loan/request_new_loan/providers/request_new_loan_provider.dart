@@ -10,6 +10,7 @@ import "../../../../reuseable/utils/show_error.dart";
 import "../../../../reuseable/utils/show_text.dart";
 import "../../../../services/api/api_service.dart";
 import "../../../../services/api/models/loan/apply_for_loan_request.dart";
+import "../../../dashboard/views/dashboard_screen.dart";
 import "../models/request_new_loan_state.dart";
 
 final requestNewLoanProvider =
@@ -55,14 +56,21 @@ class RequestNewLoanProvider extends StateNotifier<RequestNewLoanState> {
     state = state.copyWith(reason: value);
   }
 
-  Future<void> onBackPressed() async {
+  Future<void> onBackPressed(BuildContext context) async {
     if (currentPage == 1) {
       return pageController.previousPage(
         duration: Durations.medium4,
         curve: Curves.fastLinearToSlowEaseIn,
       );
     }
-    navigator.pop();
+    if (Navigator.of(context).canPop()) {
+      Navigator.of(context).pop();
+    } else {
+      unawaited(Navigator.of(context).pushNamedAndRemoveUntil(
+        DashboardScreen.routeName,
+        (route) => false,
+      ));
+    }
   }
 
   Future<void> onContinue() async {

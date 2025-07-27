@@ -109,6 +109,12 @@ class ApiService {
       log(res.toString());
       log(error.toString(), stackTrace: stackTrace);
 
+      // Handle 429: Too Many Requests
+      if (error.response?.statusCode == 429) {
+        const message = "Too many requests";
+        showError(message); // if you want a toast/snackbar popup
+        throw TradeLendaException(message);
+      }
       // If the server returned a String, try to parse it as JSON, otherwise fall back:
       if (res is String) {
         try {

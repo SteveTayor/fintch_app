@@ -51,6 +51,7 @@ android {
          debug {
             // <-- add this:
             versionNameSuffix "-DEBUG"
+            signingConfig signingConfigs.debug
         }
         release {
             // TODO: Add your own signing config for the release build.

@@ -50,9 +50,7 @@ class MoreView extends ConsumerWidget {
             child: MoreListTile(
               leadingIcon: AppAssets.moreSupportIcon,
               text: "Support",
-              onTap: () {
-                navigator.pushNamed(PhotoCaptureScreen.routeName);
-              },
+              onTap: () => ref.read(moreProvider).onSupportPressed(),
             ),
           ),
           MoreListTile(
