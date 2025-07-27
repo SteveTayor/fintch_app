@@ -1,7 +1,10 @@
 import "package:bot_toast/bot_toast.dart";
 import "package:flutter/material.dart";
 import "package:flutter_riverpod/flutter_riverpod.dart";
+import "../../modules/authentication/login/views/login_screen.dart";
+import "../../modules/authentication/sign_up/views/sign_up_screen.dart";
 import "../../modules/more/more/provider/more_provider.dart";
+import "../../modules/onboarding/views/onboarding_screen.dart";
 import "../../services/firebase/auth_provider.dart";
 import "../../services/inactivity/inactivity_service.dart";
 
@@ -23,58 +26,188 @@ import "../../services/inactivity/inactivity_service.dart";
 //   }
 // }
 
-// Updated wrapper
-class InactivityWrapper extends ConsumerWidget {
+const excludedInactivityRoutes = {
+  OnboardingScreen.routeName,
+  SignUpScreen.routeName,
+  LoginScreen.routeName,
+};
+
+// class InactivityWrapper extends ConsumerStatefulWidget {
+//   final Widget child;
+//   const InactivityWrapper({required this.child, super.key});
+
+//   @override
+//   ConsumerState<InactivityWrapper> createState() => _InactivityWrapperState();
+// }
+
+// class _InactivityWrapperState extends ConsumerState<InactivityWrapper> {
+//   bool _hasInitialized = false;
+//   late final ValueNotifier<bool> _isLoggingOut = ValueNotifier(false);
+
+//   @override
+//   void didChangeDependencies() {
+//     super.didChangeDependencies();
+
+//     if (_hasInitialized) return;
+//     _hasInitialized = true;
+
+//     final currentRoute = ModalRoute.of(context)?.settings.name;
+//     final isExcluded = excludedInactivityRoutes.contains(currentRoute);
+
+//     if (isExcluded) return;
+
+//     final authAsync = ref.read(authProvider);
+
+//     // Only initialize if logged in and no errors
+//     if (authAsync is AsyncData && (authAsync.value ?? false)) {
+//       InactivityService.instance.initialize(
+//         () => _handleInactivityLogout(),
+//         onWarning: (remainingSeconds) {
+//           // Optional: show warning countdown
+//         },
+//       );
+//     } else {
+//       InactivityService.instance.cancel();
+//     }
+//   }
+
+//   @override
+//   Widget build(BuildContext context) {
+//     final authAsync = ref.watch(authProvider);
+//     // Prevent multiple logouts
+//     final isLoggingOut = ValueNotifier<bool>(false);
+
+//     final currentRoute = ModalRoute.of(context)?.settings.name;
+
+//     final isExcluded = excludedInactivityRoutes.contains(currentRoute);
+
+//     WidgetsBinding.instance.addPostFrameCallback((_) {
+//       if (authAsync is AsyncLoading || authAsync.hasError || isExcluded) return;
+
+//       final isLoggedIn = authAsync.value ?? false;
+
+//       if (isLoggedIn) {
+//         InactivityService.instance.initialize(
+//           () => _handleInactivityLogout(context, ref, isLoggingOut),
+//           onWarning: (remainingSeconds) {
+//             // Optionally handle warning UI here if needed
+//           },
+//         );
+//       } else {
+//         // Cancel timers and toasts when user is not logged in
+//         InactivityService.instance.cancel();
+//       }
+//     });
+
+//     return Listener(
+//       behavior: HitTestBehavior.translucent,
+//       onPointerDown: (_) {
+//         final isLoggedIn = authAsync.value ?? false;
+//         if (!isLoggedIn) return;
+//         InactivityService.instance.userActivity(
+//           () => _handleInactivityLogout(context, ref, isLoggingOut),
+//           onWarning: (remainingSeconds) {
+//             // Optionally handle warning UI here
+//           },
+//         );
+//       },
+//       child: child,
+//     );
+//   }
+
+//   void _handleInactivityLogout(
+//     BuildContext context,
+//     WidgetRef ref,
+//     ValueNotifier<bool> isLoggingOut,
+//   ) async {
+//     if (isLoggingOut.value) return;
+//     isLoggingOut.value = true;
+
+//     final cancelFunc = BotToast.showLoading();
+
+//     try {
+//       await ref.read(moreProvider).inactivityLogout();
+//       cancelFunc();
+
+//       BotToast.showText(
+//         text: "Logged out due to inactivity",
+//         contentColor: Colors.orange,
+//         duration: const Duration(seconds: 3),
+//       );
+//     } catch (e) {
+//       cancelFunc();
+//       BotToast.showText(
+//         text: "Logout failed: ${e.toString()}",
+//         contentColor: Colors.red,
+//         duration: const Duration(seconds: 3),
+//       );
+//       isLoggingOut.value = false;
+//     }
+//   }
+// }
+
+class InactivityWrapper extends ConsumerStatefulWidget {
   final Widget child;
   const InactivityWrapper({required this.child, super.key});
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final authAsync = ref.watch(authProvider);
-    // Prevent multiple logouts
-    final isLoggingOut = ValueNotifier<bool>(false);
+  ConsumerState<InactivityWrapper> createState() => _InactivityWrapperState();
+}
 
-    WidgetsBinding.instance.addPostFrameCallback((_) {
-      if (authAsync is AsyncLoading || authAsync.hasError) return;
+class _InactivityWrapperState extends ConsumerState<InactivityWrapper> {
+  bool _hasInitialized = false;
+  late final ValueNotifier<bool> _isLoggingOut = ValueNotifier(false);
 
-      final isLoggedIn = authAsync.value ?? false;
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
 
-      if (isLoggedIn) {
-        InactivityService.instance.initialize(
-          () => _handleInactivityLogout(context, ref, isLoggingOut),
-          onWarning: (remainingSeconds) {
-            // Optionally handle warning UI here if needed
-          },
-        );
-      } else {
-        // Cancel timers and toasts when user is not logged in
-        InactivityService.instance.cancel();
-      }
-    });
+    if (_hasInitialized) return;
+    _hasInitialized = true;
 
+    final currentRoute = ModalRoute.of(context)?.settings.name;
+    final isExcluded = excludedInactivityRoutes.contains(currentRoute);
+
+    if (isExcluded) return;
+
+    final authAsync = ref.read(authProvider);
+
+    // Only initialize if logged in and no errors
+    if (authAsync is AsyncData && (authAsync.value ?? false)) {
+      InactivityService.instance.initialize(
+        () => _handleInactivityLogout(),
+        onWarning: (remainingSeconds) {
+          // Optional: show warning countdown
+        },
+      );
+    } else {
+      InactivityService.instance.cancel();
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
     return Listener(
       behavior: HitTestBehavior.translucent,
       onPointerDown: (_) {
+        final authAsync = ref.read(authProvider);
         final isLoggedIn = authAsync.value ?? false;
         if (!isLoggedIn) return;
+
         InactivityService.instance.userActivity(
-          () => _handleInactivityLogout(context, ref, isLoggingOut),
+          () => _handleInactivityLogout(),
           onWarning: (remainingSeconds) {
-            // Optionally handle warning UI here
+            // Optional: show warning countdown
           },
         );
       },
-      child: child,
+      child: widget.child,
     );
   }
 
-  void _handleInactivityLogout(
-    BuildContext context,
-    WidgetRef ref,
-    ValueNotifier<bool> isLoggingOut,
-  ) async {
-    if (isLoggingOut.value) return;
-    isLoggingOut.value = true;
+  Future<void> _handleInactivityLogout() async {
+    if (_isLoggingOut.value) return;
+    _isLoggingOut.value = true;
 
     final cancelFunc = BotToast.showLoading();
 
@@ -94,7 +227,14 @@ class InactivityWrapper extends ConsumerWidget {
         contentColor: Colors.red,
         duration: const Duration(seconds: 3),
       );
-      isLoggingOut.value = false;
+      _isLoggingOut.value = false;
     }
+  }
+
+  @override
+  void dispose() {
+    InactivityService.instance.cancel();
+    _isLoggingOut.dispose();
+    super.dispose();
   }
 }

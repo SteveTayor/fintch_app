@@ -29,6 +29,12 @@ import "dart:async";
 import "package:bot_toast/bot_toast.dart";
 import "package:flutter/material.dart";
 
+import "../../modules/authentication/login/views/login_screen.dart";
+import "../../modules/authentication/sign_up/views/sign_up_screen.dart";
+import "../../modules/onboarding/views/onboarding_screen.dart";
+
+
+
 class InactivityService {
   static final InactivityService instance = InactivityService._();
   InactivityService._();

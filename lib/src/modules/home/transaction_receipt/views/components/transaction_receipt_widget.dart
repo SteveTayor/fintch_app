@@ -75,15 +75,22 @@ class _TransactionReceiptShareScreenState
       final file = File(filePath);
       await file.writeAsBytes(pngBytes);
 
-      final result = await SharePlus.instance.share(
-        ShareParams(
-          text:
-              "Receipt #${widget.state.reference} – ₦${widget.state.amount.formatMoney}",
-          files: [XFile(file.path)],
-          title: "Transaction Receipt",
-        ),
-      );
-      // Handle the share result
+      // Use nullable result
+      ShareResult? result;
+      try {
+        result = await SharePlus.instance.share(
+          ShareParams(
+            text:
+                "Receipt #${widget.state.reference} – ₦${widget.state.amount.formatMoney}",
+            files: [XFile(file.path)],
+            title: "Transaction Receipt",
+          ),
+        );
+      } catch (e) {
+        debugPrint("Sharing failed: $e");
+        rethrow;
+      }
+
       if (result.status == ShareResultStatus.success) {
         debugPrint("Share successful: ${result.raw}");
       } else {
