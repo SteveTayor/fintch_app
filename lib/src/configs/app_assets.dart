@@ -5,6 +5,7 @@ abstract class AppAssets {
   static final onboardingImg1 = _pngPath("onboarding_img_1");
   static final onboardingImg2 = _pngPath("onboarding_img_2");
   static final onboardingImg3 = _pngPath("onboarding_img_3");
+  static final onboarding2 = _pngPath("onboarding_2");
   static final signUpLogo = _pngPath("sign_up_logo");
   static final verifyAcctImg = _pngPath("verify_acct_img");
   static final logoPng = _pngPath("logo_png");
@@ -21,7 +22,7 @@ abstract class AppAssets {
   static final successCheckmark = _svgPath("success_checkmark");
   static final fullLogo = _svgPath("full_logo");
   static final nigerianFlagIcon = _svgPath("nigerian_flag_icon");
-
+  static final whiteTradelendaFullLogo = _svgPath("white_tradelenda_full_logo");
   // dashboard svg
   static final balanceCardAesthetics = _svgPath("balance_card_aesthetics");
   static final billPaymentIcon = _svgPath("bill_payment_icon");
@@ -40,9 +41,11 @@ abstract class AppAssets {
   static final supportIcon = _svgPath("support_icon");
   static final transferIcon = _svgPath("transfer_icon");
   static final walletIcon = _svgPath("wallet_icon");
-  static final buyAirtimeShortcut = _svgPath("buy_airtime_shortcut");
-  static final buyDataShortcut = _svgPath("buy_data_shortcut");
-  static final getLoanShortcut = _svgPath("get_loan_shortcut");
+  static final buyAirtimeShortcut = _svgPath("airtime_shortcut");
+  static final buyDataShortcut = _svgPath("data_shortcut");
+  static final getLoanShortcut = _svgPath("loan_shortcut");
+  static final cableTvShortcut = _svgPath("cabletv_shortcut");
+  static final electricityShortcut = _svgPath("electricity_shortcut");
 
   static final loanApprovedBox = _svgPath("loan_approved_box");
   static final loanPaidBox = _svgPath("loan_paid_box");
@@ -106,6 +109,10 @@ abstract class AppAssets {
   static final showmax = _svgPath("showmax");
   static final gotv = _pngPath("gotv");
   static final dstv = _pngPath("dstv");
+  static final biometricIcon = _svgPath("bi_fingerprint");
+  static final narration = _svgPath("narrate_icon");
+  static final amountIcon = _svgPath("amount_icon");
+  static final investmentDetailsIcon = _svgPath("investment_details_icon");
 
   static String _pngPath(String assetName) => "assets/png/$assetName.png";
   static String _svgPath(String assetName) => "assets/svg/$assetName.svg";

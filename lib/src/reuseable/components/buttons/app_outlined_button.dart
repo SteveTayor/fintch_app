@@ -11,6 +11,7 @@ class AppOutlinedButton extends StatelessWidget {
     this.shape,
     this.textStyle,
     this.padding,
+    this.isEnabled = true,
   });
 
   final Size? fixedSize;
@@ -21,6 +22,7 @@ class AppOutlinedButton extends StatelessWidget {
   final String text;
   final void Function()? onPressed;
   final OutlinedBorder? shape;
+  final bool isEnabled;
 
   @override
   Widget build(BuildContext context) {
@@ -33,10 +35,10 @@ class AppOutlinedButton extends StatelessWidget {
         textStyle: textStyle,
         shape: shape ??
             RoundedRectangleBorder(
-              borderRadius: BorderRadius.circular(12),
+              borderRadius: BorderRadius.circular(50),
             ),
       ),
-      onPressed: onPressed,
+      onPressed: isEnabled ? onPressed : null,
       child: Text(text),
     );
   }

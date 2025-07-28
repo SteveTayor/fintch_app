@@ -11,7 +11,7 @@ class LoanHistoryState {
   const LoanHistoryState({
     this.items = const [],
     this.filteredItems = const [],
-    this.searchTerm = '',
+    this.searchTerm = "",
     this.isLoading = false,
     this.hasLoadedOnce = false,
     this.hasMore = false,

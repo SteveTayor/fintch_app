@@ -40,7 +40,7 @@ class AddGuarantorProvider extends ChangeNotifier {
     try {
       showLoading("Saving...");
       final userTypedNumber =
-          phoneCtrl.text.trim().replaceAll(RegExp(r'\s+|-'), '');
+          phoneCtrl.text.trim().replaceAll(RegExp(r"\s+|-"), "");
       final fullPhone = "+234$userTypedNumber";
 
       await _service.createGuarantors(

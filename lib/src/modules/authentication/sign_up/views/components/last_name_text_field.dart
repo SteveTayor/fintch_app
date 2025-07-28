@@ -17,8 +17,8 @@ class LastNameTextField extends ConsumerWidget {
     return Padding(
       padding: const EdgeInsets.fromLTRB(16, 0, 16, 8),
       child: AppTextField(
-        label: "Last Name",
-        hintText: "Doe",
+        label: "Last name",
+        hintText: "",
         keyboardType: TextInputType.name,
         textCapitalization: TextCapitalization.words,
         textInputAction: TextInputAction.next,

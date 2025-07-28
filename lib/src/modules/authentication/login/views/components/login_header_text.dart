@@ -1,5 +1,7 @@
 import "package:flutter/material.dart";
 
+import "../../../../../configs/app_assets.dart";
+import "../../../../../reuseable/components/app_svg_image.dart";
 import "../../../../../reuseable/utils/extensions/context_extension.dart";
 
 class LoginHeaderText extends StatelessWidget {
@@ -11,11 +13,21 @@ class LoginHeaderText extends StatelessWidget {
   Widget build(BuildContext context) {
     return Align(
       alignment: Alignment.topCenter,
-      child: Text(
-        "Login",
-        style: context.textTheme.displayMedium
-            ?.copyWith(fontWeight: FontWeight.bold),
+      child: Column(
+        children: [
+          const SizedBox(height: 40),
+          AppSvgImage(
+            AppAssets.fullLogo,
+            width: context.width * .045,
+            height: context.height * .045,
+          ),
+        ],
       ),
+      // Text(
+      //   "Login",
+      //   style: context.textTheme.displayMedium
+      //       ?.copyWith(fontWeight: FontWeight.bold),
+      // ),
     );
   }
 }

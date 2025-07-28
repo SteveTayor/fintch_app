@@ -48,10 +48,14 @@ class GenerateWalletDialog extends ConsumerWidget {
               controller: provider.estatementStartDateCtrl,
               readOnly: true,
               style: const TextStyle(fontWeight: FontWeight.bold),
-              prefixIcon: const Icon(Icons.calendar_month_outlined,
-                  color: Color(0xFF054B99)),
+              prefixIcon: const Icon(
+                Icons.calendar_month_outlined,
+                color: Color(0xFF054B99),
+              ),
               onTap: () => ref.read(homeProvider.notifier).pickEstatementDate(
-                  context, provider.estatementStartDateCtrl),
+                    context,
+                    provider.estatementStartDateCtrl,
+                  ),
             ),
           ),
           Padding(
@@ -61,8 +65,10 @@ class GenerateWalletDialog extends ConsumerWidget {
               controller: provider.estatementEndDateCtrl,
               readOnly: true,
               style: const TextStyle(fontWeight: FontWeight.bold),
-              prefixIcon: const Icon(Icons.calendar_month_outlined,
-                  color: Color(0xFF054B99)),
+              prefixIcon: const Icon(
+                Icons.calendar_month_outlined,
+                color: Color(0xFF054B99),
+              ),
               onTap: () => ref
                   .read(homeProvider.notifier)
                   .pickEstatementDate(context, provider.estatementEndDateCtrl),

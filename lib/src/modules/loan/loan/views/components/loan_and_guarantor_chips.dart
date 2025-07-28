@@ -5,9 +5,9 @@ import "loan_action_chip.dart";
 
 class LoanAndGuarantorChips extends StatelessWidget {
   const LoanAndGuarantorChips({
-    super.key,
     required this.selectedTab,
     required this.onChanged,
+    super.key,
   });
 
   final LoanTabType selectedTab;
@@ -22,16 +22,16 @@ class LoanAndGuarantorChips extends StatelessWidget {
           LoanActionChip(
             text: "Loan",
             textColor: selectedTab == LoanTabType.loan
-                ? Color(0xFF054B99)
-                : Color(0xFFA0A3BD),
+                ? const Color(0xFF054B99)
+                : const Color(0xFFA0A3BD),
             onTap: () => onChanged(LoanTabType.loan),
           ),
           const SizedBox(width: 12),
           LoanActionChip(
             text: "Guarantor",
             textColor: selectedTab == LoanTabType.guarantor
-                ? Color(0xFF054B99)
-                : Color(0xFFA0A3BD),
+                ? const Color(0xFF054B99)
+                : const Color(0xFFA0A3BD),
             onTap: () => onChanged(LoanTabType.guarantor),
           ),
         ],

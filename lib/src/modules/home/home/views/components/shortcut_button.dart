@@ -5,15 +5,17 @@ import "../../../../../reuseable/components/app_svg_image.dart";
 import "../../../../../reuseable/utils/extensions/context_extension.dart";
 
 class ShortcutButton extends StatelessWidget {
-  const ShortcutButton({
+  ShortcutButton({
     required this.text,
     required this.icon,
     required this.onTap,
+    required this.isLoan,
     super.key,
   });
 
   final String text;
   final String icon;
+  bool isLoan = false;
   final void Function() onTap;
 
   @override
@@ -24,9 +26,13 @@ class ShortcutButton extends StatelessWidget {
         onTap: onTap,
         child: Column(
           children: [
-            DecoratedBox(
+            Container(
+              height: 60,
+              width: 60,
+              padding: EdgeInsets.all(8),
               decoration: BoxDecoration(
-                color: AppColors.white,
+                color: Color(0xFFEFF0F6),
+                // color: AppColors.white,
                 shape: BoxShape.circle,
                 boxShadow: [
                   BoxShadow(
@@ -36,10 +42,24 @@ class ShortcutButton extends StatelessWidget {
                   ),
                 ],
               ),
-              child: AppSvgImage(
-                icon,
-                width: 60,
-                height: 60,
+              child: Container(
+                padding: EdgeInsets.all(2),
+                decoration: BoxDecoration(
+                  color: AppColors.white,
+                  shape: BoxShape.circle,
+                ),
+                child: Container(
+                  decoration: BoxDecoration(
+                    color: Colors.grey.shade300,
+                    shape: BoxShape.circle,
+                  ),
+                  child: AppSvgImage(
+                    icon,
+                    width: 20,
+                    height: 20,
+                    fit: BoxFit.none,
+                  ),
+                ),
               ),
             ),
             Padding(

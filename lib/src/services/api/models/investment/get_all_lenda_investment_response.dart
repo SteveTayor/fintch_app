@@ -63,7 +63,8 @@ class GetAllLendaInvestmentsPerUserResponse {
   String toRawJson() => json.encode(toJson());
 
   factory GetAllLendaInvestmentsPerUserResponse.fromJson(
-          Map<String, dynamic> json) =>
+    Map<String, dynamic> json,
+  ) =>
       GetAllLendaInvestmentsPerUserResponse(
         id: json["_id"],
         userId: json["userId"],

@@ -2,7 +2,7 @@ import "package:flutter/material.dart";
 import "package:flutter_riverpod/flutter_riverpod.dart";
 
 import "../../../../configs/route_config.dart";
-import "../../bvn_validation/views/bvn_validation_screen.dart";
+import "../../personal_info/views/personal_info_screen.dart";
 
 final accountTypeProvider =
     ChangeNotifierProvider((ref) => AccountTypeProvider());
@@ -16,7 +16,7 @@ class AccountTypeProvider extends ChangeNotifier {
   }
 
   void onSaveAndContinue() {
-    navigator.pushNamed(BvnValidationScreen.routeName);
+    navigator.pushNamed(PersonalInfoScreen.routeName);
   }
 
   void clear() {

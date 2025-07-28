@@ -2,8 +2,6 @@ import "dart:convert";
 
 import "../bvn/bvn_response.dart";
 
-import "../bvn/bvn_response.dart";
-
 class GetProfileResponse {
   final String? id;
   final String? customId;
@@ -116,13 +114,13 @@ class GetProfileResponse {
         active: json["active"],
         oldUser: json["oldUser"],
         personalReferalCode: json["personalReferalCode"],
-        referredByCode: json[" referredByCode"] ?? '',
+        referredByCode: json[" referredByCode"] ?? "",
         signedOnDevice: json["signedOnDevice"],
         notificationSettings: json["notificationSettings"] == null
             ? null
             : NotificationSettings.fromJson(json["notificationSettings"]),
-        referredByAnswer: json["referredByAnswer"] ?? '',
-        referredByOption: json["referredByOption"] ?? '',
+        referredByAnswer: json["referredByAnswer"] ?? "",
+        referredByOption: json["referredByOption"] ?? "",
         accountType: json["accountType"],
         bvnData: json["bvnData"] == null
             ? null
@@ -198,10 +196,10 @@ class NotificationSettings {
 
   factory NotificationSettings.fromJson(Map<String, dynamic> json) =>
       NotificationSettings(
-        desktopNotification: json["desktopNotification"] ?? '',
-        emailNotification: json["emailNotification"] ?? '',
-        loanApproval: json["loanApproval"] ?? '',
-        transactions: json["transactions"] ?? '',
+        desktopNotification: json["desktopNotification"] ?? "",
+        emailNotification: json["emailNotification"] ?? "",
+        loanApproval: json["loanApproval"] ?? "",
+        transactions: json["transactions"] ?? "",
       );
 
   Map<String, dynamic> toJson() => {

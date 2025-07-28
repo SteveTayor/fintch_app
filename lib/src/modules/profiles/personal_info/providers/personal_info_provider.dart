@@ -14,10 +14,10 @@ import "../../../../services/api/api_service.dart";
 import "../../../../services/api/models/profile/create_profile_request.dart";
 import "../../../../services/api/models/profile/update_profile_request.dart";
 import "../../../../services/firebase/firebase_service.dart";
-import "../../../more/set_transaction_pin/views/set_transaction_pin_screen.dart";
 import "../../account_type/providers/account_type_provider.dart";
 import "../../business_details/views/business_details_screen.dart";
 import "../../bvn_validation/providers/bvn_validation_provider.dart";
+import "../../next_of_kin_info/views/next_of_kin_info_screen.dart";
 
 final personalInfoProvider = ChangeNotifierProvider(
   (ref) => PersonalInfoProvider(ref.read(apiServiceProvider), ref),
@@ -84,6 +84,16 @@ class PersonalInfoProvider extends ChangeNotifier {
     return "+234$cutPhone";
   }
 
+  // Use this to check if TradeLenda partner dropdown should show
+  bool get showPartnersDropdown => howDidYouHearOption == "TradeLenda partner";
+
+  // This is the original dropdown value (like "Social media", etc.)
+  String? howDidYouHearOption;
+
+  String? tradeLendaPartner;
+  String? get referredByOption =>
+      showPartnersDropdown ? "TradeLenda partner" : howDidYouHearOption;
+
   // void updateCities() {
   //   if (state == null) {
   //     cities = [];
@@ -102,14 +112,15 @@ class PersonalInfoProvider extends ChangeNotifier {
     }
 
     var obj = statesAndLgas.firstWhere((obj) => obj["state"] == state);
-    final newCities = obj["lgas"] as List<String>;
+    final newCities = obj["lgas"]! as List<String>;
 
     cities = newCities;
 
     // Fix: only assign city if it's valid
     if (city != null && !newCities.contains(city)) {
       debugPrint(
-          "City '${city!}' not found in newCities list. Resetting to null.");
+        "City '${city!}' not found in newCities list. Resetting to null.",
+      );
       city = null;
     }
     notifyListeners();
@@ -161,16 +172,33 @@ class PersonalInfoProvider extends ChangeNotifier {
   }
 
   void onHowDidYouHearChanged(String? value) {
-    if (value == null || howDidYouHear == value) return;
-    howDidYouHear = value;
+    if (value == null || howDidYouHearOption == value) return;
+
+    howDidYouHearOption = value;
     answerCtrl.clear();
+    tradeLendaPartner = null;
+
+    if (value == "TradeLenda partner") {
+      howDidYouHear = null; // Wait for partner to be selected
+    } else {
+      howDidYouHear = value;
+    }
+
     answerOpacity = value == "From a friend" ? 0 : 1;
+    notifyListeners();
+  }
+
+  void onTradeLendaPartnerChanged(String? value) {
+    tradeLendaPartner = value;
+    answerCtrl.text = value ?? "";
+    howDidYouHear = value; //
     notifyListeners();
   }
 
   Future<void> onUpdate() async {
     bool isValid = formKey.currentState?.validate() ?? false;
     if (!isValid) return showErrorText("All fields are required");
+
     try {
       showLoading("Updating your profile");
       await _service.updateProfile(
@@ -228,11 +256,13 @@ class PersonalInfoProvider extends ChangeNotifier {
           noOfDependents: int.tryParse(numberofDependantsCtrl.text),
           wdymtta: wdymtta,
           eduLevel: educationalLevel,
-          referredByCode: howDidYouHear,
+          referredByCode: howDidYouHear == tradeLendaPartner
+              ? "TradeLenda partner"
+              : howDidYouHear,
           signedOnDevice: Platform.isAndroid ? "android" : "ios",
           gender: genderCtrl.text,
           referredByAnswer: answerCtrl.text,
-          referredByOption: howDidYouHear,
+          referredByOption: referredByOption,
           accountType: accountType,
           bvnData: _ref.read(bvnValidationProvider).bvnDetails,
         ),
@@ -247,9 +277,16 @@ class PersonalInfoProvider extends ChangeNotifier {
         );
         return;
       }
+      // unawaited(
+      //   navigator.pushNamedAndRemoveUntil(
+      //     SetTransactionPinScreen.routeName,
+      //     (_) => false,
+      //   ),
+      // );
+
       unawaited(
         navigator.pushNamedAndRemoveUntil(
-          SetTransactionPinScreen.routeName,
+          NextOfKinInfoScreen.routeName,
           (_) => false,
         ),
       );

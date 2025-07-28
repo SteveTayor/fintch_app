@@ -18,7 +18,7 @@ class OnboardingPageView extends ConsumerWidget {
         children: [
           OnboardingPage(provider.models[0]),
           OnboardingPage(provider.models[1]),
-          OnboardingPage(provider.models[2], isCustom: true),
+          // OnboardingPage(provider.models[2], isCustom: true),
         ],
       ),
     );

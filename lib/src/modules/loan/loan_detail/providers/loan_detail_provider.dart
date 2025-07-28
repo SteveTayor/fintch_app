@@ -13,26 +13,47 @@ import "../../offer_letter/providers/offer_letter_provider.dart";
 import "../../offer_letter/views/offer_letter_screen.dart";
 
 final loanDetailProvider = StateNotifierProvider.family<LoanDetailProvider,
-    AsyncValue<GetLoanByIdResponse?>, String>(
+    AsyncValue<GetLoanByIdResponse?>, String?>(
   (ref, loanId) => LoanDetailProvider(
     const AsyncData(null),
     ref.read(apiServiceProvider),
     ref,
-  )..loanId = loanId,
+    loanId,
+  ),
 );
 
 class LoanDetailProvider
     extends StateNotifier<AsyncValue<GetLoanByIdResponse?>> {
   final ApiService _service;
   final Ref _ref;
-  LoanDetailProvider(super._state, this._service, this._ref);
+  String? _loanId;
 
-  late String loanId;
+  LoanDetailProvider(super._state, this._service, this._ref, this._loanId) {
+    if (_loanId != null) {
+      _fetchLoanDetail();
+    }
+  }
 
-  Future<void> getLoanDetail() async {
+  String? get loanId => _loanId;
+
+  set loanId(String? newLoanId) {
+    if (_loanId != newLoanId) {
+      _loanId = newLoanId;
+      if (_loanId != null) {
+        _fetchLoanDetail();
+      } else {
+        state = const AsyncData(null); // Reset state if no ID
+      }
+    }
+  }
+
+  Future<void> _fetchLoanDetail() async {
+    if (_loanId == null) {
+      return;
+    }
     try {
       state = const AsyncLoading();
-      var res = await _service.getLoanById(loanId);
+      var res = await _service.getLoanById(_loanId!);
       state = AsyncData(res);
     } catch (e, s) {
       state = AsyncError(e, s);
@@ -40,24 +61,22 @@ class LoanDetailProvider
     }
   }
 
+  Future<void> getLoanDetail() async => _fetchLoanDetail();
+
   Future<void> onViewOfferLetter(GetLoanByIdResponse record) async {
-    await navigator.context.push(OfferLetterScreen(record));
+    await navigator.context
+        .push(OfferLetterScreen(record)); // Adjust OfferLetterScreen if needed
     var _ = _ref.refresh(offerLetterProvider);
   }
 
-  // More Actions functionality
   Future<void> onReportIssue(GetLoanByIdResponse record) async {
     try {
-      // Show loading dialog or indicator
       showLoading();
-
-      // Call API to report issue
-      showText('Reporting issue coming soon');
-      // Hide loading and show success
-      cancelLoading(); // Close loading dialog
-      showText('Issue reported successfully. Our team will review it shortly.');
+      showText("Reporting issue coming soon");
+      cancelLoading();
+      showText("Issue reported successfully. Our team will review it shortly.");
     } catch (e) {
-      navigator.pop(); // Close loading dialog
+      navigator.pop();
       showError(e);
     }
   }
@@ -65,26 +84,16 @@ class LoanDetailProvider
   Future<void> onDownloadStatement(GetLoanByIdResponse record) async {
     try {
       showLoading();
-
-      // Call API to generate and download loan statement
-
-      navigator.pop(); // Close loading dialog
+      navigator.pop();
       cancelLoading();
-      // Open the statement URL or trigger download
     } catch (e) {
-      navigator.pop(); // Close loading dialog
+      navigator.pop();
       showError(e);
     }
   }
 
   Future<void> onContactSupport() async {
     try {
-      // Navigate to support screen or open support chat
-
-      // Option 1: Navigate to support screen
-      // await navigator.context.push(SupportScreen());
-
-      // Option 2: Open external support (WhatsApp, Email, etc.)
       await _openSupportChannel();
     } catch (e) {
       showError(e);
@@ -92,68 +101,42 @@ class LoanDetailProvider
   }
 
   Future<void> _openUrl(String url) async {
-    // Implementation for opening URLs
-    // You might want to use url_launcher package
     try {
-      // await launchUrl(Uri.parse(url));
-      // For now, just show a message
-      showText('Opening statement...');
+      showText("Opening statement...");
     } catch (e) {
-      showErrorText('Unable to open statement');
+      showErrorText("Unable to open statement");
     }
   }
 
   Future<void> _openSupportChannel() async {
-    // Implementation for opening support channels
     try {
-      // Option 1: Open WhatsApp
-      // const whatsappUrl = "https://wa.me/your_support_number";
-      // await launchUrl(Uri.parse(whatsappUrl));
-
-      // Option 2: Open email client
-      // const emailUrl = "mailto:support@yourapp.com?subject=Loan Support";
-      // await launchUrl(Uri.parse(emailUrl));
-
-      // Option 3: Navigate to in-app support
-      // await navigator.context.push(SupportChatScreen());
-
-      // For now, show dialog with contact options
       showLendaDialog(
         dialog: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
             ListTile(
               leading: const Icon(Icons.phone),
-              title: const Text('Call Support'),
-              subtitle: const Text('+234-XXX-XXX-XXXX'),
-              onTap: () {
-                navigator.pop();
-                // Implement phone call
-              },
+              title: const Text("Call Support"),
+              subtitle: const Text("+234-XXX-XXX-XXXX"),
+              onTap: () => navigator.pop(),
             ),
             ListTile(
               leading: const Icon(Icons.email),
-              title: const Text('Email Support'),
-              subtitle: const Text('support@TradeLenda.com'),
-              onTap: () {
-                navigator.pop();
-                // Implement email
-              },
+              title: const Text("Email Support"),
+              subtitle: const Text("support@TradeLenda.com"),
+              onTap: () => navigator.pop(),
             ),
             ListTile(
               leading: const Icon(Icons.chat),
-              title: const Text('Live Chat'),
-              subtitle: const Text('Chat with our support team'),
-              onTap: () {
-                navigator.pop();
-                // Implement live chat
-              },
+              title: const Text("Live Chat"),
+              subtitle: const Text("Chat with our support team"),
+              onTap: () => navigator.pop(),
             ),
           ],
         ),
       );
     } catch (e) {
-      showErrorText('Unable to open support channel');
+      showErrorText("Unable to open support channel");
     }
   }
 }

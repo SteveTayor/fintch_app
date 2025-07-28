@@ -5,6 +5,7 @@ import "../../../../configs/app_assets.dart";
 import "../../../../reuseable/components/app_svg_image.dart";
 import "../../../../reuseable/components/async_value/app_empty_state.dart";
 import "../../../../reuseable/components/async_value/app_future_builder.dart";
+import "../../../../reuseable/components/inactivity_wrapper.dart";
 import "../../../../reuseable/providers/global_provider.dart";
 import "../../../guarantor/guarantors/views/guarantors_screen.dart";
 import "../enum/loan_type.dart";
@@ -44,79 +45,87 @@ class _LoanViewState extends ConsumerState<LoanView>
     final gp = ref.read(globalProvider.notifier);
     // final provider = ref.read(rovider);
 
-    return Scaffold(
-      body: SafeArea(
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            // Static header
-            LoanAndGuarantorChips(
-              selectedTab: selectedTab,
-              onChanged: (tab) => setState(() => selectedTab = tab),
-            ),
-
-             if (selectedTab == LoanTabType.loan) ...[
-            const LoanStatusCards(),
-            Consumer(
-              builder: (context, ref, _) {
-                final loansState = ref.watch(globalProvider).loans;
-                final hasApprovedLoan = loansState.when(
-                  data: (loans) => loans.any(
-                    (loan) =>
-                        loan.approvalStatus == "approved" &&
-                        loan.status != "paid",
-                  ),
-                  loading: () => false,
-                  error: (_, __) => false,
-                );
-
-                if (hasApprovedLoan) {
-                  return const Row(
-                    children: [
-                      Expanded(child: GetLoanButton()),
-                      SizedBox(width: 16),
-                      Expanded(child: PayLoanButton()),
-                    ],
-                  );
-                } else {
-                  return const Padding(
-                    padding: EdgeInsets.symmetric(horizontal: 16),
-                    child: GetLoanButton(),
-                  );
-                }
-              },
-            ),
-            LoanViewTabBar(controller: controller),
-            Expanded(
-              child: AppFutureBuilder(
-                state: state.loans,
-                loading: const Center(child: CircularProgressIndicator()),
-                empty: AppEmptyState(
-                  image: AppSvgImage(AppAssets.loanViewEmptyState, width: 200, height: 200),
-                  explanation: "Get a loan to boost your business",
-                  onRefresh: gp.getLoans,
-                ),
-                onData: (loanRecords) {
-                  final activeLoans = loanRecords.where((r) => r.approvalStatus == "approved").toList();
-                  final pendingLoans = loanRecords.where((r) => r.approvalStatus == "pending").toList();
-                  final paidLoans = loanRecords.where((r) => r.status == "paid").toList();
-
-                  return TabBarView(
-                    controller: controller,
-                    children: [
-                      AllLoansView(loanRecords, gp.getLoans),
-                      ApprovedLoansView(activeLoans, gp.getLoans),
-                      PendingLoansView(pendingLoans, gp.getLoans),
-                      PaidLoansView(paidLoans, gp.getLoans),
-                    ],
-                  );
-                },
+    return InactivityWrapper(
+      child: Scaffold(
+        body: SafeArea(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              // Static header
+              LoanAndGuarantorChips(
+                selectedTab: selectedTab,
+                onChanged: (tab) => setState(() => selectedTab = tab),
               ),
-            ),
-          ] else ...[
-            const Expanded(child: GuarantorsScreen()),
-          ],
-          ],
+
+              if (selectedTab == LoanTabType.loan) ...[
+                const LoanStatusCards(),
+                Consumer(
+                  builder: (context, ref, _) {
+                    final loansState = ref.watch(globalProvider).loans;
+                    final hasApprovedLoan = loansState.when(
+                      data: (loans) => loans.any(
+                        (loan) =>
+                            loan.approvalStatus == "approved" &&
+                            loan.status != "paid",
+                      ),
+                      loading: () => false,
+                      error: (_, __) => false,
+                    );
+
+                    if (hasApprovedLoan) {
+                      return const Row(
+                        children: [
+                          Expanded(child: GetLoanButton()),
+                          SizedBox(width: 16),
+                          Expanded(child: PayLoanButton()),
+                        ],
+                      );
+                    } else {
+                      return const Padding(
+                        padding: EdgeInsets.symmetric(horizontal: 16),
+                        child: GetLoanButton(),
+                      );
+                    }
+                  },
+                ),
+                LoanViewTabBar(controller: controller),
+                Expanded(
+                  child: AppFutureBuilder(
+                    state: state.loans,
+                    loading: const Center(child: CircularProgressIndicator()),
+                    empty: AppEmptyState(
+                      image: AppSvgImage(AppAssets.loanViewEmptyState,
+                          width: 200, height: 200),
+                      explanation: "Get a loan to boost your business",
+                      onRefresh: gp.getLoans,
+                    ),
+                    onData: (loanRecords) {
+                      final activeLoans = loanRecords
+                          .where((r) => r.approvalStatus == "approved")
+                          .toList();
+                      final pendingLoans = loanRecords
+                          .where((r) => r.approvalStatus == "pending")
+                          .toList();
+                      final paidLoans =
+                          loanRecords.where((r) => r.status == "paid").toList();
+
+                      return TabBarView(
+                        controller: controller,
+                        children: [
+                          AllLoansView(loanRecords, gp.getLoans),
+                          ApprovedLoansView(activeLoans, gp.getLoans),
+                          PendingLoansView(pendingLoans, gp.getLoans),
+                          PaidLoansView(paidLoans, gp.getLoans),
+                        ],
+                      );
+                    },
+                  ),
+                ),
+              ] else ...[
+                const Expanded(child: GuarantorsScreen()),
+              ],
+            ],
+          ),
         ),
       ),
     );

@@ -3,8 +3,8 @@ import "package:flutter_riverpod/flutter_riverpod.dart";
 
 import "../../../configs/app_assets.dart";
 import "../../../configs/theme/app_colors.dart";
-import "../../../reuseable/components/app_asset_image.dart";
 import "../../../reuseable/components/app_scaffold.dart";
+import "../../../reuseable/components/app_svg_image.dart";
 import "../providers/splash_provider.dart";
 
 class SplashScreen extends ConsumerStatefulWidget {
@@ -26,9 +26,13 @@ class _SplashScreenState extends ConsumerState<SplashScreen> {
   @override
   Widget build(BuildContext context) {
     return AppScaffold(
-      backgroundColor: AppColors.white,
+      backgroundColor: AppColors.primary,
       body: Center(
-        child: AppAssetImage(AppAssets.logoPng),
+        child: AppSvgImage(
+          AppAssets.whiteTradelendaFullLogo,
+          width: 150,
+          height: 50,
+        ),
       ),
     );
   }

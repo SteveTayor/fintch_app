@@ -14,10 +14,14 @@ import "../../../../reuseable/utils/open_bottom_sheet.dart";
 import "../../../../reuseable/utils/show_error.dart";
 import "../../../../reuseable/utils/show_text.dart";
 import "../../../../services/api/api_service.dart";
+import "../../../../services/api/models/transfer/get_beneficiary_account_response.dart";
 import "../../../../services/api/models/transfer/transfer_request.dart";
+import "../../../../services/storage/secure_storage_helper.dart";
+import "../../../authentication/biometrci/provider/biometric_service.dart";
 import "../../home/providers/home_provider.dart";
 import "../../transaction_receipt/views/transaction_receipt_screen.dart";
 import "../../transfer_funds/providers/transfer_funds_provider.dart";
+import "../../transfer_funds/views/transferfunds_flow/provider/funds_trransfer_flow.dart";
 import "../views/bottom_sheets/pin_bottom_sheet.dart";
 
 final transferSummaryProvider = Provider(
@@ -38,8 +42,52 @@ class TransferSummaryProvider {
     makeTransfer();
   }
 
-  void onProceed() {
+  Future<void> onProceed() async {
     pinCtrl.clear();
+    // Check if biometric is enabled and available
+    final biometricService = _ref.read(biometricServiceProvider);
+    if (biometricService.isBiometricTransactionEnabled) {
+      final isAvailable = await biometricService.isAvailable();
+      if (isAvailable) {
+        showLoading("Authenticating...");
+        final authenticated = await biometricService.authenticate(
+          type: BiometricAuthType.transaction,
+          cancelButtonText: "Use PIN", // Dynamic button text for transactions
+          biometricHint: "",
+          biometricRequiredTitle: "Authorize Transfer",
+          signInTitle: "Authorize Transfer",
+        );
+        cancelLoading();
+
+        if (authenticated) {
+          // Proceed with transfer if biometric authentication is successful
+          final storedPin =
+              await SecureStorageHelper.instance.getTransactionPin();
+          if (storedPin == null) {
+            showErrorText(
+              "No valid transaction PIN found. Please enter PIN manually.",
+            );
+            unawaited(
+              openBottomSheet(
+                sheet: const PinBottomSheet(),
+                height: 270,
+              ),
+            );
+            return;
+          }
+
+          // Set the stored PIN in pinCtrl
+          pinCtrl.text = storedPin;
+
+          // Proceed with transfer
+
+          await makeTransfer();
+          return;
+        }
+        // If biometric fails or is cancelled, fall back to PIN
+        // showText("Biometric authentication failed. Please use PIN.");
+      }
+    }
     openBottomSheet(sheet: const PinBottomSheet(), height: 270);
   }
 
@@ -66,9 +114,9 @@ class TransferSummaryProvider {
       var benficiaryDetails = fundsProvider.beneficiaryAccount!;
       // get sender account details
       var userDetails = _ref.read(homeProvider);
-      var senderAcctNo = userDetails.wallet.data!.wallet.walletIdAccountNumber;
+      var senderAcctNo = userDetails.wallet?.data!.wallet.walletIdAccountNumber;
 
-      var senderAcctRes = await _service.getSenderAccount(senderAcctNo);
+      var senderAcctRes = await _service.getSenderAccount(senderAcctNo!);
       var senderDetails = senderAcctRes.data;
       if (senderDetails == null) {
         throw TradeLendaException(
@@ -98,9 +146,10 @@ class TransferSummaryProvider {
         transferType: fundsProvider.transferIsIntra ? "intra" : "inter",
         reference: generatePaymentReference(),
         metaData: TransferMetadata(
-          userId: userDetails.wallet.data!.accountDetails.userId,
+          userId: userDetails.wallet?.data!.accountDetails.userId ?? "",
           transactionPin: pinCtrl.text,
         ),
+        saveBeneficiary: fundsProvider.saveBeneficiary,
       );
       var res = await _service.transfer(
         transferRequest,
@@ -111,15 +160,49 @@ class TransferSummaryProvider {
           (res.error.runtimeType == String)) {
         throw TradeLendaException(res.message);
       }
+      await _ref.read(transferFlowProvider.notifier).loadSavedBeneficiaries();
+      // Cache the successful transaction as a recent one
+      final transactionTime = DateTime.now();
+      _cacheBeneficiary(
+        benficiaryDetails,
+        isWalletTransfer: fundsProvider.transferIsIntra,
+        transactionTime: transactionTime,
+      );
 
       unawaited(
         // ignore: use_build_context_synchronously
         navigator.context
-            .push(TransactionReceiptScreen.fromRequest(transferRequest)),
+            .push(TransactionDetailsScreen.fromRequest(transferRequest)),
       );
     } catch (e) {
       showError(e);
     }
+  }
+
+  /// Caches recent beneficiary
+  void _cacheBeneficiary(
+    BeneficiaryAccount beneficiary, {
+    required bool isWalletTransfer,
+    required DateTime transactionTime,
+  }) {
+    final flowProvider = _ref.read(transferFlowProvider.notifier);
+    final now = DateTime.now();
+    final twentyFourHoursAgo = now.subtract(const Duration(hours: 24));
+    final accountKey = beneficiary.account.number;
+
+    flowProvider.recentBeneficiaries.removeWhere((acc) =>
+        flowProvider.transactionTimestamps[acc.account.number] != null &&
+        flowProvider.transactionTimestamps[acc.account.number]!
+            .isBefore(twentyFourHoursAgo));
+    flowProvider.recentBeneficiaries
+        .removeWhere((acc) => acc.account.number == accountKey);
+    flowProvider.recentBeneficiaries.insert(0, beneficiary);
+    if (flowProvider.recentBeneficiaries.length > 5) {
+      flowProvider.recentBeneficiaries.removeLast();
+    }
+
+    flowProvider.transactionTimestamps[accountKey] = transactionTime;
+    flowProvider.saveBeneficiariesToPrefs();
   }
 }
 

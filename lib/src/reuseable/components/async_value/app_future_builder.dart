@@ -27,10 +27,19 @@ class AppFutureBuilder<T> extends StatelessWidget {
       child: state.when(
         loading: () => loading,
         error: onError ??
-            (error, stackTrace) => AppErrorState(
-                  errorMsg: error.toString(),
-                  onTryAgain: onRefreshOrTryAgain ?? () {},
-                ),
+            (error, stackTrace) {
+              final cleanMessage = _mapErrorToUserFriendlyMessage(error);
+              return AppErrorState(
+                errorMsg: cleanMessage,
+                onTryAgain: onRefreshOrTryAgain ?? () {},
+              );
+            },
+
+        // error: onError ??
+        //     (error, stackTrace) => AppErrorState(
+        //           errorMsg: error.toString(),
+        //           onTryAgain: onRefreshOrTryAgain ?? () {},
+        //         ),
         data: (data) {
           if (data == null || (data is List && data.isEmpty)) return empty;
 
@@ -39,4 +48,23 @@ class AppFutureBuilder<T> extends StatelessWidget {
       ),
     );
   }
+}
+
+String _mapErrorToUserFriendlyMessage(Object error) {
+  final message = error.toString();
+
+  if (message.contains("Too many requests") ||
+      message.contains("ThrottlerException:")) {
+    return "Too many requests.";
+  }
+
+  if (message.contains("SocketException")) {
+    return "No internet connection.";
+  }
+
+  if (message.contains("TimeoutException")) {
+    return "Request timed out. Please try again.";
+  }
+
+  return message;
 }

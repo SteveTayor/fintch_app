@@ -14,7 +14,7 @@ class ResetSubmitButton extends ConsumerWidget {
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 24),
       child: AppElevatedButton(
-        text: vm.isSubmitting ? 'Saving...' : 'Save Changes',
+        text: vm.isSubmitting ? "Saving..." : "Save Changes",
         onPressed: vm.isSubmitting ? null : provider.submit,
         shape: const StadiumBorder(),
       ),

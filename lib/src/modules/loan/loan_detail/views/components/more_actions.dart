@@ -6,8 +6,8 @@ class MoreActionsSection extends StatelessWidget {
   final List<MoreActionItem> actions;
 
   const MoreActionsSection({
-    super.key,
     required this.actions,
+    super.key,
   });
 
   @override
@@ -57,38 +57,39 @@ class _MoreActionTile extends StatelessWidget {
                 decoration: BoxDecoration(
                   borderRadius: BorderRadius.circular(5),
                   border: Border.all(
-                    color: Color(0xFFD9DBE9),
-                    width: 1,
+                    color: const Color(0xFFD9DBE9),
                   ),
                 ),
                 child: Icon(
                   action.icon,
                   size: 12,
-                  color: Color(0xFFD9DBE9),
+                  color: const Color(0xFFD9DBE9),
                 ),
               ),
               const SizedBox(width: 12),
             ],
-            Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  action.title,
-                  style: theme.textTheme.bodyMedium?.copyWith(
-                    color: Color(0xFFD9DBE9),
-                    fontWeight: FontWeight.w600,
-                    fontSize: 18,
+            Flexible(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    action.title,
+                    style: theme.textTheme.bodyMedium?.copyWith(
+                      color: const Color(0xFFD9DBE9),
+                      fontWeight: FontWeight.w600,
+                      fontSize: 18,
+                    ),
                   ),
-                ),
-                SizedBox(height: 4),
-                Text(
-                  'Report an issue with this transaction',
-                  style: theme.textTheme.bodyMedium?.copyWith(
-                    color: Color(0xFF6E7191),
-                    fontWeight: FontWeight.w600,
+                  const SizedBox(height: 4),
+                  Text(
+                    "Report an issue with this transaction",
+                    style: theme.textTheme.bodyMedium?.copyWith(
+                      color: const Color(0xFF6E7191),
+                      fontWeight: FontWeight.w600,
+                    ),
                   ),
-                ),
-              ],
+                ],
+              ),
             ),
           ],
         ),

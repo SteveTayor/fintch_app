@@ -10,4 +10,6 @@ abstract class AppColors {
 
   static const Color black = Color(0xFF000000);
   static const Color black2 = Color(0xFF121212);
+
+  static const Color primary = Color(0xFF054B99);
 }

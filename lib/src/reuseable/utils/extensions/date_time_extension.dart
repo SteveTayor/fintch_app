@@ -25,20 +25,44 @@ extension DateTimeExtension on DateTime {
     final datePart = formatDateForUser;
 
     // Time part in 12-hour format
-    final hour12 = this.hour % 12 == 0 ? 12 : this.hour % 12;
-    final hh = hour12.toString().padLeft(2, '0');
-    final mm = this.minute.toString().padLeft(2, '0');
-    final ss = this.second.toString().padLeft(2, '0');
-    final ampm = this.hour >= 12 ? 'PM' : 'AM';
+    final hour12 = hour % 12 == 0 ? 12 : hour % 12;
+    final hh = hour12.toString().padLeft(2, "0");
+    final mm = minute.toString().padLeft(2, "0");
+    final ss = second.toString().padLeft(2, "0");
+    final ampm = hour >= 12 ? "PM" : "AM";
 
-    return '$datePart : $hh:$mm:$ss$ampm';
+    return "$datePart : $hh:$mm:$ss$ampm";
   }
 
   /// Formats time as "h:mmAM/PM", e.g. "8:05PM", "6:20AM"
   String get formatTimeForUser {
     final hour12 = hour % 12 == 0 ? 12 : hour % 12;
-    final mm = minute.toString().padLeft(2, '0');
-    final ampm = hour >= 12 ? 'PM' : 'AM';
-    return '$hour12:$mm$ampm';
+    final mm = minute.toString().padLeft(2, "0");
+    final ampm = hour >= 12 ? "PM" : "AM";
+    return "$hour12:$mm$ampm";
+  }
+
+  /// Returns time + date in `HH:mm yyyy-MM-dd` format (e.g. "15:56 2025-01-12")
+  String get formatTimeAndDateForList {
+    final hh = hour.toString().padLeft(2, "0");
+    final mm = minute.toString().padLeft(2, "0");
+    final year = this.year;
+    final month = "${this.month}".padLeft(2, "0");
+    final day = "${this.day}".padLeft(2, "0");
+    return "$hh:$mm $year-$month-$day";
+  }
+
+  /// Returns "2025-07-14: 3:39:26 PM"
+  String get transactionFormattedDate {
+    final year = this.year;
+    final month = "${this.month}".padLeft(2, "0");
+    final day = "${this.day}".padLeft(2, "0");
+
+    final hour12 = hour % 12 == 0 ? 12 : hour % 12;
+    final mm = minute.toString().padLeft(2, "0");
+    final ss = second.toString().padLeft(2, "0");
+    final ampm = hour >= 12 ? "PM" : "AM";
+
+    return "$year-$month-$day: $hour12:$mm:$ss $ampm";
   }
 }

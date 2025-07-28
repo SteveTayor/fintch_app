@@ -13,7 +13,11 @@ class MyAccountBox extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final provider = ref.read(homeProvider);
+    final provider = ref.watch(homeProvider);
+    final user = provider.userProfile;
+
+    if (user == null) return const SizedBox(); // or a loading indicator
+
     return CurvedBox(
       child: Padding(
         padding: const EdgeInsets.all(8),
@@ -27,15 +31,15 @@ class MyAccountBox extends ConsumerWidget {
                 height: 50,
               ),
             ),
-            const Text(
-              "My Account",
-              style: TextStyle(fontWeight: FontWeight.bold),
+            Text(
+              '${user.firstName} ${user.lastName}',
+              style: const TextStyle(fontWeight: FontWeight.bold),
             ),
             Padding(
-              padding: EdgeInsets.symmetric(vertical: 4),
+              padding: const EdgeInsets.symmetric(vertical: 4),
               child: Text(
-                "Referral code: ${provider.userProfile.personalReferalCode}",
-                style: TextStyle(fontWeight: FontWeight.bold),
+                "Referral code: ${user.personalReferalCode}",
+                style: const TextStyle(fontWeight: FontWeight.bold),
               ),
             ),
             const Text("v 3.0.7"),

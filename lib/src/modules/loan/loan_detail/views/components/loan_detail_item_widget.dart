@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import "package:flutter/material.dart";
 
 // Single loan detail item (vertical layout)
 class LoanDetailItem extends StatelessWidget {
@@ -10,9 +10,9 @@ class LoanDetailItem extends StatelessWidget {
   final bool showDivider;
 
   const LoanDetailItem({
-    super.key,
     required this.label,
     required this.value,
+    super.key,
     this.trailing,
     this.labelStyle,
     this.valueStyle,

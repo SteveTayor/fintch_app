@@ -1,5 +1,5 @@
-import 'package:flutter/material.dart';
-import 'package:flutter_riverpod/flutter_riverpod.dart';
+import "package:flutter/material.dart";
+import "package:flutter_riverpod/flutter_riverpod.dart";
 
 import "../../../../../configs/app_assets.dart";
 import "../../../../../configs/theme/app_colors.dart";
@@ -21,7 +21,7 @@ class WalletHistoryAppBar extends ConsumerWidget
       leading: const AppBarBackButton(),
       centerTitle: true,
       title: const Text(
-        'Transactions History',
+        "Transactions History",
         style: TextStyle(fontWeight: FontWeight.bold),
       ),
       bottom: PreferredSize(

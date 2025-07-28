@@ -3,6 +3,8 @@ import "package:flutter_riverpod/flutter_riverpod.dart";
 
 import "../../../configs/app_assets.dart";
 import "../../../reuseable/components/app_scaffold.dart";
+import "../../../reuseable/components/inactivity_wrapper.dart";
+import "../../../services/inactivity/inactivity_service.dart";
 import "../../home/home/views/home_view.dart";
 import "../../invest/invest/views/invest_view.dart";
 import "../../loan/loan/views/loan_view.dart";
@@ -22,34 +24,45 @@ class _BaseScreenState extends ConsumerState<DashboardScreen> {
   @override
   void initState() {
     super.initState();
-    ref.read(dashboardProvider).init();
+    Future.microtask(() {
+      ref.read(dashboardProvider).init();
+    });
+  }
+
+  @override
+  void dispose() {
+    // Clean up inactivity service when app is disposed
+    InactivityService.instance.cancel();
+    super.dispose();
   }
 
   @override
   Widget build(BuildContext context) {
     final provider = ref.watch(dashboardProvider);
 
-    return AppScaffold(
-      canPop: false,
-      body: IndexedStack(
-        index: provider.selectedIndex,
-        children: const [
-          HomeView(),
-          LoanView(),
-          InvestView(),
-          MoreView(),
-        ],
-      ),
-      bottomNavigationBar: NavigationBar(
-        selectedIndex: provider.selectedIndex,
-        onDestinationSelected: provider.onDestinationSelected,
-        height: 70,
-        destinations: [
-          NavDest(icon: AppAssets.homeTabIcon, label: "Home"),
-          NavDest(icon: AppAssets.lendaTabIcon, label: "Loan"),
-          NavDest(icon: AppAssets.investTabIcon, label: "Invest"),
-          NavDest(icon: AppAssets.moreTabIcon, label: "More"),
-        ],
+    return InactivityWrapper(
+      child: AppScaffold(
+        canPop: false,
+        body: IndexedStack(
+          index: provider.selectedIndex,
+          children: const [
+            HomeView(),
+            LoanView(),
+            InvestView(),
+            MoreView(),
+          ],
+        ),
+        bottomNavigationBar: NavigationBar(
+          selectedIndex: provider.selectedIndex,
+          onDestinationSelected: provider.onDestinationSelected,
+          height: 70,
+          destinations: [
+            NavDest(icon: AppAssets.homeTabIcon, label: "Home"),
+            NavDest(icon: AppAssets.lendaTabIcon, label: "Loan"),
+            NavDest(icon: AppAssets.investTabIcon, label: "Invest"),
+            NavDest(icon: AppAssets.moreTabIcon, label: "More"),
+          ],
+        ),
       ),
     );
   }

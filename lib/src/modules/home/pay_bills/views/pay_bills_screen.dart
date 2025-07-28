@@ -1,6 +1,5 @@
 // views/pay_bills_screen.dart
 
-import "package:flutter/cupertino.dart";
 import "package:flutter/material.dart";
 import "package:flutter_riverpod/flutter_riverpod.dart";
 
@@ -8,6 +7,9 @@ import "../../../../configs/theme/app_colors.dart";
 import "../../../../reuseable/components/app_bar_text.dart";
 import "../../../../reuseable/components/app_scaffold.dart";
 import "../../../../reuseable/components/buttons/app_bar_back_button.dart";
+import "../../../../reuseable/components/inactivity_wrapper.dart";
+import "../../../../services/inactivity/inactivity_service.dart";
+import "../../../authentication/biometrci/provider/biometric_service.dart";
 import "../provider/paybills_provider.dart";
 import "../state/bill_model.dart";
 import "../state/paybills_state.dart";
@@ -35,11 +37,19 @@ class _PayBillsScreenState extends ConsumerState<PayBillsScreen> {
         notifier.expandSection(initial);
       } else {
         // Expand all by default
-        for (var type in BillType.values) {
+        for (final type in BillType.values) {
           notifier.expandSection(type);
         }
       }
+      ref.read(biometricServiceProvider).stopAuthentication();
     });
+  }
+
+  @override
+  void dispose() {
+    // Clean up inactivity service when app is disposed
+    InactivityService.instance.cancel();
+    super.dispose();
   }
 
   @override
@@ -47,47 +57,55 @@ class _PayBillsScreenState extends ConsumerState<PayBillsScreen> {
     final state = ref.watch(payBillsNotifierProvider);
     final notifier = ref.read(payBillsNotifierProvider.notifier);
 
-    return AppScaffold(
-      appBar: AppBar(
-        leading: const AppBarBackButton(),
-        title: const AppBarText('PAY BILLS'),
-        centerTitle: true,
-        backgroundColor: AppColors.white,
-        elevation: 0,
-      ),
-      backgroundColor: Colors.grey.shade50,
-      body: SingleChildScrollView(
-        padding: const EdgeInsets.all(16),
-        child: Column(
-          children: [
-            _buildBillTypeSection(
-              title: 'Airtime Purchase',
-              type: BillType.airtime,
-              state: state,
-              notifier: notifier,
+    return InactivityWrapper(
+      child: AppScaffold(
+        appBar: AppBar(
+          leading: const AppBarBackButton(),
+          title: const AppBarText("PAY BILLS"),
+          centerTitle: true,
+          backgroundColor: AppColors.white,
+          elevation: 0,
+        ),
+        backgroundColor: Colors.grey.shade50,
+        body: RefreshIndicator(
+          onRefresh: () async {
+            await notifier.refreshProviders();
+          },
+          child: SingleChildScrollView(
+            padding: const EdgeInsets.all(16),
+            physics: const AlwaysScrollableScrollPhysics(),
+            child: Column(
+              children: [
+                _buildBillTypeSection(
+                  title: "Airtime Purchase",
+                  type: BillType.airtime,
+                  state: state,
+                  notifier: notifier,
+                ),
+                const SizedBox(height: 12),
+                _buildBillTypeSection(
+                  title: "Data Bundle Purchase",
+                  type: BillType.data,
+                  state: state,
+                  notifier: notifier,
+                ),
+                const SizedBox(height: 12),
+                _buildBillTypeSection(
+                  title: "Pay Electricity bills",
+                  type: BillType.electricity,
+                  state: state,
+                  notifier: notifier,
+                ),
+                const SizedBox(height: 12),
+                _buildBillTypeSection(
+                  title: "Cable TV Subscription",
+                  type: BillType.cableTV,
+                  state: state,
+                  notifier: notifier,
+                ),
+              ],
             ),
-            const SizedBox(height: 12),
-            _buildBillTypeSection(
-              title: 'Data Bundle Purchase',
-              type: BillType.data,
-              state: state,
-              notifier: notifier,
-            ),
-            const SizedBox(height: 12),
-            _buildBillTypeSection(
-              title: 'Pay Electricity bills',
-              type: BillType.electricity,
-              state: state,
-              notifier: notifier,
-            ),
-            const SizedBox(height: 12),
-            _buildBillTypeSection(
-              title: 'Cable TV Subscription',
-              type: BillType.cableTV,
-              state: state,
-              notifier: notifier,
-            ),
-          ],
+          ),
         ),
       ),
     );
@@ -102,8 +120,9 @@ class _PayBillsScreenState extends ConsumerState<PayBillsScreen> {
     final isExpanded = state.expandedType == type;
     final hasFetched = state.providersMap.containsKey(type);
     final providers = state.providersMap[type] ?? [];
+    final screenWidth = MediaQuery.of(context).size.width;
 
-    return Container(
+    return DecoratedBox(
       decoration: BoxDecoration(
         color: Colors.white,
         borderRadius: BorderRadius.circular(12),
@@ -160,57 +179,59 @@ class _PayBillsScreenState extends ConsumerState<PayBillsScreen> {
                     borderRadius: BorderRadius.circular(12),
                     border: Border.all(
                       color: Colors.grey.shade300,
-                      width: 1,
                     ),
                   ),
-                  child: Builder(builder: (_) {
-                    if (!hasFetched) {
-                      // 1) not yet fetched → loading spinner
-                      return const Center(child: CircularProgressIndicator());
-                    } else if (providers.isEmpty) {
-                      // 2) fetched but empty
-                      return const Center(child: Text('No providers found'));
-                    } else {
-                      // 3) fetched with data → grid
-                      return GridView.builder(
-                        shrinkWrap: true,
-                        physics: const NeverScrollableScrollPhysics(),
-                        gridDelegate:
-                            const SliverGridDelegateWithFixedCrossAxisCount(
-                          crossAxisCount: 3,
-                          crossAxisSpacing: 16,
-                          mainAxisSpacing: 16,
-                          childAspectRatio: 0.70,
-                        ),
-                        itemCount: providers.length,
-                        itemBuilder: (_, i) {
-                          final provider = providers[i];
-                          return BillProviderCard(
-                            provider: provider,
-                            onTap: () async {
-                              // notifier.selectProvider(
-                              //     provider); // Keep this to cache if it works
-                              // final result =
-                              await Navigator.push(
-                                context,
-                                MaterialPageRoute(
-                                  builder: (_) =>
-                                      BillingOverviewScreen(provider: provider),
-                                ),
-                              );
+                  child: Builder(
+                    builder: (_) {
+                      if (!hasFetched) {
+                        // 1) not yet fetched → loading spinner
+                        return const Center(child: CircularProgressIndicator());
+                      } else if (providers.isEmpty) {
+                        // 2) fetched but empty
+                        return const Center(child: Text("No providers found"));
+                      } else {
+                        // 3) fetched with data → grid
+                        return GridView.builder(
+                          shrinkWrap: true,
+                          physics: const NeverScrollableScrollPhysics(),
+                          gridDelegate:
+                              SliverGridDelegateWithFixedCrossAxisCount(
+                            crossAxisCount: 3,
+                            crossAxisSpacing: 16,
+                            mainAxisSpacing: 16,
+                            childAspectRatio: screenWidth > 360 ? 0.70 : 0.60,
+                          ),
+                          itemCount: providers.length,
+                          itemBuilder: (_, i) {
+                            final provider = providers[i];
+                            return BillProviderCard(
+                              provider: provider,
+                              onTap: () async {
+                                // notifier.selectProvider(
+                                //     provider); // Keep this to cache if it works
+                                // final result =
+                                await Navigator.push(
+                                  context,
+                                  MaterialPageRoute(
+                                    builder: (_) => BillingOverviewScreen(
+                                      provider: provider,
+                                    ),
+                                  ),
+                                );
 
-                              // // If result indicates failure, clear and reload
-                              // if (result == 'refetch') {
-                              //   notifier.reset(); // Clear all
-                              //   await notifier
-                              //       .preloadAllProviders(); // Re-fetch
-                              // }
-                            },
-                          );
-                        },
-                      );
-                    }
-                  }),
+                                // // If result indicates failure, clear and reload
+                                // if (result == 'refetch') {
+                                //   notifier.reset(); // Clear all
+                                //   await notifier
+                                //       .preloadAllProviders(); // Re-fetch
+                                // }
+                              },
+                            );
+                          },
+                        );
+                      }
+                    },
+                  ),
                 ),
               ),
             ),

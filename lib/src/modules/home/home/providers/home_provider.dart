@@ -1,3 +1,5 @@
+import "dart:async";
+
 import "package:flutter/material.dart";
 import "package:flutter_riverpod/flutter_riverpod.dart";
 
@@ -12,6 +14,7 @@ import "../../../../services/api/models/loan/get_loan_statistics_response.dart";
 import "../../../../services/api/models/profile/get_profile_response.dart";
 import "../../../../services/api/models/transfer/get_transfer_transaction_history_response.dart";
 import "../../../../services/api/models/wallet/get_wallet_response.dart";
+import "../../../authentication/biometrci/provider/biometric_service.dart";
 import "../../../dashboard/providers/dashboard_provider.dart";
 import "../../../invest/lend_with_tradelenda/lend_with_tradelenda/views/lend_with_tradelenda_screen.dart";
 import "../../../invest/save_with_arm/views/save_with_arm_screen.dart";
@@ -20,6 +23,8 @@ import "../../pay_bills/state/bill_model.dart";
 import "../../pay_bills/views/pay_bills_screen.dart";
 import "../../transfer_funds/providers/transfer_funds_provider.dart";
 import "../../transfer_funds/views/transfer_funds_screen.dart";
+import "../../transfer_funds/views/transferfunds_flow/funds_transfer_flow.dart";
+import "../../transfer_funds/views/transferfunds_flow/provider/funds_trransfer_flow.dart";
 import "../../wallet_transaction_history/provider/wallet_transaction_provider.dart";
 import "../../wallet_transaction_history/views/wallet_transaction_history_screen.dart";
 import "../views/dialogs/fund_wallet_dialog.dart";
@@ -36,23 +41,54 @@ final homeProvider = ChangeNotifierProvider((ref) => HomeProvider(ref));
 
 class HomeProvider extends ChangeNotifier {
   final Ref _ref;
+  late final ProviderSubscription<AsyncValue<double>> _removeBalanceListener;
+
   HomeProvider(this._ref) {
+    // Keeping page‑view listener
     pageController.addListener(_listenToPageEvents);
+
+    // Subscribing to investmentBalance updates from globalProvider
+    _removeBalanceListener = _ref.listen<AsyncValue<double>>(
+      globalProvider.select((g) => g.investmentBalance),
+      (prev, next) {
+        investmentBalance = next.valueOrNull ?? 0.0;
+        notifyListeners();
+      },
+      fireImmediately: true,
+    );
+
+    //app‑wide fetches (wallet, investments, etc.)
+    _ref.read(dashboardProvider).init();
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      fetchRecentTransaction();
+    });
   }
+
+  @override
+  void dispose() {
+    // Clean up both listeners
+    _removeBalanceListener.close();
+    pageController.removeListener(_listenToPageEvents);
+    pageController.dispose();
+    super.dispose();
+  }
+
   int currentIndex = 0;
   bool showBalance = false;
-
-  late GetProfileResponse userProfile;
-  late GetBusinessProfileResponse businessProfile;
-  late GetWalletResponse wallet;
-  late GetLoanStatisticsResponse loanStatistics;
+  late double investmentBalance;
+  GetProfileResponse? userProfile;
+  GetBusinessProfileResponse? businessProfile;
+  GetWalletResponse? wallet;
+  GetLoanStatisticsResponse? loanStatistics;
   late final pageController = PageController();
 
   final estatementStartDateCtrl = TextEditingController();
   final estatementEndDateCtrl = TextEditingController();
 
   Future<void> pickEstatementDate(
-      BuildContext context, TextEditingController controller) async {
+    BuildContext context,
+    TextEditingController controller,
+  ) async {
     final now = DateTime.now();
     final initialDate = DateTime.tryParse(controller.text) ?? now;
     final picked = await showDatePicker(
@@ -74,7 +110,8 @@ class HomeProvider extends ChangeNotifier {
 
   void onFundWallet() {
     showLendaDialog(
-      dialog: FundWalletDialog(wallet.data!.wallet.walletIdAccountNumber),
+      dialog:
+          FundWalletDialog(wallet?.data?.wallet.walletIdAccountNumber ?? ""),
     );
   }
 
@@ -82,11 +119,28 @@ class HomeProvider extends ChangeNotifier {
     showLendaDialog(dialog: const MakeTransferDialog());
   }
 
-  void onTransferToBank({required bool isIntra}) async {
-    var provider = _ref.refresh(transferFundsProvider);
-    provider.transferIsIntra = isIntra;
-    _ref.read(globalProvider.notifier).repeatedlyCallBalance();
-    navigator.pushNamed(TransferFundsScreen.routeName);
+  // void onTransferToBank({required bool isIntra}) async {
+  //   var provider = _ref.refresh(transferFundsProvider);
+  //   provider.transferIsIntra = isIntra;
+  //   _ref.read(globalProvider.notifier).repeatedlyCallBalance();
+  //   navigator.pushNamed(TransferFundsScreen.routeName);
+  // }
+  Future<void> onTransferToBank({required bool isIntra}) async {
+    var flowProvider = _ref.read(transferFlowProvider.notifier);
+    var fundsProvider = _ref.read(transferFundsProvider.notifier);
+    await _ref.read(biometricServiceProvider).stopAuthentication();
+    // Set initial state for the flow
+    fundsProvider.transferIsIntra = isIntra;
+
+    // If intra-bank, skip to account selection or verification step
+    if (isIntra) {
+      unawaited(navigator.pushNamed(TransferFundsScreen.routeName));
+      // flowProvider.currentStep = 1; // Start at account selection
+    } else {
+      flowProvider.currentStep = 0; // Start at bank selection
+      // Navigate to the transfer flow screen
+      unawaited(navigator.pushNamed(TransferFlowScreen.routeName));
+    }
   }
 
   void onSeeAll() {
@@ -156,6 +210,20 @@ class HomeProvider extends ChangeNotifier {
     );
   }
 
+  void onBuyCableTv() {
+    navigator.pushNamed(
+      PayBillsScreen.routeName,
+      arguments: BillType.cableTV,
+    );
+  }
+
+  void onPayElectricity() {
+    navigator.pushNamed(
+      PayBillsScreen.routeName,
+      arguments: BillType.electricity,
+    );
+  }
+
   Future<void> generateEstatement({
     required String startDate,
     required String endDate,
@@ -167,7 +235,7 @@ class HomeProvider extends ChangeNotifier {
         startDate: startDate,
         endDate: endDate,
       );
-      if (response == null || response.transactions == null) {
+      if (response.transactions == null) {
         showErrorText("No statement data found for the selected period.");
         return;
       }
@@ -175,11 +243,24 @@ class HomeProvider extends ChangeNotifier {
       showText("Statement generated successfully.");
     } catch (e) {
       // Close loading if error occurs
-      showErrorText("Failed to generate statement: ${e.toString()}");
+      showErrorText("Failed to generate statement: $e");
     }
   }
 
   Future<void> fetchRecentTransaction() async {
     await _ref.read(transactionHistoryProvider).loadTransactions();
   }
+
+  void fetchInvestmentBalance() {
+    investmentBalance =
+        _ref.watch(globalProvider).investmentBalance.valueOrNull ?? 0.0;
+  }
+  //   final investments =
+  //       await _ref.read(apiServiceProvider).getAllLendwithInvestmentForUser();
+  //   investmentBalance = investments
+  //       .where((investment) => investment.investmentStatus == "ACTIVE")
+  //       .map((investment) => investment.redemptionAmount ?? 0.0)
+  //       .reduce((a, b) => a + b);
+  //   notifyListeners();
+  // }
 }

@@ -62,7 +62,12 @@ class RequestLoanView extends ConsumerWidget {
               keyboardType: TextInputType.number,
               controller: provider.amountCtrl,
               inputFormatters: [CurrencyTextInputFormatter()],
-              validator: Validator.instance.vaildateString,
+              validator: (val) {
+                final cleaned = val?.replaceAll(",", "").trim() ?? "";
+                final amount = double.tryParse(cleaned) ?? 0;
+                if (amount < 50000) return "Minimum loan amount is ₦50,000";
+                return Validator.instance.vaildateString(val);
+              },
             ),
           ),
           AppTextFieldDropdown(

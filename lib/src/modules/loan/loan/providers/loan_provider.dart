@@ -80,11 +80,6 @@ class LoanProvider {
 
     final activeLoan = unpaidApprovedLoans.first;
 
-    if (activeLoan == null) {
-      showText("No active loan available to pay.");
-      return;
-    }
-
     // Navigate to your repayment flow or screen
   }
 }

@@ -9,8 +9,8 @@ class LoanDetailRow extends StatelessWidget {
   final bool showDivider;
 
   const LoanDetailRow({
-    super.key,
     required this.items,
+    super.key,
     this.showDivider = true,
   });
 
@@ -26,15 +26,19 @@ class LoanDetailRow extends StatelessWidget {
               final index = entry.key;
               final item = entry.value;
 
-              return Padding(
-                padding: EdgeInsets.only(
-                  right: index < items.length - 1 ? 16 : 0,
-                ),
-                child: _LoanDetailItemCompact(
-                  label: item.label,
-                  value: item.value,
-                  labelStyle: item.labelStyle,
-                  valueStyle: item.valueStyle,
+              return Expanded(
+                flex: _calculateFlex(item.value),
+                child: Padding(
+                  padding: EdgeInsets.only(
+                    right: index < items.length - 1 ? 16 : 5,
+                  ),
+                  child: _LoanDetailItemCompact(
+                    label: item.label,
+                    value: item.value,
+                    labelStyle: item.labelStyle,
+                    valueStyle: item.valueStyle,
+                    textAlign: item.textAlign,
+                  ),
                 ),
               );
             }).toList(),
@@ -44,6 +48,13 @@ class LoanDetailRow extends StatelessWidget {
       ),
     );
   }
+
+  // Calculate flex based on content length for better space distribution
+  int _calculateFlex(String value) {
+    if (value.length > 20) return 3;
+    if (value.length > 10) return 2;
+    return 1;
+  }
 }
 
 // Compact loan detail item for use in rows
@@ -52,12 +63,14 @@ class _LoanDetailItemCompact extends StatelessWidget {
   final String value;
   final TextStyle? labelStyle;
   final TextStyle? valueStyle;
+  final TextAlign? textAlign;
 
   const _LoanDetailItemCompact({
     required this.label,
     required this.value,
     this.labelStyle,
     this.valueStyle,
+    this.textAlign = TextAlign.start,
   });
 
   @override
@@ -65,6 +78,8 @@ class _LoanDetailItemCompact extends StatelessWidget {
     final theme = Theme.of(context);
 
     return Column(
+      crossAxisAlignment:
+          CrossAxisAlignment.start, // Align to start for better layout
       children: [
         Text(
           label,
@@ -73,16 +88,20 @@ class _LoanDetailItemCompact extends StatelessWidget {
                 fontWeight: FontWeight.w500,
                 color: Colors.grey[600],
               ),
+          overflow: TextOverflow.ellipsis,
+          maxLines: 2,
+          textAlign: textAlign,
         ),
         const SizedBox(height: 8),
-        Text(
-          value,
-          textAlign: TextAlign.end,
-          style: valueStyle ??
-              theme.textTheme.bodyLarge?.copyWith(
-                fontWeight: FontWeight.bold,
-              ),
-        ),
+        Text(value,
+            style: valueStyle ??
+                theme.textTheme.bodyLarge?.copyWith(
+                  fontWeight: FontWeight.bold,
+                ),
+            maxLines: 2,
+            textAlign:
+                textAlign // Changed from end to start for better clipping
+            ),
       ],
     );
   }

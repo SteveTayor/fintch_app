@@ -1,18 +1,14 @@
 import "package:flutter/material.dart";
 import "package:flutter_riverpod/flutter_riverpod.dart";
 
-import "../../../../configs/app_assets.dart";
-import "../../../../configs/theme/app_colors.dart";
-import "../../../../reuseable/components/app_svg_image.dart";
-import "../../../../reuseable/components/buttons/app_bar_back_button.dart";
-import "../../../../reuseable/components/text_fields/app_text_field.dart";
-import "../../../../reuseable/components/transaction_history_tile.dart";
+import "../../../../reuseable/components/inactivity_wrapper.dart";
+import "../../../../services/inactivity/inactivity_service.dart";
 import "../provider/wallet_transaction_provider.dart";
 import "components/wallet_history_list.dart";
 import "components/wallet_transaction_history_appbar.dart";
 
 class WalletTransactionHistoryScreen extends ConsumerStatefulWidget {
-  static const routeName = '/wallet_transaction_history';
+  static const routeName = "/wallet_transaction_history";
   const WalletTransactionHistoryScreen({super.key});
 
   @override
@@ -26,14 +22,24 @@ class _WalletTransactionHistoryScreenState
   void initState() {
     super.initState();
     Future.microtask(
-        () => ref.read(transactionHistoryProvider).loadTransactions());
+      () => ref.read(transactionHistoryProvider).loadTransactions(),
+    );
+  }
+
+  @override
+  void dispose() {
+    // Clean up inactivity service when app is disposed
+    InactivityService.instance.cancel();
+    super.dispose();
   }
 
   @override
   Widget build(BuildContext context) {
-    return const Scaffold(
-      appBar: WalletHistoryAppBar(),
-      body: WalletHistoryList(),
+    return InactivityWrapper(
+      child: const Scaffold(
+        appBar: WalletHistoryAppBar(),
+        body: WalletHistoryList(),
+      ),
     );
   }
 }

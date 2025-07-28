@@ -5,12 +5,14 @@ class LoanDetailItemData {
   final String value;
   final TextStyle? labelStyle;
   final TextStyle? valueStyle;
+  final TextAlign? textAlign;
 
   const LoanDetailItemData({
     required this.label,
     required this.value,
     this.labelStyle,
     this.valueStyle,
+    this.textAlign,
   });
 }
 

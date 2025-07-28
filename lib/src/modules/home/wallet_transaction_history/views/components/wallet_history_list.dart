@@ -66,21 +66,26 @@ class WalletHistoryList extends ConsumerWidget {
         padding: const EdgeInsets.symmetric(horizontal: 16),
         itemCount: list.length + extraLoader,
         itemBuilder: (context, i) {
+          if (i >= list.length) {
+            return const Center(child: CircularProgressIndicator());
+          }
           final tx = list[i];
           final isCredit = tx.credit != null && tx.credit!.isNotEmpty;
-          final amount = isCredit ? tx.credit! : (tx.debit ?? '0.00');
+          final amount = isCredit ? tx.credit! : (tx.debit ?? "0.00");
           return Padding(
-            padding: EdgeInsets.only(top: i == 0 ? 16 : 8),
+            padding: EdgeInsets.only(
+              top: i == 0 ? 16 : 8,
+            ),
             child: TransactionHistoryTile(
               isCredit: isCredit,
-              title: tx.transactionType,
-              subTitle: tx.createdAt.formatDateTimeForUser,
+              title: tx.narration,
+              subTitle: tx.createdAt.transactionFormattedDate,
               amount: amount,
               addShadow: false,
               onTap: () {
                 Navigator.pushNamed(
                   context,
-                  TransactionReceiptScreen.routeName,
+                  TransactionDetailsScreen.routeName,
                   arguments: tx,
                 );
               },

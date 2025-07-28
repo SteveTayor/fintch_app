@@ -15,7 +15,7 @@ class ForgotSubmitButton extends ConsumerWidget {
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 24),
       child: AppElevatedButton(
-        text: vm.isSubmitting ? 'Sending...' : 'Submit',
+        text: vm.isSubmitting ? "Sending..." : "Submit",
         onPressed: vm.isSubmitting ? null : provider.submit,
         shape: const StadiumBorder(),
       ),

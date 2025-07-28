@@ -21,7 +21,7 @@ class ForgotPasswordText extends StatelessWidget {
           ),
         ),
         Padding(
-          padding: EdgeInsets.symmetric(vertical: 8),
+          padding: const EdgeInsets.symmetric(vertical: 8),
           child: Text(
             "Please enter your email address to receive a password "
             "reset link",

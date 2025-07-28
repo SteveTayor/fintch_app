@@ -6,9 +6,9 @@ class LoanDetailSection extends StatelessWidget {
   final EdgeInsetsGeometry padding;
 
   const LoanDetailSection({
+    required this.children,
     super.key,
     this.title,
-    required this.children,
     this.padding = const EdgeInsets.symmetric(vertical: 16),
   });
 

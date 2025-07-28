@@ -18,24 +18,26 @@ class AppEmptyState extends StatelessWidget {
   Widget build(BuildContext context) {
     return SizedBox(
       // height: AppConstant.onBuddyStateHeight + 90,
-      child: Material(
-        type: MaterialType.transparency,
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            if (image != null) image!,
-            Padding(
-              padding: const EdgeInsets.only(top: 16, left: 16),
-              child: Text(
-                explanation,
-                textAlign: TextAlign.center,
-                style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                      color: Colors.black54,
-                    ),
+      child: SingleChildScrollView(
+        child: Material(
+          type: MaterialType.transparency,
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              if (image != null) image!,
+              Padding(
+                padding: const EdgeInsets.only(top: 16, left: 16),
+                child: Text(
+                  explanation,
+                  textAlign: TextAlign.center,
+                  style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                        color: Colors.black54,
+                      ),
+                ),
               ),
-            ),
-            AppTextButton(text: "Refresh", onPressed: onRefresh!),
-          ],
+              AppTextButton(text: "Refresh", onPressed: onRefresh!),
+            ],
+          ),
         ),
       ),
     );

@@ -8,12 +8,12 @@ import "paybills_provider.dart";
 final paymentOptionsProvider = FutureProvider.autoDispose
     .family<List<PaymentOption>, BillProvider>((ref, provider) async {
   final notifier = ref.read(payBillsNotifierProvider.notifier);
-  final key = '${provider.type.index}-${provider.id}';
+  final key = "${provider.type.index}-${provider.id}";
   final cached = ref.read(payBillsNotifierProvider).productsMap[key];
 
-  debugPrint('⏳ Fetching options for key: $key');
+  debugPrint("⏳ Fetching options for key: $key");
   if (cached != null && cached.isNotEmpty) {
-    debugPrint(' Returning cached options');
+    debugPrint(" Returning cached options");
     return cached;
   }
 

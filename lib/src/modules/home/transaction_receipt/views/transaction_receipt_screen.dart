@@ -2,43 +2,42 @@ import "package:flutter/material.dart";
 import "package:flutter_riverpod/flutter_riverpod.dart";
 
 import "../../../../configs/app_assets.dart";
-import "../../../../configs/route_config.dart";
 import "../../../../configs/theme/app_colors.dart";
 import "../../../../reuseable/components/app_scaffold.dart";
 import "../../../../reuseable/components/app_svg_image.dart";
+import "../../../../reuseable/components/buttons/app_outlined_button.dart";
+import "../../../../reuseable/components/inactivity_wrapper.dart";
 import "../../../../reuseable/utils/extensions/context_extension.dart";
 import "../../../../reuseable/utils/extensions/date_time_extension.dart";
 import "../../../../reuseable/utils/extensions/string_extension.dart";
 import "../../../../services/api/models/transfer/get_transfer_transaction_history_response.dart";
 import "../../../../services/api/models/transfer/transfer_request.dart";
-import "../../../dashboard/views/dashboard_screen.dart";
 import "../../../invest/payment_summary/views/components/summary_key_value.dart";
 
 import "../provider/transaction_reciept_provider.dart";
 import "../state/transaction_receipt_state.dart";
 
-class TransactionReceiptScreen extends ConsumerWidget {
+class TransactionDetailsScreen extends ConsumerWidget {
   static const routeName = "/transaction_receipt";
 
   final TransferTransaction? transaction;
   final TransferRequest? transferReq;
 
-  const TransactionReceiptScreen._({
+  const TransactionDetailsScreen._({
     this.transaction,
     this.transferReq,
-    super.key,
   });
 
   /// Use this constructor when navigating from history
-  factory TransactionReceiptScreen.fromTransaction(
+  factory TransactionDetailsScreen.fromTransaction(
     TransferTransaction transaction,
   ) {
-    return TransactionReceiptScreen._(transaction: transaction);
+    return TransactionDetailsScreen._(transaction: transaction);
   }
 
   /// Use this constructor when navigating after making a transfer
-  factory TransactionReceiptScreen.fromRequest(TransferRequest req) {
-    return TransactionReceiptScreen._(transferReq: req);
+  factory TransactionDetailsScreen.fromRequest(TransferRequest req) {
+    return TransactionDetailsScreen._(transferReq: req);
   }
 
   @override
@@ -54,40 +53,43 @@ class TransactionReceiptScreen extends ConsumerWidget {
     final state = notifier.state;
     final provider = ref.read(transactionReceiptProvider.notifier);
 
-    return AppScaffold(
-      canPop: false,
-      onPopInvokedWithResult: (_, __) => provider.navigateToDashboard(),
-      appBar: _buildAppBar(context, ref),
-      body: Stack(
-        children: [
-          _buildBody(context, ref, state),
-          // Loading overlay
-          if (notifier.isLoading)
-            Container(
-              color: Colors.black.withOpacity(0.3),
-              child: const Center(
-                child: Card(
-                  child: Padding(
-                    padding: EdgeInsets.all(20),
-                    child: Column(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        CircularProgressIndicator(),
-                        SizedBox(height: 16),
-                        Text(
-                          "Generating PDF...",
-                          style: TextStyle(
-                            fontSize: 16,
-                            fontWeight: FontWeight.w500,
+    return InactivityWrapper(
+      child: AppScaffold(
+        canPop: false,
+        onPopInvokedWithResult: (_, __) => provider.navigateToDashboard(),
+        appBar: _buildAppBar(context, ref),
+        body: Stack(
+          children: [
+            _buildBody(context, ref, state),
+
+            // Loading overlay
+            if (notifier.isLoading)
+              ColoredBox(
+                color: Colors.black.withOpacity(0.3),
+                child: const Center(
+                  child: Card(
+                    child: Padding(
+                      padding: EdgeInsets.all(20),
+                      child: Column(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          CircularProgressIndicator(),
+                          SizedBox(height: 16),
+                          Text(
+                            "Generating PDF...",
+                            style: TextStyle(
+                              fontSize: 16,
+                              fontWeight: FontWeight.w500,
+                            ),
                           ),
-                        ),
-                      ],
+                        ],
+                      ),
                     ),
                   ),
                 ),
               ),
-            ),
-        ],
+          ],
+        ),
       ),
     );
   }
@@ -143,44 +145,63 @@ class TransactionReceiptScreen extends ConsumerWidget {
     BuildContext context,
     TransactionReceiptState state,
   ) {
-    return DecoratedBox(
-      decoration: BoxDecoration(
-        borderRadius: BorderRadius.circular(10),
-        border: Border.all(color: const Color(0xFFD9DBE9)),
-      ),
-      child: Padding(
-        padding: const EdgeInsets.all(16),
-        child: Column(
-          children: [
-            Text(
-              "${state.isCredit ? '+' : '-'} ₦${state.amount.formatMoney}",
-              style: context.textTheme.headlineMedium?.copyWith(
-                color: const Color(0xFF054B99),
-                fontWeight: FontWeight.bold,
+    return Column(
+      children: [
+        SizedBox(
+          width: double.infinity,
+          child: DecoratedBox(
+            decoration: BoxDecoration(
+              borderRadius: BorderRadius.circular(10),
+              border: Border.all(color: const Color(0xFFD9DBE9)),
+              color: const Color(0xFFD9DBE9).withOpacity(0.5),
+            ),
+            child: Padding(
+              padding: const EdgeInsets.all(16),
+              child: Column(
+                children: [
+                  if (state.beneficiaryName != "—")
+                    Text(
+                      "Transfer to ${state.beneficiaryName.toUpperCase()}",
+                      style: context.textTheme.bodyLarge?.copyWith(
+                        fontWeight: FontWeight.bold,
+                      ),
+                    ),
+                  const SizedBox(height: 12),
+                  Text(
+                    "${state.isCredit ? '+' : '-'} ₦${state.amount.formatMoney}",
+                    style: context.textTheme.headlineMedium?.copyWith(
+                      color: const Color(0xFF054B99),
+                      fontWeight: FontWeight.bold,
+                    ),
+                  ),
+                  const SizedBox(height: 10),
+                  Text(
+                    state.statusText,
+                    style: context.textTheme.bodySmall?.copyWith(
+                      color: _getStatusColor(state.statusText),
+                      fontWeight: FontWeight.w600,
+                      fontSize: 16,
+                    ),
+                  ),
+                  const SizedBox(height: 16),
+                ],
               ),
             ),
-            const SizedBox(height: 4),
-            Text(
-              state.statusText,
-              style: context.textTheme.bodySmall?.copyWith(
-                color: _getStatusColor(state.statusText),
-                fontWeight: FontWeight.w500,
-              ),
-            ),
-            const SizedBox(height: 16),
-            SummaryKeyValue(
-              "Amount",
-              "₦${state.amount.formatMoney}",
-              fontSize: context.textTheme.bodySmall?.fontSize,
-            ),
-            SummaryKeyValue(
-              "Fee",
-              "₦0.00",
-              fontSize: context.textTheme.bodySmall?.fontSize,
-            ),
-          ],
+          ),
         ),
-      ),
+        const Divider(),
+        SummaryKeyValue(
+          "Amount",
+          "₦${state.amount.formatMoney}",
+          fontSize: context.textTheme.bodySmall?.fontSize,
+        ),
+        SummaryKeyValue(
+          "Fee",
+          "₦0.00",
+          fontSize: context.textTheme.bodySmall?.fontSize,
+        ),
+        const Divider(),
+      ],
     );
   }
 
@@ -190,6 +211,11 @@ class TransactionReceiptScreen extends ConsumerWidget {
     TransactionReceiptState state,
   ) {
     const keyColor = Color(0xFF6E7191);
+    String maskAccountNumber(String accountNumber) {
+      String last4 = accountNumber.substring(accountNumber.length - 4);
+      String masked = "*" * (accountNumber.length - 4);
+      return masked + last4;
+    }
 
     return Column(
       children: [
@@ -221,7 +247,7 @@ class TransactionReceiptScreen extends ConsumerWidget {
         if (state.beneficiaryAccount != "—") ...[
           SummaryKeyValue(
             "Beneficiary Account",
-            state.beneficiaryAccount,
+            maskAccountNumber(state.beneficiaryAccount),
             keyColor: keyColor,
           ),
           const SizedBox(height: 8),
@@ -314,7 +340,13 @@ class TransactionReceiptScreen extends ConsumerWidget {
                         fontWeight: FontWeight.bold,
                       ),
                     ),
-                    child: const Text("Report"),
+                    child: const Row(
+                      children: [
+                        Icon(Icons.info_outline, color: Colors.red),
+                        SizedBox(width: 12),
+                        Flexible(child: Text("Report an issue")),
+                      ],
+                    ),
                   ),
                 ),
                 const SizedBox(width: 12),
@@ -322,12 +354,9 @@ class TransactionReceiptScreen extends ConsumerWidget {
                   child: ElevatedButton.icon(
                     onPressed: notifier.isLoading
                         ? null
-                        : () {
-                            final box = context.findRenderObject() as RenderBox;
-                            ref
-                                .read(transactionReceiptProvider.notifier)
-                                .shareReceipt(box);
-                          },
+                        : () => ref
+                            .read(transactionReceiptProvider.notifier)
+                            .shareReceiptAsImage(),
                     // onPressed: notifier.isLoading
                     //     ? null
                     //     : () => ref
@@ -342,7 +371,8 @@ class TransactionReceiptScreen extends ConsumerWidget {
                       ),
                     ),
                     label: Text(
-                        notifier.isLoading ? "Generating..." : "Share Receipt"),
+                      notifier.isLoading ? "Generating..." : "Share Receipt",
+                    ),
                     icon: notifier.isLoading
                         ? const SizedBox(
                             width: 16,
@@ -373,13 +403,13 @@ class TransactionReceiptScreen extends ConsumerWidget {
 
   Color _getStatusColor(String status) {
     switch (status.toLowerCase()) {
-      case 'successful':
-      case 'completed':
+      case "successful":
+      case "completed":
         return Colors.green;
-      case 'pending':
+      case "pending":
         return Colors.orange;
-      case 'failed':
-      case 'declined':
+      case "failed":
+      case "declined":
         return Colors.red;
       default:
         return Colors.grey;

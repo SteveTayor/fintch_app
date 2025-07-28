@@ -1,18 +1,16 @@
-import 'dart:async';
-import 'dart:developer';
+import "dart:async";
+import "dart:developer";
 
-import 'package:flutter/material.dart';
-import 'package:flutter_riverpod/flutter_riverpod.dart';
+import "package:flutter/material.dart";
+import "package:flutter_riverpod/flutter_riverpod.dart";
 
-import '../../../../reuseable/components/loading/show_loading.dart';
-import '../../../../reuseable/utils/exceptions/trade_lenda_exception.dart';
-import '../../../../reuseable/utils/show_error.dart';
-import '../../../../configs/route_config.dart';
+import "../../../../configs/route_config.dart";
+import "../../../../reuseable/components/loading/show_loading.dart";
+import "../../../../reuseable/utils/exceptions/trade_lenda_exception.dart";
+import "../../../../reuseable/utils/show_error.dart";
 import "../../../../reuseable/utils/show_text.dart";
-import '../../../../services/api/api_service.dart';
 import "../../../../services/firebase/firebase_service.dart";
 import "../../login/views/login_screen.dart";
-import '../../reset_password/views/reset_password_screen.dart';
 
 final forgotPasswordProvider =
     ChangeNotifierProvider.autoDispose<ForgotPasswordProvider>(
@@ -38,7 +36,7 @@ class ForgotPasswordProvider extends ChangeNotifier {
       await FirebaseService.instance
           .sendforgotPasswordResetEmail(email: _email);
       unawaited(navigator.pushNamed(LoginScreen.routeName));
-      showText('Password reset link sent to mail');
+      showText("Password reset link sent to mail");
     } on TradeLendaException catch (e) {
       log("ForgotPassword error: ${e.message}");
       showError(e);

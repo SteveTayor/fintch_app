@@ -1,4 +1,3 @@
-
 class GenerateEstatementResponse {
   final String? message;
   final bool? error;
@@ -17,7 +16,8 @@ class GenerateEstatementResponse {
         transactions: json["transactions"] == null
             ? []
             : List<Transaction>.from(
-                json["transactions"]!.map((x) => Transaction.fromJson(x))),
+                json["transactions"]!.map((x) => Transaction.fromJson(x)),
+              ),
       );
 
   Map<String, dynamic> toJson() => {

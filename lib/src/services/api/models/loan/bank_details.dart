@@ -32,7 +32,7 @@ class BankDetails {
         hasOnlineBanking: json["hasOnlineBanking"],
         wasLoanTakenWithinTheLast12Months:
             json["wasLoanTakenWithinTheLast12Months"],
-        loanAmount: json["loanAmount"] ?? '',
+        loanAmount: json["loanAmount"] ?? "",
       );
 
   Map<String, dynamic> toJson() => {

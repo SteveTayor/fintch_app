@@ -1,6 +1,6 @@
-import 'package:flutter/foundation.dart';
-import '../state/bill_model.dart';
-import '../state/payment_options_model.dart';
+import "package:flutter/foundation.dart";
+import "../state/bill_model.dart";
+import "../state/payment_options_model.dart";
 
 @immutable
 class BillingSummaryState {

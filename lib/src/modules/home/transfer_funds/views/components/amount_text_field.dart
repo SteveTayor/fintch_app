@@ -1,6 +1,9 @@
+import "package:flutter/cupertino.dart";
 import "package:flutter/material.dart";
 import "package:flutter_riverpod/flutter_riverpod.dart";
 
+import "../../../../../configs/app_assets.dart";
+import "../../../../../reuseable/components/app_svg_image.dart";
 import "../../../../../reuseable/components/async_value/app_future_builder.dart";
 import "../../../../../reuseable/components/text_fields/app_text_field.dart";
 import "../../../../../reuseable/providers/global_provider.dart";
@@ -20,7 +23,7 @@ class AmountTextField extends ConsumerWidget {
     final provider = ref.read(transferFundsProvider);
     var wallet = ref.watch(homeProvider);
     var walletBalance =
-        double.parse(wallet.wallet.data!.wallet.availableBalance ?? "0");
+        double.parse(wallet.wallet?.data!.wallet.availableBalance ?? "0");
     var state = ref.watch(globalProvider);
     var currentBalance =
         double.parse(state.walletBalance.value?.accountBalance ?? "0");
@@ -30,12 +33,23 @@ class AmountTextField extends ConsumerWidget {
       child: AppTextField(
         label: "Amount",
         makeLabelBold: true,
+        prefixIcon: Padding(
+          padding: const EdgeInsets.only(
+            left: 16,
+            right: 10,
+          ),
+          child: AppSvgImage(
+            AppAssets.amountIcon,
+            width: 2,
+            height: 1,
+          ),
+        ),
         trailingLabel: AppFutureBuilder(
           state: state.walletBalance,
           loading: const Text("Loading..."),
           empty: const Text("Empty Data"),
           onData: (balance) => Text(
-            "Wallet Balance: ₦${walletBalance.toString().formatMoney}",
+            "Wallet Balance: ₦${currentBalance.toString().formatMoney}",
           ),
         ),
         hintText: "Enter Amount",
@@ -43,7 +57,7 @@ class AmountTextField extends ConsumerWidget {
         controller: provider.amountCtrl,
         inputFormatters: [CurrencyTextInputFormatter()],
         validator: (amount) =>
-            Validator.instance.validateAmount(amount, currentBalance),
+            Validator.instance.validateAmount(amount, walletBalance),
       ),
     );
   }

@@ -17,9 +17,11 @@ class CompleteProfileButton extends ConsumerWidget {
       child: Row(
         mainAxisAlignment: MainAxisAlignment.spaceBetween,
         children: [
-          Text(
-            "Your profile is ${provider.userProfile.profileProgress!}% "
-            "complete",
+          Flexible(
+            child: Text(
+              "Your profile is ${provider.userProfile?.profileProgress!}% "
+              "complete",
+            ),
           ),
           AppTextButton(
             text: "Complete Profile",

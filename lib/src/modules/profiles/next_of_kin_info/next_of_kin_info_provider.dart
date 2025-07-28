@@ -1,3 +1,5 @@
+import "dart:async";
+
 import "package:flutter/material.dart";
 import "package:flutter_riverpod/flutter_riverpod.dart";
 
@@ -6,8 +8,11 @@ import "../../../reuseable/components/loading/show_loading.dart";
 import "../../../reuseable/providers/global_provider.dart";
 import "../../../reuseable/utils/show_error.dart";
 import "../../../reuseable/utils/show_text.dart";
+import "../../../reuseable/utils/wait.dart";
 import "../../../services/api/api_service.dart";
 import "../../../services/api/models/profile/create_next_of_kin_request.dart";
+import "../../home/home/providers/home_provider.dart";
+import "../../more/set_transaction_pin/views/set_transaction_pin_screen.dart";
 
 final nextOfKinInfoProvider = ChangeNotifierProvider(
   (ref) => NextOfKinInfoProvider(
@@ -22,6 +27,7 @@ class NextOfKinInfoProvider extends ChangeNotifier {
   NextOfKinInfoProvider(this._service, this._ref);
 
   final formKey = GlobalKey<FormState>();
+  bool shouldUpdate = false;
 
   String? gender;
   String? relationship;
@@ -61,9 +67,53 @@ class NextOfKinInfoProvider extends ChangeNotifier {
           address: addressCtrl.text.trim(),
         ),
       );
-      await _ref.read(globalProvider.notifier).getLoanDetails();
+      if (shouldUpdate) {
+        // await _ref.read(globalProvider.notifier).getLoanDetails();
+        await _ref.read(globalProvider.notifier).getLoanDetails();
+        showText("Next of kin updated successfully");
+        return navigator.pop();
+      }
+      showLoading("Loading account data...");
+      final profileRes = await _service.getProfile();
+      final walletRes = await _service.getWallet();
+
+      final home = _ref.refresh(homeProvider);
+
+      await wait(350); // just like in login flow
+
+      if (profileRes.accountType == "Business") {
+        final businessRes = await _service.getBusinessProfile();
+        if (businessRes.id != null) {
+          home.businessProfile = businessRes;
+        }
+      }
+
+      home.userProfile = profileRes;
+      home.wallet = walletRes;
+      // ⬆️ END: Rehydrate provider state
+
+      cancelLoading();
+
+      // ⬇️ Navigate to PIN setup
+      // unawaited(
+      //   navigator.pushNamedAndRemoveUntil(
+      //     SetTransactionPinScreen.routeName,
+      //     (_) => false,
+      //   ),
+      // );
       showText("Next of kin added successfully");
-      navigator.pop();
+      return unawaited(
+        navigator.pushNamed(
+          SetTransactionPinScreen.routeName,
+          arguments: false,
+        ),
+      );
+      // unawaited(
+      //   navigator.pushNamedAndRemoveUntil(
+      //     SetTransactionPinScreen.routeName,
+      //     (_) => false,
+      //   ),
+      // );
     } catch (e) {
       showError(e);
     }

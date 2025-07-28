@@ -4,8 +4,8 @@ import "package:flutter_riverpod/flutter_riverpod.dart";
 import "../../../../configs/app_assets.dart";
 import "../../../../reuseable/components/app_svg_image.dart";
 import "../../../../reuseable/components/async_value/app_empty_state.dart";
-import "../../../../reuseable/components/async_value/app_future_builder.dart";
 import "../../../../reuseable/components/buttons/app_bar_back_button.dart";
+import "../../../../reuseable/components/inactivity_wrapper.dart";
 import "../../../../reuseable/providers/global_provider.dart";
 import "../../../../reuseable/utils/extensions/context_extension.dart";
 import "../providers/complete_profile_provider.dart";
@@ -21,17 +21,18 @@ class CompleteYourProfileScreen extends ConsumerWidget {
     final gp = ref.read(globalProvider.notifier);
     final provider = ref.read(completeProfileProvider);
 
-    return Scaffold(
-      appBar: AppBar(
-        leading: const AppBarBackButton(),
-      ),
-      // bottomNavigationBar: const BottomNavForButtons(
-      //   child: AppElevatedButton(
-      //     text: "Go To Dashboard",
-      //     // onPressed: () => navigator.pushNamed(DashboardScreen.routeName),
-      //   ),
-      // ),
-      body: Padding(
+    return InactivityWrapper(
+      child: Scaffold(
+        appBar: AppBar(
+          leading: const AppBarBackButton(),
+        ),
+        // bottomNavigationBar: const BottomNavForButtons(
+        //   child: AppElevatedButton(
+        //     text: "Go To Dashboard",
+        //     // onPressed: () => navigator.pushNamed(DashboardScreen.routeName),
+        //   ),
+        // ),
+        body: Padding(
           padding: const EdgeInsets.symmetric(horizontal: 24),
           child: Consumer(
             builder: (context, ref, _) {
@@ -118,7 +119,7 @@ class CompleteYourProfileScreen extends ConsumerWidget {
                 ],
               );
             },
-          )
+          ),
 
           // AppFutureBuilder(
           //   state: gs.profileDetails,
@@ -190,7 +191,8 @@ class CompleteYourProfileScreen extends ConsumerWidget {
           //     ],
           //   ),
           // ),
-          ),
+        ),
+      ),
     );
   }
 }

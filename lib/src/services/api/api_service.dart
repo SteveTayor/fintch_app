@@ -3,7 +3,6 @@
 
 import "dart:developer";
 import "dart:io";
-import "dart:io";
 
 import "package:dio/dio.dart";
 import "package:flutter_riverpod/flutter_riverpod.dart";
@@ -11,9 +10,11 @@ import "package:flutter_riverpod/flutter_riverpod.dart";
 import "../../env.dart";
 import "../../reuseable/models/error_model.dart";
 import "../../reuseable/utils/exceptions/trade_lenda_exception.dart";
+import "../../reuseable/utils/show_error.dart";
 import "../firebase/firebase_service.dart";
 import "definition/api_definition.dart";
 import "dio/dio_provider.dart";
+import "models/base/base_model_response.dart";
 import "models/bills/airtime_topup/airtime_provider_request.dart";
 import "models/bills/airtime_topup/get_airtimetop_up_response.dart";
 import "models/bills/airtime_topup/purchase_airtime_request.dart";
@@ -40,20 +41,11 @@ import "models/investment/create_investment_request.dart";
 import "models/investment/get_active_investment.dart";
 import "models/investment/get_all_investment_plans.dart";
 import "models/investment/get_all_lenda_investment_response.dart";
-import "models/loan/apply_for_loan_request.dart";
-import "models/loan/apply_for_loan_response.dart";
-import "models/loan/create_guarantor_request.dart";
-import "models/loan/get_loan_balance_response.dart";
-import "models/loan/get_loan_by_id_response.dart";
-import "models/loan/get_loan_details_response.dart";
-import "models/loan/get_loan_statistics_response.dart";
-import "models/loan/get_loan_summary_response.dart";
-import "models/loan/guarantor_model.dart";
-import "models/loan/loan_record_model.dart";
-import "models/profile/add_bank_details_request.dart";
-import "models/profile/add_documents_request.dart";
-import "models/profile/create_next_of_kin_request.dart";
-import "models/get_banks_response.dart";
+import "models/investment/get_otp_for_investment_request.dart";
+import "models/investment/get_single_investment_response.dart";
+import "models/investment/redeem_investment_request.dart";
+import "models/investment/topup_investment_request.dart";
+import "models/investment/create_investment_response.dart";
 import "models/loan/apply_for_loan_request.dart";
 import "models/loan/apply_for_loan_response.dart";
 import "models/loan/create_guarantor_request.dart";
@@ -68,8 +60,8 @@ import "models/profile/add_bank_details_request.dart";
 import "models/profile/add_documents_request.dart";
 import "models/profile/create_next_of_kin_request.dart";
 import "models/profile/create_profile_request.dart";
+import "models/profile/get_beneficiaries_response.dart";
 import "models/profile/get_profile_response.dart";
-import "models/profile/update_profile_request.dart";
 import "models/profile/update_profile_request.dart";
 import "models/send_otp/send_otp_request.dart";
 import "models/send_otp/send_otp_response.dart";
@@ -82,17 +74,10 @@ import "models/transfer/get_sender_account_response.dart";
 import "models/transfer/get_transfer_transaction_history_response.dart";
 import "models/transfer/transfer_request.dart";
 import "models/transfer/transfer_response.dart";
-import "models/transfer/get_beneficiary_account_response.dart";
-import "models/transfer/get_sender_account_response.dart";
-import "models/transfer/get_transfer_transaction_history_response.dart";
-import "models/transfer/transfer_request.dart";
-import "models/transfer/transfer_response.dart";
 import "models/update_firebase_phone/update_firebase_phone_request.dart";
 import "models/update_firebase_phone/update_firebase_phone_response.dart";
 import "models/verify_otp/verify_otp_request.dart";
 import "models/verify_otp/verify_otp_response.dart";
-import "models/wallet/get_wallet_balance_response.dart";
-import "models/wallet/get_wallet_response.dart";
 import "models/wallet/get_wallet_balance_response.dart";
 import "models/wallet/get_wallet_response.dart";
 
@@ -111,7 +96,7 @@ class ApiService {
   Future<String> get _token async =>
       "Bearer ${await FirebaseService.instance.token}";
 
-  String get _sterilizer => String.fromEnvironment(
+  String get _sterilizer => const String.fromEnvironment(
         "STERILIZER_TOKEN",
         defaultValue: localSterilizer,
       );
@@ -124,6 +109,12 @@ class ApiService {
       log(res.toString());
       log(error.toString(), stackTrace: stackTrace);
 
+      // Handle 429: Too Many Requests
+      if (error.response?.statusCode == 429) {
+        const message = "Too many requests";
+        showError(message); // if you want a toast/snackbar popup
+        throw TradeLendaException(message);
+      }
       // If the server returned a String, try to parse it as JSON, otherwise fall back:
       if (res is String) {
         try {
@@ -133,13 +124,22 @@ class ApiService {
         } on FormatException catch (_) {
           // Bad JSON (e.g. HTML page),
           throw TradeLendaException(errorMsg ??
-              "We had trouble understanding the server’s response. Please try again.");
+              "Sorry, we couldn’t complete your request due to a server issue. Please try again shortly.");
         }
       }
 
       // If the server returned a Map
       if (res is Map<String, dynamic> && res["message"] != null) {
         throw TradeLendaException(errorMsg ?? res["message"] as String);
+      }
+      if (error.type == DioExceptionType.badResponse &&
+          error.response?.statusCode == 429) {
+        // Handle throttle (rate limiting) error
+        showError(
+            "You’re making requests too quickly. Please wait a moment and try again.");
+        throw TradeLendaException(
+          "You’re making requests too quickly. Please wait a moment and try again.",
+        );
       }
 
       // Fallback for anything else
@@ -507,6 +507,34 @@ class ApiService {
     );
   }
 
+  Future<String> uploadLivenessCheckDocument({
+    required String docType,
+    required File file,
+    String? errorMsg,
+  }) async {
+    return _guard<String>(
+      () async {
+        var response =
+            // await _apiDefinition.uploadLivenessDocument(
+            //   await _token,
+            //   _sterilizer,
+            //   docType: docType,
+            //   file: file,
+            await _apiDefinition.uploadLivenessDocument(
+          await _token,
+          _sterilizer,
+          documentName: "livenessImage",
+          file: file,
+          path: "livenessImage", // ✅ Required in body
+        );
+        return response.data == null
+            ? throw response.message
+            : response.data!.url;
+      },
+      errorMsg,
+    );
+  }
+
   Future<String> uploadJpegDocument({
     required String docType,
     required File file,
@@ -662,6 +690,17 @@ class ApiService {
     );
   }
 
+  Future<GetSingleInvestmentResponse?> getSingleInvestment(String id,
+      {String? errorMsg}) async {
+    return _guard<GetSingleInvestmentResponse?>(() async {
+      return _apiDefinition.getSingleInvestment(
+        await _token,
+        _sterilizer,
+        id,
+      );
+    }, errorMsg);
+  }
+
   Future<void> acceptLoanOffer(
     String id, {
     String? errorMsg,
@@ -744,6 +783,38 @@ class ApiService {
     );
   }
 
+  Future<List<GetAllUserBeneficiaryResponse>> getAllBeneficiaries({
+    required String type,
+    String? errorMsg,
+  }) async {
+    return _guard<List<GetAllUserBeneficiaryResponse>>(
+      () async {
+        var response = await _apiDefinition.getAllBeneficiaries(
+          await _token,
+          type,
+        );
+        return response;
+      },
+      errorMsg ?? "Failed to fetch beneficiaries",
+    );
+  }
+
+  Future<GetAllUserBeneficiaryResponse> getSingleBeneficiary({
+    required String accountNumber,
+    String? errorMsg,
+  }) async {
+    return _guard<GetAllUserBeneficiaryResponse>(
+      () async {
+        var response = await _apiDefinition.getSingleBeneficiary(
+          await _token,
+          accountNumber,
+        );
+        return response;
+      },
+      errorMsg ?? "Failed to fetch beneficiary details",
+    );
+  }
+
   Future<List<GetAllLendaInvestmentsPerUserResponse>>
       getAllLendwithInvestmentForUser({String? errorMsg}) async {
     return _guard<List<GetAllLendaInvestmentsPerUserResponse>>(
@@ -770,13 +841,15 @@ class ApiService {
     );
   }
 
-  Future<void> createInvestment(
+  Future<CreateInvestmentResponse> createInvestment(
     CreateLendaInvestmentRequest body, {
     String? errorMsg,
   }) async {
-    return _guard<void>(
+    return _guard<CreateInvestmentResponse>(
       () async {
-        return _apiDefinition.createLendaInvestment(await _token, body);
+        var response =
+            await _apiDefinition.createLendaInvestment(await _token, body);
+        return response;
       },
       errorMsg,
     );
@@ -936,6 +1009,45 @@ class ApiService {
           startDate,
           endDate,
         );
+      },
+      errorMsg,
+    );
+  }
+
+  ///  OTP Request for topup investment
+  Future<ApiResponse> getLendaOTP(
+    GetOtpLendaInvestmentRequest body, {
+    String? errorMsg,
+  }) async {
+    return _guard(
+      () async {
+        return _apiDefinition.getLendaOTP(await _token, body);
+      },
+      errorMsg,
+    );
+  }
+
+  /// Redeem Investment Final Submission
+  Future<ApiResponse> redeemLendaInvestment(
+    RedeemLendaInvestmentRequest body, {
+    String? errorMsg,
+  }) async {
+    return _guard(
+      () async {
+        return _apiDefinition.redeemLendaInvestment(await _token, body);
+      },
+      errorMsg,
+    );
+  }
+
+  /// Top Up Lenda Investment
+  Future<ApiResponse> topUpLendaInvestment(
+    TopupLendaInvestmentRequest body, {
+    String? errorMsg,
+  }) async {
+    return _guard(
+      () async {
+        return _apiDefinition.topUpLendaInvestment(await _token, body);
       },
       errorMsg,
     );

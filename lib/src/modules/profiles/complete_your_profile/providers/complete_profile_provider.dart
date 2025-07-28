@@ -1,3 +1,4 @@
+import "package:flutter/material.dart";
 import "package:flutter_riverpod/flutter_riverpod.dart";
 
 import "../../../../configs/route_config.dart";
@@ -8,6 +9,7 @@ import "../../add_documents/views/add_documents_screen.dart";
 import "../../bank_details/views/bank_details_screen.dart";
 import "../../business_details/providers/business_details_provider.dart";
 import "../../business_details/views/business_details_screen.dart";
+import "../../next_of_kin_info/next_of_kin_info_provider.dart";
 import "../../next_of_kin_info/views/next_of_kin_info_screen.dart";
 import "../../personal_info/providers/personal_info_provider.dart";
 import "../../personal_info/views/personal_info_screen.dart";
@@ -31,6 +33,7 @@ class CompleteProfileProvider {
   }
 
   void onNextOfKin() {
+    _populateNextofKinDetails();
     navigator.pushNamed(NextOfKinInfoScreen.routeName);
   }
 
@@ -44,33 +47,55 @@ class CompleteProfileProvider {
 
   void onArmBankDetails() {}
 
+  void _populateNextofKinDetails() {
+    // implement _populateNextofKin
+    var loanDetails = _ref.read(globalProvider).loanProfileDetails.valueOrNull;
+    if (loanDetails == null) return;
+    var nok = loanDetails.nextOfKinDetails;
+    if (nok == null) return;
+    var provider = _ref.read(nextOfKinInfoProvider);
+    provider.shouldUpdate = true;
+    provider.firstNameCtrl.text = nok.firstName;
+    provider.relationship = nok.relationship;
+    provider.phoneCtrl.text = nok.phoneNumber;
+    provider.emailCtrl.text = nok.email;
+    provider.addressCtrl.text = nok.address;
+    provider.lastNameCtrl.text = nok.lastName;
+    provider.gender = nok.gender;
+  }
+
   void _populatePersonalDetails() {
     var profile = _ref.read(homeProvider).userProfile;
+    if (profile == null) {
+      debugPrint("Error: userProfile is null in _populatePersonalDetails");
+      return; // Exit early or handle the null case
+    }
 
     var provider = _ref.read(personalInfoProvider);
     provider.shouldUpdate = true;
-    provider.accountType = profile.accountType!;
-    provider.title = profile.title!;
-    provider.firstNameCtrl.text = profile.firstName!;
-    provider.lastNameCtrl.text = profile.lastName!;
-    provider.emailCtrl.text = profile.email!;
-    provider.phoneCtrl.text = profile.phoneNumber!;
-    provider.genderCtrl.text = profile.gender!;
-    provider.bvnCtrl.text = profile.bvn!;
-    provider.ninCtrl.text = profile.nin!;
-    provider.dateOfBirthCtrl.text = profile.dob!;
-    provider.addressCtrl.text = profile.address!;
-    provider.countryCtrl.text = profile.country!;
-    provider.state = profile.state!;
+    provider.accountType = profile.accountType ?? '';
+    provider.title = profile.title ?? '';
+    provider.firstNameCtrl.text = profile.firstName ?? '';
+    provider.lastNameCtrl.text = profile.lastName ?? '';
+    provider.emailCtrl.text = profile.email ?? '';
+    provider.phoneCtrl.text = profile.phoneNumber ?? '';
+    provider.genderCtrl.text = profile.gender ?? '';
+    provider.bvnCtrl.text = profile.bvn ?? '';
+    provider.ninCtrl.text = profile.nin ?? '';
+    provider.dateOfBirthCtrl.text = profile.dob ?? '';
+    provider.addressCtrl.text = profile.address ?? '';
+    provider.countryCtrl.text = profile.country ?? '';
+    provider.state = profile.state ?? '';
     provider.updateCities();
-    provider.city = profile.city!;
-    provider.residentialStatus = profile.residentialStatus!;
-    provider.wdymtta = profile.wdymtta!;
-    provider.maritalStatus = profile.maritalStatus!;
-    provider.educationalLevel = profile.eduLevel!;
-    provider.numberofDependantsCtrl.text = profile.noOfDependents.toString();
-    provider.howDidYouHear = profile.referredByOption;
-    provider.answerCtrl.text = profile.referredByAnswer!;
+    provider.city = profile.city ?? '';
+    provider.residentialStatus = profile.residentialStatus ?? '';
+    provider.wdymtta = profile.wdymtta ?? '';
+    provider.maritalStatus = profile.maritalStatus ?? '';
+    provider.educationalLevel = profile.eduLevel ?? '';
+    provider.numberofDependantsCtrl.text =
+        profile.noOfDependents?.toString() ?? '0';
+    provider.howDidYouHear = profile.referredByOption ?? '';
+    provider.answerCtrl.text = profile.referredByAnswer ?? '';
   }
 
   void _populateBusinessDetails() {

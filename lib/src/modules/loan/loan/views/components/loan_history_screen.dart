@@ -1,12 +1,12 @@
-import 'package:flutter/material.dart';
-import 'package:flutter_riverpod/flutter_riverpod.dart';
+import "package:flutter/material.dart";
+import "package:flutter_riverpod/flutter_riverpod.dart";
 
 import "../../providers/loan_history_provider.dart";
 import "loan_historyList.dart";
 import "loan_history_appbar.dart";
 
 class LoanHistoryScreen extends ConsumerStatefulWidget {
-  static const routeName = '/loan_history';
+  static const routeName = "/loan_history";
   const LoanHistoryScreen({super.key});
 
   @override

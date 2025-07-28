@@ -44,7 +44,7 @@ class DashboardTransactionHistoryCard extends ConsumerWidget {
             )
           else
             TransactionHistoryTile(
-              amount: tx.credit != null ? tx.credit! : (tx.debit ?? '0.00'),
+              amount: tx.credit != null ? tx.credit! : (tx.debit ?? "0.00"),
               isCredit: tx.credit != null ? true : false,
               title: tx.transactionType,
               subTitle: tx.createdAt.formatDateTimeForUser,
@@ -52,7 +52,7 @@ class DashboardTransactionHistoryCard extends ConsumerWidget {
               onTap: () {
                 Navigator.pushNamed(
                   context,
-                  TransactionReceiptScreen.routeName,
+                  TransactionDetailsScreen.routeName,
                   arguments: tx,
                 );
               },

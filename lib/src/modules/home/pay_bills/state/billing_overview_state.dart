@@ -1,6 +1,5 @@
-import 'package:flutter/foundation.dart';
-import "payment_options_model.dart";
-import 'package:flutter/foundation.dart';
+import "package:flutter/foundation.dart";
+
 import "payment_options_model.dart";
 
 @immutable
@@ -17,10 +16,10 @@ class BillingOverviewState {
   final double walletBalance;
 
   const BillingOverviewState({
-    this.phoneNumber = '',
-    this.customAmount = '',
-    this.meterNumber = '',
-    this.smartCardNumber = '',
+    this.phoneNumber = "",
+    this.customAmount = "",
+    this.meterNumber = "",
+    this.smartCardNumber = "",
     this.selectedOption,
     this.isValidated = false,
     this.isProcessing = false,
@@ -62,12 +61,13 @@ class BillingOverviewState {
   bool get canProceed {
     final hasSelection = selectedOption != null || customAmount.isNotEmpty;
     final hasPhone = phoneNumber.isNotEmpty;
-    final isValidAmount = (double.tryParse(customAmount ?? '0') ?? 0.0) <= walletBalance;
+    final isValidAmount =
+        (double.tryParse(customAmount ?? "0") ?? 0.0) <= walletBalance;
     return hasSelection &&
         hasPhone &&
         (!needsValidation || isValidated) &&
         isValidAmount &&
-        isProcessing == false &&
+        !isProcessing &&
         errorMessage == null;
   }
 }

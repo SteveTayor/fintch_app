@@ -1,0 +1,243 @@
+import "dart:convert";
+
+import "package:crypto/crypto.dart";
+import "package:encrypt/encrypt.dart";
+import "package:flutter_secure_storage/flutter_secure_storage.dart";
+
+class SecureStorageHelper {
+  SecureStorageHelper._();
+  static final SecureStorageHelper instance = SecureStorageHelper._();
+  factory SecureStorageHelper() => instance;
+
+  static const FlutterSecureStorage _secureStorage = FlutterSecureStorage();
+
+  // Key for encrypting sensitive data
+  static const String _encryptionKeyAlias = "biometric_encryption_key";
+  static const String _biometricPasswordKey = "biometric_password_encrypted";
+  static const String _biometricSaltKey = "biometric_salt";
+  static const String _pinKey = "biometric_pin_secure";
+
+  // Store transaction pin (encrypted)
+  Future<void> storeTransactionPin(String pin) async {
+    try {
+      final keyString = await _getOrCreateEncryptionKey();
+      final salt = await _getSalt();
+      final key = Key.fromBase64(keyString);
+      final iv = IV.fromBase64(salt);
+      final encrypter = Encrypter(AES(key));
+      final encrypted = encrypter.encrypt(pin, iv: iv);
+      await _secureStorage.write(key: _pinKey, value: encrypted.base64);
+    } catch (e) {
+      throw Exception("Failed to store transaction pin: $e");
+    }
+  }
+
+  Future<String?> getTransactionPin() async {
+    try {
+      final encryptedPin = await _secureStorage.read(key: _pinKey);
+      if (encryptedPin == null) return null;
+      final keyString = await _getOrCreateEncryptionKey();
+      final salt = await _getSalt();
+      final key = Key.fromBase64(keyString);
+      final iv = IV.fromBase64(salt);
+      final encrypter = Encrypter(AES(key));
+      final encrypted = Encrypted.fromBase64(encryptedPin);
+      return encrypter.decrypt(encrypted, iv: iv);
+    } catch (e) {
+      throw Exception("Failed to retrieve transaction pin: $e");
+    }
+  }
+
+  /// Generate or retrieve encryption key
+  Future<String> _getOrCreateEncryptionKey() async {
+    String? existingKey = await _secureStorage.read(key: _encryptionKeyAlias);
+    if (existingKey != null) {
+      return existingKey;
+    }
+
+    // Generate new 32-byte key
+    final key = Key.fromSecureRandom(32);
+    final keyString = key.base64;
+    await _secureStorage.write(key: _encryptionKeyAlias, value: keyString);
+    return keyString;
+  }
+
+  /// Generate a random salt for additional security
+  Future<String> _generateSalt() async {
+    final salt = Key.fromSecureRandom(16);
+    await _secureStorage.write(key: _biometricSaltKey, value: salt.base64);
+    return salt.base64;
+  }
+
+  /// Get stored salt or generate new one
+  Future<String> _getSalt() async {
+    String? salt = await _secureStorage.read(key: _biometricSaltKey);
+    if (salt != null) {
+      return salt;
+    }
+    return _generateSalt();
+  }
+
+  /// Encrypt password with additional layer of security
+  Future<void> storeBiometricPassword(String password) async {
+    try {
+      // Get encryption key and salt
+      final keyString = await _getOrCreateEncryptionKey();
+      final salt = await _getSalt();
+
+      // Create encrypter
+      final key = Key.fromBase64(keyString);
+      final iv = IV.fromBase64(salt);
+      final encrypter = Encrypter(AES(key));
+
+      // Encrypt password
+      final encrypted = encrypter.encrypt(password, iv: iv);
+
+      // Store encrypted password
+      await _secureStorage.write(
+        key: _biometricPasswordKey,
+        value: encrypted.base64,
+      );
+    } catch (e) {
+      throw Exception("Failed to store biometric password: $e");
+    }
+  }
+
+  /// Decrypt and retrieve password
+  Future<String?> getBiometricPassword() async {
+    try {
+      // Get encrypted password
+      final encryptedPassword =
+          await _secureStorage.read(key: _biometricPasswordKey);
+      if (encryptedPassword == null) {
+        return null;
+      }
+
+      // Get decryption key and salt
+      final keyString = await _getOrCreateEncryptionKey();
+      final salt = await _getSalt();
+
+      // Create decrypter
+      final key = Key.fromBase64(keyString);
+      final iv = IV.fromBase64(salt);
+      final encrypter = Encrypter(AES(key));
+
+      // Decrypt password
+      final encrypted = Encrypted.fromBase64(encryptedPassword);
+      final decrypted = encrypter.decrypt(encrypted, iv: iv);
+
+      return decrypted;
+    } catch (e) {
+      throw Exception("Failed to retrieve biometric password: $e");
+    }
+  }
+
+  /// Store other biometric data securely
+  Future<void> storeBiometricEmail(String email) async {
+    await _secureStorage.write(key: "biometric_email_secure", value: email);
+  }
+
+  Future<String?> getBiometricEmail() async {
+    return _secureStorage.read(key: "biometric_email_secure");
+  }
+
+  Future<void> storeBiometricDisplayName(String displayName) async {
+    await _secureStorage.write(
+      key: "biometric_display_name_secure",
+      value: displayName,
+    );
+  }
+
+  Future<String?> getBiometricDisplayName() async {
+    return _secureStorage.read(key: "biometric_display_name_secure");
+  }
+
+  /// Clear all biometric data
+
+  Future<void> clearBiometricData() async {
+    await _secureStorage.delete(key: _biometricPasswordKey);
+    await _secureStorage.delete(key: "biometric_email_secure");
+    await _secureStorage.delete(key: "biometric_display_name_secure");
+    await _secureStorage.delete(key: _encryptionKeyAlias);
+    await _secureStorage.delete(key: _biometricSaltKey);
+    await _secureStorage.delete(key: _pinKey); // ❗ this was missing
+  }
+
+  /// Check if biometric credentials are stored
+  Future<bool> hasBiometricCredentials() async {
+    final password = await _secureStorage.read(key: _biometricPasswordKey);
+    final email = await _secureStorage.read(key: "biometric_email_secure");
+    return password != null && email != null;
+  }
+
+  /// Store user credentials securely (alternative approach using keychain/keystore directly)
+  Future<void> storeUserCredentials({
+    required String email,
+    required String password,
+    String? displayName,
+  }) async {
+    try {
+      // Store email
+      await storeBiometricEmail(email);
+
+      // Store encrypted password
+      await storeBiometricPassword(password);
+
+      // Store display name if provided
+      if (displayName != null) {
+        await storeBiometricDisplayName(displayName);
+      }
+    } catch (e) {
+      throw Exception("Failed to store user credentials: $e");
+    }
+  }
+
+  /// Retrieve user credentials
+  Future<Map<String, String?>> getUserCredentials() async {
+    try {
+      final email = await getBiometricEmail();
+      final password = await getBiometricPassword();
+      final displayName = await getBiometricDisplayName();
+
+      return {
+        "email": email,
+        "password": password,
+        "displayName": displayName,
+      };
+    } catch (e) {
+      throw Exception("Failed to retrieve user credentials: $e");
+    }
+  }
+
+  /// Additional security: Hash password before storing (one-way)
+  /// Use this only if you don't need to retrieve the actual password
+  String hashPassword(String password) {
+    final bytes = utf8.encode(password);
+    final digest = sha256.convert(bytes);
+    return digest.toString();
+  }
+
+  /// Verify hashed password
+  bool verifyHashedPassword(String password, String hashedPassword) {
+    final hashedInput = hashPassword(password);
+    return hashedInput == hashedPassword;
+  }
+
+  Future<bool> canUseBiometricLogin() async {
+    final email = await getBiometricEmail();
+    final password = await getBiometricPassword();
+    final encryptionKey = await _secureStorage.read(key: _encryptionKeyAlias);
+    final salt = await _secureStorage.read(key: _biometricSaltKey);
+    final pin = await getTransactionPin();
+
+    return email != null &&
+        password != null &&
+        encryptionKey != null &&
+        salt != null &&
+        pin != null &&
+        email.isNotEmpty &&
+        password.isNotEmpty &&
+        salt.isNotEmpty &&
+        pin.isNotEmpty;
+  }
+}

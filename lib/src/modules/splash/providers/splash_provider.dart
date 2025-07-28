@@ -16,6 +16,6 @@ class SplashProvider {
   Future<void> goToNextPage() async {
     unawaited(wait(100, _ref.read(globalProvider.notifier).getBanks));
     await wait(2500);
-    unawaited(navigator.pushNamed(OnboardingScreen.routeName));
+    unawaited(navigator.pushReplacementNamed(OnboardingScreen.routeName));
   }
 }

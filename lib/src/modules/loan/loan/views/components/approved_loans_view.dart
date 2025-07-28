@@ -30,12 +30,16 @@ class ApprovedLoansView extends StatelessWidget {
           var record = activeLoans[index];
 
           return ListTile(
-            onTap: () => context.push(LoanDetailScreen(record)),
+            onTap: () => context.push(
+              LoanDetailScreen(
+                id: record.id,
+              ),
+            ),
             leading: AppSvgImage(AppAssets.loanApprovedBox),
             title: Text(
               record.reason,
               style: context.textTheme.bodyMedium?.copyWith(
-                color: Color(0xFF14142B),
+                color: const Color(0xFF14142B),
                 fontWeight: FontWeight.w600,
               ),
             ),
@@ -48,14 +52,15 @@ class ApprovedLoansView extends StatelessWidget {
                 Text(
                   "₦${record.amount.toString().formatMoney}",
                   style: context.textTheme.bodyMedium?.copyWith(
-                    color: Color(0xFF14142B),
+                    color: const Color(0xFF14142B),
                     fontWeight: FontWeight.w600,
                     fontSize: 16,
                   ),
                 ),
-                Text("${record.dateOfApproval!.formatTimeForUser}"
-                    // "@ ${record.interest}%",
-                    ),
+                Text(
+                  record.dateOfApproval!.formatTimeForUser,
+                  // "@ ${record.interest}%",
+                ),
               ],
             ),
           );

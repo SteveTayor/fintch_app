@@ -1,6 +1,5 @@
 import "package:flutter/material.dart";
 
-import "../../../../../configs/theme/app_colors.dart";
 import "../../../../../reuseable/components/app_asset_image.dart";
 import "../../../../../reuseable/components/app_svg_image.dart";
 import "../../state/bill_model.dart";
@@ -11,8 +10,8 @@ class BillProviderCard extends StatelessWidget {
   final VoidCallback? onTap;
 
   const BillProviderCard({
-    super.key,
     required this.provider,
+    super.key,
     this.isSelected = false,
     this.onTap,
   });
@@ -35,7 +34,7 @@ class BillProviderCard extends StatelessWidget {
         child: Column(
           children: [
             Stack(
-              alignment: Alignment.center,
+              alignment: Alignment.topCenter,
               children: [
                 if (provider.logoPath.contains(".svg")) ...[
                   AppSvgImage(
@@ -70,7 +69,7 @@ class BillProviderCard extends StatelessWidget {
             const SizedBox(height: 8),
             Text(
               provider.name,
-              style: TextStyle(
+              style: const TextStyle(
                 fontSize: 12,
                 fontWeight: FontWeight.w500,
                 color: Colors.black,

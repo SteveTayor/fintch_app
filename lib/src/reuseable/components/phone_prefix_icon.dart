@@ -13,14 +13,16 @@ class PhonePrefixIcon extends StatelessWidget {
     return Row(
       mainAxisSize: MainAxisSize.min,
       children: [
+        const SizedBox(width: 10),
         const Text("  "),
         AppSvgImage(AppAssets.nigerianFlagIcon),
-        const Text(" +234  "),
+        const Icon(Icons.arrow_drop_down),
         Container(
           height: 15,
           width: 2,
           color: Colors.grey.withValues(alpha: .8),
         ),
+        const Text(" +234  "),
         const Text("  "),
       ],
     );

@@ -1,5 +1,5 @@
-import 'package:flutter/foundation.dart';
-import 'bill_model.dart';
+import "package:flutter/foundation.dart";
+import "bill_model.dart";
 import "payment_options_model.dart";
 
 @immutable

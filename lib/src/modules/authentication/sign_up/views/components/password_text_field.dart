@@ -15,10 +15,10 @@ class PasswordTextField extends ConsumerWidget {
     final provider = ref.read(signUpProvider);
 
     return Padding(
-      padding: const EdgeInsets.fromLTRB(16, 0, 16, 8),
+      padding: const EdgeInsets.fromLTRB(16, 8, 16, 8),
       child: AppTextField(
         label: "Password",
-        hintText: "**********",
+        // hintText: "**********",
         obscureText: true,
         keyboardType: TextInputType.visiblePassword,
         textInputAction: TextInputAction.next,

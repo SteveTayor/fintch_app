@@ -9,7 +9,6 @@ import "../../../../../reuseable/utils/extensions/context_extension.dart";
 import "../../../../../reuseable/utils/extensions/num_extension.dart";
 import "../../../../../reuseable/utils/extensions/string_extension.dart";
 import "../../../../../reuseable/utils/show_lenda_dialog.dart";
-import "../../../../loan/loan/views/components/loan_history_screen.dart";
 import "../../../wallet_transaction_history/views/wallet_transaction_history_screen.dart";
 import "../../providers/home_provider.dart";
 import "../dialogs/fund_wallet_dialog.dart";
@@ -39,7 +38,7 @@ class BalanceCardPageView extends ConsumerWidget {
         walletBalanceData != null) {
       loanAmountText =
           loanStat.value?.totalLoanAmount?.toString().formatMoney ?? "₦0.00";
-      investmentBalance = walletBalanceData.investmentBalance.formatMoney;
+      investmentBalance = provider.investmentBalance.toMoneyFormat;
     } else if (provider.showBalance) {
       loanAmountText = "0.00";
       investmentBalance = "0.00";
@@ -73,7 +72,7 @@ class BalanceCardPageView extends ConsumerWidget {
     // );
 
     final walletId =
-        ref.read(homeProvider).wallet.data?.wallet.walletIdAccountNumber ?? "";
+        ref.read(homeProvider).wallet?.data?.wallet.walletIdAccountNumber ?? "";
 
     return SizedBox(
       height: context.height * .29,
@@ -84,17 +83,19 @@ class BalanceCardPageView extends ConsumerWidget {
             title: "Wallet Balance",
             amount: !provider.showBalance
                 ? "*****"
-                : provider.wallet.data!.wallet.availableBalance.formatMoney,
+                : provider.wallet?.data!.wallet.availableBalance.formatMoney ??
+                    "",
             icon: AppAssets.walletIcon,
             amountColor: const Color(0xFF054B99),
             actionText: "Fund Wallet",
             showAccountDetails: true,
             accountNumber: walletId,
             isVisible: provider.showBalance,
+            label: "Transaction",
             onToggleBalanceVisibility: provider.toggleBalanceVisibility,
             onActionButtonPressed: () => showLendaDialog(
               dialog: FundWalletDialog(
-                provider.wallet.data!.wallet.walletIdAccountNumber,
+                provider.wallet?.data!.wallet.walletIdAccountNumber ?? "",
               ),
             ),
             onTransactionHistory: () =>
@@ -102,7 +103,7 @@ class BalanceCardPageView extends ConsumerWidget {
           ),
           BalanceCard(
             title: "Loan Balance",
-            amount: loanAmountText!,
+            amount: loanAmountText,
             icon: AppAssets.loanBalanceIcon,
             textColor: AppColors.white,
             actionText: "View Loan",
@@ -110,9 +111,8 @@ class BalanceCardPageView extends ConsumerWidget {
             onToggleBalanceVisibility: provider.toggleBalanceVisibility,
             onActionButtonPressed: () => provider.onViewLoan(),
             isVisible: provider.showBalance,
-
-            onTransactionHistory: () =>
-                navigator.pushNamed(WalletTransactionHistoryScreen.routeName),
+            label: "Loan",
+            onTransactionHistory: () => provider.onViewLoan(),
             // navigator.pushNamed(LoanHistoryScreen.routeName),
           ),
           BalanceCard(
@@ -121,13 +121,14 @@ class BalanceCardPageView extends ConsumerWidget {
             icon: AppAssets.investmentBalanceIcon,
             textColor: AppColors.white,
             actionText: "View Investment",
+            label: "Investment",
             isVisible: provider.showBalance,
             backgroundColor: const Color(0xFF06A77D),
             buttonBackgroundColor: AppColors.white,
             actionTextColor: AppColors.black,
             onToggleBalanceVisibility: provider.toggleBalanceVisibility,
             onActionButtonPressed: () => provider.onEarnWithUs(),
-            onTransactionHistory: () {},
+            onTransactionHistory: () => provider.onViewInvestment(),
           ),
         ],
       ),

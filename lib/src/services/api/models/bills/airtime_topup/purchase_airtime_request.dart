@@ -40,22 +40,22 @@ class PurchaseAnyProviderRequest {
   factory PurchaseAnyProviderRequest.fromJson(Map<String, dynamic> json) =>
       PurchaseAnyProviderRequest(
         // auth: json["auth"] == null ? null : Auth.fromJson(json["auth"]),
-        serviceType: json["serviceType"] ?? '',
-        billType: json["billType"] ?? '',
-        bouquetTypes: json["bouquetTypes"] ?? '',
-        dataType: json["DataTypes"] ?? '',
-        command: json["command"] ?? '',
+        serviceType: json["serviceType"] ?? "",
+        billType: json["billType"] ?? "",
+        bouquetTypes: json["bouquetTypes"] ?? "",
+        dataType: json["DataTypes"] ?? "",
+        command: json["command"] ?? "",
         purchaseAnyProviderRequestOperator: json["operator"],
         msisdn: json["msisdn"],
         amountOperator: json["amountOperator"],
-        accountId: json["accountId"] ?? '',
+        accountId: json["accountId"] ?? "",
         amount: json["amount"],
         productId: json["productId"],
         simulate: json["simulate"] ?? 0,
         fromWalletIdAccountNumber: json["fromWalletIdAccountNumber"],
         transactionPin: json["transactionPin"],
         version: json["version"],
-        id: json["id"] ?? '',
+        id: json["id"] ?? "",
       );
 
   Map<String, dynamic> toJson() => {

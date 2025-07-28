@@ -2,9 +2,11 @@ import "package:flutter/material.dart";
 import "package:flutter_riverpod/flutter_riverpod.dart";
 
 import "../../../../../configs/app_assets.dart";
+import "../../../../../configs/route_config.dart";
 import "../../../../../reuseable/components/app_svg_image.dart";
 import "../../../../../reuseable/utils/extensions/context_extension.dart";
 import "../../../../../reuseable/utils/extensions/string_extension.dart";
+import "../../../../more/more/views/tawk_view.dart";
 import "../../providers/home_provider.dart";
 
 class HomeAppBar extends ConsumerWidget implements PreferredSizeWidget {
@@ -34,7 +36,7 @@ class HomeAppBar extends ConsumerWidget implements PreferredSizeWidget {
       ),
       title: FittedBox(
         child: Text(
-          "Hello ${provider.userProfile.firstName!.capitalizeFirstLetter}!",
+          "Hello ${provider.userProfile?.firstName!.capitalizeFirstLetter}!",
           style: TextStyle(
             fontWeight: FontWeight.bold,
             fontSize: context.textTheme.bodyLarge!.fontSize! + 2,
@@ -43,7 +45,9 @@ class HomeAppBar extends ConsumerWidget implements PreferredSizeWidget {
       ),
       actions: [
         IconButton(
-          onPressed: () {},
+          onPressed: () {
+            navigator.pushNamed(TawkChatScreen.routeName);
+          },
           icon: AppSvgImage(AppAssets.supportIcon),
         ),
         Padding(

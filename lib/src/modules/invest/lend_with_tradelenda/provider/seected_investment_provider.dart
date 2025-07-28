@@ -3,7 +3,6 @@ import "package:flutter_riverpod/flutter_riverpod.dart";
 
 import "../../../../configs/route_config.dart";
 import "../../../../reuseable/utils/extensions/num_extension.dart";
-import "../../payment_summary/views/payment_summary_screen.dart";
 import "../lend_with_tradelenda/views/invest_payment_screen.dart";
 import "../model/investment_plan_model.dart";
 import "../model/selected_investment_state..dart";
@@ -20,7 +19,7 @@ class SelectedInvestmentNotifier
   final amountController = TextEditingController();
 
   void selectPlan(InvestmentPlan plan) {
-    state = state.copyWith(plan: plan, errorMessage: null, isValid: false);
+    state = state.copyWith(plan: plan, isValid: false);
   }
 
   void setAmount(String? value) {
@@ -32,7 +31,7 @@ class SelectedInvestmentNotifier
     }
 
     amountController.text = value;
-    final amount = double.tryParse(value.replaceAll('₦', '').trim());
+    final amount = double.tryParse(value.replaceAll("₦", "").trim());
     if (amount == null) {
       state = state.copyWith(errorMessage: "Invalid amount", isValid: false);
       return;
@@ -59,12 +58,11 @@ class SelectedInvestmentNotifier
         );
       } else {
         // valid range
-        state =
-            state.copyWith(amount: value, errorMessage: null, isValid: true);
+        state = state.copyWith(amount: value, isValid: true);
       }
     } else {
       // if no plan is selected or no range, treat as valid
-      state = state.copyWith(amount: value, errorMessage: null, isValid: true);
+      state = state.copyWith(amount: value, isValid: true);
     }
   }
 

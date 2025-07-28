@@ -1,5 +1,5 @@
-import '../../../../reuseable/utils/extensions/num_extension.dart';
-import '../../../../services/api/models/investment/get_all_investment_plans.dart';
+import "../../../../reuseable/utils/extensions/num_extension.dart";
+import "../../../../services/api/models/investment/get_all_investment_plans.dart";
 
 class InvestmentPlan {
   final String title;
@@ -19,9 +19,9 @@ class InvestmentPlan {
   factory InvestmentPlan.fromApi(GetAllLendaInvestmentsPlanResponse plan) {
     final rate = plan.interestRate ?? 0;
     return InvestmentPlan(
-      title: plan.investmentName ?? '',
-      subtitle: '$rate% ANNUAL',
-      amount: '${plan.amountRange?.minAmount?.toMoneyFormat ?? '0.00'}',
+      title: plan.investmentName ?? "",
+      subtitle: "$rate% ANNUAL",
+      amount: plan.amountRange?.minAmount?.toMoneyFormat ?? "0.00",
       amountRange: plan.amountRange,
       trendDirectionIsUp: rate >= 1,
     );

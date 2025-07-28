@@ -71,7 +71,9 @@ class WalletSettingsListTile extends StatelessWidget {
                             padding: const EdgeInsets.only(top: 4),
                             child: Text(
                               subtitle!,
+                              softWrap: true,
                               style: TextStyle(
+                                overflow: TextOverflow.clip,
                                 fontSize: subtitleFontSize ??
                                     context.textTheme.labelSmall!.fontSize,
                               ),
@@ -89,9 +91,14 @@ class WalletSettingsListTile extends StatelessWidget {
                     ),
                   )
                 else
-                  const Icon(
-                    Icons.arrow_forward_ios,
-                    size: 20,
+                  Expanded(
+                    child: Align(
+                      alignment: Alignment.centerRight,
+                      child: const Icon(
+                        Icons.arrow_forward_ios,
+                        size: 20,
+                      ),
+                    ),
                   ),
               ],
             ),

@@ -1,5 +1,7 @@
 import "package:flutter/material.dart";
 
+import "../../../../../configs/app_assets.dart";
+import "../../../../../reuseable/components/app_svg_image.dart";
 import "../../../../../reuseable/utils/extensions/context_extension.dart";
 
 class SignUpAndGetStartedHeaderText extends StatelessWidget {
@@ -15,13 +17,13 @@ class SignUpAndGetStartedHeaderText extends StatelessWidget {
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          Text(
-            "Sign Up",
-            textAlign: TextAlign.center,
-            style: context.textTheme.headlineLarge?.copyWith(
-              fontWeight: FontWeight.bold,
-            ),
+          const SizedBox(height: 10),
+          AppSvgImage(
+            AppAssets.fullLogo,
+            width: context.width * .045,
+            height: context.height * .045,
           ),
+          const SizedBox(height: 20),
           const Text(
             "Create an account to get started",
             textAlign: TextAlign.center,

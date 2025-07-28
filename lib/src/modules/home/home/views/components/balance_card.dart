@@ -17,6 +17,7 @@ class BalanceCard extends StatelessWidget {
     required this.onToggleBalanceVisibility,
     required this.onActionButtonPressed,
     required this.onTransactionHistory,
+    required this.label,
     this.textColor = AppColors.black,
     this.backgroundColor = const Color(0xFFF7F7FC),
     this.hasGradient = false,
@@ -45,6 +46,7 @@ class BalanceCard extends StatelessWidget {
   final void Function() onActionButtonPressed;
   final void Function() onTransactionHistory;
   final bool isVisible;
+  final String label;
 
   Future<void> _copyAccountNumber() async {
     await Clipboard.setData(ClipboardData(text: accountNumber!));
@@ -95,38 +97,42 @@ class BalanceCard extends StatelessWidget {
                     Row(
                       mainAxisAlignment: MainAxisAlignment.spaceBetween,
                       children: [
-                        Row(
-                          mainAxisSize: MainAxisSize.min,
-                          children: [
-                            AppSvgImage(icon),
-                            Padding(
-                              padding: const EdgeInsets.only(left: 12),
-                              child: Text(
-                                title,
-                                style: TextStyle(
-                                  color: textColor,
-                                  fontSize:
-                                      context.textTheme.bodySmall!.fontSize,
+                        Expanded(
+                          child: Row(
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              AppSvgImage(icon),
+                              Padding(
+                                padding: const EdgeInsets.only(left: 12),
+                                child: Text(
+                                  title,
+                                  style: TextStyle(
+                                    color: textColor,
+                                    fontSize:
+                                        context.textTheme.bodySmall!.fontSize,
+                                  ),
                                 ),
                               ),
-                            ),
-                            Transform.flip(
-                              flipX: true,
-                              child: IconButton(
-                                onPressed: onToggleBalanceVisibility,
-                                visualDensity: VisualDensity.compact,
-                                icon: Icon(
-                                  isVisible
-                                      ? Icons.remove_red_eye_outlined
-                                      : Icons.visibility_off_outlined,
-                                  size: 18,
-                                  color: amountColor ?? textColor,
+                              Flexible(
+                                child: Transform.flip(
+                                  flipX: true,
+                                  child: IconButton(
+                                    onPressed: onToggleBalanceVisibility,
+                                    visualDensity: VisualDensity.compact,
+                                    icon: Icon(
+                                      isVisible
+                                          ? Icons.remove_red_eye_outlined
+                                          : Icons.visibility_off_outlined,
+                                      size: 18,
+                                      color: amountColor ?? textColor,
+                                    ),
+                                    iconSize: 18,
+                                    color: amountColor ?? textColor,
+                                  ),
                                 ),
-                                iconSize: 18,
-                                color: amountColor ?? textColor,
                               ),
-                            ),
-                          ],
+                            ],
+                          ),
                         ),
                         Row(
                           mainAxisSize: MainAxisSize.min,
@@ -140,7 +146,7 @@ class BalanceCard extends StatelessWidget {
                               ),
                               iconAlignment: IconAlignment.end,
                               label: Text(
-                                "Transaction History",
+                                "${label}  History",
                                 style: TextStyle(
                                   color: textColor,
                                   fontWeight: FontWeight.normal,
@@ -154,75 +160,94 @@ class BalanceCard extends StatelessWidget {
                       ],
                     ),
                     Padding(
-                      padding: const EdgeInsets.only(bottom: 32),
+                      padding: const EdgeInsets.only(bottom: 0),
                       child: Text(
                         "₦$amount",
                         textAlign: TextAlign.start,
-                        style: context.textTheme.headlineLarge?.copyWith(
+                        style: context.textTheme.headlineMedium?.copyWith(
                           color: amountColor ?? textColor,
                         ),
                       ),
                     ),
-                    Row(
-                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                      children: [
-                        AppElevatedButton(
-                          text: actionText,
-                          shape: const StadiumBorder(),
-                          backgroundColor: buttonBackgroundColor,
-                          foregroundColor: actionTextColor,
-                          onPressed: onActionButtonPressed,
-                        ),
-                        if (showAccountDetails)
-                          Row(
-                            crossAxisAlignment: CrossAxisAlignment.end,
-                            mainAxisSize: MainAxisSize.min,
-                            children: [
-                              Column(
-                                mainAxisSize: MainAxisSize.min,
-                                crossAxisAlignment: CrossAxisAlignment.end,
-                                children: [
-                                  Padding(
-                                    padding: const EdgeInsets.only(
-                                      right: 8,
-                                      bottom: 8,
-                                    ),
-                                    child: Text(
-                                      "VFD",
-                                      style: TextStyle(
-                                        color: textColor,
-                                      ),
-                                    ),
-                                  ),
-                                  Padding(
-                                    padding: const EdgeInsets.only(right: 8),
-                                    child: Text(
-                                      accountNumber!,
-                                      style: TextStyle(
-                                        color: textColor,
-                                      ),
-                                    ),
-                                  ),
-                                ],
-                              ),
-                              Material(
-                                type: MaterialType.transparency,
-                                child: InkWell(
-                                  onTap: _copyAccountNumber,
-                                  borderRadius: BorderRadius.circular(4),
-                                  child: const Padding(
-                                    padding: EdgeInsets.all(2),
-                                    child: Icon(
-                                      Icons.copy,
-                                      color: Color(0xFF054B99),
-                                      size: 20,
-                                    ),
-                                  ),
-                                ),
-                              ),
-                            ],
+                    // Fixed reflow issue: Use Stack with positioned elements
+                    SizedBox(
+                      height: 40, // Fixed height to prevent vertical reflow
+                      child: Stack(
+                        children: [
+                          // Button always positioned on the left
+                          Align(
+                            alignment: Alignment.centerLeft,
+                            child: AppElevatedButton(
+                              text: actionText,
+                              shape: const StadiumBorder(),
+                              backgroundColor: buttonBackgroundColor,
+                              foregroundColor: actionTextColor,
+                              onPressed: onActionButtonPressed,
+                            ),
                           ),
-                      ],
+                          // Account details positioned on the right with smooth transitions
+                          Align(
+                            alignment: Alignment.centerRight,
+                            child: AnimatedOpacity(
+                              opacity: showAccountDetails ? 1.0 : 0.0,
+                              duration: const Duration(milliseconds: 200),
+                              child: showAccountDetails
+                                  ? Row(
+                                      mainAxisSize: MainAxisSize.min,
+                                      crossAxisAlignment:
+                                          CrossAxisAlignment.end,
+                                      children: [
+                                        Column(
+                                          mainAxisSize: MainAxisSize.min,
+                                          crossAxisAlignment:
+                                              CrossAxisAlignment.end,
+                                          children: [
+                                            Padding(
+                                              padding: const EdgeInsets.only(
+                                                right: 8,
+                                              ),
+                                              child: Text(
+                                                "VFD",
+                                                style: TextStyle(
+                                                  color: textColor,
+                                                ),
+                                              ),
+                                            ),
+                                            Padding(
+                                              padding: const EdgeInsets.only(
+                                                  right: 8),
+                                              child: Text(
+                                                accountNumber ?? '',
+                                                style: TextStyle(
+                                                  color: textColor,
+                                                ),
+                                              ),
+                                            ),
+                                          ],
+                                        ),
+                                        Material(
+                                          type: MaterialType.transparency,
+                                          child: InkWell(
+                                            onTap: _copyAccountNumber,
+                                            borderRadius:
+                                                BorderRadius.circular(4),
+                                            child: const Padding(
+                                              padding: EdgeInsets.all(2),
+                                              child: Icon(
+                                                Icons.copy,
+                                                color: Color(0xFF054B99),
+                                                size: 20,
+                                              ),
+                                            ),
+                                          ),
+                                        ),
+                                      ],
+                                    )
+                                  : const SizedBox.shrink(),
+                            ),
+                          ),
+                        ],
+                      ),
                     ),
                   ],
                 ),

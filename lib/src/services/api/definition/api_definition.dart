@@ -4,6 +4,7 @@ import "package:dio/dio.dart";
 import "package:retrofit/retrofit.dart";
 
 import "../../../configs/prefs/app_prefs.dart";
+import "../models/base/base_model_response.dart";
 import "../models/bills/airtime_topup/airtime_provider_request.dart";
 import "../models/bills/airtime_topup/get_airtimetop_up_response.dart";
 import "../models/bills/airtime_topup/purchase_airtime_request.dart";
@@ -28,9 +29,13 @@ import "../models/increase_user_limit/increase_user_transaction_limit_request.da
 import "../models/increase_user_limit/transaction_limit_response.dart";
 import "../models/investment/create_investment_request.dart";
 import "../models/investment/get_active_investment.dart";
-import "../models/investment/get_all_lenda_investment_response.dart";
 import "../models/investment/get_all_investment_plans.dart";
 import "../models/investment/get_all_lenda_investment_response.dart";
+import "../models/investment/get_otp_for_investment_request.dart";
+import "../models/investment/get_single_investment_response.dart";
+import "../models/investment/redeem_investment_request.dart";
+import "../models/investment/topup_investment_request.dart";
+import "../models/investment/create_investment_response.dart";
 import "../models/loan/apply_for_loan_request.dart";
 import "../models/loan/apply_for_loan_response.dart";
 import "../models/loan/create_guarantor_request.dart";
@@ -45,6 +50,7 @@ import "../models/profile/add_bank_details_request.dart";
 import "../models/profile/add_documents_request.dart";
 import "../models/profile/create_next_of_kin_request.dart";
 import "../models/profile/create_profile_request.dart";
+import "../models/profile/get_beneficiaries_response.dart";
 import "../models/profile/get_profile_response.dart";
 import "../models/profile/update_profile_request.dart";
 import "../models/profile/upload_single_doc_response.dart";
@@ -67,7 +73,7 @@ import "../models/wallet/get_dashbord_balance_response.dart";
 import "../models/wallet/get_wallet_balance_response.dart";
 import "../models/wallet/get_wallet_response.dart";
 
-part 'api_definition.g.dart';
+part "api_definition.g.dart";
 
 @RestApi(baseUrl: AppPrefs.baseUrl)
 abstract class ApiDefinition {
@@ -149,6 +155,18 @@ abstract class ApiDefinition {
   Future<CreatePinResponse> createTransactionPin(
     @Header(_authorization) String token,
     @Body() CreatePinRequest body,
+  );
+
+  @GET("/beneficiary/get-all-beneficiaries")
+  Future<List<GetAllUserBeneficiaryResponse>> getAllBeneficiaries(
+    @Header("Authorization") String token,
+    @Query("type") String type,
+  );
+
+  @GET("/beneficiary/get-a-beneficiary/{accountNumber}")
+  Future<GetAllUserBeneficiaryResponse> getSingleBeneficiary(
+    @Header("Authorization") String token,
+    @Path("accountNumber") String accountNumber,
   );
 
   @POST("/transaction-pin/reset-pin")
@@ -276,6 +294,25 @@ abstract class ApiDefinition {
     @Body() AddDocumentsRequest body,
   );
 
+  // @MultiPart()
+  // @POST("/loan-details/upload/{livenessImage}")
+  // Future<UploadSingleDocResponse> uploadLivenessDocument(
+  //   @Header(_authorization) String token,
+  //   @Header("cf-cache-status-check") String cfCacheStatusCheck, {
+  //   @Path("livenessImage") required String docType,
+  //   @Part(name: "file", contentType: "image/jpeg") required File file,
+  // });
+
+  @MultiPart()
+  @POST("/loan-details/upload/{documentName}")
+  Future<UploadSingleDocResponse> uploadLivenessDocument(
+    @Header(_authorization) String token,
+    @Header("cf-cache-status-check") String cfCacheStatusCheck, {
+    @Path("documentName") required String documentName,
+    @Part(name: "file", contentType: "image/jpeg") required File file,
+    @Part(name: "path") required String path,
+  });
+
   @GET("/sureties")
   Future<List<GuarantorModel>> getGuarantors(
     @Header(_authorization) String token,
@@ -323,6 +360,13 @@ abstract class ApiDefinition {
     @Query("limit") int? limit,
   );
 
+  @GET("/lenda-investment/single-lenda-investment")
+  Future<GetSingleInvestmentResponse> getSingleInvestment(
+    @Header("Authorization") String token,
+    @Header("cf-cache-status-check") String cfCacheStatusCheck,
+    @Query("id") String id,
+  );
+
   @POST("/loans/create-loan-web")
   Future<ApplyForLoanResponse?> applyForLoan(
     @Header(_authorization) String token,
@@ -356,7 +400,7 @@ abstract class ApiDefinition {
   );
 
   @POST("/lenda-investment/create-user-lenda-investment")
-  Future<void> createLendaInvestment(
+  Future<CreateInvestmentResponse> createLendaInvestment(
     @Header(_authorization) String token,
     @Body() CreateLendaInvestmentRequest body,
   );
@@ -427,5 +471,23 @@ abstract class ApiDefinition {
     @Header("cf-cache-status-check") String cfCacheStatusCheck,
     @Query("startDate") String startDate,
     @Query("endDate") String endDate,
+  );
+
+  @POST('/lenda-investment/topUp-lenda-investment')
+  Future<ApiResponse> topUpLendaInvestment(
+    @Header(_authorization) String token,
+    @Body() TopupLendaInvestmentRequest body,
+  );
+
+  @POST('/lenda-investment/initiate-redemption-to-get-otp')
+  Future<ApiResponse> getLendaOTP(
+    @Header(_authorization) String token,
+    @Body() GetOtpLendaInvestmentRequest body,
+  );
+
+  @POST('/lenda-investment/complete-redemption')
+  Future<ApiResponse> redeemLendaInvestment(
+    @Header(_authorization) String token,
+    @Body() RedeemLendaInvestmentRequest body,
   );
 }
