@@ -29,7 +29,8 @@ class InvestmentPaymentSummaryScreen extends ConsumerWidget {
     final total = amount + fee;
 
     final walletNumber =
-        ref.watch(homeProvider).wallet.data?.wallet.walletIdAccountNumber ?? "";
+        ref.watch(homeProvider).wallet?.data?.wallet.walletIdAccountNumber ??
+            "";
 
     return InactivityWrapper(
       child: Scaffold(

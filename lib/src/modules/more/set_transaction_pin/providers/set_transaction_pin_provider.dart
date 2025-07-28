@@ -84,6 +84,7 @@ class SetTransactionProvider extends ChangeNotifier {
         await _service.createWallet();
         await wait(350);
         var walletRes = await _service.getWallet();
+
         if (walletRes.error) {
           throw TradeLendaException(
             "Wallet creation failed. Please contact support@tradelenda.com for assistance.",

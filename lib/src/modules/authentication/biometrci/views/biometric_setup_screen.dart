@@ -93,6 +93,7 @@ class BiometricSetupScreen extends ConsumerWidget {
                         showErrorText(
                           "Transaction PIN not set. Please set your PIN to enable biometrics.",
                         );
+
                         // unawaited(Navigator.push(
                         //     context,
                         //     MaterialPageRoute(
@@ -117,8 +118,9 @@ class BiometricSetupScreen extends ConsumerWidget {
               ),
               const SizedBox(height: 16),
               TextButton(
-                onPressed: () =>
-                    ref.read(biometricSetupProvider).onSkipBiometric(),
+                onPressed: () async {
+                  await ref.read(biometricSetupProvider).onSkipBiometric();
+                },
                 child: const Text(
                   "Skip for now",
                   style: TextStyle(

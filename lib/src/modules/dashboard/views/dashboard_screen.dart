@@ -24,7 +24,9 @@ class _BaseScreenState extends ConsumerState<DashboardScreen> {
   @override
   void initState() {
     super.initState();
-    ref.read(dashboardProvider).init();
+    Future.microtask(() {
+      ref.read(dashboardProvider).init();
+    });
   }
 
   @override

@@ -24,13 +24,15 @@ class _HomeViewState extends ConsumerState<HomeView> {
   bool _hasInitialized = false;
 
   @override
-  void didChangeDependencies() {
-    super.didChangeDependencies();
-    if (!_hasInitialized) {
-      _hasInitialized = true;
-      ref.read(transactionHistoryProvider).loadTransactions();
-      ref.read(homeProvider).wallet;
-    }
+  void initState() {
+    super.initState();
+    // Defer transaction loading to avoid build-time modifications
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!_hasInitialized) {
+        _hasInitialized = true;
+        ref.read(transactionHistoryProvider).loadTransactions();
+      }
+    });
   }
 
   @override

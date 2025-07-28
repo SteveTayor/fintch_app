@@ -192,7 +192,7 @@ class BillingSummaryNotifier extends StateNotifier<BillingSummaryState> {
     }
 
     final wallet = _ref.read(homeProvider).wallet;
-    final walletNumber = wallet.data?.wallet.walletIdAccountNumber;
+    final walletNumber = wallet?.data?.wallet.walletIdAccountNumber;
     if (walletNumber == null) {
       showErrorText("Wallet not found");
       return;

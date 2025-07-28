@@ -54,7 +54,12 @@ class BvnValidationProvider {
 
       _hasValidated = true;
     } catch (e) {
-      showError(e);
+      final errorMessage = e.toString().toLowerCase();
+      if (errorMessage.contains("bvn not found")) {
+        showError("BVN not found");
+      } else {
+        showError(e);
+      }
     }
   }
 

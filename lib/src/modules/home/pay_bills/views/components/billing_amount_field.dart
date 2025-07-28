@@ -29,7 +29,7 @@ class AmountField extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final wallet = ref.watch(homeProvider);
     final walletBalance =
-        double.parse(wallet.wallet.data?.wallet.availableBalance ?? "0");
+        double.parse(wallet.wallet?.data?.wallet.availableBalance ?? "0");
     final globalState = ref.watch(globalProvider);
     final currentBalance =
         double.parse(globalState.walletBalance.value?.accountBalance ?? "0");

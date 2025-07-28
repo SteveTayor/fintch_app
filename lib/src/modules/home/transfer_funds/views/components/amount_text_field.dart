@@ -23,7 +23,7 @@ class AmountTextField extends ConsumerWidget {
     final provider = ref.read(transferFundsProvider);
     var wallet = ref.watch(homeProvider);
     var walletBalance =
-        double.parse(wallet.wallet.data!.wallet.availableBalance ?? "0");
+        double.parse(wallet.wallet?.data!.wallet.availableBalance ?? "0");
     var state = ref.watch(globalProvider);
     var currentBalance =
         double.parse(state.walletBalance.value?.accountBalance ?? "0");

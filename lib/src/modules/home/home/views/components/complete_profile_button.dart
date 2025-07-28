@@ -19,7 +19,7 @@ class CompleteProfileButton extends ConsumerWidget {
         children: [
           Flexible(
             child: Text(
-              "Your profile is ${provider.userProfile.profileProgress!}% "
+              "Your profile is ${provider.userProfile?.profileProgress!}% "
               "complete",
             ),
           ),

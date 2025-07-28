@@ -45,13 +45,13 @@ class GlobalProvider extends StateNotifier<GlobalState> {
 
   Future<void> _getWalletBalance() async {
     try {
-      final walletData = _ref.read(homeProvider).wallet.data;
+      final walletData = _ref.read(homeProvider).wallet?.data;
       if (walletData == null) return;
       final accountNumber = walletData.wallet.walletIdAccountNumber;
       var res = await _service.getSenderAccount(accountNumber);
       state = state.copyWith(walletBalance: AsyncData(res.data));
       _ref.read(homeProvider).wallet = await _service.getWallet();
-      if (_ref.read(homeProvider).wallet.error) {
+      if (_ref.read(homeProvider).wallet!.error) {
         throw TradeLendaException(
           "We couldn't get your wallet. "
           "Please contact support@tradelenda.com for assistance",

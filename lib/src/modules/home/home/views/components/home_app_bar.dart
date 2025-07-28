@@ -36,7 +36,7 @@ class HomeAppBar extends ConsumerWidget implements PreferredSizeWidget {
       ),
       title: FittedBox(
         child: Text(
-          "Hello ${provider.userProfile.firstName!.capitalizeFirstLetter}!",
+          "Hello ${provider.userProfile?.firstName!.capitalizeFirstLetter}!",
           style: TextStyle(
             fontWeight: FontWeight.bold,
             fontSize: context.textTheme.bodyLarge!.fontSize! + 2,

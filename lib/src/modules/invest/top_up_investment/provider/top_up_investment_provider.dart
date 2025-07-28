@@ -43,7 +43,7 @@ class TopUpInvestmentProvider extends StateNotifier<TopUpInvestmentState> {
 
   double get walletBalance {
     final balanceStr =
-        _ref.read(homeProvider).wallet.data?.wallet.availableBalance ?? "0";
+        _ref.read(homeProvider).wallet?.data?.wallet.availableBalance ?? "0";
     return double.tryParse(balanceStr) ?? 0.0;
   }
 
@@ -161,7 +161,7 @@ class TopUpInvestmentProvider extends StateNotifier<TopUpInvestmentState> {
       final amount =
           state.amountCtrl.text.replaceAll(",", ""); // Use string as per DTO
       final walletId =
-          _ref.read(homeProvider).wallet.data?.wallet.walletIdAccountNumber;
+          _ref.read(homeProvider).wallet?.data?.wallet.walletIdAccountNumber;
 
       final topUpResponse = await _service.topUpLendaInvestment(
         TopupLendaInvestmentRequest(

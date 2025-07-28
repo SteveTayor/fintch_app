@@ -53,10 +53,10 @@ class _TawkChatScreenState extends ConsumerState<TawkChatScreen> {
               directChatLink:
                   "https://tawk.to/chat/62308fc6a34c2456412b29b5/1fu6r38rm", // Replace with your actual link
               visitor: TawkVisitor(
-                name: (user.firstName != null && user.lastName != null)
-                    ? "${user.firstName} ${user.lastName}"
+                name: (user?.firstName != null && user?.lastName != null)
+                    ? "${user?.firstName} ${user?.lastName}"
                     : "Guest User",
-                email: user.email ?? "",
+                email: user?.email ?? "",
               ),
               onLoad: () {
                 if (mounted) {
@@ -96,8 +96,8 @@ class _TawkChatScreenState extends ConsumerState<TawkChatScreen> {
                     ),
                     const SizedBox(height: 8),
                     Text(
-                      user.firstName != null
-                          ? "Hello ${user.firstName} ${user.lastName}!"
+                      user?.firstName != null
+                          ? "Hello ${user?.firstName} ${user?.lastName}!"
                           : "Please wait while we connect you",
                       style: Theme.of(context).textTheme.bodyMedium?.copyWith(
                             color: Colors.grey[500],

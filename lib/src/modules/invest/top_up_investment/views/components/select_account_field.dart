@@ -12,7 +12,7 @@ class SelectAccountField extends ConsumerWidget {
     final state = ref.watch(topUpInvestmentProvider);
     final notifier = ref.read(topUpInvestmentProvider.notifier);
     final walletAccountNumber =
-        ref.read(homeProvider).wallet.data?.wallet.walletIdAccountNumber ?? "";
+        ref.read(homeProvider).wallet?.data?.wallet.walletIdAccountNumber ?? "";
 
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: 16),

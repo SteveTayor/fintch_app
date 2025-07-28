@@ -72,7 +72,7 @@ class BalanceCardPageView extends ConsumerWidget {
     // );
 
     final walletId =
-        ref.read(homeProvider).wallet.data?.wallet.walletIdAccountNumber ?? "";
+        ref.read(homeProvider).wallet?.data?.wallet.walletIdAccountNumber ?? "";
 
     return SizedBox(
       height: context.height * .29,
@@ -83,7 +83,8 @@ class BalanceCardPageView extends ConsumerWidget {
             title: "Wallet Balance",
             amount: !provider.showBalance
                 ? "*****"
-                : provider.wallet.data!.wallet.availableBalance.formatMoney,
+                : provider.wallet?.data!.wallet.availableBalance.formatMoney ??
+                    "",
             icon: AppAssets.walletIcon,
             amountColor: const Color(0xFF054B99),
             actionText: "Fund Wallet",
@@ -94,7 +95,7 @@ class BalanceCardPageView extends ConsumerWidget {
             onToggleBalanceVisibility: provider.toggleBalanceVisibility,
             onActionButtonPressed: () => showLendaDialog(
               dialog: FundWalletDialog(
-                provider.wallet.data!.wallet.walletIdAccountNumber,
+                provider.wallet?.data!.wallet.walletIdAccountNumber ?? "",
               ),
             ),
             onTransactionHistory: () =>

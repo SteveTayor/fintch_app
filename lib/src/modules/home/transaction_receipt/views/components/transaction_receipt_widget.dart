@@ -96,8 +96,22 @@ class _TransactionReceiptShareScreenState
 
       // ─── ATTEMPT TO SHARE ─────────────────────────────────────────────────
       try {
-        final ShareResult result = await Share.shareXFiles(
-          [XFile(file.path)],
+        // final ShareResult result = await SharePlus.instance.share(
+        //   ShareParams(
+        //     text:
+        //         "Receipt #${widget.state.reference} — ₦${widget.state.amount.formatMoney}",
+        //     subject: "Transaction Receipt",
+        //     files: [
+        //       XFile(file.path,
+        //           name: "tradelenda_receipt_${widget.state.reference}.png"),
+        //     ],
+        //   ),
+        // );
+        final result = await Share.shareXFiles(
+          [
+            XFile(file.path,
+                name: "tradelenda_receipt_${widget.state.reference}.png")
+          ],
           text:
               "Receipt #${widget.state.reference} — ₦${widget.state.amount.formatMoney}",
           subject: "Transaction Receipt",

@@ -59,6 +59,9 @@ class HomeProvider extends ChangeNotifier {
 
     //app‑wide fetches (wallet, investments, etc.)
     _ref.read(dashboardProvider).init();
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      fetchRecentTransaction();
+    });
   }
 
   @override
@@ -73,10 +76,10 @@ class HomeProvider extends ChangeNotifier {
   int currentIndex = 0;
   bool showBalance = false;
   late double investmentBalance;
-  late GetProfileResponse userProfile;
-  late GetBusinessProfileResponse businessProfile;
-  late GetWalletResponse wallet;
-  late GetLoanStatisticsResponse loanStatistics;
+  GetProfileResponse? userProfile;
+  GetBusinessProfileResponse? businessProfile;
+  GetWalletResponse? wallet;
+  GetLoanStatisticsResponse? loanStatistics;
   late final pageController = PageController();
 
   final estatementStartDateCtrl = TextEditingController();
@@ -107,7 +110,8 @@ class HomeProvider extends ChangeNotifier {
 
   void onFundWallet() {
     showLendaDialog(
-      dialog: FundWalletDialog(wallet.data!.wallet.walletIdAccountNumber),
+      dialog:
+          FundWalletDialog(wallet?.data?.wallet.walletIdAccountNumber ?? ""),
     );
   }
 

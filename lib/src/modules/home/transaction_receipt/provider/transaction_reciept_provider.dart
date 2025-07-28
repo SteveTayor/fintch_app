@@ -194,9 +194,9 @@ class TransactionReceiptProvider extends ChangeNotifier {
         log("Popped back from transaction history");
       } else {
         // If from transfer request, navigate to dashboard and clear stack
-        navigator.pushNamedAndRemoveUntil(
+        navigator.pushNamed(
           DashboardScreen.routeName,
-          (route) => false,
+          // (route) => false,
         );
         log("Navigated to dashboard from transfer request");
       }

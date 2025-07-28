@@ -10,8 +10,7 @@ import "../../../../reuseable/utils/show_text.dart";
 import "../../../../services/api/api_service.dart";
 import "../../../../services/api/models/transfer/get_transfer_transaction_history_response.dart";
 
-final transactionHistoryProvider =
-    ChangeNotifierProvider.autoDispose<TransactionHistoryProvider>(
+final transactionHistoryProvider = ChangeNotifierProvider(
   (ref) => TransactionHistoryProvider(ref.read(apiServiceProvider)),
 );
 

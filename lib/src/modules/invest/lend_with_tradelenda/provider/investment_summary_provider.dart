@@ -124,7 +124,7 @@ class InvestmentSummaryProvider {
       }
 
       final walletBalance =
-          _ref.read(homeProvider).wallet.data?.wallet.availableBalance;
+          _ref.read(homeProvider).wallet?.data?.wallet.availableBalance;
       final selectedAmount =
           double.tryParse(selected.amount!.replaceAll(",", ""));
       final availableBalance =
@@ -146,7 +146,7 @@ class InvestmentSummaryProvider {
       }
 
       final walletId =
-          _ref.read(homeProvider).wallet.data?.wallet.walletIdAccountNumber;
+          _ref.read(homeProvider).wallet?.data?.wallet.walletIdAccountNumber;
 
       if (walletId == null) {
         showError("Wallet ID not found");
@@ -201,9 +201,9 @@ class InvestmentSummaryProvider {
 
   Future<void> notify() async {
     var userDetails = _ref.read(homeProvider);
-    var senderAcctNo = userDetails.wallet.data!.wallet.walletIdAccountNumber;
+    var senderAcctNo = userDetails.wallet?.data!.wallet.walletIdAccountNumber;
 
-    var senderAcctRes = await _service.getSenderAccount(senderAcctNo);
+    var senderAcctRes = await _service.getSenderAccount(senderAcctNo!);
     var senderDetails = senderAcctRes.data;
     if (senderDetails == null) {
       throw TradeLendaException(

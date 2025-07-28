@@ -114,9 +114,9 @@ class TransferSummaryProvider {
       var benficiaryDetails = fundsProvider.beneficiaryAccount!;
       // get sender account details
       var userDetails = _ref.read(homeProvider);
-      var senderAcctNo = userDetails.wallet.data!.wallet.walletIdAccountNumber;
+      var senderAcctNo = userDetails.wallet?.data!.wallet.walletIdAccountNumber;
 
-      var senderAcctRes = await _service.getSenderAccount(senderAcctNo);
+      var senderAcctRes = await _service.getSenderAccount(senderAcctNo!);
       var senderDetails = senderAcctRes.data;
       if (senderDetails == null) {
         throw TradeLendaException(
@@ -146,7 +146,7 @@ class TransferSummaryProvider {
         transferType: fundsProvider.transferIsIntra ? "intra" : "inter",
         reference: generatePaymentReference(),
         metaData: TransferMetadata(
-          userId: userDetails.wallet.data!.accountDetails.userId,
+          userId: userDetails.wallet?.data!.accountDetails.userId ?? "",
           transactionPin: pinCtrl.text,
         ),
         saveBeneficiary: fundsProvider.saveBeneficiary,

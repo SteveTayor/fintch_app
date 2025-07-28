@@ -84,7 +84,7 @@ class TransferFlowScreen extends ConsumerWidget {
     WidgetRef ref,
   ) {
     final walletAccountNumber =
-        ref.read(homeProvider).wallet.data?.wallet.walletIdAccountNumber ?? "";
+        ref.read(homeProvider).wallet?.data?.wallet.walletIdAccountNumber ?? "";
 
     return Column(
       children: [
