@@ -64,6 +64,7 @@ import "package:flutter_riverpod/flutter_riverpod.dart";
 
 import "../../../../configs/route_config.dart";
 import "../../../../reuseable/components/app_scaffold.dart";
+import "../../../../reuseable/components/inactivity_wrapper.dart";
 import "../../../../reuseable/components/profile_setup_app_bar.dart";
 import "../../../../reuseable/utils/extensions/context_extension.dart";
 import "../../account_type/views/components/profile_setup_page_indicator.dart";
@@ -86,50 +87,52 @@ class PhotoCaptureScreen extends ConsumerWidget {
       }
     });
 
-    return AppScaffold(
-      onPopInvokedWithResult: (p0, p1) => provider.clear(),
-      appBar: ProfileSetupAppBar(
-        toolBarHeight: 320,
-        onBackPressed: () {
-          provider.clear();
-          navigator.pop();
-        },
-        index: 1,
-        extraWidget: Column(
-          children: [
-            const SizedBox(height: 30),
-            const ProfileSetupPageIndicator(1),
-            const SizedBox(height: 40),
-            Center(
-              child: provider.livenessStarted
-                  ? Text(
-                      provider.actionPrompt,
-                      style: context.textTheme.bodyLarge?.copyWith(
-                        fontWeight: FontWeight.bold,
-                        color: Colors.grey[700],
+    return InactivityWrapper(
+      child: AppScaffold(
+        onPopInvokedWithResult: (p0, p1) => provider.clear(),
+        appBar: ProfileSetupAppBar(
+          toolBarHeight: 320,
+          onBackPressed: () {
+            provider.clear();
+            navigator.pop();
+          },
+          index: 1,
+          extraWidget: Column(
+            children: [
+              const SizedBox(height: 30),
+              const ProfileSetupPageIndicator(1),
+              const SizedBox(height: 40),
+              Center(
+                child: provider.livenessStarted
+                    ? Text(
+                        provider.actionPrompt,
+                        style: context.textTheme.bodyLarge?.copyWith(
+                          fontWeight: FontWeight.bold,
+                          color: Colors.grey[700],
+                        ),
+                        textAlign: TextAlign.center,
+                      )
+                    : Icon(
+                        CupertinoIcons.camera_fill,
+                        size: 80,
+                        color: Colors.grey[400],
                       ),
-                      textAlign: TextAlign.center,
-                    )
-                  : Icon(
-                      CupertinoIcons.camera_fill,
-                      size: 80,
-                      color: Colors.grey[400],
-                    ),
+              ),
+            ],
+          ),
+          text: "Photo Capture",
+          description:
+              "Your face needs to be visible against your information, please "
+              "make sure your head is inside the frame shown.",
+        ),
+        body: const Column(
+          children: [
+            Expanded(
+              child: PhotoCaptureContent(),
             ),
+            PhotoCaptureButtons(),
           ],
         ),
-        text: "Photo Capture",
-        description:
-            "Your face needs to be visible against your information, please "
-            "make sure your head is inside the frame shown.",
-      ),
-      body: const Column(
-        children: [
-          Expanded(
-            child: PhotoCaptureContent(),
-          ),
-          PhotoCaptureButtons(),
-        ],
       ),
     );
   }

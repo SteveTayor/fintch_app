@@ -10,6 +10,7 @@ import "../../../../reuseable/components/bottom_nav_for_buttons.dart";
 import "../../../../reuseable/components/buttons/app_bar_back_button.dart";
 import "../../../../reuseable/components/buttons/app_elevated_button.dart";
 
+import "../../../../reuseable/components/inactivity_wrapper.dart";
 import "../../../../reuseable/providers/global_provider.dart";
 import "../../../../reuseable/utils/extensions/date_time_extension.dart";
 import "../../../../reuseable/utils/extensions/num_extension.dart";
@@ -38,39 +39,41 @@ class _OfferLetterScreenState extends ConsumerState<OfferLetterScreen> {
   Widget build(BuildContext context) {
     final provider = ref.watch(offerLetterProvider);
 
-    return AppScaffold(
-      appBar: AppBar(
-        leading: const AppBarBackButton(),
-        title: const AppBarText("Offer Letter"),
-      ),
-      bottomNavigationBar: BottomNavForButtons(
-        height: 80,
-        child: Padding(
-          padding: const EdgeInsets.only(top: 16, bottom: 8),
-          child: AppElevatedButton(
-            text: "Accept Loan",
-            onPressed: provider.accepted
-                ? null
-                : () => provider.onAcceptOffer(widget.record.id),
-          ),
+    return InactivityWrapper(
+      child: AppScaffold(
+        appBar: AppBar(
+          leading: const AppBarBackButton(),
+          title: const AppBarText("Offer Letter"),
         ),
-        // child: Row(
-        //   mainAxisAlignment: MainAxisAlignment.spaceAround,
-        //   children: [
-        //     AppElevatedButton(
-        //       text: "Accept Loan",
-        //       onPressed: provider.accepted
-        //           ? null
-        //           : () => provider.onAcceptOffer(widget.record.id),
-        //     ),
-        //     AppOutlinedButton(
-        //       text: "Download Letter",
-        //       onPressed: provider.onDownloadLetter,
-        //     ),
-        //   ],
-        // ),
+        bottomNavigationBar: BottomNavForButtons(
+          height: 80,
+          child: Padding(
+            padding: const EdgeInsets.only(top: 16, bottom: 8),
+            child: AppElevatedButton(
+              text: "Accept Loan",
+              onPressed: provider.accepted
+                  ? null
+                  : () => provider.onAcceptOffer(widget.record.id),
+            ),
+          ),
+          // child: Row(
+          //   mainAxisAlignment: MainAxisAlignment.spaceAround,
+          //   children: [
+          //     AppElevatedButton(
+          //       text: "Accept Loan",
+          //       onPressed: provider.accepted
+          //           ? null
+          //           : () => provider.onAcceptOffer(widget.record.id),
+          //     ),
+          //     AppOutlinedButton(
+          //       text: "Download Letter",
+          //       onPressed: provider.onDownloadLetter,
+          //     ),
+          //   ],
+          // ),
+        ),
+        body: OfferLetterWidget(widget.record),
       ),
-      body: OfferLetterWidget(widget.record),
     );
   }
 }

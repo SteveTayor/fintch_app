@@ -4,6 +4,7 @@ import "package:flutter_riverpod/flutter_riverpod.dart";
 import "../../modules/authentication/login/views/login_screen.dart";
 import "../../modules/authentication/sign_up/views/sign_up_screen.dart";
 import "../../modules/more/more/provider/more_provider.dart";
+import "../../modules/more/more/views/tawk_view.dart";
 import "../../modules/onboarding/views/onboarding_screen.dart";
 import "../../services/firebase/auth_provider.dart";
 import "../../services/inactivity/inactivity_service.dart";
@@ -30,6 +31,7 @@ const excludedInactivityRoutes = {
   OnboardingScreen.routeName,
   SignUpScreen.routeName,
   LoginScreen.routeName,
+  TawkChatScreen.routeName,
 };
 
 // class InactivityWrapper extends ConsumerStatefulWidget {
@@ -145,7 +147,6 @@ const excludedInactivityRoutes = {
 //     }
 //   }
 // }
-
 class InactivityWrapper extends ConsumerStatefulWidget {
   final Widget child;
   const InactivityWrapper({required this.child, super.key});

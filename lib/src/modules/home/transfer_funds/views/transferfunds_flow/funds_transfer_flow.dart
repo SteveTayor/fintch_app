@@ -3,6 +3,7 @@ import "package:flutter_riverpod/flutter_riverpod.dart";
 
 import "../../../../../configs/theme/app_colors.dart";
 import "../../../../../reuseable/components/buttons/app_bar_back_button.dart";
+import "../../../../../reuseable/components/inactivity_wrapper.dart";
 import "../../../../../reuseable/components/text_fields/app_text_field.dart";
 import "../../../../authentication/biometrci/provider/biometric_service.dart";
 import "../../../home/providers/home_provider.dart";
@@ -22,28 +23,30 @@ class TransferFlowScreen extends ConsumerWidget {
     // READ the notifier when you want to call methods imperatively
     final notifier = ref.read(transferFlowProvider.notifier);
 
-    return Scaffold(
-      appBar: AppBar(
-        leading: AppBarBackButton(
-          onBackPressed: () {
-            if (provider.currentStep > 0) {
-              notifier.previousStep();
-            } else {
-              Navigator.pop(context);
-            }
-          },
+    return InactivityWrapper(
+      child: Scaffold(
+        appBar: AppBar(
+          leading: AppBarBackButton(
+            onBackPressed: () {
+              if (provider.currentStep > 0) {
+                notifier.previousStep();
+              } else {
+                Navigator.pop(context);
+              }
+            },
+          ),
+          centerTitle: true,
+          title: const Text(
+            "FUNDS TRANSFER",
+            style: TextStyle(fontWeight: FontWeight.bold),
+          ),
+          bottom: const PreferredSize(
+            preferredSize: Size.fromHeight(10),
+            child: Divider(),
+          ),
         ),
-        centerTitle: true,
-        title: const Text(
-          "FUNDS TRANSFER",
-          style: TextStyle(fontWeight: FontWeight.bold),
-        ),
-        bottom: const PreferredSize(
-          preferredSize: Size.fromHeight(10),
-          child: Divider(),
-        ),
+        body: _buildCurrentStep(provider, notifier, ref),
       ),
-      body: _buildCurrentStep(provider, notifier, ref),
     );
   }
 

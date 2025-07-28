@@ -1,5 +1,6 @@
 import "dart:async";
 
+import "package:dio/dio.dart";
 import "package:firebase_auth/firebase_auth.dart";
 import "package:flutter/material.dart";
 import "package:flutter_riverpod/flutter_riverpod.dart";
@@ -27,6 +28,7 @@ import "../../../profiles/identity_verification/views/identity_verification_scre
 import "../../biometrci/provider/biometric_service.dart";
 import "../../forgot_password/views/forgot_password_screen.dart";
 import "../../sign_up/views/sign_up_screen.dart";
+import "../../verify_account/views/verify_account_screen.dart";
 
 final loginProvider = ChangeNotifierProvider(
   (ref) => LoginProvider(ref.read(apiServiceProvider), ref),
@@ -91,6 +93,30 @@ class LoginProvider extends ChangeNotifier {
       // login with firebase
       showLoading("Logging in");
       await FirebaseService.instance.login(email: _email, password: _password);
+      final user = FirebaseAuth.instance.currentUser;
+      await user?.reload(); // important: refresh the user instance
+      if (!user!.emailVerified) {
+        // 🔁 Resend OTP just like signup
+        showLoading("Sending OTP...");
+        var uuid = user.uid;
+        final otpRes = await _service.sendOtp(
+          email: _email,
+          phoneNumber: user.phoneNumber ?? "",
+          firstName: user.displayName?.split(" ").first ?? "",
+          uuid: uuid ?? "",
+        );
+
+        if (otpRes.error) {
+          throw TradeLendaException("OTP sending failed. Please try again.");
+        }
+
+        cancelLoading();
+
+        // ✅ Redirect to VerifyAccountScreen
+        return unawaited(
+          navigator.pushNamed(VerifyAccountScreen.routeName),
+        );
+      }
 
       // Check if biometric credentials are stored
       final biometricService = _ref.read(biometricServiceProvider);
@@ -137,43 +163,76 @@ class LoginProvider extends ChangeNotifier {
       }
 
       // check if user has pin
-      showLoading("Almost done...");
-      var pinRes = await _service.checkTransactionPin();
-      if (!pinRes.data.hasPin) {
+      showLoading("Checking transaction PIN...");
+      showLoading("Checking transaction PIN...");
+      try {
+        final pinRes = await _service.checkTransactionPin();
+
+        final hasNoPin = pinRes.error || !(pinRes.data.hasPin ?? false);
+
+        if (hasNoPin) {
+          cancelLoading();
+          return unawaited(navigator.pushNamed(
+            SetTransactionPinScreen.routeName,
+            arguments: false,
+          ));
+        }
+      } on DioException catch (e) {
+        final message =
+            e.response?.data?['message']?.toString().toLowerCase() ?? "";
+
+        if (e.response?.statusCode == 500 &&
+            message.contains("unable to check pin")) {
+          cancelLoading();
+          return unawaited(
+            navigator.pushNamed(
+              SetTransactionPinScreen.routeName,
+              arguments: false,
+            ),
+          );
+        }
+
+        // If it’s another kind of error
+        cancelLoading();
+        // showError("Failed to check PIN. Please try again.");
+        return;
+      } catch (e) {
+        cancelLoading();
+        // showError("Unexpected error. Please try again.");
         return unawaited(
           navigator.pushNamed(
             SetTransactionPinScreen.routeName,
             arguments: false,
           ),
         );
-      } else {
-        showLoading("Checking transaction PIN...");
-        final localPin = await SecureStorageHelper.instance.getTransactionPin();
-        if (localPin == null) {
-          showLoading("Getting your wallet");
-          var walletRes = await _service.getWallet();
-          if (walletRes.error) {
-            throw TradeLendaException(
-              "We couldn't get your wallet. "
-              "Please contact support@tradelenda.com for assistance",
-            );
-          }
+      }
 
-          var _ = _ref.refresh(homeProvider);
-          await wait(350);
-          if (profileRes.accountType == "Business") {
-            _ref.read(homeProvider).businessProfile = businessRes!;
-          }
-          _ref.read(homeProvider).userProfile = profileRes;
-          _ref.read(homeProvider).wallet = walletRes;
-
-          return unawaited(
-            navigator.pushNamed(
-              SetTransactionPinScreen.routeName,
-              arguments: true, // directly a bool
-            ),
+      // Check local PIN
+      final localPin = await SecureStorageHelper.instance.getTransactionPin();
+      if (localPin == null) {
+        showLoading("Getting your wallet");
+        var walletRes = await _service.getWallet();
+        if (walletRes.error) {
+          throw TradeLendaException(
+            "We couldn't get your wallet. "
+            "Please contact support@tradelenda.com for assistance",
           );
         }
+
+        var _ = _ref.refresh(homeProvider);
+        await wait(350);
+        if (profileRes.accountType == "Business") {
+          _ref.read(homeProvider).businessProfile = businessRes!;
+        }
+        _ref.read(homeProvider).userProfile = profileRes;
+        _ref.read(homeProvider).wallet = walletRes;
+
+        return unawaited(
+          navigator.pushNamed(
+            SetTransactionPinScreen.routeName,
+            arguments: true,
+          ),
+        );
       }
 
       // get wallet balances
@@ -202,10 +261,10 @@ class LoginProvider extends ChangeNotifier {
           (_) => false,
         ),
       );
-    } on Exception catch (e, st) {
+    } catch (e, st) {
       print("Login error: $e");
       print("StackTrace: $st");
-      showError(e);
+      // showError(e);
     }
   }
 

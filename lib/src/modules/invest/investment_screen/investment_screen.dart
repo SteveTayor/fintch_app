@@ -8,12 +8,14 @@ import "../../../reuseable/components/app_scaffold.dart";
 import "../../../reuseable/components/app_svg_image.dart";
 import "../../../reuseable/components/buttons/app_bar_back_button.dart";
 import "../../../reuseable/components/buttons/app_outlined_button.dart";
+import "../../../reuseable/components/inactivity_wrapper.dart";
 import "../../../reuseable/utils/extensions/context_extension.dart";
 import "../../../reuseable/utils/extensions/date_time_extension.dart";
 import "../../../reuseable/utils/extensions/num_extension.dart";
 import "../../../services/api/models/investment/get_all_lenda_investment_response.dart";
 import "../../../services/api/models/investment/get_single_investment_response.dart";
 
+import "../../../services/inactivity/inactivity_service.dart";
 import "../invest/provider/investment_provider.dart";
 import "../top_up_investment/views/topUp_investment.dart";
 import "components/redeem_investment.dart";
@@ -77,6 +79,13 @@ class _InvestmentDetailsScreenState
   }
 
   @override
+  void dispose() {
+    // Clean up inactivity service when app is disposed
+    InactivityService.instance.cancel();
+    super.dispose();
+  }
+
+  @override
   Widget build(BuildContext context) {
     // Get the cached selection from InvestView
     final cachedSingle = ref.watch(selectedInvestmentProvider);
@@ -89,120 +98,128 @@ class _InvestmentDetailsScreenState
     return state.when(
       data: (single) {
         if (single == null && initialInvestment == null) {
-          return AppScaffold(
-            appBar: _buildAppBar(),
-            body: const Center(child: Text('No investment data available')),
+          return InactivityWrapper(
+            child: AppScaffold(
+              appBar: _buildAppBar(),
+              body: const Center(child: Text('No investment data available')),
+            ),
           );
         }
         // Use fresh data if available, fall back to cached
         final investment =
             convertToAllLendaResponse(single) ?? initialInvestment!;
 
-        return AppScaffold(
-          appBar: _buildAppBar(),
-          body: Padding(
-            padding: const EdgeInsets.all(16),
-            child: ListView(
-              children: [
-                SizedBox(
-                  width: double.infinity,
-                  child: DecoratedBox(
-                    decoration: BoxDecoration(
-                      borderRadius: BorderRadius.circular(10),
-                      border: Border.all(color: const Color(0xFFD9DBE9)),
-                      color: const Color(0xFFD9DBE9).withOpacity(0.5),
-                    ),
-                    child: Padding(
-                      padding: const EdgeInsets.all(16),
-                      child: Column(
-                        children: [
-                          AppSvgImage(AppAssets.investmentDetailsIcon),
-                          Text(
-                            "Lend with us for ",
-                            style: context.textTheme.bodyLarge?.copyWith(
-                              fontWeight: FontWeight.bold,
-                            ),
-                          ),
-                          const SizedBox(height: 4),
-                          Text(
-                            "${investment.firstName?.toUpperCase() ?? ''} ${investment.lastName?.toUpperCase() ?? ''}",
-                            style: context.textTheme.bodyLarge?.copyWith(
-                              fontWeight: FontWeight.w700,
-                            ),
-                          ),
-                          Text(
-                            "₦${(investment.investmentAmount?.toDouble() ?? 0.0).toMoneyFormat}",
-                            style: context.textTheme.headlineSmall?.copyWith(
-                              fontWeight: FontWeight.bold,
-                              fontSize: 32,
-                              color: AppColors.primary,
-                            ),
-                          ),
-                          const SizedBox(height: 10),
-                          Text(
-                            investment.investmentStatus ?? "N/A",
-                            style: context.textTheme.bodySmall?.copyWith(
-                              color: _getStatusColor(
-                                investment.investmentStatus ?? "N/A",
+        return InactivityWrapper(
+          child: AppScaffold(
+            appBar: _buildAppBar(),
+            body: Padding(
+              padding: const EdgeInsets.all(16),
+              child: ListView(
+                children: [
+                  SizedBox(
+                    width: double.infinity,
+                    child: DecoratedBox(
+                      decoration: BoxDecoration(
+                        borderRadius: BorderRadius.circular(10),
+                        border: Border.all(color: const Color(0xFFD9DBE9)),
+                        color: const Color(0xFFD9DBE9).withOpacity(0.5),
+                      ),
+                      child: Padding(
+                        padding: const EdgeInsets.all(16),
+                        child: Column(
+                          children: [
+                            AppSvgImage(AppAssets.investmentDetailsIcon),
+                            Text(
+                              "Lend with us for ",
+                              style: context.textTheme.bodyLarge?.copyWith(
+                                fontWeight: FontWeight.bold,
                               ),
-                              fontWeight: FontWeight.w600,
-                              fontSize: 16,
                             ),
-                          ),
-                          const SizedBox(height: 12),
-                          Text(
-                            "On ${investment.createdAt?.formatDateForUser ?? ''} at ${investment.createdAt?.formatTimeForUser ?? ''}",
-                            style: context.textTheme.bodySmall?.copyWith(
-                              fontWeight: FontWeight.w600,
-                              fontSize: 16,
+                            const SizedBox(height: 4),
+                            Text(
+                              "${investment.firstName?.toUpperCase() ?? ''} ${investment.lastName?.toUpperCase() ?? ''}",
+                              style: context.textTheme.bodyLarge?.copyWith(
+                                fontWeight: FontWeight.w700,
+                              ),
                             ),
-                          ),
-                        ],
+                            Text(
+                              "₦${(investment.investmentAmount?.toDouble() ?? 0.0).toMoneyFormat}",
+                              style: context.textTheme.headlineSmall?.copyWith(
+                                fontWeight: FontWeight.bold,
+                                fontSize: 32,
+                                color: AppColors.primary,
+                              ),
+                            ),
+                            const SizedBox(height: 10),
+                            Text(
+                              investment.investmentStatus ?? "N/A",
+                              style: context.textTheme.bodySmall?.copyWith(
+                                color: _getStatusColor(
+                                  investment.investmentStatus ?? "N/A",
+                                ),
+                                fontWeight: FontWeight.w600,
+                                fontSize: 16,
+                              ),
+                            ),
+                            const SizedBox(height: 12),
+                            Text(
+                              "On ${investment.createdAt?.formatDateForUser ?? ''} at ${investment.createdAt?.formatTimeForUser ?? ''}",
+                              style: context.textTheme.bodySmall?.copyWith(
+                                fontWeight: FontWeight.w600,
+                                fontSize: 16,
+                              ),
+                            ),
+                          ],
+                        ),
                       ),
                     ),
                   ),
-                ),
-                const SizedBox(height: 16),
-                _buildDetailRow(
-                  "Investment Plan",
-                  investment.investmentType ?? "N/A",
-                ),
-                const SizedBox(height: 12),
-                _buildDetailRow(
-                  "Investment Tenor",
-                  investment.investmentTenor ?? "N/A",
-                ),
-                const SizedBox(height: 12),
-                _buildDetailRow(
-                  "Investment Interest Rate",
-                  investment.interestRate ?? "N/A",
-                ),
-                const SizedBox(height: 12),
-                _buildDetailRow(
-                  "Commencement Date",
-                  investment.createdAt?.formatDateTimeForUser ?? "N/A",
-                ),
-                const SizedBox(height: 12),
-                _buildDetailRow(
-                  "Initial Investment Amount",
-                  "₦${(investment.investmentAmount?.toDouble() ?? 0.0).toMoneyFormat}",
-                ),
-                const SizedBox(height: 16),
-                _buildAdditionalDetails(investment),
-                _buildMoreActionsCard(context, ref, investment.id!),
-                const SizedBox(height: 40),
-              ],
+                  const SizedBox(height: 16),
+                  _buildDetailRow(
+                    "Investment Plan",
+                    investment.investmentType ?? "N/A",
+                  ),
+                  const SizedBox(height: 12),
+                  _buildDetailRow(
+                    "Investment Tenor",
+                    investment.investmentTenor ?? "N/A",
+                  ),
+                  const SizedBox(height: 12),
+                  _buildDetailRow(
+                    "Investment Interest Rate",
+                    investment.interestRate ?? "N/A",
+                  ),
+                  const SizedBox(height: 12),
+                  _buildDetailRow(
+                    "Commencement Date",
+                    investment.createdAt?.formatDateTimeForUser ?? "N/A",
+                  ),
+                  const SizedBox(height: 12),
+                  _buildDetailRow(
+                    "Initial Investment Amount",
+                    "₦${(investment.investmentAmount?.toDouble() ?? 0.0).toMoneyFormat}",
+                  ),
+                  const SizedBox(height: 16),
+                  _buildAdditionalDetails(investment),
+                  _buildMoreActionsCard(context, ref, investment.id!),
+                  const SizedBox(height: 40),
+                ],
+              ),
             ),
           ),
         );
       },
-      loading: () => AppScaffold(
-        appBar: _buildAppBar(),
-        body: const Center(child: CircularProgressIndicator()),
+      loading: () => InactivityWrapper(
+        child: AppScaffold(
+          appBar: _buildAppBar(),
+          body: const Center(child: CircularProgressIndicator()),
+        ),
       ),
-      error: (error, stack) => AppScaffold(
-        appBar: _buildAppBar(),
-        body: Center(child: Text('Error loading: $error')),
+      error: (error, stack) => InactivityWrapper(
+        child: AppScaffold(
+          appBar: _buildAppBar(),
+          body: Center(child: Text('Error loading: $error')),
+        ),
       ),
     );
   }

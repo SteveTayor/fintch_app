@@ -10,6 +10,7 @@ import "../../../../reuseable/components/async_value/app_future_builder.dart";
 import "../../../../reuseable/components/bottom_nav_for_buttons.dart";
 import "../../../../reuseable/components/buttons/app_bar_back_button.dart";
 import "../../../../reuseable/components/buttons/app_outlined_button.dart";
+import "../../../../reuseable/components/inactivity_wrapper.dart";
 import "../../../../reuseable/utils/extensions/date_time_extension.dart";
 import "../../../../reuseable/utils/extensions/num_extension.dart";
 import "../../../../services/api/models/loan/get_loan_by_id_response.dart";
@@ -48,193 +49,197 @@ class _LoanDetailsScreenState extends ConsumerState<LoanDetailScreen> {
     final state = ref.watch(loanDetailProvider(widget.id));
     final provider = ref.watch(loanDetailProvider(widget.id).notifier);
 
-    return AppScaffold(
-      appBar: AppBar(
-        leading: const AppBarBackButton(),
-        title: const Center(child: AppBarText("Loan Detail")),
-      ),
-      bottomNavigationBar: AppFutureBuilder(
-        state: state,
-        onError: (_, __) => const SizedBox.shrink(),
-        loading: const SizedBox.shrink(),
-        empty: const SizedBox.shrink(),
-        onData: (record) => SizedBox(
-          child: record?.status != "pending_disburse"
-              ? null
-              : BottomNavForButtons(
-                  child: AppOutlinedButton(
-                    text: "View offer letter",
-                    onPressed: () => provider.onViewOfferLetter(record!),
-                  ),
-                ),
+    return InactivityWrapper(
+      child: AppScaffold(
+        appBar: AppBar(
+          leading: const AppBarBackButton(),
+          title: const Center(child: AppBarText("Loan Detail")),
         ),
-      ),
-      body: AppFutureBuilder(
-        state: state,
-        loading: const Center(child: CircularProgressIndicator()),
-        onRefreshOrTryAgain: provider.getLoanDetail,
-        empty: AppEmptyState(
-          explanation: "This shouldn't have happened, please refresh",
-          onRefresh: provider.getLoanDetail,
-        ),
-        onData: (record) => Column(
-          children: [
-            Expanded(
-              child: SingleChildScrollView(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Padding(
-                      padding: const EdgeInsets.fromLTRB(32, 12, 32, 12),
-                      child: Column(
-                        spacing: 8,
-                        children: [
-                          Center(
-                            child: Container(
-                              width: 209,
-                              decoration: BoxDecoration(
-                                borderRadius: BorderRadius.circular(12),
-                                border: Border.all(
-                                  color: const Color(0xFFD9DBE9),
-                                ),
-                              ),
-                              child: Padding(
-                                padding: const EdgeInsets.all(16),
-                                child: Column(
-                                  children: [
-                                    if (record?.approvalStatus == "approved")
-                                      AppSvgImage(AppAssets.loanApprovedBox)
-                                    else if (record?.approvalStatus ==
-                                        "pending")
-                                      AppSvgImage(AppAssets.loanPendingBox)
-                                    else if (record?.approvalStatus == "paid")
-                                      AppSvgImage(AppAssets.loanPaidBox)
-                                    else
-                                      AppSvgImage(AppAssets.loanPendingBox),
-                                    const SizedBox(height: 8),
-                                    const Text(
-                                      "Loan Application",
-                                      style: TextStyle(
-                                        fontSize: 18,
-                                        fontWeight: FontWeight.bold,
-                                      ),
-                                    ),
-                                    const SizedBox(height: 4),
-                                  ],
-                                ),
-                              ),
-                            ),
-                          ),
-                          Text(
-                            "On ${record?.createdAt.formatDateForUser ?? ""} at ${record?.createdAt.formatTimeForUser ?? ""}",
-                            style: const TextStyle(color: Colors.grey),
-                          ),
-                        ],
-                      ),
+        bottomNavigationBar: AppFutureBuilder(
+          state: state,
+          onError: (_, __) => const SizedBox.shrink(),
+          loading: const SizedBox.shrink(),
+          empty: const SizedBox.shrink(),
+          onData: (record) => SizedBox(
+            child: record?.status != "pending_disburse"
+                ? null
+                : BottomNavForButtons(
+                    child: AppOutlinedButton(
+                      text: "View offer letter",
+                      onPressed: () => provider.onViewOfferLetter(record!),
                     ),
-                    LoanDetailSection(
-                      children: [
-                        LoanDetailItem(
-                          label: "Amount",
-                          value: "₦${record!.amount.toMoneyFormat}",
-                        ),
-                        LoanDetailItem(
-                          label: "Reason",
-                          value: record.reason,
-                        ),
-                        LoanDetailRow(
-                          items: [
-                            LoanDetailItemData(
-                              label: "Loan Tenor",
-                              value: record.loanTenor,
+                  ),
+          ),
+        ),
+        body: AppFutureBuilder(
+          state: state,
+          loading: const Center(child: CircularProgressIndicator()),
+          onRefreshOrTryAgain: provider.getLoanDetail,
+          empty: AppEmptyState(
+            explanation: "This shouldn't have happened, please refresh",
+            onRefresh: provider.getLoanDetail,
+          ),
+          onData: (record) => Column(
+            children: [
+              Expanded(
+                child: SingleChildScrollView(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Padding(
+                        padding: const EdgeInsets.fromLTRB(32, 12, 32, 12),
+                        child: Column(
+                          spacing: 8,
+                          children: [
+                            Center(
+                              child: Container(
+                                width: 209,
+                                decoration: BoxDecoration(
+                                  borderRadius: BorderRadius.circular(12),
+                                  border: Border.all(
+                                    color: const Color(0xFFD9DBE9),
+                                  ),
+                                ),
+                                child: Padding(
+                                  padding: const EdgeInsets.all(16),
+                                  child: Column(
+                                    children: [
+                                      if (record?.approvalStatus == "approved")
+                                        AppSvgImage(AppAssets.loanApprovedBox)
+                                      else if (record?.approvalStatus ==
+                                          "pending")
+                                        AppSvgImage(AppAssets.loanPendingBox)
+                                      else if (record?.approvalStatus == "paid")
+                                        AppSvgImage(AppAssets.loanPaidBox)
+                                      else
+                                        AppSvgImage(AppAssets.loanPendingBox),
+                                      const SizedBox(height: 8),
+                                      const Text(
+                                        "Loan Application",
+                                        style: TextStyle(
+                                          fontSize: 18,
+                                          fontWeight: FontWeight.bold,
+                                        ),
+                                      ),
+                                      const SizedBox(height: 4),
+                                    ],
+                                  ),
+                                ),
+                              ),
                             ),
-                            LoanDetailItemData(
-                              label: "Interest",
-                              value: "${record.interest}%",
-                              textAlign: TextAlign.end,
+                            Text(
+                              "On ${record?.createdAt.formatDateForUser ?? ""} at ${record?.createdAt.formatTimeForUser ?? ""}",
+                              style: const TextStyle(color: Colors.grey),
                             ),
                           ],
                         ),
-                        LoanStatusSection(
-                          status: _getStatusDisplayText(record.approvalStatus),
-                          statusColor: _getStatusColor(record.approvalStatus),
-                          showCheckIcon: record.approvalStatus == "paid",
-                        ),
-                        if (record.dateOfApproval != null &&
-                            record.paybackDate != null)
+                      ),
+                      LoanDetailSection(
+                        children: [
+                          LoanDetailItem(
+                            label: "Amount",
+                            value: "₦${record!.amount.toMoneyFormat}",
+                          ),
+                          LoanDetailItem(
+                            label: "Reason",
+                            value: record.reason,
+                          ),
                           LoanDetailRow(
                             items: [
                               LoanDetailItemData(
+                                label: "Loan Tenor",
+                                value: record.loanTenor,
+                              ),
+                              LoanDetailItemData(
+                                label: "Interest",
+                                value: "${record.interest}%",
+                                textAlign: TextAlign.end,
+                              ),
+                            ],
+                          ),
+                          LoanStatusSection(
+                            status:
+                                _getStatusDisplayText(record.approvalStatus),
+                            statusColor: _getStatusColor(record.approvalStatus),
+                            showCheckIcon: record.approvalStatus == "paid",
+                          ),
+                          if (record.dateOfApproval != null &&
+                              record.paybackDate != null)
+                            LoanDetailRow(
+                              items: [
+                                LoanDetailItemData(
+                                  label: "Date of Approval",
+                                  value: record
+                                          .dateOfApproval?.formatDateForUser ??
+                                      "Not available",
+                                ),
+                                LoanDetailItemData(
+                                  label: "Date of Disbursement",
+                                  value: record.status != "pending_disburse"
+                                      ? record.updatedAt!.formatDateForUser
+                                      : "pending disbursement",
+                                  textAlign: TextAlign.right,
+                                ),
+                              ],
+                            )
+                          else ...[
+                            if (record.dateOfApproval != null)
+                              LoanDetailItem(
                                 label: "Date of Approval",
                                 value:
                                     record.dateOfApproval?.formatDateForUser ??
                                         "Not available",
                               ),
-                              LoanDetailItemData(
+                            if (record.paybackDate != null)
+                              LoanDetailItem(
                                 label: "Date of Disbursement",
-                                value: record.status != "pending_disburse"
-                                    ? record.updatedAt!.formatDateForUser
-                                    : "pending disbursement",
-                                textAlign: TextAlign.right,
+                                value: record.paybackDate?.formatDateForUser ??
+                                    "Not available",
                               ),
-                            ],
-                          )
-                        else ...[
-                          if (record.dateOfApproval != null)
+                          ],
+                          if (record.underwriterNote != null)
                             LoanDetailItem(
-                              label: "Date of Approval",
-                              value: record.dateOfApproval?.formatDateForUser ??
-                                  "Not available",
+                              label: "Underwriter Reason",
+                              value: record.underwriterNote ?? "Not available",
                             ),
-                          if (record.paybackDate != null)
+                          if (record.totalrepaymentAmount != null &&
+                              record.approvalStatus != "rejected")
                             LoanDetailItem(
-                              label: "Date of Disbursement",
-                              value: record.paybackDate?.formatDateForUser ??
-                                  "Not available",
+                              label: "Total Repayment Amount",
+                              value:
+                                  "₦${record.totalrepaymentAmount!.toMoneyFormat}",
                             ),
                         ],
-                        if (record.underwriterNote != null)
-                          LoanDetailItem(
-                            label: "Underwriter Reason",
-                            value: record.underwriterNote ?? "Not available",
-                          ),
-                        if (record.totalrepaymentAmount != null &&
-                            record.approvalStatus != "rejected")
-                          LoanDetailItem(
-                            label: "Total Repayment Amount",
-                            value:
-                                "₦${record.totalrepaymentAmount!.toMoneyFormat}",
-                          ),
-                      ],
-                    ),
-                    if (record.repaymentScheduleDates != null &&
-                        record.repaymentScheduleDates!.isNotEmpty)
-                      PaybackDatesSection(
-                        paybackDates: record.repaymentScheduleDates!
-                            .map((e) => DateTime.parse(e.toString()))
-                            .toList(),
-                      )
-                    else if (record.paybackDate != null)
-                      PaybackDatesSection(
-                        paybackDates: [record.paybackDate!],
                       ),
-                  ],
+                      if (record.repaymentScheduleDates != null &&
+                          record.repaymentScheduleDates!.isNotEmpty)
+                        PaybackDatesSection(
+                          paybackDates: record.repaymentScheduleDates!
+                              .map((e) => DateTime.parse(e.toString()))
+                              .toList(),
+                        )
+                      else if (record.paybackDate != null)
+                        PaybackDatesSection(
+                          paybackDates: [record.paybackDate!],
+                        ),
+                    ],
+                  ),
                 ),
               ),
-            ),
-            if (record.approvalStatus == "rejected" ||
-                record.approvalStatus == "pending" ||
-                record.approvalStatus == "declined")
-              MoreActionsSection(
-                actions: [
-                  MoreActionItem(
-                    title: "Report transaction",
-                    icon: Icons.report,
-                    onTap: () => provider.onReportIssue(record),
-                  ),
-                ],
-              ),
-          ],
+              if (record.approvalStatus == "rejected" ||
+                  record.approvalStatus == "pending" ||
+                  record.approvalStatus == "declined")
+                MoreActionsSection(
+                  actions: [
+                    MoreActionItem(
+                      title: "Report transaction",
+                      icon: Icons.report,
+                      onTap: () => provider.onReportIssue(record),
+                    ),
+                  ],
+                ),
+            ],
+          ),
         ),
       ),
     );

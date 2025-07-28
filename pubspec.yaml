@@ -70,6 +70,8 @@ dependencies:
   collection: ^1.19.1
   device_preview: 
   flutter_tawkto: ^0.0.5
+  image_gallery_saver_plus: ^4.0.1
+  
 
 dev_dependencies:
   flutter_test:

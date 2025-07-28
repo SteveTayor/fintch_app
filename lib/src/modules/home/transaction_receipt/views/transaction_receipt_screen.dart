@@ -6,6 +6,7 @@ import "../../../../configs/theme/app_colors.dart";
 import "../../../../reuseable/components/app_scaffold.dart";
 import "../../../../reuseable/components/app_svg_image.dart";
 import "../../../../reuseable/components/buttons/app_outlined_button.dart";
+import "../../../../reuseable/components/inactivity_wrapper.dart";
 import "../../../../reuseable/utils/extensions/context_extension.dart";
 import "../../../../reuseable/utils/extensions/date_time_extension.dart";
 import "../../../../reuseable/utils/extensions/string_extension.dart";
@@ -52,41 +53,43 @@ class TransactionDetailsScreen extends ConsumerWidget {
     final state = notifier.state;
     final provider = ref.read(transactionReceiptProvider.notifier);
 
-    return AppScaffold(
-      canPop: false,
-      onPopInvokedWithResult: (_, __) => provider.navigateToDashboard(),
-      appBar: _buildAppBar(context, ref),
-      body: Stack(
-        children: [
-          _buildBody(context, ref, state),
+    return InactivityWrapper(
+      child: AppScaffold(
+        canPop: false,
+        onPopInvokedWithResult: (_, __) => provider.navigateToDashboard(),
+        appBar: _buildAppBar(context, ref),
+        body: Stack(
+          children: [
+            _buildBody(context, ref, state),
 
-          // Loading overlay
-          if (notifier.isLoading)
-            ColoredBox(
-              color: Colors.black.withOpacity(0.3),
-              child: const Center(
-                child: Card(
-                  child: Padding(
-                    padding: EdgeInsets.all(20),
-                    child: Column(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        CircularProgressIndicator(),
-                        SizedBox(height: 16),
-                        Text(
-                          "Generating PDF...",
-                          style: TextStyle(
-                            fontSize: 16,
-                            fontWeight: FontWeight.w500,
+            // Loading overlay
+            if (notifier.isLoading)
+              ColoredBox(
+                color: Colors.black.withOpacity(0.3),
+                child: const Center(
+                  child: Card(
+                    child: Padding(
+                      padding: EdgeInsets.all(20),
+                      child: Column(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          CircularProgressIndicator(),
+                          SizedBox(height: 16),
+                          Text(
+                            "Generating PDF...",
+                            style: TextStyle(
+                              fontSize: 16,
+                              fontWeight: FontWeight.w500,
+                            ),
                           ),
-                        ),
-                      ],
+                        ],
+                      ),
                     ),
                   ),
                 ),
               ),
-            ),
-        ],
+          ],
+        ),
       ),
     );
   }

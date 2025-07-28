@@ -1,6 +1,8 @@
 import "package:flutter/material.dart";
 import "package:flutter_riverpod/flutter_riverpod.dart";
 
+import "../../../../reuseable/components/inactivity_wrapper.dart";
+import "../../../../services/inactivity/inactivity_service.dart";
 import "../provider/wallet_transaction_provider.dart";
 import "components/wallet_history_list.dart";
 import "components/wallet_transaction_history_appbar.dart";
@@ -25,10 +27,19 @@ class _WalletTransactionHistoryScreenState
   }
 
   @override
+  void dispose() {
+    // Clean up inactivity service when app is disposed
+    InactivityService.instance.cancel();
+    super.dispose();
+  }
+
+  @override
   Widget build(BuildContext context) {
-    return const Scaffold(
-      appBar: WalletHistoryAppBar(),
-      body: WalletHistoryList(),
+    return InactivityWrapper(
+      child: const Scaffold(
+        appBar: WalletHistoryAppBar(),
+        body: WalletHistoryList(),
+      ),
     );
   }
 }

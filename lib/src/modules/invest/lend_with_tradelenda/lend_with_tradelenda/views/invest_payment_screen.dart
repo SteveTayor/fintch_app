@@ -3,6 +3,7 @@ import "package:flutter_riverpod/flutter_riverpod.dart";
 
 import "../../../../../reuseable/components/buttons/app_bar_back_button.dart";
 import "../../../../../reuseable/components/buttons/app_elevated_button.dart";
+import "../../../../../reuseable/components/inactivity_wrapper.dart";
 import "../../../../../reuseable/components/text_fields/app_text_field_dropdown.dart";
 import "../../../../../reuseable/utils/extensions/num_extension.dart";
 import "../../../../home/home/providers/home_provider.dart";
@@ -30,43 +31,45 @@ class InvestmentPaymentSummaryScreen extends ConsumerWidget {
     final walletNumber =
         ref.watch(homeProvider).wallet.data?.wallet.walletIdAccountNumber ?? "";
 
-    return Scaffold(
-      appBar: AppBar(
-        title: const Text("Payment Summary"),
-        leading: const AppBarBackButton(),
-      ),
-      body: Padding(
-        padding: const EdgeInsets.only(top: 24, left: 16, right: 16),
-        child: ListView(
-          children: [
-            const SizedBox(height: 20),
-            SummaryKeyValue("Investment Plan", plan?.title ?? ""),
-            SummaryKeyValue("Wallet  No", walletNumber),
-            const SummaryKeyValue("Investment tenor (months)", ""),
-            AppTextFieldDropdown(
-              label: "",
-              hintText: "Select tenor",
-              value: investSummaryProvider.selectedTenor,
-              items: InvestmentSummaryProvider.tenors,
-              onChanged: ref.read(investmentSummaryProvider).onTenorChanged,
-              validator: (v) => v == null ? "Required" : null,
-            ),
-            SummaryKeyValue("Amount", "₦${amount.toMoneyFormat}"),
-            SummaryKeyValue("Transaction fee", "₦${fee.toMoneyFormat}"),
-            const Divider(),
-            SummaryKeyValue("Total", "₦${total.toMoneyFormat}"),
-            const Divider(),
-            Padding(
-              padding: const EdgeInsets.symmetric(
-                horizontal: 16,
-                vertical: 64,
+    return InactivityWrapper(
+      child: Scaffold(
+        appBar: AppBar(
+          title: const Text("Payment Summary"),
+          leading: const AppBarBackButton(),
+        ),
+        body: Padding(
+          padding: const EdgeInsets.only(top: 24, left: 16, right: 16),
+          child: ListView(
+            children: [
+              const SizedBox(height: 20),
+              SummaryKeyValue("Investment Plan", plan?.title ?? ""),
+              SummaryKeyValue("Wallet  No", walletNumber),
+              const SummaryKeyValue("Investment tenor (months)", ""),
+              AppTextFieldDropdown(
+                label: "",
+                hintText: "Select tenor",
+                value: investSummaryProvider.selectedTenor,
+                items: InvestmentSummaryProvider.tenors,
+                onChanged: ref.read(investmentSummaryProvider).onTenorChanged,
+                validator: (v) => v == null ? "Required" : null,
               ),
-              child: AppElevatedButton(
-                text: "Confirm",
-                onPressed: investSummaryProvider.onProceed,
+              SummaryKeyValue("Amount", "₦${amount.toMoneyFormat}"),
+              SummaryKeyValue("Transaction fee", "₦${fee.toMoneyFormat}"),
+              const Divider(),
+              SummaryKeyValue("Total", "₦${total.toMoneyFormat}"),
+              const Divider(),
+              Padding(
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 16,
+                  vertical: 64,
+                ),
+                child: AppElevatedButton(
+                  text: "Confirm",
+                  onPressed: investSummaryProvider.onProceed,
+                ),
               ),
-            ),
-          ],
+            ],
+          ),
         ),
       ),
     );

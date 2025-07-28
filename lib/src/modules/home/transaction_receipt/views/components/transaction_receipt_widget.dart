@@ -6,7 +6,9 @@ import "package:flutter/rendering.dart";
 import "package:flutter/services.dart";
 import "package:flutter_riverpod/flutter_riverpod.dart";
 import "package:path_provider/path_provider.dart";
+import "package:permission_handler/permission_handler.dart";
 import "package:share_plus/share_plus.dart";
+import 'package:image_gallery_saver_plus/image_gallery_saver_plus.dart'; // For saving to gallery
 
 import "../../../../../configs/app_assets.dart";
 import "../../../../../configs/theme/app_colors.dart";
@@ -15,6 +17,7 @@ import "../../../../../reuseable/components/app_svg_image.dart";
 import "../../../../../reuseable/utils/extensions/context_extension.dart";
 import "../../../../../reuseable/utils/extensions/date_time_extension.dart";
 import "../../../../../reuseable/utils/extensions/string_extension.dart";
+import "../../../../../reuseable/utils/show_text.dart";
 import "../../provider/transaction_reciept_provider.dart";
 import "../../state/transaction_receipt_state.dart";
 
@@ -36,76 +39,116 @@ class _TransactionReceiptShareScreenState
   @override
   void initState() {
     super.initState();
-    // Set the screen to full-screen mode by hiding the status and navigation bars
+    // Set immersive mode
     SystemChrome.setEnabledSystemUIMode(SystemUiMode.immersive);
-    // for capturing and sharing
+    // Capture and share after widget is built
     WidgetsBinding.instance.addPostFrameCallback((_) => _captureAndShare());
   }
 
   @override
   void dispose() {
-    // Restore the system UI to its normal state when leaving the screen
+    // Restore UI mode
     SystemChrome.setEnabledSystemUIMode(SystemUiMode.edgeToEdge);
     super.dispose();
   }
 
+  /// 1. Capture the rendered receipt widget as a PNG
+  /// 2. Attempt to share it via `share_plus`
+  /// 3. If sharing fails or is cancelled, fall back to saving into the gallery
   Future<void> _captureAndShare() async {
     try {
+      // ─── PERMISSIONS ──────────────────────────────────────────────────────
+      if (Platform.isAndroid) {
+        // Android ≤ 12: WRITE_EXTERNAL_STORAGE, Android 13+: READ_MEDIA_IMAGES
+        final status = await Permission.storage.request();
+        if (!status.isGranted) {
+          _showError(
+            "Storage permission is required to save or share the receipt.",
+          );
+          return;
+        }
+      }
+
+      // ─── RENDERED WIDGET BOUNDARY ──────────────────────────────────────────
       final boundary = _repaintKey.currentContext?.findRenderObject()
           as RenderRepaintBoundary?;
-
       if (boundary == null) {
-        debugPrint("Boundary not ready");
+        _showError("Unable to capture receipt: boundary not ready.");
         return;
       }
 
-      // Ensure it's painted before capturing
-      if (boundary.debugNeedsPaint) {
-        await Future.delayed(const Duration(milliseconds: 300));
-        return _captureAndShare(); // retry once
+      // ─── CONVERT TO PNG BYTES ─────────────────────────────────────────────
+      final ui.Image image = await boundary.toImage(pixelRatio: 3.0);
+      final ByteData? byteData =
+          await image.toByteData(format: ui.ImageByteFormat.png);
+      if (byteData == null) {
+        _showError("Failed to convert receipt to image.");
+        return;
       }
+      final Uint8List pngBytes = byteData.buffer.asUint8List();
 
-      final image = await boundary.toImage(pixelRatio: 3);
-      final byteData = await image.toByteData(format: ui.ImageByteFormat.png);
-      final pngBytes = byteData!.buffer.asUint8List();
-
-      final tempDir = await getTemporaryDirectory();
-      final filePath =
+      // ─── WRITE TO TEMP FILE ───────────────────────────────────────────────
+      final Directory tempDir = await getTemporaryDirectory();
+      final String filePath =
           "${tempDir.path}/tradelenda_receipt_${widget.state.reference}.png";
-      final file = File(filePath);
+      final File file = File(filePath);
       await file.writeAsBytes(pngBytes);
 
-      // Use nullable result
-      ShareResult? result;
+      // ─── ATTEMPT TO SHARE ─────────────────────────────────────────────────
       try {
-        result = await SharePlus.instance.share(
-          ShareParams(
-            text:
-                "Receipt #${widget.state.reference} – ₦${widget.state.amount.formatMoney}",
-            files: [XFile(file.path)],
-            title: "Transaction Receipt",
-          ),
+        final ShareResult result = await Share.shareXFiles(
+          [XFile(file.path)],
+          text:
+              "Receipt #${widget.state.reference} — ₦${widget.state.amount.formatMoney}",
+          subject: "Transaction Receipt",
         );
+
+        if (result.status == ShareResultStatus.success) {
+          debugPrint("Share successful");
+        } else {
+          debugPrint("Share cancelled or failed: ${result.status}");
+          // Fallback to gallery if user cancelled or share failed
+          await _saveToGallery(filePath);
+        }
       } catch (e) {
-        debugPrint("Sharing failed: $e");
-        rethrow;
+        debugPrint("SharePlus exception: $e");
+        // If any exception occurs in sharing, fallback
+        await _saveToGallery(filePath);
       }
-
-      if (result.status == ShareResultStatus.success) {
-        debugPrint("Share successful: ${result.raw}");
-      } else {
-        debugPrint("Share failed: ${result.status}");
-      }
-
-      // Navigate back after sharing
+      // ─── NAVIGATE BACK ───────────────────────────────────────────────────
       if (mounted) Navigator.of(context).pop();
     } catch (e) {
-      debugPrint("Share failed: $e");
-      if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text("Failed to share receipt: $e")),
-        );
+      // If any unexpected error happens, log or show a user message
+      debugPrint("Error capturing/sharing receipt: $e");
+      // _showError("An unexpected error occurred.");
+      if (mounted) Navigator.of(context).pop();
+    }
+  }
+
+  /// Saves the file at [path] into the user’s gallery using
+  /// `image_gallery_saver_plus`. Shows a confirmation upon success.
+
+  Future<void> _saveToGallery(String path) async {
+    try {
+      final result = await ImageGallerySaverPlus.saveFile(path);
+
+      if (result['isSuccess'] == true) {
+        showText("Receipt saved to gallery 📸");
+      } else {
+        _showError("Failed to save receipt to gallery.");
       }
+    } catch (e) {
+      debugPrint("Error saving to gallery: $e");
+      // _showError("Could not save the receipt.");
+    }
+  }
+
+  /// Centralized error display (e.g. SnackBar, Toast, etc.)
+  void _showError(String message) {
+    if (mounted) {
+      // ScaffoldMessenger.of(context).showSnackBar(
+      //   SnackBar(content: Text(message)),
+      // );
     }
   }
 
@@ -115,7 +158,7 @@ class _TransactionReceiptShareScreenState
       child: AppScaffold(
         body: RepaintBoundary(
           key: _repaintKey,
-          child: const TransactionReceiptWidget(isForSharing: true),
+          child: TransactionReceiptWidget(isForSharing: true),
         ),
       ),
     );
@@ -141,22 +184,22 @@ class TransactionReceiptWidget extends ConsumerWidget {
 
     // Strict validation: all fields must be non-empty and not "false" or "—"
     bool isValidRecipient = state.beneficiaryName.isNotEmpty &&
-        state.beneficiaryName != 'false' &&
-        state.beneficiaryName != '—' &&
+        state.beneficiaryName != "false" &&
+        state.beneficiaryName != "—" &&
         state.beneficiaryBank.isNotEmpty &&
-        state.beneficiaryBank != 'false' &&
-        state.beneficiaryBank != '—' &&
+        state.beneficiaryBank != "false" &&
+        state.beneficiaryBank != "—" &&
         state.beneficiaryAccount.isNotEmpty &&
-        state.beneficiaryAccount != '—';
+        state.beneficiaryAccount != "—";
 
     bool isValidSender = state.senderAccountName.isNotEmpty &&
-        state.senderAccountName != 'false' &&
-        state.senderAccountName != '—' &&
+        state.senderAccountName != "false" &&
+        state.senderAccountName != "—" &&
         state.senderAccountBank.isNotEmpty &&
-        state.senderAccountBank != 'false' &&
-        state.senderAccountBank != '—' &&
+        state.senderAccountBank != "false" &&
+        state.senderAccountBank != "—" &&
         state.senderAccountNumber.isNotEmpty &&
-        state.senderAccountNumber != '—';
+        state.senderAccountNumber != "—";
 
     return RepaintBoundary(
       key: repaintKey,

@@ -2,6 +2,7 @@ import "package:flutter/material.dart";
 import "package:flutter_riverpod/flutter_riverpod.dart";
 
 import "../../../../../reuseable/components/buttons/app_bar_back_button.dart";
+import "../../../../../reuseable/components/inactivity_wrapper.dart";
 import "../component/recommendation_plan_listitem.dart";
 
 class InvestmentPlansScreen extends ConsumerWidget {
@@ -12,16 +13,18 @@ class InvestmentPlansScreen extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    return Scaffold(
-      appBar: AppBar(
-        leading: const AppBarBackButton(),
-        centerTitle: true,
-        title: Text(
-          isArm ? "Save with ARM" : "Lend with Trade Lenda",
-          style: const TextStyle(fontWeight: FontWeight.bold),
+    return InactivityWrapper(
+      child: Scaffold(
+        appBar: AppBar(
+          leading: const AppBarBackButton(),
+          centerTitle: true,
+          title: Text(
+            isArm ? "Save with ARM" : "Lend with Trade Lenda",
+            style: const TextStyle(fontWeight: FontWeight.bold),
+          ),
         ),
+        body: InvestmentRecommendedPlansList(isArm: isArm),
       ),
-      body: InvestmentRecommendedPlansList(isArm: isArm),
     );
   }
 }

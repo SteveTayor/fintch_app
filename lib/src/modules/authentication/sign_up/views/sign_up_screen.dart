@@ -45,7 +45,7 @@ class SignUpScreen extends ConsumerWidget {
             EmailAddressTextField(),
             MobileNumberTextField(),
             PasswordTextField(),
-            ReferralCodeTextField(),
+            // ReferralCodeTextField(),
             TermsAndConditionsCheckBox(),
             SignUpButton(),
             LoginTextButton(),

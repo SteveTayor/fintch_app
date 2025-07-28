@@ -65,9 +65,8 @@ class NextOfKinInfoProvider extends ChangeNotifier {
           address: addressCtrl.text.trim(),
         ),
       );
-      await _ref.read(globalProvider.notifier).getLoanDetails();
-      showText("Next of kin added successfully");
       if (shouldUpdate) {
+        // await _ref.read(globalProvider.notifier).getLoanDetails();
         await _ref.read(globalProvider.notifier).getLoanDetails();
         showText("Next of kin updated successfully");
         return navigator.pop();
@@ -78,6 +77,7 @@ class NextOfKinInfoProvider extends ChangeNotifier {
           (_) => false,
         ),
       );
+      showText("Next of kin added successfully");
     } catch (e) {
       showError(e);
     }

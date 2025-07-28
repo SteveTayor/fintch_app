@@ -7,6 +7,8 @@ import "../../../../configs/theme/app_colors.dart";
 import "../../../../reuseable/components/app_bar_text.dart";
 import "../../../../reuseable/components/app_scaffold.dart";
 import "../../../../reuseable/components/buttons/app_bar_back_button.dart";
+import "../../../../reuseable/components/inactivity_wrapper.dart";
+import "../../../../services/inactivity/inactivity_service.dart";
 import "../../../authentication/biometrci/provider/biometric_service.dart";
 import "../provider/paybills_provider.dart";
 import "../state/bill_model.dart";
@@ -44,56 +46,65 @@ class _PayBillsScreenState extends ConsumerState<PayBillsScreen> {
   }
 
   @override
+  void dispose() {
+    // Clean up inactivity service when app is disposed
+    InactivityService.instance.cancel();
+    super.dispose();
+  }
+
+  @override
   Widget build(BuildContext context) {
     final state = ref.watch(payBillsNotifierProvider);
     final notifier = ref.read(payBillsNotifierProvider.notifier);
 
-    return AppScaffold(
-      appBar: AppBar(
-        leading: const AppBarBackButton(),
-        title: const AppBarText("PAY BILLS"),
-        centerTitle: true,
-        backgroundColor: AppColors.white,
-        elevation: 0,
-      ),
-      backgroundColor: Colors.grey.shade50,
-      body: RefreshIndicator(
-        onRefresh: () async {
-          await notifier.refreshProviders();
-        },
-        child: SingleChildScrollView(
-          padding: const EdgeInsets.all(16),
-          physics: const AlwaysScrollableScrollPhysics(),
-          child: Column(
-            children: [
-              _buildBillTypeSection(
-                title: "Airtime Purchase",
-                type: BillType.airtime,
-                state: state,
-                notifier: notifier,
-              ),
-              const SizedBox(height: 12),
-              _buildBillTypeSection(
-                title: "Data Bundle Purchase",
-                type: BillType.data,
-                state: state,
-                notifier: notifier,
-              ),
-              const SizedBox(height: 12),
-              _buildBillTypeSection(
-                title: "Pay Electricity bills",
-                type: BillType.electricity,
-                state: state,
-                notifier: notifier,
-              ),
-              const SizedBox(height: 12),
-              _buildBillTypeSection(
-                title: "Cable TV Subscription",
-                type: BillType.cableTV,
-                state: state,
-                notifier: notifier,
-              ),
-            ],
+    return InactivityWrapper(
+      child: AppScaffold(
+        appBar: AppBar(
+          leading: const AppBarBackButton(),
+          title: const AppBarText("PAY BILLS"),
+          centerTitle: true,
+          backgroundColor: AppColors.white,
+          elevation: 0,
+        ),
+        backgroundColor: Colors.grey.shade50,
+        body: RefreshIndicator(
+          onRefresh: () async {
+            await notifier.refreshProviders();
+          },
+          child: SingleChildScrollView(
+            padding: const EdgeInsets.all(16),
+            physics: const AlwaysScrollableScrollPhysics(),
+            child: Column(
+              children: [
+                _buildBillTypeSection(
+                  title: "Airtime Purchase",
+                  type: BillType.airtime,
+                  state: state,
+                  notifier: notifier,
+                ),
+                const SizedBox(height: 12),
+                _buildBillTypeSection(
+                  title: "Data Bundle Purchase",
+                  type: BillType.data,
+                  state: state,
+                  notifier: notifier,
+                ),
+                const SizedBox(height: 12),
+                _buildBillTypeSection(
+                  title: "Pay Electricity bills",
+                  type: BillType.electricity,
+                  state: state,
+                  notifier: notifier,
+                ),
+                const SizedBox(height: 12),
+                _buildBillTypeSection(
+                  title: "Cable TV Subscription",
+                  type: BillType.cableTV,
+                  state: state,
+                  notifier: notifier,
+                ),
+              ],
+            ),
           ),
         ),
       ),

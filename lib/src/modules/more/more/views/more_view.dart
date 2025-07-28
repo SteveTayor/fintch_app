@@ -53,16 +53,16 @@ class MoreView extends ConsumerWidget {
               onTap: () => ref.read(moreProvider).onSupportPressed(),
             ),
           ),
-          MoreListTile(
-            leadingIcon: AppAssets.moreThemeIcon,
-            text: "Dark Mode",
-            trailing: Switch(
-              value: false,
-              materialTapTargetSize: MaterialTapTargetSize.shrinkWrap,
-              onChanged: (v) {},
-            ),
-            onTap: () {},
-          ),
+          // MoreListTile(
+          //   leadingIcon: AppAssets.moreThemeIcon,
+          //   text: "Dark Mode",
+          //   trailing: Switch(
+          //     value: false,
+          //     materialTapTargetSize: MaterialTapTargetSize.shrinkWrap,
+          //     onChanged: (v) {},
+          //   ),
+          //   onTap: () {},
+          // ),
           Padding(
             padding: const EdgeInsets.only(top: 64),
             child: Center(

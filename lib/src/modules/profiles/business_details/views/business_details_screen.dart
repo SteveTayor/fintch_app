@@ -3,6 +3,7 @@ import "package:flutter_riverpod/flutter_riverpod.dart";
 
 import "../../../../reuseable/components/app_scaffold.dart";
 import "../../../../reuseable/components/buttons/app_bar_back_button.dart";
+import "../../../../reuseable/components/inactivity_wrapper.dart";
 import "../../../../reuseable/components/profile_setup_app_bar.dart";
 import "../../../../reuseable/utils/pop_scope_manager.dart";
 import "../../account_type/views/components/profile_setup_page_indicator.dart";
@@ -44,54 +45,56 @@ class BusinessDetailsScreen extends ConsumerWidget {
     final onPop = ref.read(popScopeProvider.notifier).onPopInvokedWithResult;
     bool shouldUpdate = provider.shouldUpdate;
 
-    return AppScaffold(
-      canPop: shouldUpdate || canPop,
-      onPopInvokedWithResult: shouldUpdate ? null : onPop,
-      appBar: ProfileSetupAppBar(
-        leading: shouldUpdate
-            ? const AppBarBackButton(alignment: Alignment.topLeft)
-            : const SizedBox.shrink(),
-        index: 2,
-        extraWidget: const ProfileSetupPageIndicator(2),
-        text: "Business Details",
-        description:
-            "Industry regulation requires us to collect this information to "
-            "verify your identity.",
-      ),
-      body: Form(
-        key: provider.formKey,
-        child: const SingleChildScrollView(
-          padding: EdgeInsets.symmetric(horizontal: 16),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              BusinessNameTextField(),
-              BusinessTypeDropdown(),
-              PositionInOrgTextField(),
-              ShareInOrgTextField(),
-              RcNumberTextField(),
-              EstablishmentTextField(),
-              BusinessAddressTextField(),
-              CountryTextField(),
-              BusinessStateDropdown(),
-              BusinessCityDropdown(),
-              OwnedOrRentedDropdown(),
-              NumberOfOutletsTextField(),
-              TotalEmployeesTextField(),
-              SalesMethodDropdown(),
-              IndustryTypeDropdown(),
-              MonthlySalesTextField(),
-              MonthlyExpensesTextField(),
-              BusinessDurationDropdown(),
-              IsWomenLedBoolField(),
-              IsShariaComBoolField(),
-              TinTextField(),
-              IsRegisteredBoolField(),
-              MamertTextField(),
-              WhenDidYouMoveTextField(),
-              BusinessSaveAndContinueButton(),
-              SizedBox(height: 50),
-            ],
+    return InactivityWrapper(
+      child: AppScaffold(
+        canPop: shouldUpdate || canPop,
+        onPopInvokedWithResult: shouldUpdate ? null : onPop,
+        appBar: ProfileSetupAppBar(
+          leading: shouldUpdate
+              ? const AppBarBackButton(alignment: Alignment.topLeft)
+              : const SizedBox.shrink(),
+          index: 2,
+          extraWidget: const ProfileSetupPageIndicator(2),
+          text: "Business Details",
+          description:
+              "Industry regulation requires us to collect this information to "
+              "verify your identity.",
+        ),
+        body: Form(
+          key: provider.formKey,
+          child: const SingleChildScrollView(
+            padding: EdgeInsets.symmetric(horizontal: 16),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                BusinessNameTextField(),
+                BusinessTypeDropdown(),
+                PositionInOrgTextField(),
+                ShareInOrgTextField(),
+                RcNumberTextField(),
+                EstablishmentTextField(),
+                BusinessAddressTextField(),
+                CountryTextField(),
+                BusinessStateDropdown(),
+                BusinessCityDropdown(),
+                OwnedOrRentedDropdown(),
+                NumberOfOutletsTextField(),
+                TotalEmployeesTextField(),
+                SalesMethodDropdown(),
+                IndustryTypeDropdown(),
+                MonthlySalesTextField(),
+                MonthlyExpensesTextField(),
+                BusinessDurationDropdown(),
+                IsWomenLedBoolField(),
+                IsShariaComBoolField(),
+                TinTextField(),
+                IsRegisteredBoolField(),
+                MamertTextField(),
+                WhenDidYouMoveTextField(),
+                BusinessSaveAndContinueButton(),
+                SizedBox(height: 50),
+              ],
+            ),
           ),
         ),
       ),

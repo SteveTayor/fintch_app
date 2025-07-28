@@ -54,25 +54,23 @@ class _TradeLendaAppState extends ConsumerState<TradeLendaApp> {
     //     debugShowCheckedModeBanner: false,
     //   ),
     // );
-    return InactivityWrapper(
-      child: MaterialApp(
-        title: "Trade Lenda Dev",
-        theme: themeConfig.lightTheme,
-        navigatorKey: navigatorKey,
-        navigatorObservers: [BotToastNavigatorObserver()],
-        builder:
-            // (context, child) {
-            //   child =
-            BotToastInit(),
-        //   (context, child);
-        //   child = DevicePreview.appBuilder(context, child);
-        //   return child;
-        // },
-        onGenerateRoute: routeConfig.onGenerateRoute,
-        onUnknownRoute: routeConfig.onUnknownRoute,
-        debugShowCheckedModeBanner: false,
-        // locale: DevicePreview.locale(context),
-      ),
+    return MaterialApp(
+      title: "Trade Lenda Dev",
+      theme: themeConfig.lightTheme,
+      navigatorKey: navigatorKey,
+      navigatorObservers: [BotToastNavigatorObserver()],
+      builder:
+          // (context, child) {
+          //   child =
+          BotToastInit(),
+      //   (context, child);
+      //   child = DevicePreview.appBuilder(context, child);
+      //   return child;
+      // },
+      onGenerateRoute: routeConfig.onGenerateRoute,
+      onUnknownRoute: routeConfig.onUnknownRoute,
+      debugShowCheckedModeBanner: false,
+      // locale: DevicePreview.locale(context),
     );
   }
 }

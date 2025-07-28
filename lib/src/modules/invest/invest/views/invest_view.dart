@@ -6,9 +6,11 @@ import "package:flutter_riverpod/flutter_riverpod.dart";
 import "../../../../configs/app_assets.dart";
 import "../../../../reuseable/components/app_svg_image.dart";
 import "../../../../reuseable/components/async_value/app_future_builder.dart";
+import "../../../../reuseable/components/inactivity_wrapper.dart";
 import "../../../../reuseable/utils/extensions/context_extension.dart";
 import "../../../../services/api/models/investment/get_all_lenda_investment_response.dart";
 import "../../../../services/api/models/investment/get_single_investment_response.dart";
+import "../../../../services/inactivity/inactivity_service.dart";
 import "../../investment_screen/investment_screen.dart";
 import "../../investment_screen/provider/investment_details_provider.dart";
 import "../model/investment_item_model.dart";
@@ -37,41 +39,45 @@ class _InvestViewState extends ConsumerState<InvestView>
   @override
   void dispose() {
     controller.dispose();
+    InactivityService.instance.cancel();
+
     super.dispose();
   }
 
   @override
   Widget build(BuildContext context) {
     final investState = ref.watch(batchedLendaInvestmentProvider);
-    return Scaffold(
-      appBar: PreferredSize(
-        preferredSize: const Size.fromHeight(290),
-        child: Column(
-          children: [
-            const SizedBox(height: 10),
-            const InvestViewBalanceCards(),
-            const SizedBox(height: 10),
-            Flexible(
-              flex: 1,
-              child: TabBar(
-                controller: controller,
-                tabs: const [
-                  Tab(text: "Lenda Investment"),
-                  Tab(text: "ARM Investment"),
-                ],
+    return InactivityWrapper(
+      child: Scaffold(
+        appBar: PreferredSize(
+          preferredSize: const Size.fromHeight(290),
+          child: Column(
+            children: [
+              const SizedBox(height: 10),
+              const InvestViewBalanceCards(),
+              const SizedBox(height: 10),
+              Flexible(
+                flex: 1,
+                child: TabBar(
+                  controller: controller,
+                  tabs: const [
+                    Tab(text: "Lenda Investment"),
+                    Tab(text: "ARM Investment"),
+                  ],
+                ),
               ),
-            ),
+            ],
+          ),
+        ),
+        body: TabBarView(
+          controller: controller,
+          children: [
+            // Lenda Investment Tab
+            _buildLendaInvestmentTab(investState),
+            // ARM Investment Tab
+            _buildArmInvestmentTab(),
           ],
         ),
-      ),
-      body: TabBarView(
-        controller: controller,
-        children: [
-          // Lenda Investment Tab
-          _buildLendaInvestmentTab(investState),
-          // ARM Investment Tab
-          _buildArmInvestmentTab(),
-        ],
       ),
     );
   }

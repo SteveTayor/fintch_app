@@ -84,6 +84,16 @@ class PersonalInfoProvider extends ChangeNotifier {
     return "+234$cutPhone";
   }
 
+  // Use this to check if TradeLenda partner dropdown should show
+  bool get showPartnersDropdown => howDidYouHearOption == "TradeLenda partner";
+
+  // This is the original dropdown value (like "Social media", etc.)
+  String? howDidYouHearOption;
+
+  String? tradeLendaPartner;
+  String? get referredByOption =>
+      showPartnersDropdown ? "TradeLenda partner" : howDidYouHearOption;
+
   // void updateCities() {
   //   if (state == null) {
   //     cities = [];
@@ -162,16 +172,33 @@ class PersonalInfoProvider extends ChangeNotifier {
   }
 
   void onHowDidYouHearChanged(String? value) {
-    if (value == null || howDidYouHear == value) return;
-    howDidYouHear = value;
+    if (value == null || howDidYouHearOption == value) return;
+
+    howDidYouHearOption = value;
     answerCtrl.clear();
+    tradeLendaPartner = null;
+
+    if (value == "TradeLenda partner") {
+      howDidYouHear = null; // Wait for partner to be selected
+    } else {
+      howDidYouHear = value;
+    }
+
     answerOpacity = value == "From a friend" ? 0 : 1;
+    notifyListeners();
+  }
+
+  void onTradeLendaPartnerChanged(String? value) {
+    tradeLendaPartner = value;
+    answerCtrl.text = value ?? "";
+    howDidYouHear = value; //
     notifyListeners();
   }
 
   Future<void> onUpdate() async {
     bool isValid = formKey.currentState?.validate() ?? false;
     if (!isValid) return showErrorText("All fields are required");
+
     try {
       showLoading("Updating your profile");
       await _service.updateProfile(
@@ -229,11 +256,13 @@ class PersonalInfoProvider extends ChangeNotifier {
           noOfDependents: int.tryParse(numberofDependantsCtrl.text),
           wdymtta: wdymtta,
           eduLevel: educationalLevel,
-          referredByCode: howDidYouHear,
+          referredByCode: howDidYouHear == tradeLendaPartner
+              ? "TradeLenda partner"
+              : howDidYouHear,
           signedOnDevice: Platform.isAndroid ? "android" : "ios",
           gender: genderCtrl.text,
           referredByAnswer: answerCtrl.text,
-          referredByOption: howDidYouHear,
+          referredByOption: referredByOption,
           accountType: accountType,
           bvnData: _ref.read(bvnValidationProvider).bvnDetails,
         ),
