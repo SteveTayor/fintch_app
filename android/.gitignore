@@ -12,5 +12,3 @@ key.properties
 **/*.keystore
 **/*.jks
 **/key.properties
-**/release-keystore.jks
-**/upload_certificate.pem
