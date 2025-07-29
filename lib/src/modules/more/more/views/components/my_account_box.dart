@@ -42,7 +42,7 @@ class MyAccountBox extends ConsumerWidget {
                 style: const TextStyle(fontWeight: FontWeight.bold),
               ),
             ),
-            const Text("v 3.0.7"),
+            const Text("v 3.16.0"),
           ],
         ),
       ),
