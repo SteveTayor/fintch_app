@@ -119,8 +119,13 @@ class ApiService {
       if (res is String) {
         try {
           final parsed = ErrorModel.fromRawJson(res);
-          // Use the parsed message
-          throw TradeLendaException(errorMsg ?? parsed.message);
+          if (parsed.message.contains("Too many requests") ||
+              parsed.message.contains("ThrottlerException:")) {
+            throw TradeLendaException("Too many requests.");
+          } else {
+            throw TradeLendaException(errorMsg ?? parsed.message);
+          }
+
         } on FormatException catch (_) {
           // Bad JSON (e.g. HTML page),
           throw TradeLendaException(errorMsg ??
