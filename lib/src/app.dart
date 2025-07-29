@@ -1,10 +1,8 @@
 import "package:bot_toast/bot_toast.dart";
 import "package:flutter/material.dart";
 import "package:flutter_riverpod/flutter_riverpod.dart";
-import 'package:device_preview/device_preview.dart';
 import "configs/route_config.dart";
 import "configs/theme/theme_config.dart";
-import "reuseable/components/inactivity_wrapper.dart";
 import "reuseable/utils/set_preferred_orientations.dart";
 import "services/firebase/firebase_notification_service.dart";
 import "services/inactivity/inactivity_service.dart";
