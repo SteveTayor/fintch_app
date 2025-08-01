@@ -127,6 +127,7 @@ class LoginProvider extends ChangeNotifier {
         }
       } catch (e) {
         cancelLoading();
+        debugPrint("OTP sending or email verification block failed: $e");
         rethrow;
       }
 
@@ -147,7 +148,7 @@ class LoginProvider extends ChangeNotifier {
         }
       } catch (e) {
         cancelLoading();
-        rethrow;
+        debugPrint("Biometric setup error: $e");
       }
 
       // Step 3: Get user profile
