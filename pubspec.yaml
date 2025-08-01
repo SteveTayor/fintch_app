@@ -71,6 +71,7 @@ dependencies:
   device_preview: 
   flutter_tawkto: ^0.0.5
   image_gallery_saver_plus: ^4.0.1
+  url_launcher: ^6.3.2
   
 
 dev_dependencies:

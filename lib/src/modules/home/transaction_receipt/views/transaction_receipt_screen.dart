@@ -10,6 +10,7 @@ import "../../../../reuseable/components/inactivity_wrapper.dart";
 import "../../../../reuseable/utils/extensions/context_extension.dart";
 import "../../../../reuseable/utils/extensions/date_time_extension.dart";
 import "../../../../reuseable/utils/extensions/string_extension.dart";
+import "../../../../services/api/models/transfer/get_alltransactions_response.dart";
 import "../../../../services/api/models/transfer/get_transfer_transaction_history_response.dart";
 import "../../../../services/api/models/transfer/transfer_request.dart";
 import "../../../invest/payment_summary/views/components/summary_key_value.dart";
@@ -17,20 +18,21 @@ import "../../../invest/payment_summary/views/components/summary_key_value.dart"
 import "../provider/transaction_reciept_provider.dart";
 import "../state/transaction_receipt_state.dart";
 
-class TransactionDetailsScreen extends ConsumerWidget {
+class TransactionDetailsScreen extends ConsumerStatefulWidget {
   static const routeName = "/transaction_receipt";
 
-  final TransferTransaction? transaction;
+  final AllTransaction? transaction;
   final TransferRequest? transferReq;
 
   const TransactionDetailsScreen._({
     this.transaction,
     this.transferReq,
-  });
+    Key? key,
+  }) : super(key: key);
 
   /// Use this constructor when navigating from history
   factory TransactionDetailsScreen.fromTransaction(
-    TransferTransaction transaction,
+    AllTransaction transaction,
   ) {
     return TransactionDetailsScreen._(transaction: transaction);
   }
@@ -41,15 +43,43 @@ class TransactionDetailsScreen extends ConsumerWidget {
   }
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    Future.microtask(() {
-      ref.read(transactionReceiptProvider.notifier).initializeData(
-            transaction: transaction,
-            transferRequest: transferReq,
-          );
-    });
+  ConsumerState<TransactionDetailsScreen> createState() =>
+      _TransactionDetailsScreenState();
+}
 
+class _TransactionDetailsScreenState
+    extends ConsumerState<TransactionDetailsScreen> {
+  bool _initialized = false;
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+
+    if (!_initialized) {
+      _initialized = true;
+      Future.microtask(() {
+        final notifier = ref.read(transactionReceiptProvider);
+
+        if (widget.transaction != null) {
+          notifier.initializeData(transaction: widget.transaction!);
+          print(
+              "✅ Initialized from widget.transaction: ${widget.transaction!.transactionRef}");
+        } else if (widget.transferReq != null) {
+          notifier.initializeData(transferRequest: widget.transferReq!);
+          print(
+              "✅ Initialized from widget.transferReq: ${widget.transferReq!.reference}");
+        } else {
+          print("⚠️ Both widget.transaction and widget.transferReq are null!");
+        }
+      });
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
     final notifier = ref.watch(transactionReceiptProvider);
+    print(
+        "🧾 UI State: ${notifier.state.amount}, ${notifier.state.statusText}, ${notifier.state.reference}");
+
     final state = notifier.state;
     final provider = ref.read(transactionReceiptProvider.notifier);
 
@@ -197,7 +227,7 @@ class TransactionDetailsScreen extends ConsumerWidget {
         ),
         SummaryKeyValue(
           "Fee",
-          "₦0.00",
+          "₦${state.transactionFee ?? 0.00}",
           fontSize: context.textTheme.bodySmall?.fontSize,
         ),
         const Divider(),
@@ -333,7 +363,7 @@ class TransactionDetailsScreen extends ConsumerWidget {
                         ? null
                         : () => ref
                             .read(transactionReceiptProvider.notifier)
-                            .navigateToDashboard(),
+                            .onSupportPressed(),
                     style: OutlinedButton.styleFrom(
                       shape: const StadiumBorder(),
                       textStyle: context.textTheme.bodySmall?.copyWith(

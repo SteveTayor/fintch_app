@@ -14,6 +14,7 @@ class TransactionReceiptState {
   final String beneficiaryAccount;
   final String remark;
   final bool isFromHistory;
+  final dynamic transactionFee;
 
   const TransactionReceiptState({
     required this.amount,
@@ -31,6 +32,7 @@ class TransactionReceiptState {
     required this.remark,
     required this.isFromHistory,
     required this.beneficiaryAccountLogo,
+    this.transactionFee,
   });
 
   TransactionReceiptState copyWith({
@@ -49,6 +51,7 @@ class TransactionReceiptState {
     String? senderAccountName,
     String? beneficiaryAccountLogo,
     String? senderAccountNumber,
+    dynamic? transactionFee,
   }) {
     return TransactionReceiptState(
       amount: amount ?? this.amount,
@@ -67,6 +70,7 @@ class TransactionReceiptState {
       isFromHistory: isFromHistory ?? this.isFromHistory,
       beneficiaryAccountLogo:
           beneficiaryAccountLogo ?? this.beneficiaryAccountLogo,
+      transactionFee: transactionFee ?? this.transactionFee,
     );
   }
 }

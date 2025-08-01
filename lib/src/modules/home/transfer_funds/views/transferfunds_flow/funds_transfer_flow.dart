@@ -376,6 +376,16 @@ class TransferFlowScreen extends ConsumerWidget {
                                   notifier.accountNumber =
                                       saved[i].account.number;
                                   notifier.beneficiaryAccount = saved[i];
+                                  if (saved[i].bank.toLowerCase() != "vfd") {
+                                    // this sets selectedBank and selectedBankCode
+
+                                    notifier.selectBank(saved[i].bank);
+                                  } else {
+                                    notifier.selectedBank =
+                                        ""; // force it to be treated as intra
+                                    notifier.selectedBankCode = "";
+                                  }
+
                                   notifier.getBeneficiaryDetails();
                                 },
                               ),

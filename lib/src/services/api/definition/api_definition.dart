@@ -60,6 +60,7 @@ import "../models/transaction_pin/check_pin_response.dart";
 import "../models/transaction_pin/create_pin_request.dart";
 import "../models/transaction_pin/create_pin_response.dart";
 import "../models/transaction_pin/reset_pin_request.dart";
+import "../models/transfer/get_alltransactions_response.dart";
 import "../models/transfer/get_beneficiary_account_response.dart";
 import "../models/transfer/get_sender_account_response.dart";
 import "../models/transfer/get_transfer_transaction_history_response.dart";
@@ -360,6 +361,12 @@ abstract class ApiDefinition {
     @Query("limit") int? limit,
   );
 
+  @GET("/loan-wallet/all-transactions")
+  Future<GetAllTransactionsResponse> getAllTransactionHistory(
+    @Header(_authorization) String token,
+    @Header("cf-cache-status-check") String cfCacheStatusCheck,
+  );
+
   @GET("/lenda-investment/single-lenda-investment")
   Future<GetSingleInvestmentResponse> getSingleInvestment(
     @Header("Authorization") String token,
@@ -436,25 +443,25 @@ abstract class ApiDefinition {
   );
 
   @POST("/normiworld-bill-payment/purchase-airtime")
-  Future<PurchaseAnyProviderResponse> purchaseAirtimeProvider(
+  Future<ApiResponse> purchaseAirtimeProvider(
     @Header(_authorization) String token,
     @Body() PurchaseAnyProviderRequest body,
   );
 
   @POST("/normiworld-bill-payment/purchase-data")
-  Future<PurchaseAnyProviderResponse> purchaseMobileData(
+  Future<ApiResponse> purchaseMobileData(
     @Header(_authorization) String token,
     @Body() PurchaseAnyProviderRequest body,
   );
 
-  @POST("/normiworld-bill-payment/get-tv-cables")
-  Future<PurchaseAnyProviderResponse> purchaseCableTvProvider(
+  @POST("/normiworld-bill-payment/purchase-tv-bouquets")
+  Future<ApiResponse> purchaseCableTvProvider(
     @Header(_authorization) String token,
     @Body() PurchaseAnyProviderRequest body,
   );
 
   @POST("/normiworld-bill-payment/purchase-power")
-  Future<PurchaseAnyProviderResponse> purchaseElectricityProvider(
+  Future<ApiResponse> purchaseElectricityProvider(
     @Header(_authorization) String token,
     @Body() PurchaseAnyProviderRequest body,
   );

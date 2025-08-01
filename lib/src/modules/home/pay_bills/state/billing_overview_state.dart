@@ -59,10 +59,17 @@ class BillingOverviewState {
   bool get shouldShowCustomAmount => selectedOption?.allowCustomAmount ?? false;
 
   bool get canProceed {
-    final hasSelection = selectedOption != null || customAmount.isNotEmpty;
+    // final hasSelection = selectedOption != null || customAmount.isNotEmpty;
+    final hasSelection = selectedOption != null;
+    final selectedAmount = shouldShowCustomAmount
+        ? double.tryParse(customAmount) ?? 0.0
+        : selectedOption?.amount.toDouble() ?? 0.0;
+
+    final isValidAmount = selectedAmount > 0 && selectedAmount <= walletBalance;
+
     final hasPhone = phoneNumber.isNotEmpty;
-    final isValidAmount =
-        (double.tryParse(customAmount ?? "0") ?? 0.0) <= walletBalance;
+    // final isValidAmount =
+    //     (double.tryParse(customAmount ?? "0") ?? 0.0) <= walletBalance;
     return hasSelection &&
         hasPhone &&
         (!needsValidation || isValidated) &&

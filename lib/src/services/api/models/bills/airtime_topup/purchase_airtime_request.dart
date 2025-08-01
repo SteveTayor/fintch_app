@@ -6,10 +6,12 @@ class PurchaseAnyProviderRequest {
   final String? command;
   final num? purchaseAnyProviderRequestOperator;
   final String? msisdn;
+
   final String? amountOperator;
   final String? accountId;
   final String? dataType;
-  final String? productId;
+  final dynamic productId;
+  final String? operator;
   final int? simulate;
   final String? fromWalletIdAccountNumber;
   final String? transactionPin;
@@ -23,6 +25,7 @@ class PurchaseAnyProviderRequest {
     this.billType,
     this.bouquetTypes,
     this.command,
+    this.operator,
     this.purchaseAnyProviderRequestOperator,
     this.msisdn,
     this.dataType,
@@ -58,25 +61,31 @@ class PurchaseAnyProviderRequest {
         id: json["id"] ?? "",
       );
 
-  Map<String, dynamic> toJson() => {
-        // "auth": auth?.toJson(),
-        "serviceType": serviceType,
-        "billType": billType,
-        "bouquetTypes": bouquetTypes,
-        "command": command,
-        "DataTypes": dataType,
-        "amount": amount,
-        "operator": purchaseAnyProviderRequestOperator,
-        "msisdn": msisdn,
-        "amountOperator": amountOperator,
-        "accountId": accountId,
-        "productId": productId,
-        "simulate": simulate,
-        "fromWalletIdAccountNumber": fromWalletIdAccountNumber,
-        "transactionPin": transactionPin,
-        "version": version,
-        "id": id,
-      };
+  Map<String, dynamic> toJson() {
+    final map = <String, dynamic>{
+      "serviceType": serviceType,
+      "billType": billType,
+      "bouquetTypes": bouquetTypes,
+      "command": command,
+      "DataTypes": dataType,
+      "operator": purchaseAnyProviderRequestOperator ?? operator,
+      "msisdn": msisdn,
+      "amountOperator": amountOperator,
+      "accountId": accountId,
+      "productId": productId,
+      "simulate": simulate,
+      "fromWalletIdAccountNumber": fromWalletIdAccountNumber,
+      "transactionPin": transactionPin,
+      "version": version,
+      "amount": amount,
+      "id": id,
+    };
+
+    // Remove all null entries
+    map.removeWhere((key, value) => value == null);
+
+    return map;
+  }
 }
 
 // class Auth {

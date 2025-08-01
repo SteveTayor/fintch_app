@@ -11,8 +11,11 @@ import "../../../../reuseable/utils/extensions/num_extension.dart";
 import "../../../../reuseable/utils/open_bottom_sheet.dart";
 import "../../../../reuseable/utils/show_text.dart";
 import "../../../../services/api/api_service.dart";
+import "../../../../services/api/models/base/base_model_response.dart";
 import "../../../../services/api/models/bills/airtime_topup/purchase_airtime_request.dart";
 import "../../../../services/api/models/bills/airtime_topup/purchase_airtime_response.dart";
+import "../../../../services/api/models/bills/cabletv/cabletv_provider_response.dart";
+import "../../../../services/api/models/bills/electricity/electricity_response.dart";
 import "../../../../services/storage/secure_storage_helper.dart";
 import "../../../authentication/biometrci/provider/biometric_service.dart";
 import "../../../dashboard/providers/dashboard_provider.dart";
@@ -136,12 +139,12 @@ class BillingSummaryNotifier extends StateNotifier<BillingSummaryState> {
           // showErrorText("Biometric authentication failed. Please use PIN.");
         } else {
           log("Biometrics not available");
-          showErrorText(
-              "Biometric authentication not available. Please use PIN.");
+          // showErrorText(
+          //     "Biometric authentication not available. Please use PIN.");
         }
       } else {
         log("Biometric transaction not enabled");
-        showErrorText("Biometric authentication not enabled. Please use PIN.");
+        // showErrorText("Biometric authentication not enabled. Please use PIN.");
       }
 
       unawaited(
@@ -203,7 +206,7 @@ class BillingSummaryNotifier extends StateNotifier<BillingSummaryState> {
 
     try {
       PurchaseAnyProviderRequest request;
-      late PurchaseAnyProviderResponse response;
+      ApiResponse response;
 
       switch (provider.type) {
         case BillType.airtime:
@@ -232,11 +235,12 @@ class BillingSummaryNotifier extends StateNotifier<BillingSummaryState> {
             amount: amount.toStringAsFixed(2),
             msisdn: phoneNumber,
             transactionPin: pin,
+            id: "",
             dataType: selectedOption.id,
-            productId: selectedOption.id,
-            simulate: int.tryParse(provider.id),
+            productId: selectedOption.id.toString(),
+            // simulate: int.tryParse(provider.id),
           );
-          response = await _apiService.purchaseMobileData(request);
+          response = await _apiService.purchaseMobileDataProvider(request);
           break;
 
         case BillType.cableTV:
@@ -251,8 +255,8 @@ class BillingSummaryNotifier extends StateNotifier<BillingSummaryState> {
             msisdn: phoneNumber,
             transactionPin: pin,
             accountId: smartCardNumber,
-            productId: selectedOption.id,
-            simulate: int.tryParse(provider.id),
+            productId: selectedOption.id.toString(),
+            // simulate: int.tryParse(provider.id),
           );
           response = await _apiService.purchaseCableTvProvider(request);
           break;
@@ -262,38 +266,45 @@ class BillingSummaryNotifier extends StateNotifier<BillingSummaryState> {
             version: "5",
             command: "execTransaction",
             fromWalletIdAccountNumber: walletNumber,
-            purchaseAnyProviderRequestOperator: num.tryParse(provider.id),
-            serviceType: selectedOption!.name,
-            billType: selectedOption.name, // Can be adjusted
+            operator: (provider.id),
+            serviceType: (provider.id),
+            billType: selectedOption?.name, // Can be adjusted
             msisdn: phoneNumber,
             transactionPin: pin,
-            amountOperator: amount.toStringAsFixed(2),
+            amountOperator: amount.toStringAsFixed(0),
             accountId: meterNumber,
-            productId: selectedOption.id,
-            simulate: int.tryParse(provider.id),
+            // amount: amount.toStringAsFixed(2),
+            productId: int.tryParse(selectedOption!.id),
+            // simulate: int.tryParse(provider.id),
           );
           response = await _apiService.purchaseElectricityProvider(request);
           break;
       }
 
       // Validate response content
-      if (response.error == null) {
-        throw Exception("Empty response from server.");
-      }
+      // if (response.error == f) {
+      //   throw Exception("Empty response from server.");
+      // }
       if (response.error == true) {
         throw Exception(
           response.message ?? "Purchase failed, please contact support.",
         );
       }
-      _ref.read(dashboardProvider).init();
+      // ✅ Explicitly handle success
+      if (response.error == false) {
+        _ref.read(dashboardProvider).init();
+        _ref.read(globalProvider.notifier).repeatedlyCallBalance();
 
-      unawaited(
-        navigator.pushNamedAndRemoveUntil(
-          BillTransactionSuccessScreen.routeName,
-          (route) => false, // Remove all previous routes
-        ),
-      );
+        unawaited(
+          navigator.pushNamedAndRemoveUntil(
+            BillTransactionSuccessScreen.routeName,
+            (route) => false,
+          ),
+        );
+        return;
+      }
     } catch (e) {
+      cancelLoading();
       showErrorText("Purchase failed: $e");
     } finally {
       state = state.copyWith(isProcessing: false);

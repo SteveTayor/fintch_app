@@ -1,3 +1,5 @@
+import "dart:developer";
+
 import "package:flutter/material.dart";
 import "package:flutter_riverpod/flutter_riverpod.dart";
 
@@ -5,6 +7,7 @@ import "../../../../reuseable/providers/global_provider.dart";
 import "../../../../reuseable/utils/show_text.dart";
 import "../../../../services/api/api_service.dart";
 import "../../../../services/api/models/bills/meter/validate_meternumber_request.dart";
+import "../../home/providers/home_provider.dart";
 import "../provider/paybills_provider.dart";
 import "../state/bill_model.dart";
 import "../state/billing_overview_state.dart";
@@ -27,10 +30,13 @@ class BillingOverviewNotifier extends StateNotifier<BillingOverviewState> {
       : super(const BillingOverviewState()) {
     _amountController = TextEditingController();
     _amountController.addListener(_onControllerChanged);
-    final state = _ref.read(globalProvider);
-    final currentBalance =
-        double.parse(state.walletBalance.value?.accountBalance ?? "0");
-    this.state = this.state.copyWith(walletBalance: currentBalance);
+    Future.microtask(() {
+      final state = _ref.read(homeProvider);
+      final currentBalance =
+          double.parse(state.wallet?.data?.wallet.availableBalance ?? "0");
+      log('Users current balance:: ${currentBalance}');
+      this.state = this.state.copyWith(walletBalance: currentBalance);
+    });
   }
 
   void _onControllerChanged() {
@@ -148,6 +154,16 @@ class BillingOverviewNotifier extends StateNotifier<BillingOverviewState> {
           isValidated: true,
           meterHolderName: response.data?.result?.customerName ?? "Unknown",
         );
+        // 👇 ADD DEBUG LOGS HERE
+        print('canProceed: ${state.canProceed}');
+        print('selectedOption: ${state.selectedOption}');
+        print('customAmount: ${state.customAmount}');
+        print('walletBalance: ${state.walletBalance}');
+        print('isValidated: ${state.isValidated}');
+        print('needsValidation: ${state.needsValidation}');
+        print('phoneNumber: ${state.phoneNumber}');
+        print('isProcessing: ${state.isProcessing}');
+        print('errorMessage: ${state.errorMessage}');
         showText("Validation successful");
       }
     } catch (e) {

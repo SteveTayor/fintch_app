@@ -12,6 +12,7 @@ import "../../../../services/api/api_service.dart";
 import "../../../../services/api/models/business_profile/get_business_profile_response.dart";
 import "../../../../services/api/models/loan/get_loan_statistics_response.dart";
 import "../../../../services/api/models/profile/get_profile_response.dart";
+import "../../../../services/api/models/transfer/get_alltransactions_response.dart";
 import "../../../../services/api/models/transfer/get_transfer_transaction_history_response.dart";
 import "../../../../services/api/models/wallet/get_wallet_response.dart";
 import "../../../authentication/biometrci/provider/biometric_service.dart";
@@ -31,8 +32,7 @@ import "../views/dialogs/fund_wallet_dialog.dart";
 import "../views/dialogs/generate_wallet_dialog.dart";
 import "../views/dialogs/make_transfer_dialog.dart";
 
-final dashboardRecentTransactionProvider =
-    Provider<TransferTransaction?>((ref) {
+final dashboardRecentTransactionProvider = Provider<AllTransaction?>((ref) {
   final history = ref.watch(transactionHistoryProvider);
   return history.latestTransaction;
 });
@@ -84,6 +84,12 @@ class HomeProvider extends ChangeNotifier {
 
   final estatementStartDateCtrl = TextEditingController();
   final estatementEndDateCtrl = TextEditingController();
+
+  Future<void> refreshWallet() async {
+    final walletResponse = await _ref.read(apiServiceProvider).getWallet();
+    wallet = walletResponse;
+    notifyListeners();
+  }
 
   Future<void> pickEstatementDate(
     BuildContext context,

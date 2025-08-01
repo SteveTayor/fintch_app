@@ -1,3 +1,5 @@
+import "dart:developer";
+
 import "package:flutter/cupertino.dart";
 
 import "../modules/authentication/biometrci/views/biometric_setup_screen.dart";
@@ -50,6 +52,7 @@ import "../modules/profiles/next_of_kin_info/views/next_of_kin_info_screen.dart"
 import "../modules/profiles/personal_info/views/personal_info_screen.dart";
 import "../modules/splash/views/splash_screen.dart";
 import "../modules/unkown/views/unkown_screen.dart";
+import "../services/api/models/transfer/get_alltransactions_response.dart";
 import "../services/api/models/transfer/get_transfer_transaction_history_response.dart";
 import "../services/api/models/transfer/transfer_request.dart";
 
@@ -105,7 +108,8 @@ class RouteConfig {
         TransferSummaryScreen.routeName: (_) => const TransferSummaryScreen(),
         TransactionDetailsScreen.routeName: (ctx) {
           final args = ModalRoute.of(ctx)!.settings.arguments;
-          if (args is TransferTransaction) {
+          log("Navigating to TransactionDetailsScreen with args: $args");
+          if (args is AllTransaction) {
             return TransactionDetailsScreen.fromTransaction(args);
           } else if (args is TransferRequest) {
             return TransactionDetailsScreen.fromRequest(args);

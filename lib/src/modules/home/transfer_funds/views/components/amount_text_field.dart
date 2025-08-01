@@ -49,7 +49,7 @@ class AmountTextField extends ConsumerWidget {
           loading: const Text("Loading..."),
           empty: const Text("Empty Data"),
           onData: (balance) => Text(
-            "Wallet Balance: ₦${currentBalance.toString().formatMoney}",
+            "Wallet Balance: ₦${walletBalance.toString().formatMoney}",
           ),
         ),
         hintText: "Enter Amount",

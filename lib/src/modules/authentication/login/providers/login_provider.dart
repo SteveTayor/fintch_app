@@ -98,7 +98,7 @@ class LoginProvider extends ChangeNotifier {
             .login(email: _email, password: _password);
         final user = FirebaseAuth.instance.currentUser;
         await user?.reload(); // important: refresh the user instance
-        wait(300);
+        await wait(300);
         if (!user!.emailVerified) {
           try {
             showLoading("Sending OTP...");
@@ -127,6 +127,7 @@ class LoginProvider extends ChangeNotifier {
         }
       } catch (e) {
         cancelLoading();
+        debugPrint("OTP sending or email verification block failed: $e");
         rethrow;
       }
 
@@ -147,7 +148,7 @@ class LoginProvider extends ChangeNotifier {
         }
       } catch (e) {
         cancelLoading();
-        rethrow;
+        debugPrint("Biometric setup error: $e");
       }
 
       // Step 3: Get user profile
@@ -309,9 +310,16 @@ class LoginProvider extends ChangeNotifier {
       }
     } catch (e, st) {
       cancelLoading();
-      print("Login error: $e");
-      print("StackTrace: $st");
-      showError(e);
+      final message = e.toString();
+
+      if (message.contains("Too many requests") ||
+          message.contains("ThrottlerException:")) {
+        showError("Too many requests.");
+      } else {
+        print("Login error: $e");
+        print("StackTrace: $st");
+        showError(e);
+      }
     }
 
     //   try {
