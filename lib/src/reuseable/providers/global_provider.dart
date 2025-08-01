@@ -29,7 +29,7 @@ class GlobalProvider extends StateNotifier<GlobalState> {
 
     _balanceTimer?.cancel(); // cancel if already exists
     _balanceTimer = Timer.periodic(
-      const Duration(seconds: 20),
+      const Duration(seconds: 40),
       (t) {
         _getWalletBalance();
         // getInvestmentBalance();

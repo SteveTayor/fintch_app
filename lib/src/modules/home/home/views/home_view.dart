@@ -39,18 +39,24 @@ class _HomeViewState extends ConsumerState<HomeView> {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: const HomeAppBar(),
-      body: ListView(
-        children: const [
-          BalanceCardPageView(),
-          BalanceCardPageIndicator(),
-          CompleteProfileButton(),
-          DashboardPaymentButtons(),
-          DashboardPaymentChips(),
-          DashboardShortcuts(),
-          DashboardTransactionHistoryCard(),
-          RewardForReferralCard(),
-          SizedBox(height: 50),
-        ],
+      body: RefreshIndicator(
+        onRefresh: () async {
+          await ref.read(homeProvider).refreshWallet();
+          await ref.read(transactionHistoryProvider).loadTransactions();
+        },
+        child: ListView(
+          children: const [
+            BalanceCardPageView(),
+            BalanceCardPageIndicator(),
+            CompleteProfileButton(),
+            DashboardPaymentButtons(),
+            DashboardPaymentChips(),
+            DashboardShortcuts(),
+            DashboardTransactionHistoryCard(),
+            RewardForReferralCard(),
+            SizedBox(height: 50),
+          ],
+        ),
       ),
     );
   }

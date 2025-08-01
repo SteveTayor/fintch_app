@@ -85,6 +85,12 @@ class HomeProvider extends ChangeNotifier {
   final estatementStartDateCtrl = TextEditingController();
   final estatementEndDateCtrl = TextEditingController();
 
+  Future<void> refreshWallet() async {
+    final walletResponse = await _ref.read(apiServiceProvider).getWallet();
+    wallet = walletResponse;
+    notifyListeners();
+  }
+
   Future<void> pickEstatementDate(
     BuildContext context,
     TextEditingController controller,
