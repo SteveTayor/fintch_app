@@ -44,9 +44,11 @@ class DashboardTransactionHistoryCard extends ConsumerWidget {
             )
           else
             TransactionHistoryTile(
-              amount: tx.credit != null ? tx.credit! : (tx.debit ?? "0.00"),
+              amount: tx.credit != null
+                  ? tx.credit.toString()
+                  : tx.debit.toString(),
               isCredit: tx.credit != null ? true : false,
-              title: tx.transactionType,
+              title: tx.transactionType!,
               subTitle: tx.createdAt.formatDateTimeForUser,
               addShadow: true,
               onTap: () {

@@ -1,3 +1,6 @@
+import "dart:convert";
+import "dart:developer";
+
 import "package:flutter/material.dart";
 import "package:flutter_riverpod/flutter_riverpod.dart";
 
@@ -70,19 +73,21 @@ class WalletHistoryList extends ConsumerWidget {
             return const Center(child: CircularProgressIndicator());
           }
           final tx = list[i];
-          final isCredit = tx.credit != null && tx.credit!.isNotEmpty;
-          final amount = isCredit ? tx.credit! : (tx.debit ?? "0.00");
+          final isCredit = tx.credit != null && tx.credit.isNegative;
+          final amount = isCredit ? tx.credit : (tx.debit ?? "0.00");
           return Padding(
             padding: EdgeInsets.only(
               top: i == 0 ? 16 : 8,
             ),
             child: TransactionHistoryTile(
               isCredit: isCredit,
-              title: tx.narration,
+              title: tx.narration!,
               subTitle: tx.createdAt.transactionFormattedDate,
-              amount: amount,
+              amount: amount.toString(),
               addShadow: false,
               onTap: () {
+                print(
+                    "Navigating to TransactionDetailsScreen with transaction: ${jsonEncode(tx.toJson())}");
                 Navigator.pushNamed(
                   context,
                   TransactionDetailsScreen.routeName,

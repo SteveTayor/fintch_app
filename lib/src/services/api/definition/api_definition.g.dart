@@ -1644,6 +1644,46 @@ class _ApiDefinition implements ApiDefinition {
   }
 
   @override
+  Future<GetAllTransactionsResponse> getAllTransactionHistory(
+    String token,
+    String cfCacheStatusCheck,
+  ) async {
+    final _extra = <String, dynamic>{};
+    final queryParameters = <String, dynamic>{};
+    final _headers = <String, dynamic>{
+      r'Authorization': token,
+      r'cf-cache-status-check': cfCacheStatusCheck,
+    };
+    _headers.removeWhere((k, v) => v == null);
+    const Map<String, dynamic>? _data = null;
+    final _options = _setStreamType<GetAllTransactionsResponse>(Options(
+      method: 'GET',
+      headers: _headers,
+      extra: _extra,
+    )
+        .compose(
+          _dio.options,
+          '/loan-wallet/all-transactions',
+          queryParameters: queryParameters,
+          data: _data,
+        )
+        .copyWith(
+            baseUrl: _combineBaseUrls(
+          _dio.options.baseUrl,
+          baseUrl,
+        )));
+    final _result = await _dio.fetch<Map<String, dynamic>>(_options);
+    late GetAllTransactionsResponse _value;
+    try {
+      _value = GetAllTransactionsResponse.fromJson(_result.data!);
+    } on Object catch (e, s) {
+      errorLogger?.logError(e, s, _options);
+      rethrow;
+    }
+    return _value;
+  }
+
+  @override
   Future<GetSingleInvestmentResponse> getSingleInvestment(
     String token,
     String cfCacheStatusCheck,
@@ -2117,7 +2157,7 @@ class _ApiDefinition implements ApiDefinition {
   }
 
   @override
-  Future<PurchaseAnyProviderResponse> purchaseAirtimeProvider(
+  Future<ApiResponse<dynamic>> purchaseAirtimeProvider(
     String token,
     PurchaseAnyProviderRequest body,
   ) async {
@@ -2127,7 +2167,7 @@ class _ApiDefinition implements ApiDefinition {
     _headers.removeWhere((k, v) => v == null);
     final _data = <String, dynamic>{};
     _data.addAll(body.toJson());
-    final _options = _setStreamType<PurchaseAnyProviderResponse>(Options(
+    final _options = _setStreamType<ApiResponse<dynamic>>(Options(
       method: 'POST',
       headers: _headers,
       extra: _extra,
@@ -2144,9 +2184,12 @@ class _ApiDefinition implements ApiDefinition {
           baseUrl,
         )));
     final _result = await _dio.fetch<Map<String, dynamic>>(_options);
-    late PurchaseAnyProviderResponse _value;
+    late ApiResponse<dynamic> _value;
     try {
-      _value = PurchaseAnyProviderResponse.fromJson(_result.data!);
+      _value = ApiResponse<dynamic>.fromJson(
+        _result.data!,
+        (json) => json as dynamic,
+      );
     } on Object catch (e, s) {
       errorLogger?.logError(e, s, _options);
       rethrow;
@@ -2155,7 +2198,7 @@ class _ApiDefinition implements ApiDefinition {
   }
 
   @override
-  Future<PurchaseAnyProviderResponse> purchaseMobileData(
+  Future<ApiResponse<dynamic>> purchaseMobileData(
     String token,
     PurchaseAnyProviderRequest body,
   ) async {
@@ -2165,7 +2208,7 @@ class _ApiDefinition implements ApiDefinition {
     _headers.removeWhere((k, v) => v == null);
     final _data = <String, dynamic>{};
     _data.addAll(body.toJson());
-    final _options = _setStreamType<PurchaseAnyProviderResponse>(Options(
+    final _options = _setStreamType<ApiResponse<dynamic>>(Options(
       method: 'POST',
       headers: _headers,
       extra: _extra,
@@ -2182,9 +2225,12 @@ class _ApiDefinition implements ApiDefinition {
           baseUrl,
         )));
     final _result = await _dio.fetch<Map<String, dynamic>>(_options);
-    late PurchaseAnyProviderResponse _value;
+    late ApiResponse<dynamic> _value;
     try {
-      _value = PurchaseAnyProviderResponse.fromJson(_result.data!);
+      _value = ApiResponse<dynamic>.fromJson(
+        _result.data!,
+        (json) => json as dynamic,
+      );
     } on Object catch (e, s) {
       errorLogger?.logError(e, s, _options);
       rethrow;
@@ -2193,7 +2239,7 @@ class _ApiDefinition implements ApiDefinition {
   }
 
   @override
-  Future<PurchaseAnyProviderResponse> purchaseCableTvProvider(
+  Future<ApiResponse<dynamic>> purchaseCableTvProvider(
     String token,
     PurchaseAnyProviderRequest body,
   ) async {
@@ -2203,14 +2249,14 @@ class _ApiDefinition implements ApiDefinition {
     _headers.removeWhere((k, v) => v == null);
     final _data = <String, dynamic>{};
     _data.addAll(body.toJson());
-    final _options = _setStreamType<PurchaseAnyProviderResponse>(Options(
+    final _options = _setStreamType<ApiResponse<dynamic>>(Options(
       method: 'POST',
       headers: _headers,
       extra: _extra,
     )
         .compose(
           _dio.options,
-          '/normiworld-bill-payment/get-tv-cables',
+          '/normiworld-bill-payment/purchase-tv-bouquets',
           queryParameters: queryParameters,
           data: _data,
         )
@@ -2220,9 +2266,12 @@ class _ApiDefinition implements ApiDefinition {
           baseUrl,
         )));
     final _result = await _dio.fetch<Map<String, dynamic>>(_options);
-    late PurchaseAnyProviderResponse _value;
+    late ApiResponse<dynamic> _value;
     try {
-      _value = PurchaseAnyProviderResponse.fromJson(_result.data!);
+      _value = ApiResponse<dynamic>.fromJson(
+        _result.data!,
+        (json) => json as dynamic,
+      );
     } on Object catch (e, s) {
       errorLogger?.logError(e, s, _options);
       rethrow;
@@ -2231,7 +2280,7 @@ class _ApiDefinition implements ApiDefinition {
   }
 
   @override
-  Future<PurchaseAnyProviderResponse> purchaseElectricityProvider(
+  Future<ApiResponse<dynamic>> purchaseElectricityProvider(
     String token,
     PurchaseAnyProviderRequest body,
   ) async {
@@ -2241,7 +2290,7 @@ class _ApiDefinition implements ApiDefinition {
     _headers.removeWhere((k, v) => v == null);
     final _data = <String, dynamic>{};
     _data.addAll(body.toJson());
-    final _options = _setStreamType<PurchaseAnyProviderResponse>(Options(
+    final _options = _setStreamType<ApiResponse<dynamic>>(Options(
       method: 'POST',
       headers: _headers,
       extra: _extra,
@@ -2258,9 +2307,12 @@ class _ApiDefinition implements ApiDefinition {
           baseUrl,
         )));
     final _result = await _dio.fetch<Map<String, dynamic>>(_options);
-    late PurchaseAnyProviderResponse _value;
+    late ApiResponse<dynamic> _value;
     try {
-      _value = PurchaseAnyProviderResponse.fromJson(_result.data!);
+      _value = ApiResponse<dynamic>.fromJson(
+        _result.data!,
+        (json) => json as dynamic,
+      );
     } on Object catch (e, s) {
       errorLogger?.logError(e, s, _options);
       rethrow;

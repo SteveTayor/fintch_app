@@ -32,6 +32,7 @@ class TransferFlowProvider extends ChangeNotifier {
 
   TransferFlowProvider(this._ref, this._service) {
     loadSavedBeneficiaries(); // ← this ensures data is loaded right away
+    _loadBeneficiariesFromPrefs();
   }
 
   final TextEditingController accountNumberCtrl = TextEditingController();
@@ -193,12 +194,12 @@ class TransferFlowProvider extends ChangeNotifier {
   }
 
   /// Clear recent beneficiaries
-  void clearRecentBeneficiaries() {
-    _recentBeneficiaries.clear();
-    transactionTimestamps.clear();
-    saveBeneficiariesToPrefs();
-    notifyListeners();
-  }
+  // void clearRecentBeneficiaries() {
+  //   _recentBeneficiaries.clear();
+  //   transactionTimestamps.clear();
+  //   saveBeneficiariesToPrefs();
+  //   notifyListeners();
+  // }
 
   /// Handle account number submission
   void submitAccountNumber(String number) {

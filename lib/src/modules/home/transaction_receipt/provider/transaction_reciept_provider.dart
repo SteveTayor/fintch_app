@@ -15,10 +15,11 @@ import "package:path_provider/path_provider.dart";
 import "package:pdf/pdf.dart";
 import "package:pdf/widgets.dart" as pw;
 import "package:share_plus/share_plus.dart";
-
+import 'package:url_launcher/url_launcher.dart';
 import "../../../../configs/app_assets.dart";
 import "../../../../configs/route_config.dart";
 import "../../../../reuseable/utils/show_text.dart";
+import "../../../../services/api/models/transfer/get_alltransactions_response.dart";
 import "../../../../services/api/models/transfer/get_transfer_transaction_history_response.dart";
 import "../../../../services/api/models/transfer/transfer_request.dart";
 import "../../../dashboard/views/dashboard_screen.dart";
@@ -79,54 +80,93 @@ class TransactionReceiptProvider extends ChangeNotifier {
 
   /// Initializing the provider with either transaction history or transfer request data
   void initializeData({
-    TransferTransaction? transaction,
+    AllTransaction? transaction,
     TransferRequest? transferRequest,
   }) {
     try {
       if (transaction != null) {
+        print(
+          "AllTransactions are here : ${transaction.toJson()}",
+        );
         _initializeFromTransaction(transaction);
       } else if (transferRequest != null) {
+        print(
+          "TransactionRequest are here : ${transferRequest.toJson()}",
+        );
         _initializeFromTransferRequest(transferRequest);
       } else {
         throw Exception("Both transaction and transferRequest cannot be null");
       }
     } catch (e, st) {
       _errorMessage = "Failed to initialize transaction data";
-      log(
+      print(
         "TransactionReceiptProvider initialization error: $e",
-        stackTrace: st,
       );
+      print("stacktrace::: $st");
       notifyListeners();
     }
   }
 
   /// Initialize from transaction history data
-  void _initializeFromTransaction(TransferTransaction transaction) {
-    final isCredit =
-        transaction.credit != null && transaction.credit!.isNotEmpty;
+  void _initializeFromTransaction(AllTransaction? transaction) {
+    print(
+        "Received transaction for receipt: raw transaction=${transaction!.toJson()}");
+
+    final isCredit = transaction.credit != null && transaction.credit != 0;
+    print('Is credit is::... ${isCredit}');
+
     final amount =
         isCredit ? transaction.credit! : (transaction.debit ?? "0.00");
+    print('Is amount available is::... ${amount}');
+    try {
+      _state = TransactionReceiptState(
+        amount: amount.toString(),
+        isCredit: isCredit,
+        beneficiaryAccountLogo: "",
+        reference: transaction.metadata?.txnId ?? "-", // safely fallback
+        transactionDate: transaction.createdAt,
+        senderAccountName:
+            _extractDisplayValue(transaction.fromAccountName) ?? "",
+        senderAccountBank: _extractDisplayValue(transaction.fromBankName) ?? "",
+        senderAccountNumber: transaction.fromAccount ?? "-",
+        beneficiaryName: _extractDisplayValue(transaction.toAccountName) ?? "",
+        statusText: transaction.transactionStatus ?? "Unknown",
+        transactionType: transaction.transactionType ?? "",
+        beneficiaryBank: _extractDisplayValue(transaction.toBankName),
+        beneficiaryAccount:
+            _extractDisplayValue(transaction.toWalletAccountNumber),
+        remark: (transaction.narration?.isEmpty ?? true)
+            ? "—"
+            : transaction.narration!,
+        isFromHistory: true,
+        transactionFee: _extractDisplayValue(transaction.transferFee) ?? "",
+      );
+      // print("✅ Initialized state:\n"
+      //     "Amount: ${_state.amount}\n"
+      //     "Is Credit: ${_state.isCredit}\n"
+      //     "Beneficiary Logo: ${_state.beneficiaryAccountLogo}\n"
+      //     "Reference: ${_state.reference}\n"
+      //     "Transaction Date: ${_state.transactionDate}\n"
+      //     "Sender Name: ${_state.senderAccountName}\n"
+      //     "Sender Bank: ${_state.senderAccountBank}\n"
+      //     "Sender Account: ${_state.senderAccountNumber}\n"
+      //     "Beneficiary Name: ${_state.beneficiaryName}\n"
+      //     "Status Text: ${_state.statusText}\n"
+      //     "Transaction Type: ${_state.transactionType}\n"
+      //     "Beneficiary Bank: ${_state.beneficiaryBank}\n"
+      //     "Beneficiary Account: ${_state.beneficiaryAccount}\n"
+      //     "Remark: ${_state.remark}\n"
+      //     "From History: ${_state.isFromHistory}");
+    } catch (e, st) {
+      print(
+        "❌ Exception in _initializeFromTransaction: $e",
+      );
 
-    _state = TransactionReceiptState(
-      amount: amount,
-      isCredit: isCredit,
-      beneficiaryAccountLogo: "",
-      reference: transaction.transactionRef,
-      transactionDate: transaction.createdAt,
-      senderAccountName:
-          _extractDisplayValue(transaction.fromAccountName) ?? "",
-      senderAccountBank: _extractDisplayValue(transaction.fromBankName) ?? "",
-      senderAccountNumber: transaction.fromAccount ?? "-",
-      beneficiaryName: _extractDisplayValue(transaction.toAccountName) ?? "",
-      statusText: transaction.transactionStatus,
-      transactionType: transaction.transactionType,
-      beneficiaryBank: _extractDisplayValue(transaction.toBankName),
-      beneficiaryAccount: _extractDisplayValue(transaction.toAccount),
-      remark: transaction.narration.isEmpty ? "—" : transaction.narration,
-      isFromHistory: true,
-    );
+      print("❌ Error occurred while initializing transaction receipt state");
+      print("Exception: $e");
+      print("Stacktrace: $st");
+    }
 
-    log("Initialized from transaction: ${transaction.transactionRef}");
     notifyListeners();
   }
 
@@ -207,19 +247,40 @@ class TransactionReceiptProvider extends ChangeNotifier {
     }
   }
 
-  /// Handle support button press
-  void onSupportPressed() {
-    try {
-      // TODO: Implement support functionality
-      // This could open a help center, chat support, or contact form
-      log("Support button pressed - implement support functionality");
-      showText("Support coming soon");
-    } catch (e, st) {
-      _errorMessage = "Failed to open support";
-      log("Support error: $e", stackTrace: st);
-      notifyListeners();
-    }
+  void onSupportPressed() async {
+    final ref = state.reference;
+    final subject = Uri.encodeComponent("Transaction Issue: $ref");
+    final body = Uri.encodeComponent(
+      "Hello,\n\nI have a complaint about a transaction with the reference: $ref.\n\nPlease assist.\n\nThanks.",
+    );
+
+    final Uri emailUri = Uri(
+      scheme: 'mailto',
+      path: 'support@tradelenda.com', // <-- support email
+      query: 'subject=$subject&body=$body',
+    );
+
+    // if (await canLaunchUrl(emailUri)) {
+    await launchUrl(emailUri);
+    notifyListeners();
+    // } else {
+    // print("❌ Could not launch email composer");
+    // }
   }
+
+  /// Handle support button press
+  // void onSupportPressed() {
+  //   try {
+  //     // TODO: Implement support functionality
+  //     // This could open a help center, chat support, or contact form
+  //     log("Support button pressed - implement support functionality");
+  //     showText("Support coming soon");
+  //   } catch (e, st) {
+  //     _errorMessage = "Failed to open support";
+  //     log("Support error: $e", stackTrace: st);
+  //     notifyListeners();
+  //   }
+  // }
 
   Future<void> shareReceiptAsImage() async {
     try {

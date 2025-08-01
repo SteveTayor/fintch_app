@@ -30,13 +30,16 @@ class AmountField extends ConsumerWidget {
     final wallet = ref.watch(homeProvider);
     final walletBalance =
         double.parse(wallet.wallet?.data?.wallet.availableBalance ?? "0");
+
     final globalState = ref.watch(globalProvider);
     final currentBalance =
         double.parse(globalState.walletBalance.value?.accountBalance ?? "0");
 
     // Comment: Update wallet balance in state if it differs from current balance.
-    if (state.walletBalance != currentBalance) {
-      notifier.updateWalletBalance(currentBalance);
+    if (state.walletBalance != walletBalance) {
+      Future.microtask(() {
+        notifier.updateWalletBalance(walletBalance);
+      });
     }
 
     return Padding(
@@ -69,7 +72,7 @@ class AmountField extends ConsumerWidget {
         },
         readOnly: provider.type != BillType.airtime,
         validator: (value) => provider.type == BillType.airtime
-            ? Validator.instance.validateAmount(value, currentBalance)
+            ? Validator.instance.validateAmount(value, walletBalance)
             : null,
       ),
     );

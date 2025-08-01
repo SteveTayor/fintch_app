@@ -4,6 +4,8 @@ import "package:flutter_riverpod/flutter_riverpod.dart";
 import "../../../../../reuseable/components/app_bar_text.dart";
 import "../../../../../reuseable/components/app_scaffold.dart";
 import "../../../../../reuseable/components/buttons/app_bar_back_button.dart";
+import "../../../../../reuseable/components/inactivity_wrapper.dart";
+import "../../../../../services/inactivity/inactivity_service.dart";
 import "../../provider/bill_summary_provider.dart";
 import "../../state/bill_model.dart";
 import "../../state/payment_options_model.dart";
@@ -33,6 +35,13 @@ class BillingSummaryScreen extends ConsumerStatefulWidget {
 
 class _BillingSummaryScreenState extends ConsumerState<BillingSummaryScreen> {
   @override
+  void dispose() {
+    // Clean up inactivity service when app is disposed
+    InactivityService.instance.cancel();
+    super.dispose();
+  }
+
+  @override
   Widget build(BuildContext context) {
     final amount = widget.customAmount > 0
         ? widget.customAmount
@@ -43,161 +52,163 @@ class _BillingSummaryScreenState extends ConsumerState<BillingSummaryScreen> {
     final notifier =
         ref.watch(billingSummaryProvider(widget.provider.id).notifier);
 
-    return AppScaffold(
-      appBar: AppBar(
-        leading: const AppBarBackButton(),
-        title: const AppBarText("BILLING SUMMARY"),
-        centerTitle: true,
-        backgroundColor: Colors.white,
-        elevation: 0,
-      ),
-      backgroundColor: Colors.grey.shade50,
-      body: Column(
-        children: [
-          Expanded(
-            child: SingleChildScrollView(
-              padding: const EdgeInsets.all(16),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  // Summary Card
-                  Container(
-                    width: double.infinity,
-                    padding: const EdgeInsets.all(24),
-                    decoration: BoxDecoration(
-                      color: Colors.white,
-                      borderRadius: BorderRadius.circular(12),
-                      boxShadow: [
-                        BoxShadow(
-                          color: Colors.grey.shade200,
-                          blurRadius: 8,
-                          offset: const Offset(0, 2),
-                        ),
-                      ],
-                    ),
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        // Amount - larger and centered
-                        Center(
-                          child: Column(
-                            children: [
-                              Text(
-                                "Amount",
-                                style: TextStyle(
-                                  fontSize: 14,
-                                  color: Colors.grey.shade600,
-                                  fontWeight: FontWeight.normal,
-                                ),
-                              ),
-                              const SizedBox(height: 4),
-                              Text(
-                                "₦${amount.toStringAsFixed(2)}",
-                                style: const TextStyle(
-                                  fontSize: 24,
-                                  fontWeight: FontWeight.bold,
-                                  color: Colors.black,
-                                ),
-                              ),
-                            ],
+    return InactivityWrapper(
+      child: AppScaffold(
+        appBar: AppBar(
+          leading: const AppBarBackButton(),
+          title: const AppBarText("BILLING SUMMARY"),
+          centerTitle: true,
+          backgroundColor: Colors.white,
+          elevation: 0,
+        ),
+        backgroundColor: Colors.grey.shade50,
+        body: Column(
+          children: [
+            Expanded(
+              child: SingleChildScrollView(
+                padding: const EdgeInsets.all(16),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    // Summary Card
+                    Container(
+                      width: double.infinity,
+                      padding: const EdgeInsets.all(24),
+                      decoration: BoxDecoration(
+                        color: Colors.white,
+                        borderRadius: BorderRadius.circular(12),
+                        boxShadow: [
+                          BoxShadow(
+                            color: Colors.grey.shade200,
+                            blurRadius: 8,
+                            offset: const Offset(0, 2),
                           ),
-                        ),
-
-                        const SizedBox(height: 32),
-
-                        // To: Phone number
-                        _buildSummaryRow("To:", widget.phoneNumber),
-                        const SizedBox(height: 16),
-
-                        _buildSummaryRow("Bill Type", _getBillTypeText()),
-                        const SizedBox(height: 16),
-
-                        _buildSummaryRow(
-                          "Transaction fee",
-                          "₦${transactionFee.toStringAsFixed(2)}",
-                        ),
-                        const SizedBox(height: 16),
-
-                        _buildSummaryRow("Description", _getDescription()),
-                        const SizedBox(height: 16),
-
-                        _buildSummaryRow("Network", widget.provider.name),
-
-                        const SizedBox(height: 32),
-
-                        // Total section with different styling
-                        Container(
-                          padding: const EdgeInsets.symmetric(vertical: 16),
-                          decoration: BoxDecoration(
-                            border: Border(
-                              top: BorderSide(color: Colors.grey.shade200),
+                        ],
+                      ),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          // Amount - larger and centered
+                          Center(
+                            child: Column(
+                              children: [
+                                Text(
+                                  "Amount",
+                                  style: TextStyle(
+                                    fontSize: 14,
+                                    color: Colors.grey.shade600,
+                                    fontWeight: FontWeight.normal,
+                                  ),
+                                ),
+                                const SizedBox(height: 4),
+                                Text(
+                                  "₦${amount.toStringAsFixed(2)}",
+                                  style: const TextStyle(
+                                    fontSize: 24,
+                                    fontWeight: FontWeight.bold,
+                                    color: Colors.black,
+                                  ),
+                                ),
+                              ],
                             ),
                           ),
-                          child: _buildSummaryRow(
-                            "Total",
-                            "₦${total.toStringAsFixed(2)}",
-                            isTotal: true,
+
+                          const SizedBox(height: 32),
+
+                          // To: Phone number
+                          _buildSummaryRow("To:", widget.phoneNumber),
+                          const SizedBox(height: 16),
+
+                          _buildSummaryRow("Bill Type", _getBillTypeText()),
+                          const SizedBox(height: 16),
+
+                          _buildSummaryRow(
+                            "Transaction fee",
+                            "₦${transactionFee.toStringAsFixed(2)}",
                           ),
-                        ),
-                      ],
+                          const SizedBox(height: 16),
+
+                          _buildSummaryRow("Description", _getDescription()),
+                          const SizedBox(height: 16),
+
+                          _buildSummaryRow("Network", widget.provider.name),
+
+                          const SizedBox(height: 32),
+
+                          // Total section with different styling
+                          Container(
+                            padding: const EdgeInsets.symmetric(vertical: 16),
+                            decoration: BoxDecoration(
+                              border: Border(
+                                top: BorderSide(color: Colors.grey.shade200),
+                              ),
+                            ),
+                            child: _buildSummaryRow(
+                              "Total",
+                              "₦${total.toStringAsFixed(2)}",
+                              isTotal: true,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+
+                    const SizedBox(height: 100), // Space for bottom button
+                  ],
+                ),
+              ),
+            ),
+
+            // Bottom button
+            Container(
+              padding: const EdgeInsets.all(16),
+              color: Colors.white,
+              child: SizedBox(
+                width: double.infinity,
+                child: ElevatedButton(
+                  onPressed: ref
+                          .watch(billingSummaryProvider(widget.provider.id))
+                          .isProcessing
+                      ? null
+                      : () => notifier.onProceed(
+                            provider: widget.provider,
+                            phoneNumber: widget.phoneNumber,
+                            amount: amount,
+                            meterNumber: widget.meterNumber,
+                            smartCardNumber: widget.smartCardNumber,
+                            selectedOption: widget.selectedOption,
+                          ),
+                  style: ElevatedButton.styleFrom(
+                    foregroundColor: Colors.white,
+                    padding: const EdgeInsets.symmetric(vertical: 16),
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(25),
                     ),
                   ),
-
-                  const SizedBox(height: 100), // Space for bottom button
-                ],
-              ),
-            ),
-          ),
-
-          // Bottom button
-          Container(
-            padding: const EdgeInsets.all(16),
-            color: Colors.white,
-            child: SizedBox(
-              width: double.infinity,
-              child: ElevatedButton(
-                onPressed: ref
-                        .watch(billingSummaryProvider(widget.provider.id))
-                        .isProcessing
-                    ? null
-                    : () => notifier.onProceed(
-                          provider: widget.provider,
-                          phoneNumber: widget.phoneNumber,
-                          amount: amount,
-                          meterNumber: widget.meterNumber,
-                          smartCardNumber: widget.smartCardNumber,
-                          selectedOption: widget.selectedOption,
+                  child: ref
+                          .watch(billingSummaryProvider(widget.provider.id))
+                          .isProcessing
+                      ? const SizedBox(
+                          width: 20,
+                          height: 20,
+                          child: CircularProgressIndicator(
+                            strokeWidth: 2,
+                            valueColor:
+                                AlwaysStoppedAnimation<Color>(Colors.white),
+                          ),
+                        )
+                      : const Text(
+                          "Proceed",
+                          style: TextStyle(
+                            fontSize: 16,
+                            fontWeight: FontWeight.w600,
+                          ),
                         ),
-                style: ElevatedButton.styleFrom(
-                  foregroundColor: Colors.white,
-                  padding: const EdgeInsets.symmetric(vertical: 16),
-                  shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(25),
-                  ),
                 ),
-                child: ref
-                        .watch(billingSummaryProvider(widget.provider.id))
-                        .isProcessing
-                    ? const SizedBox(
-                        width: 20,
-                        height: 20,
-                        child: CircularProgressIndicator(
-                          strokeWidth: 2,
-                          valueColor:
-                              AlwaysStoppedAnimation<Color>(Colors.white),
-                        ),
-                      )
-                    : const Text(
-                        "Proceed",
-                        style: TextStyle(
-                          fontSize: 16,
-                          fontWeight: FontWeight.w600,
-                        ),
-                      ),
               ),
             ),
-          ),
-        ],
+          ],
+        ),
       ),
     );
   }

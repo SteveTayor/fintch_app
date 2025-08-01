@@ -57,12 +57,14 @@ class AccountListItem extends StatelessWidget {
                         size: 20,
                       ),
               ),
-              const SizedBox(width: 12),
+              const SizedBox(width: 8),
               Expanded(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
+                      // 'agshjgujwah8oqiwheoihjqidbwqkjbdjhbadsjhbjsabhjabsvbdjabdjhb',
+
                       account.name,
                       style: const TextStyle(
                         fontWeight: FontWeight.w700,
@@ -98,7 +100,7 @@ class AccountListItem extends StatelessWidget {
                               fontSize: 14,
                             ),
                             softWrap: true,
-                            overflow: TextOverflow.visible,
+                            overflow: TextOverflow.ellipsis,
                           ),
                         ),
                       ],

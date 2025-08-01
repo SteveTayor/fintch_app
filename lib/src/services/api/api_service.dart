@@ -69,6 +69,7 @@ import "models/transaction_pin/check_pin_response.dart";
 import "models/transaction_pin/create_pin_request.dart";
 import "models/transaction_pin/create_pin_response.dart";
 import "models/transaction_pin/reset_pin_request.dart";
+import "models/transfer/get_alltransactions_response.dart";
 import "models/transfer/get_beneficiary_account_response.dart";
 import "models/transfer/get_sender_account_response.dart";
 import "models/transfer/get_transfer_transaction_history_response.dart";
@@ -735,6 +736,21 @@ class ApiService {
     );
   }
 
+  Future<GetAllTransactionsResponse> getAllTransactionHistory({
+    String? errorMsg,
+  }) async {
+    return _guard<GetAllTransactionsResponse>(
+      () async {
+        var res = await _apiDefinition.getAllTransactionHistory(
+          await _token,
+          _sterilizer,
+        );
+        return res;
+      },
+      errorMsg,
+    );
+  }
+
   Future<ApplyForLoanResponse> applyForLoan(
     ApplyForLoanRequest body, {
     String? errorMsg,
@@ -936,7 +952,7 @@ class ApiService {
   }
 
   /// Purchase airtime
-  Future<PurchaseAnyProviderResponse> purchaseAirtimeProvider(
+  Future<ApiResponse> purchaseAirtimeProvider(
     PurchaseAnyProviderRequest body, {
     String? errorMsg,
   }) async {
@@ -949,7 +965,7 @@ class ApiService {
   }
 
   /// Purchase mobile data
-  Future<PurchaseAnyProviderResponse> purchaseMobileData(
+  Future<ApiResponse> purchaseMobileDataProvider(
     PurchaseAnyProviderRequest body, {
     String? errorMsg,
   }) async {
@@ -962,7 +978,7 @@ class ApiService {
   }
 
   /// Purchase Cable TV subscription
-  Future<PurchaseAnyProviderResponse> purchaseCableTvProvider(
+  Future<ApiResponse> purchaseCableTvProvider(
     PurchaseAnyProviderRequest body, {
     String? errorMsg,
   }) async {
@@ -975,7 +991,7 @@ class ApiService {
   }
 
   /// Purchase electricity
-  Future<PurchaseAnyProviderResponse> purchaseElectricityProvider(
+  Future<ApiResponse> purchaseElectricityProvider(
     PurchaseAnyProviderRequest body, {
     String? errorMsg,
   }) async {

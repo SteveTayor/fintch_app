@@ -8,6 +8,7 @@ import "package:flutter_riverpod/flutter_riverpod.dart";
 
 import "../../../../configs/route_config.dart";
 import "../../../../reuseable/components/loading/show_loading.dart";
+import "../../../../reuseable/providers/global_provider.dart";
 import "../../../../reuseable/utils/exceptions/trade_lenda_exception.dart";
 import "../../../../reuseable/utils/extensions/context_extension.dart";
 import "../../../../reuseable/utils/open_bottom_sheet.dart";
@@ -18,6 +19,7 @@ import "../../../../services/api/models/transfer/get_beneficiary_account_respons
 import "../../../../services/api/models/transfer/transfer_request.dart";
 import "../../../../services/storage/secure_storage_helper.dart";
 import "../../../authentication/biometrci/provider/biometric_service.dart";
+import "../../../dashboard/providers/dashboard_provider.dart";
 import "../../home/providers/home_provider.dart";
 import "../../transaction_receipt/views/transaction_receipt_screen.dart";
 import "../../transfer_funds/providers/transfer_funds_provider.dart";
@@ -168,6 +170,8 @@ class TransferSummaryProvider {
         isWalletTransfer: fundsProvider.transferIsIntra,
         transactionTime: transactionTime,
       );
+      _ref.read(dashboardProvider).init();
+      _ref.read(globalProvider.notifier).repeatedlyCallBalance();
 
       unawaited(
         // ignore: use_build_context_synchronously
