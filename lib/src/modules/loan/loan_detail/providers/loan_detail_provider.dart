@@ -1,5 +1,6 @@
 import "package:flutter/material.dart";
 import "package:flutter_riverpod/flutter_riverpod.dart";
+import "package:url_launcher/url_launcher.dart";
 
 import "../../../../configs/route_config.dart";
 import "../../../../reuseable/components/loading/show_loading.dart";
@@ -72,7 +73,21 @@ class LoanDetailProvider
   Future<void> onReportIssue(GetLoanByIdResponse record) async {
     try {
       showLoading();
-      showText("Reporting issue coming soon");
+      // showText("Reporting issue coming soon");
+      final ref = record.id;
+      final subject = Uri.encodeComponent("Loan Transaction Issue: $ref");
+      final body = Uri.encodeComponent(
+        "Hello,\n\nI have a complaint about a loan transaction with id: $ref.\n\nPlease assist.\n\nThanks.",
+      );
+
+      final Uri emailUri = Uri(
+        scheme: 'mailto',
+        path: 'support@tradelenda.com', // <-- support email
+        query: 'subject=$subject&body=$body',
+      );
+
+      // if (await canLaunchUrl(emailUri)) {
+      await launchUrl(emailUri);
       cancelLoading();
       showText("Issue reported successfully. Our team will review it shortly.");
     } catch (e) {
