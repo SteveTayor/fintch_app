@@ -5,7 +5,9 @@ import "../../../../configs/route_config.dart";
 import "../../../../reuseable/providers/global_provider.dart";
 import "../../../../reuseable/utils/extensions/date_time_extension.dart";
 import "../../../home/home/providers/home_provider.dart";
+import "../../add_documents/providers/add_documents_provider.dart";
 import "../../add_documents/views/add_documents_screen.dart";
+import "../../bank_details/provider/bank_details_provider.dart";
 import "../../bank_details/views/bank_details_screen.dart";
 import "../../business_details/providers/business_details_provider.dart";
 import "../../business_details/views/business_details_screen.dart";
@@ -38,6 +40,7 @@ class CompleteProfileProvider {
   }
 
   void onBankDetails() {
+    _populateBankDetails();
     navigator.pushNamed(BankDetailsScreen.routeName);
   }
 
@@ -46,6 +49,38 @@ class CompleteProfileProvider {
   }
 
   void onArmBankDetails() {}
+
+  void _populateDocuments() {
+    // implement _populateNextofKin
+    var loanDetails = _ref.read(globalProvider).loanProfileDetails.valueOrNull;
+    if (loanDetails == null) return;
+    var addDoc = loanDetails.loanDocumentDetails;
+    if (addDoc == null) return;
+    var provider = _ref.read(addDocumentsProvider);
+
+    provider.idType = addDoc.identityCard;
+    // provider.relationship = nok.relationship;
+    // provider.phoneCtrl.text = nok.phoneNumber;
+    // provider.emailCtrl.text = nok.email;
+    // provider.addressCtrl.text = nok.address;
+    // provider.lastNameCtrl.text = nok.lastName;
+    // provider.gender = nok.gender;
+  }
+
+  void _populateBankDetails() {
+    // implement _populateNextofKin
+    var loanDetails = _ref.read(globalProvider).loanProfileDetails.valueOrNull;
+    if (loanDetails == null) return;
+    var bankDt = loanDetails.bankDetails;
+    if (bankDt == null) return;
+    var provider = _ref.read(bankDetailsProvider);
+
+    provider.bankName = bankDt.bankName;
+    provider.hasOnlineBanking = bankDt.hasOnlineBanking == true ? "Yes" : "No";
+    provider.wasLoanTakenBefore =
+        bankDt.wasLoanTakenWithinTheLast12Months == true ? "Yes" : "No";
+    provider.emailCtrl.text = bankDt.email;
+  }
 
   void _populateNextofKinDetails() {
     // implement _populateNextofKin

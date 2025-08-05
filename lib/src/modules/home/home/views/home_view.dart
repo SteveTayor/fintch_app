@@ -2,6 +2,7 @@ import "package:flutter/material.dart";
 import "package:flutter_riverpod/flutter_riverpod.dart";
 
 import "../../../../reuseable/components/inactivity_wrapper.dart";
+import "../../../../reuseable/providers/global_provider.dart";
 import "../../../../services/inactivity/inactivity_service.dart";
 import "../../wallet_transaction_history/provider/wallet_transaction_provider.dart";
 import "../providers/home_provider.dart";
@@ -53,6 +54,7 @@ class _HomeViewState extends ConsumerState<HomeView> {
           onRefresh: () async {
             await ref.read(homeProvider).refreshWallet();
             await ref.read(transactionHistoryProvider).loadTransactions();
+            await ref.read(globalProvider.notifier).getLoanDetails();
           },
           child: ListView(
             children: const [

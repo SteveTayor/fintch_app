@@ -43,7 +43,7 @@ class MoreProvider extends ChangeNotifier {
 
       // Reset states
       onLogin();
-      // _ref.invalidate(dashboardProvider);
+      _ref.invalidate(dashboardProvider);
       // _ref.invalidate(homeProvider);
 
       cancelLoading();

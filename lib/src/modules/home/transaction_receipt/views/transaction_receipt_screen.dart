@@ -191,7 +191,7 @@ class _TransactionDetailsScreenState
                 children: [
                   if (state.beneficiaryName != "—")
                     Text(
-                      "Transfer to ${state.beneficiaryName.toUpperCase()}",
+                      "${state.remark.toLowerCase().contains("bill payment") ? "" : "Transfer to"}  ${state.beneficiaryName.toUpperCase()}",
                       style: context.textTheme.bodyLarge?.copyWith(
                         fontWeight: FontWeight.bold,
                       ),
@@ -227,7 +227,7 @@ class _TransactionDetailsScreenState
         ),
         SummaryKeyValue(
           "Fee",
-          "₦${(state.remark.toLowerCase().contains("bill payment") || state.remark.toLowerCase().contains("cable") || state.remark.toLowerCase().contains("data purchase") || state.remark.toLowerCase().contains("airtime")) ? 0.00 : state.transactionFee}",
+          "₦${(state.remark.toLowerCase().contains("bill payment") || state.remark.toLowerCase().contains("cable") || state.remark.toLowerCase().contains("data bundle purchase") || state.remark.toLowerCase().contains("airtime")) ? 0.00 : state.transactionFee}",
           fontSize: context.textTheme.bodySmall?.fontSize,
         ),
         const Divider(),
@@ -297,13 +297,25 @@ class _TransactionDetailsScreenState
           const SizedBox(height: 8),
           if (state.utilityMeterNumber != "" &&
               state.utilityMeterNumber != null)
-            SummaryKeyValue("Meter Number", state.utilityMeterNumber ?? ""),
+            SummaryKeyValue(
+              "Meter Number",
+              state.utilityMeterNumber ?? "",
+              keyColor: keyColor,
+            ),
           const SizedBox(height: 8),
           if (state.utilityUnit != "" && state.utilityUnit != null)
-            SummaryKeyValue("Units", "${state.utilityUnit}"),
+            SummaryKeyValue(
+              "Units",
+              "${state.utilityUnit}",
+              keyColor: keyColor,
+            ),
           const SizedBox(height: 8),
           if (state.utilityToken != "" && state.utilityToken != null)
-            SummaryKeyValue("Token", state.utilityToken ?? ""),
+            SummaryKeyValue(
+              "Token",
+              state.utilityToken ?? "",
+              keyColor: keyColor,
+            ),
           const SizedBox(height: 8),
         ],
         SummaryKeyValue(
