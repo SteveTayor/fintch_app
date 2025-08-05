@@ -1,5 +1,6 @@
 import "dart:async";
 
+import "package:dio/dio.dart";
 import "package:flutter/material.dart";
 import "package:flutter_riverpod/flutter_riverpod.dart";
 
@@ -31,6 +32,9 @@ class RequestNewLoanProvider extends StateNotifier<RequestNewLoanState> {
       currentPage = pageController.page?.toInt() ?? 0;
       state = state.copyWith(canPop: currentPage == 0);
     });
+
+    // Fetch durations immediately
+    fetchLoanDurations();
   }
 
   final formKey = GlobalKey<FormState>();
@@ -117,6 +121,20 @@ class RequestNewLoanProvider extends StateNotifier<RequestNewLoanState> {
       navigator.pop();
     } catch (e) {
       showError(e);
+    }
+  }
+
+  Future<void> fetchLoanDurations() async {
+    try {
+      final response =
+          await Dio().get("https://prime.tradelenda.com/api/v1/loans/duration");
+      final data = response.data as Map<String, dynamic>;
+
+      final durations = data.values.map((e) => e.toString()).toList();
+
+      state = state.copyWith(durationOptions: durations);
+    } catch (e) {
+      showError("Failed to fetch loan durations");
     }
   }
 
