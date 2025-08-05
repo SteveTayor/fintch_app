@@ -90,7 +90,7 @@ class LoanSummaryView extends ConsumerWidget {
                     TextSpan(
                       text: "Terms and Conditions",
                       recognizer: TapGestureRecognizer()
-                        ..onTap = provider.onTermsAndConditions,
+                        ..onTap = () => provider.onTermsAndConditions(context),
                       style: const TextStyle(
                         color: Colors.blue,
                         decoration: TextDecoration.underline,

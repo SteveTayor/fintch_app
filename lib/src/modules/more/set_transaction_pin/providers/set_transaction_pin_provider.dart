@@ -55,6 +55,12 @@ class SetTransactionProvider extends ChangeNotifier {
         isConfirmation ? "Verifying your PIN..." : "Creating your PIN...",
       );
 
+      final isOwned = await SecureStorageHelper.instance
+          .isTransactionPinOwnedByCurrentUser();
+      if (!isOwned) {
+        await SecureStorageHelper.instance.clearTransactionPin();
+      }
+
       if (isConfirmation) {
         // Try to confirm existing PIN using changeTransactionPin
         try {

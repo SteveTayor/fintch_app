@@ -18,7 +18,10 @@ import "package:share_plus/share_plus.dart";
 import 'package:url_launcher/url_launcher.dart';
 import "../../../../configs/app_assets.dart";
 import "../../../../configs/route_config.dart";
+import "../../../../reuseable/components/loading/show_loading.dart";
 import "../../../../reuseable/utils/show_text.dart";
+import "../../../../services/api/api_service.dart";
+import "../../../../services/api/models/base/base_model_response.dart";
 import "../../../../services/api/models/transfer/get_alltransactions_response.dart";
 import "../../../../services/api/models/transfer/get_transfer_transaction_history_response.dart";
 import "../../../../services/api/models/transfer/transfer_request.dart";
@@ -54,6 +57,7 @@ class TransactionReceiptProvider extends ChangeNotifier {
     isFromHistory: false,
     beneficiaryAccountLogo: "",
     senderAccountNumber: "",
+    utilityToken: "",
   );
 
   TransactionReceiptState get state => _state;
@@ -67,6 +71,9 @@ class TransactionReceiptProvider extends ChangeNotifier {
 
     _startFallbackTimer(); // <-- Start timeout logic here
   }
+
+  bool get isUtilityTransaction =>
+      state.remark.toLowerCase().contains("bill payment");
 
   bool get isLoading => _isLoading;
   String? get errorMessage => _errorMessage;
@@ -89,6 +96,10 @@ class TransactionReceiptProvider extends ChangeNotifier {
           "AllTransactions are here : ${transaction.toJson()}",
         );
         _initializeFromTransaction(transaction);
+        if (isUtilityTransaction) {
+          Future.microtask(
+              () => fetchUtilityToken(navigatorKey.currentContext!));
+        }
       } else if (transferRequest != null) {
         print(
           "TransactionRequest are here : ${transferRequest.toJson()}",
@@ -104,6 +115,62 @@ class TransactionReceiptProvider extends ChangeNotifier {
       );
       print("stacktrace::: $st");
       notifyListeners();
+    }
+  }
+
+  Future<void> fetchUtilityToken(BuildContext context) async {
+    try {
+      _setLoading(true);
+      final reference = state.reference;
+      showLoading("fetching token");
+
+      ApiResponse response = await _ref
+          .read(apiServiceProvider)
+          .getUtilityElectricityToken(reference);
+
+      if (response != null && response.data != null) {
+        final tokenData = response.data["token"];
+        final instructions = tokenData["instructions"] ?? "";
+
+// Extract token and unit from instructions string
+        final tokenRegex = RegExp(r'^Token:\s+([\d\s]+)', multiLine: true);
+        final unitRegex = RegExp(r'Unit:\s+(\d+\.\d+)');
+
+        final tokenMatch = tokenRegex.firstMatch(instructions);
+        final unitMatch = unitRegex.firstMatch(instructions);
+
+        final token = tokenMatch?.group(1)?.replaceAll(" ", "") ?? "";
+        final unit = unitMatch?.group(1) ?? "";
+
+        final meterNumber = tokenData["accountId"] ?? "";
+        // ✅ Extract beneficiary name from operator
+        final operator = tokenData["operator"];
+        final beneficiaryName = operator?["name"] ?? "—";
+
+        print("Token: $token");
+        print("Unit: $unit");
+        print("Meter: $meterNumber");
+
+        _state = _state.copyWith(
+          utilityToken: token,
+          utilityUnit: unit,
+          utilityMeterNumber: meterNumber,
+          beneficiaryName: beneficiaryName,
+        );
+
+        cancelLoading();
+        notifyListeners();
+      } else {
+        cancelLoading();
+        // showText("Token not found for this transaction.");
+      }
+    } catch (e) {
+      cancelLoading();
+      showText("Error retrieving token.");
+      debugPrint("Token fetch error: $e");
+    } finally {
+      cancelLoading();
+      _setLoading(false);
     }
   }
 

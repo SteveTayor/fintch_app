@@ -32,7 +32,7 @@ import "../../forgot_password/views/forgot_password_screen.dart";
 import "../../sign_up/views/sign_up_screen.dart";
 import "../../verify_account/views/verify_account_screen.dart";
 
-final loginProvider = ChangeNotifierProvider(
+final loginProvider = ChangeNotifierProvider.autoDispose<LoginProvider>(
   (ref) => LoginProvider(ref.read(apiServiceProvider), ref),
 );
 
@@ -98,7 +98,7 @@ class LoginProvider extends ChangeNotifier {
             .login(email: _email, password: _password);
         final user = FirebaseAuth.instance.currentUser;
         await user?.reload(); // important: refresh the user instance
-        await wait(300);
+        await wait(350);
         if (!user!.emailVerified) {
           try {
             showLoading("Sending OTP...");
@@ -122,26 +122,48 @@ class LoginProvider extends ChangeNotifier {
             );
           } catch (e) {
             cancelLoading();
-            rethrow;
+            showError("OTP sending failed");
+            return; // ✅ CRITICAL: Stop the flow
           }
         }
       } catch (e) {
         cancelLoading();
-        debugPrint("OTP sending or email verification block failed: $e");
-        rethrow;
+        debugPrint("Firebase login failed: $e");
+        showError("Login failed");
+        return; // ✅ CRITICAL: Stop the flow
       }
 
       // Step 2: Store biometric credentials
       try {
         final biometricService = _ref.read(biometricServiceProvider);
-        final hasCredentials = await biometricService.hasBiometricCredentials();
-        if (!hasCredentials) {
+        final storedEmail =
+            await SecureStorageHelper.instance.getBiometricEmail();
+        if (storedEmail != null && storedEmail != _email) {
+          // switching account: clear old and store new
+          await SecureStorageHelper.instance.clearBiometricData();
+          await SecureStorageHelper.instance.storeUserCredentials(
+            email: _email,
+            password: _password,
+            displayName: FirebaseAuth.instance.currentUser?.displayName,
+          );
+        } else if (storedEmail == null) {
+          // first time biometric setup
           await SecureStorageHelper.instance.storeUserCredentials(
             email: _email,
             password: _password,
             displayName: FirebaseAuth.instance.currentUser?.displayName,
           );
         }
+
+        // final biometricService = _ref.read(biometricServiceProvider);
+        // final hasCredentials = await biometricService.hasBiometricCredentials();
+        // if (!hasCredentials) {
+        //   await SecureStorageHelper.instance.storeUserCredentials(
+        //     email: _email,
+        //     password: _password,
+        //     displayName: FirebaseAuth.instance.currentUser?.displayName,
+        //   );
+        // }
 
         if (rememberMe) {
           unawaited(KeyValueStorage.instance.write(UserPrefs.email, _email));
@@ -169,7 +191,9 @@ class LoginProvider extends ChangeNotifier {
         provider.userProfile = profileRes;
       } catch (e) {
         cancelLoading();
-        rethrow;
+        // rethrow;
+        showError(e);
+        return;
       }
 
       // Step 4: Get business profile
@@ -186,7 +210,8 @@ class LoginProvider extends ChangeNotifier {
         }
       } catch (e) {
         cancelLoading();
-        rethrow;
+        // rethrow;
+        return;
       }
 
       try {
@@ -197,7 +222,8 @@ class LoginProvider extends ChangeNotifier {
         }
       } catch (e) {
         cancelLoading();
-        rethrow;
+        // rethrow;
+        return;
       }
 
       // Step 5: Check transaction PIN from server
@@ -242,7 +268,9 @@ class LoginProvider extends ChangeNotifier {
         }
       } catch (e) {
         cancelLoading();
-        rethrow;
+        // rethrow;
+        showError(e);
+        return;
       }
 
       // Step 6: Check if local PIN is stored
@@ -275,7 +303,9 @@ class LoginProvider extends ChangeNotifier {
         }
       } catch (e) {
         cancelLoading();
-        rethrow;
+        // rethrow;
+        showError(e);
+        return;
       }
 
       // Step 7: Get wallet again
@@ -304,9 +334,15 @@ class LoginProvider extends ChangeNotifier {
             (_) => false,
           ),
         );
+
+        // Future.delayed(Duration.zero, () {
+        //   _ref.read(dashboardProvider).init();
+        // });
       } catch (e) {
         cancelLoading();
-        rethrow;
+        // rethrow;
+        showError(e);
+        return;
       }
     } catch (e, st) {
       cancelLoading();
@@ -315,10 +351,12 @@ class LoginProvider extends ChangeNotifier {
       if (message.contains("Too many requests") ||
           message.contains("ThrottlerException:")) {
         showError("Too many requests.");
+        return;
       } else {
         print("Login error: $e");
         print("StackTrace: $st");
-        showError(e);
+        return;
+        // showError(e);
       }
     }
 

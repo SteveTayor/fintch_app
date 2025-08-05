@@ -3,6 +3,7 @@ import "package:flutter/material.dart";
 import "package:flutter_riverpod/flutter_riverpod.dart";
 
 import "../../../../../reuseable/utils/show_text.dart";
+import "../../../../terms_and_condition/views/terms_and_conditions_screen.dart";
 import "../../providers/sign_up_provider.dart";
 
 class TermsAndConditionsCheckBox extends ConsumerWidget {
@@ -35,7 +36,14 @@ class TermsAndConditionsCheckBox extends ConsumerWidget {
                     text: "Terms and Conditions ",
                     style: const TextStyle(color: Color(0xFF054B99)),
                     recognizer: TapGestureRecognizer()
-                      ..onTap = () => showText("Opens the T&Cs"),
+                      ..onTap = () {
+                        Navigator.push(
+                          context,
+                          MaterialPageRoute(
+                              builder: (_) => const TermsAndConditionsScreen()),
+                        );
+                        // showText("Opens the T&Cs");
+                      },
                   ),
                   const TextSpan(text: "of Trade Lenda"),
                 ],

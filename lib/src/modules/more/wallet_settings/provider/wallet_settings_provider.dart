@@ -77,6 +77,7 @@ class WalletSettingsProvider extends ChangeNotifier {
     }
 
     try {
+      // notifyListeners();
       closeLimitDialog();
       showLoading("Sending request...");
 
@@ -86,19 +87,24 @@ class WalletSettingsProvider extends ChangeNotifier {
           dailyTransactionLimit: selectedDailyLimit!,
         ),
       );
-      if (raw.error) {
-        throw TradeLendaException(raw.message);
+      if (raw.limitApprovalStatus.toLowerCase() == "rejected" ||
+          raw.limitIncreaseStatus.toLowerCase() == "failed") {
+        showErrorText("Limit increase was not approved.");
       }
-      showText("Limit increase requested");
+
+      if (raw.limitApprovalStatus.toLowerCase() == "pending" ||
+          raw.limitIncreaseStatus.toLowerCase() == "pending") {
+        showText("Limit increase requested.");
+      }
       // refresh wallet limits on home provider
       _ref.read(globalProvider.notifier).repeatedlyCallBalance();
       cancelLoading();
       showText(
         "Request sent successfully. You will be notified once approved.",
       );
-      notifyListeners();
     } catch (e) {
       cancelLoading();
+      print(e.toString());
       final msg = e is TradeLendaException
           ? e.message
           : "Failed to send request, please try again.";

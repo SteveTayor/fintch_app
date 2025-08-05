@@ -24,6 +24,23 @@ class DashboardProvider extends ChangeNotifier {
       provider.getLoanStatistics();
     });
   }
+//   void init() {
+//   WidgetsBinding.instance.addPostFrameCallback((_) {
+//     _ref.listen(
+//       globalProvider,
+//       (_, __) {
+//         final provider = _ref.read(globalProvider.notifier);
+//         provider.repeatedlyCallBalance();
+//         provider.getLoanDetails();
+//         provider.getGuarantors();
+//         provider.getLoans();
+//         provider.getLoanBalance();
+//         provider.getLoanStatistics();
+//       },
+//       fireImmediately: true,
+//     );
+//   });
+// }
 
   void onDestinationSelected(int index) {
     selectedIndex = index;

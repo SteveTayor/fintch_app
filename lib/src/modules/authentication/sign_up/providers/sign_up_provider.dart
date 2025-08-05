@@ -22,7 +22,7 @@ import "../../login/views/components/biometric_login_screen.dart";
 import "../../login/views/login_screen.dart";
 import "../views/components/signup_successfull_screen.dart";
 
-final signUpProvider = ChangeNotifierProvider(
+final signUpProvider = ChangeNotifierProvider.autoDispose<SignUpProvider>(
   (ref) => SignUpProvider(ref.read(apiServiceProvider), ref),
 );
 
@@ -85,11 +85,6 @@ class SignUpProvider extends ChangeNotifier {
     final bool isBiometricEnabled =
         BiometricLoginProvider.isBiometricLoginAvailable(_ref);
 
-    //   if (isBiometricEnabled) {
-    //     navigator.pushNamed(BiometricLoginScreen.routeName);
-    //   } else {
-    //     navigator.pushNamed(LoginScreen.routeName);
-    //   }
     final canUseBiometric =
         await SecureStorageHelper.instance.canUseBiometricLogin();
     final isEnabled =

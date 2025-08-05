@@ -117,10 +117,14 @@ class InvestmentSummaryProvider {
 
       final selected = _ref.read(selectedInvestmentProvider);
 
-      if (selected.plan == null ||
-          selected.amount == null ||
-          selectedTenor == null) {
-        throw Exception("Plan, amount or tenor not set");
+      if (selected.plan == null) {
+        throw Exception("Investment plan not selected.");
+      }
+      if (selected.amount == null) {
+        throw Exception("Enter a valid investment amount.");
+      }
+      if (selectedTenor == null) {
+        throw Exception("Investment tenor not selected.");
       }
 
       final walletBalance =

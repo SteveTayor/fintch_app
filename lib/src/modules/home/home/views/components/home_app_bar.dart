@@ -17,7 +17,8 @@ class HomeAppBar extends ConsumerWidget implements PreferredSizeWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final provider = ref.read(homeProvider);
+    // final provider = ref.read(homeProvider);
+    final provider = ref.watch(homeProvider);
 
     return AppBar(
       leading: Center(

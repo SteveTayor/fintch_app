@@ -1,5 +1,6 @@
 import "dart:async";
 
+import "package:flutter/material.dart";
 import "package:flutter_riverpod/flutter_riverpod.dart";
 
 import "../../../configs/route_config.dart";
@@ -16,6 +17,8 @@ class SplashProvider {
   Future<void> goToNextPage() async {
     unawaited(wait(100, _ref.read(globalProvider.notifier).getBanks));
     await wait(2500);
-    unawaited(navigator.pushReplacementNamed(OnboardingScreen.routeName));
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      navigator.pushReplacementNamed(OnboardingScreen.routeName);
+    });
   }
 }

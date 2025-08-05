@@ -2,6 +2,7 @@ import "dart:convert";
 
 import "package:crypto/crypto.dart";
 import "package:encrypt/encrypt.dart";
+import "package:firebase_auth/firebase_auth.dart";
 import "package:flutter_secure_storage/flutter_secure_storage.dart";
 
 class SecureStorageHelper {
@@ -16,20 +17,42 @@ class SecureStorageHelper {
   static const String _biometricPasswordKey = "biometric_password_encrypted";
   static const String _biometricSaltKey = "biometric_salt";
   static const String _pinKey = "biometric_pin_secure";
+  static const String _pinUserKey = "transaction_pin_user_id";
 
   // Store transaction pin (encrypted)
   Future<void> storeTransactionPin(String pin) async {
     try {
+      final userId = FirebaseAuth.instance.currentUser?.uid;
+      if (userId == null) {
+        throw Exception("User not authenticated. Cannot store PIN.");
+      }
+
       final keyString = await _getOrCreateEncryptionKey();
       final salt = await _getSalt();
       final key = Key.fromBase64(keyString);
       final iv = IV.fromBase64(salt);
       final encrypter = Encrypter(AES(key));
       final encrypted = encrypter.encrypt(pin, iv: iv);
+
+      // Store both encrypted pin and current user ID
       await _secureStorage.write(key: _pinKey, value: encrypted.base64);
+      await _secureStorage.write(key: _pinUserKey, value: userId);
     } catch (e) {
       throw Exception("Failed to store transaction pin: $e");
     }
+  }
+
+  Future<bool> isTransactionPinOwnedByCurrentUser() async {
+    final currentUserId = FirebaseAuth.instance.currentUser?.uid;
+    if (currentUserId == null) return false;
+
+    final storedUserId = await _secureStorage.read(key: _pinUserKey);
+    return storedUserId == currentUserId;
+  }
+
+  Future<void> clearTransactionPin() async {
+    await _secureStorage.delete(key: _pinKey);
+    await _secureStorage.delete(key: _pinUserKey);
   }
 
   Future<String?> getTransactionPin() async {
@@ -160,7 +183,9 @@ class SecureStorageHelper {
     await _secureStorage.delete(key: "biometric_display_name_secure");
     await _secureStorage.delete(key: _encryptionKeyAlias);
     await _secureStorage.delete(key: _biometricSaltKey);
-    await _secureStorage.delete(key: _pinKey); // ❗ this was missing
+    await _secureStorage.delete(key: _pinKey);
+    await clearTransactionPin();
+    // ❗ this was missing
   }
 
   /// Check if biometric credentials are stored
@@ -229,6 +254,11 @@ class SecureStorageHelper {
     final encryptionKey = await _secureStorage.read(key: _encryptionKeyAlias);
     final salt = await _secureStorage.read(key: _biometricSaltKey);
     final pin = await getTransactionPin();
+    final isPinOwner = await isTransactionPinOwnedByCurrentUser();
+    if (!isPinOwner) {
+      await clearTransactionPin();
+      return false; // Don't allow biometric login in this case
+    }
 
     return email != null &&
         password != null &&

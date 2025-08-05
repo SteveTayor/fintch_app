@@ -62,15 +62,34 @@ class AmountField extends ConsumerWidget {
         controller: notifier.amountCtrl,
         inputFormatters: [CurrencyTextInputFormatter()],
         onChanged: (value) {
-          if (provider.type == BillType.airtime && value != null) {
-            notifier.updateCustomAmount(value);
-            final parsedValue = double.tryParse(value);
-            if (parsedValue != null && parsedValue > walletBalance) {
-              showErrorText("Amount exceeds wallet balance");
+          // if (provider.type == BillType.airtime && value != null) {
+          //   notifier.updateCustomAmount(value);
+          //   final parsedValue = double.tryParse(value);
+          //   if (parsedValue != null && parsedValue > walletBalance) {
+          //     showErrorText("Amount exceeds wallet balance");
+          //   }
+          // }
+          final parsedValue = double.tryParse(value?.replaceAll(",", "") ?? "");
+          if (provider.type == BillType.airtime ||
+              provider.type == BillType.electricity) {
+            notifier.updateCustomAmount(value!);
+
+            final minimumAmount = state.selectedOption?.amount ?? 0;
+
+            if (parsedValue != null) {
+              if (parsedValue > walletBalance) {
+                showErrorText("Amount exceeds wallet balance");
+              } else if (provider.type == BillType.electricity &&
+                  parsedValue < minimumAmount) {
+                showErrorText(
+                    "Minimum amount is ₦${minimumAmount.toStringAsFixed(2)}");
+              }
             }
           }
         },
-        readOnly: provider.type != BillType.airtime,
+        // readOnly: provider.type != BillType.airtime,
+        readOnly: !(provider.type == BillType.airtime ||
+            provider.type == BillType.electricity),
         validator: (value) => provider.type == BillType.airtime
             ? Validator.instance.validateAmount(value, walletBalance)
             : null,

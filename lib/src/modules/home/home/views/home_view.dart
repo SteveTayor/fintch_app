@@ -1,6 +1,9 @@
 import "package:flutter/material.dart";
 import "package:flutter_riverpod/flutter_riverpod.dart";
 
+import "../../../../reuseable/components/inactivity_wrapper.dart";
+import "../../../../reuseable/providers/global_provider.dart";
+import "../../../../services/inactivity/inactivity_service.dart";
 import "../../wallet_transaction_history/provider/wallet_transaction_provider.dart";
 import "../providers/home_provider.dart";
 import "components/balance_card_page_indicator.dart";
@@ -36,26 +39,36 @@ class _HomeViewState extends ConsumerState<HomeView> {
   }
 
   @override
+  void dispose() {
+    // Clean up inactivity service when app is disposed
+    InactivityService.instance.cancel();
+    super.dispose();
+  }
+
+  @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      appBar: const HomeAppBar(),
-      body: RefreshIndicator(
-        onRefresh: () async {
-          await ref.read(homeProvider).refreshWallet();
-          await ref.read(transactionHistoryProvider).loadTransactions();
-        },
-        child: ListView(
-          children: const [
-            BalanceCardPageView(),
-            BalanceCardPageIndicator(),
-            CompleteProfileButton(),
-            DashboardPaymentButtons(),
-            DashboardPaymentChips(),
-            DashboardShortcuts(),
-            DashboardTransactionHistoryCard(),
-            RewardForReferralCard(),
-            SizedBox(height: 50),
-          ],
+    return InactivityWrapper(
+      child: Scaffold(
+        appBar: const HomeAppBar(),
+        body: RefreshIndicator(
+          onRefresh: () async {
+            await ref.read(homeProvider).refreshWallet();
+            await ref.read(transactionHistoryProvider).loadTransactions();
+            await ref.read(globalProvider.notifier).getLoanDetails();
+          },
+          child: ListView(
+            children: const [
+              BalanceCardPageView(),
+              BalanceCardPageIndicator(),
+              CompleteProfileButton(),
+              DashboardPaymentButtons(),
+              DashboardPaymentChips(),
+              DashboardShortcuts(),
+              DashboardTransactionHistoryCard(),
+              RewardForReferralCard(),
+              SizedBox(height: 50),
+            ],
+          ),
         ),
       ),
     );

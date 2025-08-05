@@ -460,6 +460,12 @@ abstract class ApiDefinition {
     @Body() PurchaseAnyProviderRequest body,
   );
 
+  @GET("/normiworld-bill-payment/electricity-token/{transactionRef}")
+  Future<ApiResponse> getUtilityToken(
+    @Header(_authorization) String token,
+    @Path("transactionRef") String transactionRef,
+  );
+
   @POST("/normiworld-bill-payment/purchase-power")
   Future<ApiResponse> purchaseElectricityProvider(
     @Header(_authorization) String token,
