@@ -137,7 +137,7 @@ class BiometricLoginProvider extends ChangeNotifier {
       // login with firebase using stored credentials
       showLoading("Logging in");
       await FirebaseService.instance.login(email: email, password: password);
-
+      await wait(350);
       // get user profile
       showLoading("Fetching your profile");
       var profileRes = await _service.getProfile();

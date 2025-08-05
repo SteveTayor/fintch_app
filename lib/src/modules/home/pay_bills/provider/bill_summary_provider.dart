@@ -292,8 +292,34 @@ class BillingSummaryNotifier extends StateNotifier<BillingSummaryState> {
       }
       // ✅ Explicitly handle success
       if (response.error == false) {
+        final transactionRef = response.data?['transactionRef'] ?? '';
+
+        String? token;
+        if (provider.type == BillType.electricity &&
+            transactionRef.isNotEmpty) {
+          final tokenResponse =
+              await _apiService.getUtilityElectricityToken(transactionRef);
+          if (tokenResponse.error == false) {
+            token = tokenResponse
+                .data?['token']; // Adjust key based on actual response
+          }
+        }
+
         _ref.read(dashboardProvider).init();
         _ref.read(globalProvider.notifier).repeatedlyCallBalance();
+
+        // unawaited(
+        //   navigator.pushNamedAndRemoveUntil(
+        //     BillTransactionSuccessScreen.routeName,
+        //     (route) => false,
+        //     arguments: {
+        //       'token': token,
+        //       'isElectricity': provider.type == BillType.electricity,
+        //     },
+        //   ),
+        // );
+        // _ref.read(dashboardProvider).init();
+        // _ref.read(globalProvider.notifier).repeatedlyCallBalance();
 
         unawaited(
           navigator.pushNamedAndRemoveUntil(

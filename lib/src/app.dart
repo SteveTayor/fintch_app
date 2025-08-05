@@ -1,8 +1,11 @@
 import "package:bot_toast/bot_toast.dart";
+import "package:connectivity_plus/connectivity_plus.dart";
 import "package:flutter/material.dart";
 import "package:flutter_riverpod/flutter_riverpod.dart";
 import "configs/route_config.dart";
 import "configs/theme/theme_config.dart";
+import "connectivity_service.dart";
+import "reuseable/components/no_internet_service.dart";
 import "reuseable/utils/set_preferred_orientations.dart";
 import "services/firebase/firebase_notification_service.dart";
 import "services/inactivity/inactivity_service.dart";
@@ -52,23 +55,33 @@ class _TradeLendaAppState extends ConsumerState<TradeLendaApp> {
     //     debugShowCheckedModeBanner: false,
     //   ),
     // );
+    final connectivity = ref.watch(connectivityStatusProvider);
+
     return MaterialApp(
       title: "Trade Lenda Dev",
       theme: themeConfig.lightTheme,
       navigatorKey: navigatorKey,
       navigatorObservers: [BotToastNavigatorObserver()],
-      builder:
-          // (context, child) {
-          //   child =
-          BotToastInit(),
-      //   (context, child);
-      //   child = DevicePreview.appBuilder(context, child);
-      //   return child;
-      // },
       onGenerateRoute: routeConfig.onGenerateRoute,
       onUnknownRoute: routeConfig.onUnknownRoute,
       debugShowCheckedModeBanner: false,
-      // locale: DevicePreview.locale(context),
+      builder: (context, child) {
+        return Stack(
+          children: [
+            BotToastInit()(context, child), // This wraps the whole app
+            connectivity.when(
+              data: (status) {
+                final isOffline = status == ConnectivityResult.none;
+                return isOffline
+                    ? const NoInternetScreen()
+                    : const SizedBox.shrink();
+              },
+              loading: () => const SizedBox.shrink(),
+              error: (_, __) => const NoInternetScreen(),
+            ),
+          ],
+        );
+      },
     );
   }
 }

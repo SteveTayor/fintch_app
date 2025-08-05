@@ -109,6 +109,16 @@ class BillingOverviewScreen extends ConsumerWidget {
                         ),
                         onData: (options) {
                           if (options.isEmpty) return const SizedBox.shrink();
+                          if (provider.type == BillType.airtime &&
+                              state.selectedOption == null) {
+                            final firstOption = options.first;
+                            Future.microtask(() {
+                              notifier.onPaymentOptionSelected(firstOption);
+                              // Also prefill the amount field (optional, if needed)
+                              notifier.updateCustomAmount(
+                                  firstOption.amount.toString());
+                            });
+                          }
                           return Container(
                             padding: const EdgeInsets.fromLTRB(30, 20, 32, 20),
                             decoration: BoxDecoration(

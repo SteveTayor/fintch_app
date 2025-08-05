@@ -93,31 +93,31 @@ class _TransactionDetailsScreenState
             _buildBody(context, ref, state),
 
             // Loading overlay
-            if (notifier.isLoading)
-              ColoredBox(
-                color: Colors.black.withOpacity(0.3),
-                child: const Center(
-                  child: Card(
-                    child: Padding(
-                      padding: EdgeInsets.all(20),
-                      child: Column(
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          CircularProgressIndicator(),
-                          SizedBox(height: 16),
-                          Text(
-                            "Generating PDF...",
-                            style: TextStyle(
-                              fontSize: 16,
-                              fontWeight: FontWeight.w500,
-                            ),
-                          ),
-                        ],
-                      ),
-                    ),
-                  ),
-                ),
-              ),
+            // if (notifier.isLoading)
+            //   ColoredBox(
+            //     color: Colors.black.withOpacity(0.3),
+            //     child: const Center(
+            //       child: Card(
+            //         child: Padding(
+            //           padding: EdgeInsets.all(20),
+            //           child: Column(
+            //             mainAxisSize: MainAxisSize.min,
+            //             children: [
+            //               CircularProgressIndicator(),
+            //               SizedBox(height: 16),
+            //               Text(
+            //                 "Loading...",
+            //                 style: TextStyle(
+            //                   fontSize: 16,
+            //                   fontWeight: FontWeight.w500,
+            //                 ),
+            //               ),
+            //             ],
+            //           ),
+            //         ),
+            //       ),
+            //     ),
+            //   ),
           ],
         ),
       ),
@@ -227,7 +227,7 @@ class _TransactionDetailsScreenState
         ),
         SummaryKeyValue(
           "Fee",
-          "₦${state.transactionFee ?? 0.00}",
+          "₦${(state.remark.toLowerCase().contains("bill payment") || state.remark.toLowerCase().contains("cable") || state.remark.toLowerCase().contains("data purchase") || state.remark.toLowerCase().contains("airtime")) ? 0.00 : state.transactionFee}",
           fontSize: context.textTheme.bodySmall?.fontSize,
         ),
         const Divider(),
@@ -247,17 +247,26 @@ class _TransactionDetailsScreenState
       return masked + last4;
     }
 
+    bool isBillPayment(String remark) {
+      final lower = remark.toLowerCase();
+      return lower.contains("bill payment") ||
+          (lower.contains("cable") ||
+              lower.contains("data bundle purchase") ||
+              lower.contains("airtime"));
+    }
+
     return Column(
       children: [
-        SummaryKeyValue(
-          "Transaction Type",
-          state.transactionType,
-          keyColor: keyColor,
-        ),
+        if (!isBillPayment(state.remark))
+          SummaryKeyValue(
+            "Transaction Type",
+            state.transactionType,
+            keyColor: keyColor,
+          ),
         const SizedBox(height: 8),
         if (!(state.beneficiaryName == "false" &&
             state.beneficiaryBank == "false")) ...[
-          if (state.beneficiaryName != "—") ...[
+          if (state.beneficiaryName != "—" && !isBillPayment(state.remark)) ...[
             SummaryKeyValue(
               "Beneficiary Name",
               state.beneficiaryName,
@@ -265,7 +274,7 @@ class _TransactionDetailsScreenState
             ),
             const SizedBox(height: 8),
           ],
-          if (state.beneficiaryBank != "—") ...[
+          if (state.beneficiaryBank != "—" && !isBillPayment(state.remark)) ...[
             SummaryKeyValue(
               "Beneficiary Bank",
               state.beneficiaryBank,
@@ -274,7 +283,8 @@ class _TransactionDetailsScreenState
             const SizedBox(height: 8),
           ],
         ],
-        if (state.beneficiaryAccount != "—") ...[
+        if (state.beneficiaryAccount != "—" &&
+            !isBillPayment(state.remark)) ...[
           SummaryKeyValue(
             "Beneficiary Account",
             maskAccountNumber(state.beneficiaryAccount),
@@ -283,6 +293,19 @@ class _TransactionDetailsScreenState
           const SizedBox(height: 8),
         ],
         const SizedBox(height: 8),
+        if (state.remark.toLowerCase().contains("bill payment")) ...[
+          const SizedBox(height: 8),
+          if (state.utilityMeterNumber != "" &&
+              state.utilityMeterNumber != null)
+            SummaryKeyValue("Meter Number", state.utilityMeterNumber ?? ""),
+          const SizedBox(height: 8),
+          if (state.utilityUnit != "" && state.utilityUnit != null)
+            SummaryKeyValue("Units", "${state.utilityUnit}"),
+          const SizedBox(height: 8),
+          if (state.utilityToken != "" && state.utilityToken != null)
+            SummaryKeyValue("Token", state.utilityToken ?? ""),
+          const SizedBox(height: 8),
+        ],
         SummaryKeyValue(
           "Remark",
           state.remark,
@@ -401,7 +424,7 @@ class _TransactionDetailsScreenState
                       ),
                     ),
                     label: Text(
-                      notifier.isLoading ? "Generating..." : "Share Receipt",
+                      notifier.isLoading ? "Loading..." : "Share Receipt",
                     ),
                     icon: notifier.isLoading
                         ? const SizedBox(
@@ -425,6 +448,21 @@ class _TransactionDetailsScreenState
                 ),
               ],
             ),
+            // if (notifier.isUtilityTransaction) const SizedBox(height: 12),
+            // if (notifier.isUtilityTransaction)
+            //   SizedBox(
+            //     width: double.infinity,
+            //     child: ElevatedButton.icon(
+            //       icon: const Icon(Icons.qr_code),
+            //       label: const Text("Get Utility Token"),
+            //       style: ElevatedButton.styleFrom(
+            //         foregroundColor: Colors.white,
+            //         backgroundColor: const Color(0xFF054B99),
+            //         shape: const StadiumBorder(),
+            //       ),
+            //       onPressed: () => notifier.fetchUtilityToken(context),
+            //     ),
+            //   ),
           ],
         ),
       ),

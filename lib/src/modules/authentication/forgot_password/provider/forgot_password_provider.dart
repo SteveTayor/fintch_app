@@ -35,7 +35,8 @@ class ForgotPasswordProvider extends ChangeNotifier {
     try {
       await FirebaseService.instance
           .sendforgotPasswordResetEmail(email: _email);
-      unawaited(navigator.pushNamed(LoginScreen.routeName));
+      unawaited(navigator.pushNamedAndRemoveUntil(
+          LoginScreen.routeName, (route) => false));
       showText("Password reset link sent to mail");
     } on TradeLendaException catch (e) {
       log("ForgotPassword error: ${e.message}");

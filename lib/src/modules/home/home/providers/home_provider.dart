@@ -246,7 +246,7 @@ class HomeProvider extends ChangeNotifier {
         return;
       }
       // You can handle the response here, e.g., open a PDF, show a dialog, etc.
-      showText("Statement generated successfully.");
+      showText("Statement generated and sent to email successfully.");
     } catch (e) {
       // Close loading if error occurs
       showErrorText("Failed to generate statement: $e");

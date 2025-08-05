@@ -990,6 +990,18 @@ class ApiService {
     );
   }
 
+  Future<ApiResponse> getUtilityElectricityToken(
+    String transactionRef, {
+    String? errorMsg,
+  }) async {
+    return _guard(
+      () async {
+        return _apiDefinition.getUtilityToken(await _token, transactionRef);
+      },
+      errorMsg ?? "Failed to fetch electricity token",
+    );
+  }
+
   /// Purchase electricity
   Future<ApiResponse> purchaseElectricityProvider(
     PurchaseAnyProviderRequest body, {

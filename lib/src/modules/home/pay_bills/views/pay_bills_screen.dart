@@ -215,6 +215,7 @@ class _PayBillsScreenState extends ConsumerState<PayBillsScreen> {
                                   MaterialPageRoute(
                                     builder: (_) => BillingOverviewScreen(
                                       provider: provider,
+                                      // billType: type,
                                     ),
                                   ),
                                 );

@@ -11,6 +11,7 @@ import "../../../../reuseable/utils/show_text.dart";
 import "../../../../services/api/api_service.dart";
 import "../../../../services/api/models/loan/apply_for_loan_request.dart";
 import "../../../dashboard/views/dashboard_screen.dart";
+import "../../../terms_and_condition/views/terms_and_conditions_screen.dart";
 import "../models/request_new_loan_state.dart";
 
 final requestNewLoanProvider =
@@ -119,7 +120,12 @@ class RequestNewLoanProvider extends StateNotifier<RequestNewLoanState> {
     }
   }
 
-  void onTermsAndConditions() {
-    showText("Open Terms and Conditions");
+  void onTermsAndConditions(BuildContext context) {
+    Navigator.push(
+      context,
+      MaterialPageRoute(
+        builder: (_) => const TermsAndConditionsScreen(),
+      ),
+    );
   }
 }

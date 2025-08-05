@@ -3,6 +3,7 @@ import "package:firebase_messaging/firebase_messaging.dart";
 import "package:flutter/foundation.dart";
 import "package:flutter/material.dart";
 import "package:flutter_riverpod/flutter_riverpod.dart";
+import "package:webview_flutter/webview_flutter.dart";
 
 import "../src/app.dart";
 import "../src/configs/firebase/firebase_options_prod.dart";
@@ -17,6 +18,7 @@ Future<void> _firebaseMessagingBackgroundHandler(RemoteMessage message) async {
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
   await Firebase.initializeApp(options: DefaultFirebaseOptions.currentPlatform);
+  // WebViewPlatform.instance = SurfaceAndroidWebView();
   FirebaseMessaging.onBackgroundMessage(_firebaseMessagingBackgroundHandler);
   await KeyValueStorage.init();
 

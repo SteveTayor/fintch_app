@@ -54,7 +54,7 @@ class WalletHistoryAppBar extends ConsumerWidget
                   const SizedBox(width: 8),
                   IconButton(
                     onPressed: () {},
-                    icon: const Icon(Icons.filter_alt_outlined),
+                    icon: const Icon(Icons.tune_sharp),
                   ),
                 ],
               ),
