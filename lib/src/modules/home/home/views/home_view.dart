@@ -55,6 +55,7 @@ class _HomeViewState extends ConsumerState<HomeView> {
             await ref.read(homeProvider).refreshWallet();
             await ref.read(transactionHistoryProvider).loadTransactions();
             await ref.read(globalProvider.notifier).getLoanDetails();
+            await ref.read(globalProvider.notifier).getLoanBalance();
           },
           child: ListView(
             children: const [
