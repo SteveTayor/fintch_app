@@ -17,6 +17,7 @@ import "../../../../services/api/models/loan/get_loan_statistics_response.dart";
 import "../../../../services/api/models/profile/get_profile_response.dart";
 import "../../../../services/api/models/wallet/get_wallet_response.dart";
 import "../../../../services/storage/key_value_storage.dart";
+import "../../../dashboard/providers/dashboard_provider.dart";
 import "../../../dashboard/views/dashboard_screen.dart";
 import "../../../home/home/providers/home_provider.dart";
 import "../../../home/wallet_transaction_history/provider/wallet_transaction_provider.dart";
@@ -319,5 +320,9 @@ class BiometricSetupProvider {
         (_) => false,
       ),
     );
+
+    Future.delayed(Duration.zero, () {
+      _ref.read(dashboardProvider).init();
+    });
   }
 }

@@ -334,6 +334,10 @@ class LoginProvider extends ChangeNotifier {
             (_) => false,
           ),
         );
+
+        // Future.delayed(Duration.zero, () {
+        //   _ref.read(dashboardProvider).init();
+        // });
       } catch (e) {
         cancelLoading();
         // rethrow;

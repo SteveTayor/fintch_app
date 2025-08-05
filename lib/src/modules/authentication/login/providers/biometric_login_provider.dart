@@ -13,6 +13,7 @@ import "../../../../reuseable/utils/wait.dart";
 import "../../../../services/api/api_service.dart";
 import "../../../../services/api/models/business_profile/get_business_profile_response.dart";
 import "../../../../services/firebase/firebase_service.dart";
+import "../../../dashboard/providers/dashboard_provider.dart";
 import "../../../dashboard/views/dashboard_screen.dart";
 import "../../../home/home/providers/home_provider.dart";
 import "../../../more/set_transaction_pin/views/set_transaction_pin_screen.dart";
@@ -202,6 +203,9 @@ class BiometricLoginProvider extends ChangeNotifier {
           (_) => false,
         ),
       );
+      // Future.delayed(Duration.zero, () {
+      //   _ref.read(dashboardProvider).init();
+      // });
     } on Exception catch (e, st) {
       print("Biometric login error: $e");
       print("StackTrace: $st");

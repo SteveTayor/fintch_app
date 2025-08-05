@@ -44,8 +44,7 @@ class MoreProvider extends ChangeNotifier {
       // Reset states
       onLogin();
       _ref.invalidate(dashboardProvider);
-      _ref.invalidate(
-          globalProvider); // safe now because you're using .listen() in init()
+      _ref.invalidate(globalProvider); // .listen() in init()
 
       // _ref.invalidate(homeProvider);
 
