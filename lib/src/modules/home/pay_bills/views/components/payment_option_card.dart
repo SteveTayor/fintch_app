@@ -78,7 +78,7 @@ class PaymentOptionCard extends StatelessWidget {
                     style: TextStyle(
                       fontSize: _fontSize,
                       fontWeight: FontWeight.w600,
-                      height: 1.2, // Tighter line height
+                      height: 1.1, // Tighter line height
                     ),
                     textAlign: TextAlign.center,
                     maxLines: _hasLongText ? 5 : 2,

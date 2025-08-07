@@ -21,6 +21,8 @@ class TopUpAmountTextField extends ConsumerWidget {
     final notifier = ref.read(topUpInvestmentProvider.notifier);
     final globalState = ref.watch(globalProvider);
     final provider = ref.watch(homeProvider);
+    var walletBalance =
+        double.parse(provider.wallet?.data!.wallet.availableBalance ?? "0");
 
     final currentBalance = double.tryParse(
             globalState.walletBalance.value?.accountBalance ?? "0") ??
@@ -42,9 +44,10 @@ class TopUpAmountTextField extends ConsumerWidget {
         trailingLabel: AppFutureBuilder(
           state: globalState.walletBalance,
           loading: const Text("Loading..."),
-          empty: const Text("Empty Data"),
+          empty: Text(
+              "Wallet Balance: ₦${walletBalance.toString().formatMoney ?? 0.00}"),
           onData: (balance) => Text(
-            "Wallet Balance: ₦${globalState.walletBalance.value?.accountBalance ?? "0"}",
+            "Wallet Balance: ₦${globalState.walletBalance.value?.accountBalance.formatMoney ?? "0"}",
           ),
         ),
         hintText: "Enter Amount",
