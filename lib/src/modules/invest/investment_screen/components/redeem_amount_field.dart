@@ -7,6 +7,7 @@ import '../../../../reuseable/components/text_fields/app_text_field.dart';
 import '../../../../reuseable/providers/global_provider.dart';
 import '../../../../reuseable/utils/extensions/context_extension.dart';
 import '../../../../reuseable/utils/extensions/num_extension.dart';
+import "../../../../reuseable/utils/extensions/string_extension.dart";
 import '../../../../reuseable/utils/validators/validator.dart';
 import '../../../home/home/providers/home_provider.dart';
 import '../../../home/transfer_funds/providers/currency_input_formatter.dart';
@@ -22,6 +23,7 @@ class RedeemInvestmentAmountTextField extends ConsumerWidget {
     // final prov = ref.read(redeemInvestmentProvider.notifier);
 
     final homeState = ref.watch(homeProvider);
+
     final globalState = ref.watch(globalProvider);
     final investmentBalance = homeState.investmentBalance ?? 0.0;
 
@@ -41,7 +43,8 @@ class RedeemInvestmentAmountTextField extends ConsumerWidget {
         trailingLabel: AppFutureBuilder(
           state: globalState.walletBalance,
           loading: const Text("Loading..."),
-          empty: const Text("Empty Data"),
+          empty: Text(
+              "Available Balance: ₦${investmentBalance.toMoneyFormat ?? 0.00}"),
           onData: (balance) => Text(
             "Available Balance: ₦${investmentBalance.toMoneyFormat}",
             style: context.textTheme.bodySmall

@@ -47,7 +47,8 @@ class AmountTextField extends ConsumerWidget {
         trailingLabel: AppFutureBuilder(
           state: state.walletBalance,
           loading: const Text("Loading..."),
-          empty: const Text("Empty Data"),
+          empty: Text(
+              "Wallet Balance: ₦${walletBalance.toString().formatMoney ?? 0.00}"),
           onData: (balance) => Text(
             "Wallet Balance: ₦${walletBalance.toString().formatMoney}",
           ),

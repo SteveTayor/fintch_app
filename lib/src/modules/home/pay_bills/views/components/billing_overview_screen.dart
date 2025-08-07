@@ -133,10 +133,10 @@ class BillingOverviewScreen extends ConsumerWidget {
                               gridDelegate:
                                   SliverGridDelegateWithFixedCrossAxisCount(
                                 crossAxisCount: 3,
-                                crossAxisSpacing: 16,
-                                mainAxisSpacing: 16,
+                                crossAxisSpacing: 12,
+                                mainAxisSpacing: 12,
                                 childAspectRatio:
-                                    screenWidth > 360 ? 0.80 : 0.60,
+                                    screenWidth > 360 ? 0.80 : 0.65,
                               ),
                               itemCount: options.length,
                               itemBuilder: (context, index) {
