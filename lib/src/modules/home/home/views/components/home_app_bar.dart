@@ -7,6 +7,7 @@ import "../../../../../reuseable/components/app_svg_image.dart";
 import "../../../../../reuseable/utils/extensions/context_extension.dart";
 import "../../../../../reuseable/utils/extensions/string_extension.dart";
 import "../../../../more/more/views/tawk_view.dart";
+import "../../../pay_bills/views/components/transaction_success_screen.dart";
 import "../../providers/home_provider.dart";
 
 class HomeAppBar extends ConsumerWidget implements PreferredSizeWidget {
@@ -54,7 +55,15 @@ class HomeAppBar extends ConsumerWidget implements PreferredSizeWidget {
         Padding(
           padding: const EdgeInsets.only(right: 8),
           child: IconButton(
-            onPressed: () {},
+            onPressed: () {
+              navigator.pushNamed(
+                BillTransactionSuccessScreen.routeName,
+                // (route) => false,
+                arguments: {
+                  "token": "2718902137872112",
+                },
+              );
+            },
             icon: AppSvgImage(AppAssets.notificationBellIcon),
           ),
         ),
