@@ -5,6 +5,8 @@ import "package:encrypt/encrypt.dart";
 import "package:firebase_auth/firebase_auth.dart";
 import "package:flutter_secure_storage/flutter_secure_storage.dart";
 
+import "../../configs/app_constants.dart";
+
 class SecureStorageHelper {
   SecureStorageHelper._();
   static final SecureStorageHelper instance = SecureStorageHelper._();
@@ -18,6 +20,30 @@ class SecureStorageHelper {
   static const String _biometricSaltKey = "biometric_salt";
   static const String _pinKey = "biometric_pin_secure";
   static const String _pinUserKey = "transaction_pin_user_id";
+  static const String _appVersionCodeKey = "app_version_code";
+
+  Future<void> setAppVersionCode(int versionCode) async {
+    await _secureStorage.write(
+      key: _appVersionCodeKey,
+      value: versionCode.toString(),
+    );
+  }
+
+  Future<int?> getAppVersionCode() async {
+    final value = await _secureStorage.read(key: _appVersionCodeKey);
+    return int.tryParse(value ?? '');
+  }
+
+  Future<void> clearAllOnVersionChange() async {
+    final currentVersion = int.tryParse(AppConstants.appBuildNumber) ?? 0;
+    final storedVersion = await getAppVersionCode();
+
+    if (storedVersion == null || storedVersion < currentVersion) {
+      await clearBiometricData(); // clears PIN, encryption, biometric info
+      await _secureStorage.deleteAll(); // in case anything else exists
+      await setAppVersionCode(currentVersion);
+    }
+  }
 
   // Store transaction pin (encrypted)
   Future<void> storeTransactionPin(String pin) async {

@@ -55,15 +55,7 @@ class HomeAppBar extends ConsumerWidget implements PreferredSizeWidget {
         Padding(
           padding: const EdgeInsets.only(right: 8),
           child: IconButton(
-            onPressed: () {
-              navigator.pushNamed(
-                BillTransactionSuccessScreen.routeName,
-                // (route) => false,
-                arguments: {
-                  "token": "2718902137872112",
-                },
-              );
-            },
+            onPressed: () {},
             icon: AppSvgImage(AppAssets.notificationBellIcon),
           ),
         ),
