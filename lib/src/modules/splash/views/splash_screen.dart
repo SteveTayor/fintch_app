@@ -5,6 +5,7 @@ import "../../../configs/app_assets.dart";
 import "../../../configs/theme/app_colors.dart";
 import "../../../reuseable/components/app_scaffold.dart";
 import "../../../reuseable/components/app_svg_image.dart";
+import "../../../services/storage/secure_storage_helper.dart";
 import "../providers/splash_provider.dart";
 
 class SplashScreen extends ConsumerStatefulWidget {
@@ -20,6 +21,7 @@ class _SplashScreenState extends ConsumerState<SplashScreen> {
   @override
   void initState() {
     super.initState();
+    SecureStorageHelper.instance.clearAllOnVersionChange();
     ref.read(splashProvider).goToNextPage();
   }
 
