@@ -1,0 +1,39 @@
+// Custom painter for dotted border
+import "package:flutter/material.dart";
+
+class DottedBorderPainter extends CustomPainter {
+  @override
+  void paint(Canvas canvas, Size size) {
+    final paint = Paint()
+      ..color = Colors.blue[400]!
+      ..strokeWidth = 2
+      ..style = PaintingStyle.stroke;
+
+    const double dashWidth = 8;
+    const double dashSpace = 4;
+    const double radius = 12;
+
+    final path = Path()
+      ..addRRect(RRect.fromRectAndRadius(
+        Rect.fromLTWH(0, 0, size.width, size.height),
+        const Radius.circular(radius),
+      ));
+
+    final pathMetrics = path.computeMetrics();
+    for (final pathMetric in pathMetrics) {
+      double distance = 0;
+      while (distance < pathMetric.length) {
+        final nextDistance = distance + dashWidth;
+        final extractPath = pathMetric.extractPath(
+          distance,
+          nextDistance > pathMetric.length ? pathMetric.length : nextDistance,
+        );
+        canvas.drawPath(extractPath, paint);
+        distance = nextDistance + dashSpace;
+      }
+    }
+  }
+
+  @override
+  bool shouldRepaint(covariant CustomPainter oldDelegate) => false;
+}
