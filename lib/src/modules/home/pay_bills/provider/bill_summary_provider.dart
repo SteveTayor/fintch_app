@@ -293,21 +293,37 @@ class BillingSummaryNotifier extends StateNotifier<BillingSummaryState> {
 
       // ✅ Explicitly handle success
       if (response.error == false) {
-        final transactionRef = response.data?['transactionRef'] ?? '';
-
+        final resultData = response.data?['result'];
+        final instructions = resultData?['instructions'] as String?;
         String? token;
-        if (provider.type == BillType.electricity &&
-            transactionRef.isNotEmpty) {
-          final tokenResponse =
-              await _apiService.getUtilityElectricityToken(transactionRef);
-          if (tokenResponse.error == false) {
-            token = tokenResponse
-                .data?['token']; // Adjust key based on actual response
-          }
+        String? unit;
+        String? meterNumber;
+        String? beneficiaryName;
+
+        if (instructions != null && provider.type == BillType.electricity) {
+          final tokenMatch = RegExp(r'^Token:\s+([\d\s]+)', multiLine: true)
+              .firstMatch(instructions);
+          final unitMatch =
+              RegExp(r'Unit:\s+(\d+\.\d+)').firstMatch(instructions);
+
+          token = tokenMatch?.group(1)?.replaceAll(" ", "");
+          unit = unitMatch?.group(1);
+          meterNumber = resultData?['accountId'];
+          beneficiaryName = resultData?['operator']?['name'];
         }
 
         _ref.read(dashboardProvider).init();
         _ref.read(globalProvider.notifier).repeatedlyCallBalance();
+
+        unawaited(
+          navigator.pushNamedAndRemoveUntil(
+            BillTransactionSuccessScreen.routeName,
+            (route) => false,
+            arguments: {
+              if (token != null) "token": token,
+            },
+          ),
+        );
 
         // unawaited(
         //   navigator.pushNamedAndRemoveUntil(
@@ -322,12 +338,12 @@ class BillingSummaryNotifier extends StateNotifier<BillingSummaryState> {
         // _ref.read(dashboardProvider).init();
         // _ref.read(globalProvider.notifier).repeatedlyCallBalance();
 
-        unawaited(
-          navigator.pushNamedAndRemoveUntil(
-            BillTransactionSuccessScreen.routeName,
-            (route) => false,
-          ),
-        );
+        // unawaited(
+        //   navigator.pushNamedAndRemoveUntil(
+        //     BillTransactionSuccessScreen.routeName,
+        //     (route) => false,
+        //   ),
+        // );
         return;
       }
     } catch (e) {

@@ -142,8 +142,13 @@ class RouteConfig {
         ProcessingSelfieScreen.routeName: (_) => const ProcessingSelfieScreen(),
         SelfieCaptureCompleteScreen.routeName: (_) =>
             const SelfieCaptureCompleteScreen(),
-        BillTransactionSuccessScreen.routeName: (_) =>
-            const BillTransactionSuccessScreen(),
+        // BillTransactionSuccessScreen.routeName: (_) =>
+        //     const BillTransactionSuccessScreen(),
+        BillTransactionSuccessScreen.routeName: (context) {
+          final args = ModalRoute.of(context)?.settings.arguments;
+          return const BillTransactionSuccessScreen();
+        },
+
         BiometricSetupScreen.routeName: (_) => const BiometricSetupScreen(),
         BiometricLoginScreen.routeName: (_) => const BiometricLoginScreen(),
         TransferFlowScreen.routeName: (_) => const TransferFlowScreen(),
