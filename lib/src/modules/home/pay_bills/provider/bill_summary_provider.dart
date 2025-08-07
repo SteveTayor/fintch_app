@@ -290,6 +290,7 @@ class BillingSummaryNotifier extends StateNotifier<BillingSummaryState> {
           response.message ?? "Purchase failed, please contact support.",
         );
       }
+
       // ✅ Explicitly handle success
       if (response.error == false) {
         final transactionRef = response.data?['transactionRef'] ?? '';
