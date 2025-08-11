@@ -31,35 +31,102 @@ class GetLoanDetailsResponse {
     required this.armUserBankDetails,
   });
 
-  factory GetLoanDetailsResponse.fromRawJson(String str) =>
-      GetLoanDetailsResponse.fromJson(json.decode(str));
+  factory GetLoanDetailsResponse.fromRawJson(String str) {
+    try {
+      final decoded = json.decode(str);
+      if (decoded is Map<String, dynamic>) {
+        return GetLoanDetailsResponse.fromJson(decoded);
+      } else if (decoded is Map) {
+        // defensive conversion
+        return GetLoanDetailsResponse.fromJson(
+            Map<String, dynamic>.from(decoded));
+      } else {
+        throw FormatException(
+            'Expected JSON object but got ${decoded.runtimeType}');
+      }
+    } catch (e, st) {
+      print('❌ Error in GetLoanDetailsResponse.fromRawJson: $e');
+      print('❌ Raw JSON: $str');
+      print('❌ Stack: $st');
+      rethrow;
+    }
+  }
 
   String toRawJson() => json.encode(toJson());
 
-  factory GetLoanDetailsResponse.fromJson(Map<String, dynamic> json) =>
-      GetLoanDetailsResponse(
-        id: json["_id"],
-        userId: json["userId"],
-        organizationDetails: json["organizationDetails"] == null
-            ? null
-            : OrganizationDetails.fromJson(json["organizationDetails"]),
-        createdAt: DateTime.parse(json["createdAt"]),
-        updatedAt: json["updatedAt"] == null
-            ? null
-            : DateTime.parse(json["updatedAt"]),
-        v: json["__v"],
-        nextOfKinDetails: json["nextOfKinDetails"] == null
-            ? null
-            : NextOfKinDetails.fromJson(json["nextOfKinDetails"]),
-        bankDetails: json["bankDetails"] == null
-            ? null
-            : BankDetails.fromJson(json["bankDetails"]),
-        loanDocumentDetails: json["loanDocumentDetails"] == null
-            ? null
-            : LoanDocumentDetails.fromJson(json["loanDocumentDetails"]),
-        armUserBankDetails: json["armUserBankDetails"] == null? null :
-            ArmUserBankDetails.fromJson(json["armUserBankDetails"]),
+  factory GetLoanDetailsResponse.fromJson(Map<String, dynamic> json) {
+    // helper parsers
+    String parseString(dynamic x) => x == null ? '' : x.toString();
+    DateTime? parseDate(dynamic x) {
+      if (x == null) return null;
+      final s = x.toString();
+      return DateTime.tryParse(s);
+    }
+
+    int parseInt(dynamic x) {
+      if (x == null) return 0;
+      if (x is int) return x;
+      if (x is double) return x.toInt();
+      final s = x.toString();
+      return int.tryParse(s) ?? (double.tryParse(s)?.toInt() ?? 0);
+    }
+
+    T? parseNested<T>(
+      dynamic nested,
+      T Function(Map<String, dynamic>) constructor,
+    ) {
+      if (nested == null) return null;
+      try {
+        if (nested is Map<String, dynamic>) {
+          return constructor(nested);
+        } else if (nested is Map) {
+          return constructor(Map<String, dynamic>.from(nested));
+        } else {
+          return null;
+        }
+      } catch (e) {
+        // Swallow here and return null so one bad nested model doesn't break whole parsing.
+        print('⚠️ Failed parsing nested object: $e');
+        return null;
+      }
+    }
+
+    try {
+      final created = parseDate(json["createdAt"]) ?? DateTime.now();
+      return GetLoanDetailsResponse(
+        id: parseString(json["_id"]),
+        userId: parseString(json["userId"]),
+        organizationDetails: parseNested<OrganizationDetails>(
+          json["organizationDetails"],
+          (m) => OrganizationDetails.fromJson(m),
+        ),
+        createdAt: created,
+        updatedAt: parseDate(json["updatedAt"]),
+        v: parseInt(json["__v"]),
+        nextOfKinDetails: parseNested<NextOfKinDetails>(
+          json["nextOfKinDetails"],
+          (m) => NextOfKinDetails.fromJson(m),
+        ),
+        bankDetails: parseNested<BankDetails>(
+          json["bankDetails"],
+          (m) => BankDetails.fromJson(m),
+        ),
+        loanDocumentDetails: parseNested<LoanDocumentDetails>(
+          json["loanDocumentDetails"],
+          (m) => LoanDocumentDetails.fromJson(m),
+        ),
+        armUserBankDetails: parseNested<ArmUserBankDetails>(
+          json["armUserBankDetails"],
+          (m) => ArmUserBankDetails.fromJson(m),
+        ),
       );
+    } catch (e, st) {
+      print('❌ Error in GetLoanDetailsResponse.fromJson: $e');
+      print('❌ Failed JSON: $json');
+      print('❌ Stack: $st');
+      rethrow;
+    }
+  }
 
   Map<String, dynamic> toJson() => {
         "_id": id,

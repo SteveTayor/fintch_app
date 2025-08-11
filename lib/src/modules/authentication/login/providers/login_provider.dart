@@ -237,10 +237,12 @@ class LoginProvider extends ChangeNotifier {
 
           if (hasNoPin) {
             cancelLoading();
-            return unawaited(navigator.pushNamed(
-              SetTransactionPinScreen.routeName,
-              arguments: false,
-            ));
+            return unawaited(
+              navigator.pushNamed(
+                SetTransactionPinScreen.routeName,
+                arguments: false,
+              ),
+            );
           }
         } on DioException catch (e) {
           final message =

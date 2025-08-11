@@ -3,13 +3,14 @@ import "package:flutter_riverpod/flutter_riverpod.dart";
 
 import "../../../../../reuseable/components/text_fields/app_text_field.dart";
 import "../../../../../reuseable/utils/validators/validator.dart";
+import "../../provider/change_password_provider.dart";
 
 class CurrentPasswordField extends ConsumerWidget {
   const CurrentPasswordField({super.key});
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    // final provider = ref.read(changePasswordProvider);
+    final provider = ref.read(changePasswordProvider);
 
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
@@ -20,7 +21,7 @@ class CurrentPasswordField extends ConsumerWidget {
         keyboardType: TextInputType.visiblePassword,
         textInputAction: TextInputAction.next,
         validator: Validator.instance.validateLoginPassword,
-        // controller: provider.passwordCtrl,
+        controller: provider.currentPasswordCtrl,
       ),
     );
   }

@@ -5,6 +5,7 @@ import "../../../../configs/app_assets.dart";
 import "../../../../configs/route_config.dart";
 import "../../../../reuseable/components/buttons/app_bar_back_button.dart";
 import "../../../../reuseable/components/inactivity_wrapper.dart";
+import "../../../authentication/change_password/views/change_password_screen.dart";
 import "../../transaction_pin/views/transaction_pin_screen.dart";
 import "../../wallet_settings/views/components/wallet_settings_list_tile.dart";
 import "../provider/security_provider.dart";
@@ -50,7 +51,14 @@ class SecurityScreen extends StatelessWidget {
                     leadingIcon: AppAssets.securityChangePasswordIcon,
                     title: "Change Password",
                     subtitle: null,
-                    onTap: () {},
+                    onTap: () {
+                      Navigator.push(
+                        context,
+                        MaterialPageRoute(
+                          builder: (ctx) => ChangePasswordScreen(),
+                        ),
+                      );
+                    },
                   ),
                 ),
                 WalletSettingsListTile(

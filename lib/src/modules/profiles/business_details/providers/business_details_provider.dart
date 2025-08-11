@@ -10,8 +10,15 @@ import "../../../../reuseable/utils/extensions/date_time_extension.dart";
 import "../../../../reuseable/utils/show_error.dart";
 import "../../../../reuseable/utils/show_text.dart";
 import "../../../../reuseable/utils/state_and_lgas.dart";
+import "../../../../reuseable/utils/wait.dart";
 import "../../../../services/api/api_service.dart";
 import "../../../../services/api/models/business_profile/create_business_profile_request.dart";
+import "../../../../services/api/models/business_profile/get_business_profile_response.dart";
+import "../../../../services/storage/secure_storage_helper.dart";
+import "../../../dashboard/views/dashboard_screen.dart";
+import "../../../home/home/providers/home_provider.dart";
+import "../../../home/wallet_transaction_history/provider/wallet_transaction_provider.dart";
+import "../../../more/set_transaction_pin/views/set_transaction_pin_screen.dart";
 import "../../next_of_kin_info/views/next_of_kin_info_screen.dart";
 
 final businessDetailsProvider = ChangeNotifierProvider(
@@ -219,20 +226,195 @@ class BusinessDetailsProvider extends ChangeNotifier {
         showText("Business details updated successfully");
         return navigator.pop();
       }
+      // Load profile and wallet data
+      showLoading("Loading account data...");
       // unawaited(
       //   navigator.pushNamedAndRemoveUntil(
       //     SetTransactionPinScreen.routeName,
       //     (_) => false,
       //   ),
       // );
-      unawaited(
-        navigator.pushNamedAndRemoveUntil(
-          NextOfKinInfoScreen.routeName,
-          (_) => false,
-        ),
-      );
+      // Check next of kin details
+      final profileRes = await _service.getProfile();
+      final walletRes = await _service.getWallet();
+
+      final home = _ref.read(homeProvider);
+
+      await wait(350); // Consistent with NextOfKinInfoProvider
+
+      // Update HomeProvider with profile and wallet
+      home.userProfile = profileRes;
+      home.wallet = walletRes;
+
+      // Update business profile in HomeProvider
+      final businessRes = await _service.getBusinessProfile();
+      if (businessRes.id != null) {
+        home.businessProfile = businessRes;
+      }
+      try {
+        final loanRes = await _service.getLoanDetails();
+        if (loanRes?.nextOfKinDetails == null) {
+          cancelLoading();
+          return unawaited(
+            navigator.pushNamed(NextOfKinInfoScreen.routeName),
+          );
+        }
+      } catch (e) {
+        cancelLoading();
+        showError(e);
+        return;
+      }
+
+      // Check transaction PIN and local storage
+      try {
+        showLoading("Checking transaction PIN...");
+        final pinRes = await _service.checkTransactionPin();
+        final hasNoPin = pinRes.error || !(pinRes.data.hasPin ?? false);
+
+        final localPin = await SecureStorageHelper.instance.getTransactionPin();
+
+        cancelLoading();
+
+        if (hasNoPin) {
+          // No PIN on server — user needs to create one
+          return unawaited(
+            navigator.pushNamed(
+              SetTransactionPinScreen.routeName,
+              arguments: false,
+            ),
+          );
+        }
+
+        // Server has a PIN. If we don't have it locally, route to the 'verify/import' flow.
+        if (localPin == null) {
+          return unawaited(
+            navigator.pushNamed(
+              SetTransactionPinScreen.routeName,
+              arguments: true,
+            ),
+          );
+        }
+
+        // Both server and local PIN present — initialize data and proceed to dashboard
+        await _initializeGlobalData();
+
+        // Sync HomeProvider with GlobalProvider
+        await _syncHomeProvider(businessRes);
+
+        return unawaited(
+          navigator.pushNamedAndRemoveUntil(
+            DashboardScreen.routeName,
+            (_) => false,
+          ),
+        );
+      } catch (e) {
+        cancelLoading();
+        debugPrint("Pin check failed after business profile creation: $e");
+        // Conservative fallback: ask user to create PIN
+        return unawaited(
+          navigator.pushNamed(
+            SetTransactionPinScreen.routeName,
+            arguments: false,
+          ),
+        );
+      }
     } catch (e) {
+      cancelLoading();
       showError(e);
     }
   }
+
+  Future<void> _initializeGlobalData() async {
+    final globalProv = _ref.read(globalProvider.notifier);
+    // Fetch all critical data concurrently
+    await Future.wait([
+      globalProv.getProfileDetails(),
+      globalProv.getInvestmentBalance(),
+      globalProv.getLoanStatistics(),
+      globalProv.getLoanBalance(),
+      globalProv.getLoans(),
+      globalProv.getGuarantors(),
+      globalProv.getLoanDetails(),
+    ]);
+    // Fetch recent transactions
+    await _ref.read(transactionHistoryProvider).loadTransactions();
+  }
+
+  Future<void> _syncHomeProvider(GetBusinessProfileResponse businessRes) async {
+    final globalState = _ref.read(globalProvider);
+    final home = _ref.read(homeProvider);
+
+    // Set userProfile
+    for (int attempt = 1; attempt <= 3; attempt++) {
+      try {
+        final profileDetails = globalState.profileDetails.valueOrNull;
+        if (profileDetails != null) {
+          home.userProfile = profileDetails;
+          break;
+        }
+        await _ref.read(globalProvider.notifier).getProfileDetails();
+      } catch (e) {
+        debugPrint("Attempt $attempt: Error fetching profile details: $e");
+        if (attempt == 3) {
+          debugPrint("Final attempt failed, skipping profile update.");
+        }
+        await wait(200);
+      }
+    }
+
+    // Set businessProfile
+    if (home.userProfile?.accountType == "Business" && businessRes.id != null) {
+      home.businessProfile = businessRes;
+    }
+
+    // Set wallet
+    for (int attempt = 1; attempt <= 3; attempt++) {
+      try {
+        final walletRes = await _ref.read(apiServiceProvider).getWallet();
+        if (walletRes.error) {
+          throw Exception(
+            "We couldn't get your wallet. Please contact support@tradelenda.com for assistance",
+          );
+        }
+        home.wallet = walletRes;
+        break;
+      } catch (e) {
+        debugPrint("Attempt $attempt: Error fetching wallet: $e");
+        if (attempt == 3) {
+          debugPrint("Final attempt failed, skipping wallet update.");
+        }
+        await wait(200);
+      }
+    }
+
+    // Set loanStatistics
+    for (int attempt = 1; attempt <= 3; attempt++) {
+      try {
+        final loanStatistics = globalState.loanStatistics.valueOrNull;
+        if (loanStatistics != null) {
+          home.loanStatistics = loanStatistics;
+          break;
+        }
+        await _ref.read(globalProvider.notifier).getLoanStatistics();
+      } catch (e) {
+        debugPrint("Attempt $attempt: Error fetching loan statistics: $e");
+        if (attempt == 3) {
+          debugPrint("Final attempt failed, skipping loan statistics update.");
+        }
+        await wait(200);
+      }
+    }
+  }
 }
+
+//       unawaited(
+//         navigator.pushNamedAndRemoveUntil(
+//           NextOfKinInfoScreen.routeName,
+//           (_) => false,
+//         ),
+//       );
+//     } catch (e) {
+//       showError(e);
+//     }
+//   }
+// }

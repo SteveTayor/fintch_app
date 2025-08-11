@@ -73,7 +73,30 @@ class _TradeLendaAppState extends ConsumerState<TradeLendaApp> {
               data: (status) {
                 final isOffline = status == ConnectivityResult.none;
                 return isOffline
-                    ? const NoInternetScreen()
+                    ? Positioned(
+                        bottom: 0,
+                        left: 0,
+                        right: 0,
+                        child: Container(
+                          color: Colors.red,
+                          padding: const EdgeInsets.all(8.0),
+                          child: Row(
+                            mainAxisAlignment: MainAxisAlignment.center,
+                            children: [
+                              const Icon(Icons.signal_wifi_off,
+                                  color: Colors.white),
+                              SizedBox(width: 8),
+                              Text(
+                                'No internet connection',
+                                style: TextStyle(
+                                  color: Colors.white,
+                                  fontSize: 14,
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                      )
                     : const SizedBox.shrink();
               },
               loading: () => const SizedBox.shrink(),
