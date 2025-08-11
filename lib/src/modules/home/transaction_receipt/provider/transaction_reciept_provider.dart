@@ -297,14 +297,30 @@ class TransactionReceiptProvider extends ChangeNotifier {
     try {
       if (_state.isFromHistory) {
         // If from transaction history, just pop back
-        navigator.pop();
+        // navigator.pop();
+        if (navigator.canPop()) {
+          navigator.pop();
+          log("Popped back to previous screen");
+        } else {
+          navigator.pushNamedAndRemoveUntil(
+            DashboardScreen.routeName,
+            (route) => false,
+          );
+          log("Navigated to dashboard and cleared stack");
+        }
+        // navigator.pushNamed(
+        //   DashboardScreen.routeName,
+        //   // (route) => false,
+        // );
         log("Popped back from transaction history");
       } else {
         // If from transfer request, navigate to dashboard and clear stack
-        navigator.pushNamed(
+        navigator.pushNamedAndRemoveUntil(
           DashboardScreen.routeName,
-          // (route) => false,
+          (route) => false,
         );
+        // navigator.pushReplacementNamed(DashboardScreen.routeName);
+
         log("Navigated to dashboard from transfer request");
       }
     } catch (e, st) {

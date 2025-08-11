@@ -46,9 +46,9 @@ class AllTransaction {
   String? toAccountName;
   String? transactionType;
   dynamic credit;
-  int? debit;
-  int? initialBalance;
-  int? finalBalance;
+  double? debit; // changed from int? to double?
+  double? initialBalance; // changed from int? to double?
+  double? finalBalance;
   String? narration;
   String? transactionStatus;
   String? transactionStatusMessage;
@@ -102,6 +102,23 @@ class AllTransaction {
   });
 
   factory AllTransaction.fromJson(Map<String, dynamic> json) {
+    double parseDouble(dynamic x) {
+      if (x == null) return 0.0;
+      if (x is double) return x;
+      if (x is int) return x.toDouble();
+      if (x is String) return double.tryParse(x) ?? 0.0;
+      return 0.0;
+    }
+
+    int parseInt(dynamic x) {
+      if (x == null) return 0;
+      if (x is int) return x;
+      if (x is double) return x.toInt();
+      if (x is String)
+        return int.tryParse(x) ?? (double.tryParse(x)?.toInt() ?? 0);
+      return 0;
+    }
+
     try {
       return AllTransaction(
         id: json["_id"] ?? '',
@@ -113,9 +130,9 @@ class AllTransaction {
         toAccountName: json["toAccountName"] ?? '',
         transactionType: json["transactionType"] ?? '',
         credit: json["credit"],
-        debit: json["debit"] ?? 0,
-        initialBalance: json["initialBalance"] ?? 0,
-        finalBalance: json["finalBalance"] ?? 0,
+        debit: json["debit"] != null ? parseDouble(json["debit"]) : 0.0,
+        initialBalance: parseDouble(json["initialBalance"]),
+        finalBalance: parseDouble(json["finalBalance"]),
         narration: json["narration"] ?? '',
         transactionStatus: json["transactionStatus"] ?? '',
         transactionStatusMessage: json["transactionStatusMessage"] ?? '',

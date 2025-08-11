@@ -195,7 +195,9 @@ class OfferLetterWidget extends ConsumerWidget {
             text: TextSpan(
               style: baseStyle,
               children: [
-                TextSpan(text: "${DateTime.now().formatDateForUser}\n\n"),
+                TextSpan(
+                    text:
+                        "${record.acceptLoanOfferDate?.formatDateForUser ?? DateTime.now().formatDateForUser}\n\n"),
                 TextSpan(text: "THE MANAGING DIRECTOR\n", style: headerStyle),
                 TextSpan(
                   text:

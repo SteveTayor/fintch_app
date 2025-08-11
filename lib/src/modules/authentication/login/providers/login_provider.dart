@@ -44,6 +44,7 @@ class LoginProvider extends ChangeNotifier {
     if (rememberMe) {
       emailCtrl.text = KeyValueStorage.instance.read(UserPrefs.email) ?? "";
     }
+    // SecureStorageHelper.instance.clearAllOnVersionChange();
     // Add listeners to text controllers
     emailCtrl.addListener(_onTextChanged);
     passwordCtrl.addListener(_onTextChanged);
@@ -88,8 +89,8 @@ class LoginProvider extends ChangeNotifier {
   Future<void> onLogin() async {
     bool isValid = formKey.currentState?.validate() ?? false;
     if (!isValid) return;
+    await SecureStorageHelper.instance.clearAllOnVersionChange();
 
-    var provider = _ref.read(homeProvider);
     try {
       // Step 1: Firebase login
       try {
@@ -129,7 +130,7 @@ class LoginProvider extends ChangeNotifier {
       } catch (e) {
         cancelLoading();
         debugPrint("Firebase login failed: $e");
-        showError("Login failed");
+        showError(e.toString());
         return; // ✅ CRITICAL: Stop the flow
       }
 
@@ -173,6 +174,7 @@ class LoginProvider extends ChangeNotifier {
         debugPrint("Biometric setup error: $e");
       }
 
+      var provider = _ref.read(homeProvider);
       // Step 3: Get user profile
       GetProfileResponse? profileRes;
       try {

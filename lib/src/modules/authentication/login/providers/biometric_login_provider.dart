@@ -132,8 +132,6 @@ class BiometricLoginProvider extends ChangeNotifier {
     String email,
     String password,
   ) async {
-    var provider = _ref.read(homeProvider);
-
     try {
       // login with firebase using stored credentials
       showLoading("Logging in");
@@ -150,6 +148,7 @@ class BiometricLoginProvider extends ChangeNotifier {
           ),
         );
       }
+      var provider = _ref.read(homeProvider);
       provider.userProfile = profileRes;
 
       // get business profile

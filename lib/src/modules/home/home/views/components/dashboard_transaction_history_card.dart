@@ -52,11 +52,8 @@ class DashboardTransactionHistoryCard extends ConsumerWidget {
               subTitle: tx.createdAt.formatDateTimeForUser,
               addShadow: true,
               onTap: () {
-                Navigator.pushNamed(
-                  context,
-                  TransactionDetailsScreen.routeName,
-                  arguments: tx,
-                );
+                Navigator.pushNamed(context, TransactionDetailsScreen.routeName,
+                    arguments: tx);
               },
             ),
         ],

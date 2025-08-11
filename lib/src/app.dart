@@ -58,7 +58,7 @@ class _TradeLendaAppState extends ConsumerState<TradeLendaApp> {
     final connectivity = ref.watch(connectivityStatusProvider);
 
     return MaterialApp(
-      title: "Trade Lenda Dev",
+      title: "Trade Lenda",
       theme: themeConfig.lightTheme,
       navigatorKey: navigatorKey,
       navigatorObservers: [BotToastNavigatorObserver()],

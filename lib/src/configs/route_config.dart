@@ -57,7 +57,9 @@ import "../services/api/models/transfer/get_transfer_transaction_history_respons
 import "../services/api/models/transfer/transfer_request.dart";
 
 final navigatorKey = GlobalKey<NavigatorState>();
-final navigator = navigatorKey.currentState!;
+// final navigator = navigatorKey.currentState!;
+// ✅ Do this instead:
+NavigatorState get navigator => navigatorKey.currentState!;
 
 class RouteConfig {
   // this is a singleton class

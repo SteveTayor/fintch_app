@@ -1,19 +1,22 @@
 import "dart:async";
 import "dart:io";
 import "dart:ui" as ui;
+
 import "package:flutter/material.dart";
 import "package:flutter/rendering.dart";
 import "package:flutter/services.dart";
 import "package:flutter_riverpod/flutter_riverpod.dart";
+import 'package:image_gallery_saver_plus/image_gallery_saver_plus.dart'
+    as saver; // For saving to gallery
 import "package:path_provider/path_provider.dart";
 import "package:permission_handler/permission_handler.dart";
 import "package:share_plus/share_plus.dart";
-import 'package:image_gallery_saver_plus/image_gallery_saver_plus.dart'; // For saving to gallery
 
 import "../../../../../configs/app_assets.dart";
 import "../../../../../configs/theme/app_colors.dart";
 import "../../../../../reuseable/components/app_scaffold.dart";
 import "../../../../../reuseable/components/app_svg_image.dart";
+import "../../../../../reuseable/components/inactivity_wrapper.dart";
 import "../../../../../reuseable/utils/extensions/context_extension.dart";
 import "../../../../../reuseable/utils/extensions/date_time_extension.dart";
 import "../../../../../reuseable/utils/extensions/string_extension.dart";
@@ -58,16 +61,16 @@ class _TransactionReceiptShareScreenState
   Future<void> _captureAndShare() async {
     try {
       // ─── PERMISSIONS ──────────────────────────────────────────────────────
-      if (Platform.isAndroid) {
-        // Android ≤ 12: WRITE_EXTERNAL_STORAGE, Android 13+: READ_MEDIA_IMAGES
-        final status = await Permission.storage.request();
-        if (!status.isGranted) {
-          _showError(
-            "Storage permission is required to save or share the receipt.",
-          );
-          return;
-        }
-      }
+      // if (Platform.isAndroid) {
+      //   // Android ≤ 12: WRITE_EXTERNAL_STORAGE, Android 13+: READ_MEDIA_IMAGES
+      //   final status = await Permission.storage.request();
+      //   if (!status.isGranted) {
+      //     _showError(
+      //       "Storage permission is required to save or share the receipt.",
+      //     );
+      //     return;
+      //   }
+      // }
 
       // ─── RENDERED WIDGET BOUNDARY ──────────────────────────────────────────
       final boundary = _repaintKey.currentContext?.findRenderObject()
@@ -79,8 +82,9 @@ class _TransactionReceiptShareScreenState
 
       // ─── CONVERT TO PNG BYTES ─────────────────────────────────────────────
       final ui.Image image = await boundary.toImage(pixelRatio: 3.0);
-      final ByteData? byteData =
-          await image.toByteData(format: ui.ImageByteFormat.png);
+      final ByteData? byteData = await image.toByteData(
+        format: ui.ImageByteFormat.png,
+      );
       if (byteData == null) {
         _showError("Failed to convert receipt to image.");
         return;
@@ -109,8 +113,10 @@ class _TransactionReceiptShareScreenState
         // );
         final result = await Share.shareXFiles(
           [
-            XFile(file.path,
-                name: "tradelenda_receipt_${widget.state.reference}.png")
+            XFile(
+              file.path,
+              name: "tradelenda_receipt_${widget.state.reference}.png",
+            ),
           ],
           text:
               "Receipt #${widget.state.reference} — ₦${widget.state.amount.formatMoney}",
@@ -122,12 +128,12 @@ class _TransactionReceiptShareScreenState
         } else {
           debugPrint("Share cancelled or failed: ${result.status}");
           // Fallback to gallery if user cancelled or share failed
-          await _saveToGallery(filePath);
+          await _saveToGallery(pngBytes);
         }
       } catch (e) {
         debugPrint("SharePlus exception: $e");
         // If any exception occurs in sharing, fallback
-        await _saveToGallery(filePath);
+        await _saveToGallery(pngBytes);
       }
       // ─── NAVIGATE BACK ───────────────────────────────────────────────────
       if (mounted) Navigator.of(context).pop();
@@ -142,9 +148,12 @@ class _TransactionReceiptShareScreenState
   /// Saves the file at [path] into the user’s gallery using
   /// `image_gallery_saver_plus`. Shows a confirmation upon success.
 
-  Future<void> _saveToGallery(String path) async {
+  Future<void> _saveToGallery(Uint8List pngBytes) async {
     try {
-      final result = await ImageGallerySaverPlus.saveFile(path);
+      final result = await saver.ImageGallerySaverPlus.saveImage(
+        pngBytes,
+        name: "tradelenda_receipt_${widget.state.reference}",
+      );
 
       if (result['isSuccess'] == true) {
         showText("Receipt saved to gallery 📸");
@@ -153,7 +162,6 @@ class _TransactionReceiptShareScreenState
       }
     } catch (e) {
       debugPrint("Error saving to gallery: $e");
-      // _showError("Could not save the receipt.");
     }
   }
 
@@ -168,11 +176,13 @@ class _TransactionReceiptShareScreenState
 
   @override
   Widget build(BuildContext context) {
-    return SafeArea(
-      child: AppScaffold(
-        body: RepaintBoundary(
-          key: _repaintKey,
-          child: TransactionReceiptWidget(isForSharing: true),
+    return InactivityWrapper(
+      child: SafeArea(
+        child: AppScaffold(
+          body: RepaintBoundary(
+            key: _repaintKey,
+            child: TransactionReceiptWidget(isForSharing: true),
+          ),
         ),
       ),
     );
@@ -243,9 +253,7 @@ class TransactionReceiptWidget extends ConsumerWidget {
                   // Header Section with Blue Background
                   Container(
                     width: double.infinity,
-                    decoration: const BoxDecoration(
-                      color: Color(0xFF376FAD),
-                    ),
+                    decoration: const BoxDecoration(color: Color(0xFF376FAD)),
                     child: Stack(
                       children: [
                         // Watermark
@@ -307,9 +315,7 @@ class TransactionReceiptWidget extends ConsumerWidget {
 
                   // Status
                   Container(
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: 12,
-                    ),
+                    padding: const EdgeInsets.symmetric(horizontal: 12),
                     decoration: BoxDecoration(
                       // color: _getStatusColor(state.statusText).withOpacity(0.2),
                       borderRadius: BorderRadius.circular(12),
@@ -372,7 +378,7 @@ class TransactionReceiptWidget extends ConsumerWidget {
                         //   ],
                         // ),
 
-// Recipient Row
+                        // Recipient Row
                         if (isForSharing
                             ? isValidRecipient
                             : (isValidRecipient || showFallbackRecipient)) ...[
@@ -393,7 +399,7 @@ class TransactionReceiptWidget extends ConsumerWidget {
                           const SizedBox(height: 10),
                         ],
 
-// Sender Row
+                        // Sender Row
                         if (isForSharing
                             ? isValidSender
                             : (isValidSender || showFallbackSender)) ...[
@@ -427,6 +433,20 @@ class TransactionReceiptWidget extends ConsumerWidget {
                             ),
                           ],
                         ),
+
+                        if (state.utilityToken != null &&
+                            state.utilityToken!.isNotEmpty) ...[
+                          const SizedBox(height: 20),
+                          Row(
+                            children: [
+                              _buildSectionHeader("Electricity Token"),
+                              const SizedBox(width: 12),
+                              Expanded(
+                                child: _buildDetailRow("", state.utilityToken!),
+                              ),
+                            ],
+                          ),
+                        ],
 
                         const SizedBox(height: 20),
 
@@ -557,10 +577,7 @@ class TransactionReceiptWidget extends ConsumerWidget {
         if (label.isNotEmpty)
           Text(
             label,
-            style: const TextStyle(
-              fontSize: 12,
-              color: Color(0xFF888888),
-            ),
+            style: const TextStyle(fontSize: 12, color: Color(0xFF888888)),
           ),
         if (label.isNotEmpty) const SizedBox(height: 4),
         Text(
