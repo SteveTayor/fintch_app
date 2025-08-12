@@ -227,7 +227,7 @@ class _TransactionDetailsScreenState
         ),
         SummaryKeyValue(
           "Fee",
-          "₦${(state.remark.toLowerCase().contains("bill payment") || state.remark.toLowerCase().contains("cable") || state.remark.toLowerCase().contains("data bundle purchase") || state.remark.toLowerCase().contains("airtime")) ? 0.00 : state.transactionFee}",
+          "₦${(state.remark.toLowerCase().contains("bill payment") || state.remark.toLowerCase().contains("cable") || state.remark.toLowerCase().contains("data bundle purchase") || state.remark.toLowerCase().contains("airtime")) ? 0.00 : state.transactionFee ?? 0.00}",
           fontSize: context.textTheme.bodySmall?.fontSize,
         ),
         const Divider(),

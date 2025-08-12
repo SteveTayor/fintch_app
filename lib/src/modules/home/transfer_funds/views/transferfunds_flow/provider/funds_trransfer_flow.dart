@@ -77,6 +77,8 @@ class TransferFlowProvider extends ChangeNotifier {
 
   /// Flag to determine if transfer is intra-bank
   bool get isIntraBank => selectedBank == null || selectedBank!.isEmpty;
+  // ||
+  // selectedBank!.toLowerCase().contains("vfd");
 
   /// Get filtered banks based on search
   List<String> get filteredBanks {
@@ -217,7 +219,7 @@ class TransferFlowProvider extends ChangeNotifier {
 
       transferProvider.accountNameCtrl.text = "";
 
-      if (isIntraBank) {
+      if (!isIntraBank) {
         try {
           // Try fetching from saved beneficiaries first
           final response = await _service.getSingleBeneficiary(
@@ -255,7 +257,7 @@ class TransferFlowProvider extends ChangeNotifier {
               ? accountNumberCtrl.text.trim()
               : accountNumber!,
           bankCode: selectedBankCode!,
-          transferType: "inter",
+          transferType: "intra",
         );
         if (res.data == null) {
           throw TradeLendaException("We couldn't find that account");
@@ -391,6 +393,16 @@ class TransferFlowProvider extends ChangeNotifier {
     // final savedData = _savedBeneficiaries.map((b) => b.toJson()).toList();
     await prefs.setString("recent_beneficiaries", jsonEncode(recentData));
     // await prefs.setString("saved_beneficiaries", jsonEncode(savedData));
+  }
+
+  Future<void> clearRecentBeneficiaries() async {
+    _recentBeneficiaries.clear();
+    transactionTimestamps.clear();
+
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.remove("recent_beneficiaries");
+
+    notifyListeners();
   }
 
   /// Load beneficiaries from SharedPreferences

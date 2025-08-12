@@ -4,6 +4,7 @@ import "package:crypto/crypto.dart";
 import "package:encrypt/encrypt.dart";
 import "package:firebase_auth/firebase_auth.dart";
 import "package:flutter_secure_storage/flutter_secure_storage.dart";
+import "package:shared_preferences/shared_preferences.dart";
 
 import "../../configs/app_constants.dart";
 
@@ -41,6 +42,10 @@ class SecureStorageHelper {
     if (storedVersion == null || storedVersion < currentVersion) {
       await clearBiometricData(); // clears PIN, encryption, biometric info
       await _secureStorage.deleteAll(); // in case anything else exists
+
+      // Clear local prefs for recent beneficiaries
+      final prefs = await SharedPreferences.getInstance();
+      await prefs.remove("recent_beneficiaries");
       await setAppVersionCode(currentVersion);
     }
   }
@@ -211,6 +216,9 @@ class SecureStorageHelper {
     await _secureStorage.delete(key: _biometricSaltKey);
     await _secureStorage.delete(key: _pinKey);
     await clearTransactionPin();
+    // Clear local prefs for recent beneficiaries
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.remove("recent_beneficiaries");
     // ❗ this was missing
   }
 

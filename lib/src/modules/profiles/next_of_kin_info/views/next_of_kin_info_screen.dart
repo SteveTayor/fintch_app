@@ -84,6 +84,7 @@ class NextOfKinInfoScreen extends ConsumerWidget {
                     "Sister",
                     "Father",
                     "Mother",
+                    "Spouse",
                     "Relative",
                   ],
                   validator: Validator.instance.vaildateString,

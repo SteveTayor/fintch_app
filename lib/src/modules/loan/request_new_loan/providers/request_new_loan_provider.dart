@@ -17,12 +17,12 @@ import "../models/request_new_loan_state.dart";
 
 final requestNewLoanProvider =
     StateNotifierProvider<RequestNewLoanProvider, RequestNewLoanState>(
-  (ref) => RequestNewLoanProvider(
-    ref.read(apiServiceProvider),
-    ref,
-    RequestNewLoanState(),
-  ),
-);
+      (ref) => RequestNewLoanProvider(
+        ref.read(apiServiceProvider),
+        ref,
+        RequestNewLoanState(),
+      ),
+    );
 
 class RequestNewLoanProvider extends StateNotifier<RequestNewLoanState> {
   final ApiService _service;
@@ -34,7 +34,7 @@ class RequestNewLoanProvider extends StateNotifier<RequestNewLoanState> {
     });
 
     // Fetch durations immediately
-    fetchLoanDurations();
+    // fetchLoanDurations();
   }
 
   final formKey = GlobalKey<FormState>();
@@ -71,10 +71,11 @@ class RequestNewLoanProvider extends StateNotifier<RequestNewLoanState> {
     if (Navigator.of(context).canPop()) {
       Navigator.of(context).pop();
     } else {
-      unawaited(Navigator.of(context).pushNamedAndRemoveUntil(
-        DashboardScreen.routeName,
-        (route) => false,
-      ));
+      unawaited(
+        Navigator.of(
+          context,
+        ).pushNamedAndRemoveUntil(DashboardScreen.routeName, (route) => false),
+      );
     }
   }
 
@@ -126,8 +127,9 @@ class RequestNewLoanProvider extends StateNotifier<RequestNewLoanState> {
 
   Future<void> fetchLoanDurations() async {
     try {
-      final response =
-          await Dio().get("https://prime.tradelenda.com/api/v1/loans/duration");
+      final response = await Dio().get(
+        "https://prime.tradelenda.com/api/v1/loans/duration",
+      );
       final data = response.data as Map<String, dynamic>;
 
       final durations = data.values.map((e) => e.toString()).toList();
@@ -141,9 +143,7 @@ class RequestNewLoanProvider extends StateNotifier<RequestNewLoanState> {
   void onTermsAndConditions(BuildContext context) {
     Navigator.push(
       context,
-      MaterialPageRoute(
-        builder: (_) => const TermsAndConditionsScreen(),
-      ),
+      MaterialPageRoute(builder: (_) => const TermsAndConditionsScreen()),
     );
   }
 }

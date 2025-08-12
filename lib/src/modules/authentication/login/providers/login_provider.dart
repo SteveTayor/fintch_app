@@ -212,6 +212,7 @@ class LoginProvider extends ChangeNotifier {
         }
       } catch (e) {
         cancelLoading();
+        showError(e);
         // rethrow;
         return;
       }
@@ -224,6 +225,7 @@ class LoginProvider extends ChangeNotifier {
         }
       } catch (e) {
         cancelLoading();
+        showError(e);
         // rethrow;
         return;
       }

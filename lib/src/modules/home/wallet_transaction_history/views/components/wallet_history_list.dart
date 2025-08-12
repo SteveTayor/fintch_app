@@ -86,7 +86,16 @@ class WalletHistoryList extends ConsumerWidget {
             ),
             child: TransactionHistoryTile(
               isCredit: isCredit,
-              title: tx.transactionType!,
+              // title: isCredit ? tx.fromAccountName! : tx.toAccountName!,
+              title: (tx.narration!.toLowerCase().contains("bill payment") ||
+                      tx.narration!.toLowerCase().contains("cable") ||
+                      tx.narration!
+                          .toLowerCase()
+                          .contains("data bundle purchase") ||
+                      tx.narration!.toLowerCase().contains("airtime"))
+                  ? tx.narration!
+                  : (isCredit ? tx.fromAccountName! : tx.toAccountName!),
+
               subTitle: tx.createdAt.transactionFormattedDate,
               amount: amount.toString(),
               addShadow: false,

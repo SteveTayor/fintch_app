@@ -14,6 +14,7 @@ class DashboardTransactionHistoryCard extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final tx = ref.watch(dashboardRecentTransactionProvider);
     final provider = ref.read(homeProvider);
+    final isCredit = tx?.credit != null ? true : false;
     return Padding(
       padding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
       child: Column(
@@ -37,18 +38,26 @@ class DashboardTransactionHistoryCard extends ConsumerWidget {
               ),
             ],
           ),
-          if (tx == null)
+          if (tx == null) ...[
             Text(
               "No recent transactions",
               style: Theme.of(context).textTheme.bodySmall,
             )
-          else
+          ] else ...[
             TransactionHistoryTile(
               amount: tx.credit != null
                   ? tx.credit.toString()
                   : tx.debit.toString(),
               isCredit: tx.credit != null ? true : false,
-              title: tx.transactionType!,
+              // title: isCredit ? tx.fromAccountName! : tx.toAccountName! ?? "",
+              title: (tx.narration!.toLowerCase().contains("bill payment") ||
+                      tx.narration!.toLowerCase().contains("cable") ||
+                      tx.narration!
+                          .toLowerCase()
+                          .contains("data bundle purchase") ||
+                      tx.narration!.toLowerCase().contains("airtime"))
+                  ? tx.narration!
+                  : (isCredit ? tx.fromAccountName! : tx.toAccountName! ?? "-"),
               subTitle: tx.createdAt.formatDateTimeForUser,
               addShadow: true,
               onTap: () {
@@ -56,6 +65,7 @@ class DashboardTransactionHistoryCard extends ConsumerWidget {
                     arguments: tx);
               },
             ),
+          ]
         ],
       ),
     );
