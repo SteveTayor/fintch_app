@@ -32,12 +32,18 @@ class SplashProvider {
 
     if (canUseBiometric && isBiometricEnabled) {
       // WidgetsBinding.instance.addPostFrameCallback((_) {
-      unawaited(navigator.pushReplacementNamed(
-        BiometricLoginScreen.routeName,
-      ));
+      unawaited(
+        navigator.pushReplacementNamed(
+          BiometricLoginScreen.routeName,
+        ),
+      );
       // });
     } else {
-      unawaited(navigator.pushReplacementNamed(OnboardingScreen.routeName));
+      unawaited(
+        navigator.pushReplacementNamed(
+          OnboardingScreen.routeName,
+        ),
+      );
     }
   }
 }
