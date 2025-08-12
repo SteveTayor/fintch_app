@@ -32,11 +32,10 @@
               "client_type": 3
             },
             {
-              "client_id": "24130547176-nri7revciq49vksuq51d95pi84i162ci.apps.googleusercontent.com",
+              "client_id": "24130547176-k10a4g5006dtcpu1srpnhenu2lehm0q4.apps.googleusercontent.com",
               "client_type": 2,
               "ios_info": {
-                "bundle_id": "com.tradelenda.ios",
-                "app_store_id": "6447363171"
+                "bundle_id": "com.tradelenda.ios.staging"
               }
             }
           ]
@@ -69,11 +68,10 @@
               "client_type": 3
             },
             {
-              "client_id": "24130547176-nri7revciq49vksuq51d95pi84i162ci.apps.googleusercontent.com",
+              "client_id": "24130547176-k10a4g5006dtcpu1srpnhenu2lehm0q4.apps.googleusercontent.com",
               "client_type": 2,
               "ios_info": {
-                "bundle_id": "com.tradelenda.ios",
-                "app_store_id": "6447363171"
+                "bundle_id": "com.tradelenda.ios.staging"
               }
             }
           ]
