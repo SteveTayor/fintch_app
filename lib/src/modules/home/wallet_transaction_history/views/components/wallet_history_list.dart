@@ -86,7 +86,7 @@ class WalletHistoryList extends ConsumerWidget {
             ),
             child: TransactionHistoryTile(
               isCredit: isCredit,
-              title: tx.narration!,
+              title: tx.transactionType!,
               subTitle: tx.createdAt.transactionFormattedDate,
               amount: amount.toString(),
               addShadow: false,

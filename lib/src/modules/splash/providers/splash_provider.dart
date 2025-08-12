@@ -36,7 +36,8 @@ class SplashProvider {
         BiometricLoginScreen.routeName,
       ));
       // });
+    } else {
+      unawaited(navigator.pushReplacementNamed(OnboardingScreen.routeName));
     }
-    unawaited(navigator.pushReplacementNamed(OnboardingScreen.routeName));
   }
 }

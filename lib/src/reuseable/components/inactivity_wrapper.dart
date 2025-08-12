@@ -172,26 +172,38 @@ class _InactivityWrapperState extends ConsumerState<InactivityWrapper>
   //   };
   // }
 
+  // VoidCallback? _focusListener;
   @override
   void initState() {
     super.initState();
 
-    // Detect when any widget gains focus
-    FocusManager.instance.addListener(() {
-      final focusNode = FocusManager.instance.primaryFocus;
-      if (focusNode != null && focusNode.context != null) {
-        focusNode.addListener(() {
-          if (focusNode.hasFocus) {
-            // When this node has focus, attach a listener to its EditableText
-            final state =
-                focusNode.context!.findAncestorStateOfType<EditableTextState>();
-            state?.widget.controller.addListener(() {
-              _registerActivity(); // reset inactivity timer
-            });
-          }
-        });
+    // Listen for focus changes globally
+    FocusManager.instance.addListener(_handleFocusChange);
+
+    // Listen for hardware key presses (desktop/web)
+    HardwareKeyboard.instance.addHandler((event) {
+      if (event is KeyDownEvent) {
+        _registerActivity();
       }
+      return false;
     });
+  }
+
+  void _handleFocusChange() {
+    final node = FocusManager.instance.primaryFocus;
+    if (node != null && node.context != null) {
+      final editableState =
+          node.context!.findAncestorStateOfType<EditableTextState>();
+      if (editableState != null) {
+        final controller = editableState.widget.controller;
+        controller.removeListener(_onTextChanged); // prevent duplicates
+        controller.addListener(_onTextChanged);
+      }
+    }
+  }
+
+  void _onTextChanged() {
+    _registerActivity();
   }
 
   @override
@@ -272,6 +284,9 @@ class _InactivityWrapperState extends ConsumerState<InactivityWrapper>
   @override
   void dispose() {
     // WidgetsBinding.instance.removeObserver(this);
+
+    FocusManager.instance.removeListener(_handleFocusChange);
+
     InactivityService.instance.cancel();
     _isLoggingOut.dispose();
     _keyboardFocus.dispose();
