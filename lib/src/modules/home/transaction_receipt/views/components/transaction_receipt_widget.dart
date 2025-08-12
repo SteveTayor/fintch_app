@@ -45,7 +45,10 @@ class _TransactionReceiptShareScreenState
     // Set immersive mode
     SystemChrome.setEnabledSystemUIMode(SystemUiMode.immersive);
     // Capture and share after widget is built
-    WidgetsBinding.instance.addPostFrameCallback((_) => _captureAndShare());
+    WidgetsBinding.instance.addPostFrameCallback((_) async {
+      await Future.delayed(const Duration(milliseconds: 300));
+      _captureAndShare();
+    });
   }
 
   @override

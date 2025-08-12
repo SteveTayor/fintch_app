@@ -10,6 +10,8 @@ import "../../../../reuseable/utils/show_text.dart";
 import "../../../../services/firebase/firebase_service.dart";
 import "../../../../services/storage/key_value_storage.dart";
 import "../../../../services/storage/secure_storage_helper.dart";
+import "../../../authentication/login/providers/biometric_login_provider.dart";
+import "../../../authentication/login/views/components/biometric_login_screen.dart";
 import "../../../authentication/login/views/login_screen.dart";
 import "../../../dashboard/providers/dashboard_provider.dart";
 import "../../../home/home/providers/home_provider.dart";
@@ -23,9 +25,25 @@ class MoreProvider extends ChangeNotifier {
 
   Future<void> inactivityLogout() async {
     try {
+      final bool isBiometricEnabled =
+          BiometricLoginProvider.isBiometricLoginAvailable(_ref);
+
+      final canUseBiometric =
+          await SecureStorageHelper.instance.canUseBiometricLogin();
+      final isEnabled =
+          KeyValueStorage.instance.read(UserPrefs.biometricLoginEnabled) ??
+              false;
       await FirebaseService.instance.logout();
       _ref.read(dashboardProvider).reset();
-      onLogin();
+
+      if (canUseBiometric && isBiometricEnabled) {
+        WidgetsBinding.instance.addPostFrameCallback((_) {
+          navigator.pushNamedAndRemoveUntil(
+              BiometricLoginScreen.routeName, (route) => false);
+        });
+      } else {
+        onLogin();
+      }
     } catch (e) {
       showError(e);
     }

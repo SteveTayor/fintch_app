@@ -1,5 +1,6 @@
 import "package:bot_toast/bot_toast.dart";
 import "package:flutter/material.dart";
+import "package:flutter/services.dart";
 import "package:flutter_riverpod/flutter_riverpod.dart";
 import "../../modules/authentication/login/views/login_screen.dart";
 import "../../modules/authentication/sign_up/views/sign_up_screen.dart";
@@ -155,9 +156,43 @@ class InactivityWrapper extends ConsumerStatefulWidget {
   ConsumerState<InactivityWrapper> createState() => _InactivityWrapperState();
 }
 
-class _InactivityWrapperState extends ConsumerState<InactivityWrapper> {
+class _InactivityWrapperState extends ConsumerState<InactivityWrapper>
+    with WidgetsBindingObserver {
   bool _hasInitialized = false;
   late final ValueNotifier<bool> _isLoggingOut = ValueNotifier(false);
+  final FocusNode _keyboardFocus = FocusNode();
+  @override
+  // void initState() {
+  //   super.initState();
+  //   WidgetsBinding.instance.addObserver(this);
+  //   // Listen globally to user events
+  //   WidgetsBinding.instance.platformDispatcher.onKeyData = (event) {
+  //     _registerActivity();
+  //     return false; // pass event to normal handling
+  //   };
+  // }
+
+  @override
+  void initState() {
+    super.initState();
+
+    // Detect when any widget gains focus
+    FocusManager.instance.addListener(() {
+      final focusNode = FocusManager.instance.primaryFocus;
+      if (focusNode != null && focusNode.context != null) {
+        focusNode.addListener(() {
+          if (focusNode.hasFocus) {
+            // When this node has focus, attach a listener to its EditableText
+            final state =
+                focusNode.context!.findAncestorStateOfType<EditableTextState>();
+            state?.widget.controller.addListener(() {
+              _registerActivity(); // reset inactivity timer
+            });
+          }
+        });
+      }
+    });
+  }
 
   @override
   void didChangeDependencies() {
@@ -186,22 +221,24 @@ class _InactivityWrapperState extends ConsumerState<InactivityWrapper> {
     }
   }
 
+  void _registerActivity() {
+    final authAsync = ref.read(authProvider);
+    final isLoggedIn = authAsync.value ?? false;
+    if (!isLoggedIn) return;
+
+    InactivityService.instance.userActivity(
+      () => _handleInactivityLogout(),
+      onWarning: (remainingSeconds) {
+        // Optional: show warning countdown
+      },
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     return Listener(
       behavior: HitTestBehavior.translucent,
-      onPointerDown: (_) {
-        final authAsync = ref.read(authProvider);
-        final isLoggedIn = authAsync.value ?? false;
-        if (!isLoggedIn) return;
-
-        InactivityService.instance.userActivity(
-          () => _handleInactivityLogout(),
-          onWarning: (remainingSeconds) {
-            // Optional: show warning countdown
-          },
-        );
-      },
+      onPointerDown: (_) => _registerActivity(),
       child: widget.child,
     );
   }
@@ -234,8 +271,10 @@ class _InactivityWrapperState extends ConsumerState<InactivityWrapper> {
 
   @override
   void dispose() {
+    // WidgetsBinding.instance.removeObserver(this);
     InactivityService.instance.cancel();
     _isLoggingOut.dispose();
+    _keyboardFocus.dispose();
     super.dispose();
   }
 }

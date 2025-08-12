@@ -73,8 +73,13 @@ class WalletHistoryList extends ConsumerWidget {
             return const Center(child: CircularProgressIndicator());
           }
           final tx = list[i];
-          final isCredit = tx.credit != null && tx.credit.isNegative;
-          final amount = isCredit ? tx.credit : (tx.debit ?? "0.00");
+          // final isCredit = tx.credit != null && tx.credit.isNegative;
+          final isCredit = tx.credit != null ? true : false;
+
+          // final amount = isCredit ? tx.credit : (tx.debit ?? "0.00");
+          final amount =
+              tx.credit != null ? tx.credit.toString() : tx.debit.toString();
+
           return Padding(
             padding: EdgeInsets.only(
               top: i == 0 ? 16 : 8,

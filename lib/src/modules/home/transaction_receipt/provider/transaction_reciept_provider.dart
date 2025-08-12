@@ -190,7 +190,10 @@ class TransactionReceiptProvider extends ChangeNotifier {
         amount: amount.toString(),
         isCredit: isCredit,
         beneficiaryAccountLogo: "",
-        reference: transaction.metadata?.txnId ?? "-", // safely fallback
+        reference: (transaction.metadata?.txnId != null &&
+                transaction.metadata!.txnId!.isNotEmpty)
+            ? transaction.metadata!.txnId!
+            : (transaction.transactionRef ?? "-"), // safely fallback
         transactionDate: transaction.createdAt,
         senderAccountName:
             _extractDisplayValue(transaction.fromAccountName) ?? "",
