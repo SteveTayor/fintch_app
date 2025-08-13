@@ -17,12 +17,12 @@ import "../models/request_new_loan_state.dart";
 
 final requestNewLoanProvider =
     StateNotifierProvider<RequestNewLoanProvider, RequestNewLoanState>(
-      (ref) => RequestNewLoanProvider(
-        ref.read(apiServiceProvider),
-        ref,
-        RequestNewLoanState(),
-      ),
-    );
+  (ref) => RequestNewLoanProvider(
+    ref.read(apiServiceProvider),
+    ref,
+    RequestNewLoanState(),
+  ),
+);
 
 class RequestNewLoanProvider extends StateNotifier<RequestNewLoanState> {
   final ApiService _service;
@@ -34,7 +34,7 @@ class RequestNewLoanProvider extends StateNotifier<RequestNewLoanState> {
     });
 
     // Fetch durations immediately
-    // fetchLoanDurations();
+    fetchLoanDurations();
   }
 
   final formKey = GlobalKey<FormState>();
