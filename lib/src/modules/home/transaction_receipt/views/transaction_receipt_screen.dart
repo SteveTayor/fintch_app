@@ -191,7 +191,7 @@ class _TransactionDetailsScreenState
                 children: [
                   if (state.beneficiaryName != "—")
                     Text(
-                      "${state.remark.toLowerCase().contains("bill payment") ? "" : "Transfer to"}  ${state.beneficiaryName.toUpperCase()}",
+                      "${(state.remark.toLowerCase().contains("bill payment") || state.remark.toLowerCase().contains("cable") || state.remark.toLowerCase().contains("data bundle purchase") || state.remark.toLowerCase().contains("airtime")) ? "" : "Transfer to"}  ${state.beneficiaryName.toUpperCase()}",
                       style: context.textTheme.bodyLarge?.copyWith(
                         fontWeight: FontWeight.bold,
                       ),

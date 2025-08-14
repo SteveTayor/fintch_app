@@ -5,6 +5,7 @@ import "dart:developer";
 import "dart:io";
 
 import "package:dio/dio.dart";
+import "package:flutter/material.dart";
 import "package:flutter_riverpod/flutter_riverpod.dart";
 
 import "../../env.dart";
@@ -104,18 +105,70 @@ class ApiService {
 
   Future<T> _guard<T>(Future<T> Function() future, [String? errorMsg]) async {
     try {
-      return await future();
+      final result = await future();
+
+      // ✅ Check if result is a Map with "error" key before model parsing
+      if (result is Map<String, dynamic>) {
+        if (result["error"] == true) {
+          throw TradeLendaException(
+              result["message"] ?? errorMsg ?? "Operation failed");
+        }
+      }
+      return result;
+    } on TradeLendaException {
+      // ✅ Already a user-friendly message, don't overwrite it
+      rethrow;
     } on DioException catch (error, stackTrace) {
+      // Timeout handling
       final res = error.response?.data;
+      final statusCode = error.response?.statusCode;
       log(res.toString());
       log(error.toString(), stackTrace: stackTrace);
-      // Handle 429: Too Many Requests
-      if (error.response?.statusCode == 429) {
-        const message = "Too many requests";
-        showError(message); // if you want a toast/snackbar popup
-        throw TradeLendaException(message);
+      if (error.type == DioExceptionType.connectionTimeout ||
+          error.type == DioExceptionType.sendTimeout ||
+          error.type == DioExceptionType.receiveTimeout) {
+        throw TradeLendaException("Connection timed out. Please try again.");
       }
-      // If the server returned a String, try to parse it as JSON, otherwise fall back:
+
+      // No internet (fallback – should be caught earlier by ConnectivityInterceptor)
+      if (error.type == DioExceptionType.unknown &&
+          error.error is SocketException) {
+        throw TradeLendaException(
+          "No internet connection. Please check your network and try again.",
+        );
+      }
+
+      // === STATUS CODE SPECIFIC HANDLING ===
+      if (statusCode == 401) {
+        // Token expired → auto logout
+        await FirebaseService.instance.logout();
+        throw TradeLendaException("Session expired. Please log in again.");
+      }
+
+      if (statusCode == 403) {
+        throw TradeLendaException("You don’t have permission for this action.");
+      }
+
+      if (statusCode == 404) {
+        throw TradeLendaException("The requested resource was not found.");
+      }
+
+      // if (statusCode == 429) {
+      //   const message = "Too many requests. Please wait a moment.";
+      //   showError(message); // optional toast/snackbar
+      //   // throw TradeLendaException(message);
+      // }
+
+      if (statusCode == 500 ||
+          statusCode == 502 ||
+          statusCode == 503 ||
+          statusCode == 504) {
+        throw TradeLendaException(
+          "Our servers are currently unavailable. Please try again shortly.",
+        );
+      }
+
+      // === RESPONSE PARSING ===
       if (res is String) {
         try {
           final parsed = ErrorModel.fromRawJson(res);
@@ -126,33 +179,40 @@ class ApiService {
             throw TradeLendaException(errorMsg ?? parsed.message);
           }
         } on FormatException catch (_) {
-          // Bad JSON (e.g. HTML page),
-          throw TradeLendaException(errorMsg ??
-              "Sorry, we couldn’t complete your request due to a server issue. Please try again shortly.");
+          throw TradeLendaException(
+            errorMsg ??
+                "Sorry, we couldn’t complete your request due to a server issue. Please try again shortly.",
+          );
         }
+      }
+
+      if (res is Map<String, dynamic> && res["message"] != null) {
+        throw TradeLendaException(errorMsg ?? res["message"] as String);
+      }
+
+      // Generic badResponse handling
+      if (error.type == DioExceptionType.badResponse) {
+        throw TradeLendaException(
+          errorMsg ?? "Unexpected server response. Please try again.",
+        );
       }
 
       // If the server returned a Map
       if (res is Map<String, dynamic> && res["message"] != null) {
         throw TradeLendaException(errorMsg ?? res["message"] as String);
       }
-      if (error.type == DioExceptionType.badResponse &&
-          error.response?.statusCode == 429) {
-        // Handle throttle (rate limiting) error
-        showError(
-            "You’re making requests too quickly. Please wait a moment and try again.");
-        throw TradeLendaException(
-          "You’re making requests too quickly. Please wait a moment and try again.",
-        );
-      }
 
       // Fallback for anything else
-      throw TradeLendaException(errorMsg ??
-          "Something went wrong. Please check your connection and try again.");
-    } catch (error, stackTrace) {
-      log(error.toString(), stackTrace: stackTrace);
       throw TradeLendaException(
-          "An unexpected error occurred. Please try again.");
+        errorMsg ??
+            "Something went wrong. Please check your connection and try again.",
+      );
+    } catch (error, stackTrace) {
+      log("Unexpected Error: $error", stackTrace: stackTrace);
+      debugPrint("Unexpected Error: $error, stackTrace${stackTrace} ");
+      throw TradeLendaException(
+        "An unexpected error occurred. Please try again.",
+      );
     }
   }
 

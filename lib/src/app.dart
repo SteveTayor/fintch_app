@@ -43,66 +43,52 @@ class _TradeLendaAppState extends ConsumerState<TradeLendaApp> {
 
     setPreferredOrientation();
 
-    // return InactivityWrapper(
-    //   child: MaterialApp(
-    //     title: "Trade Lenda Dev",
-    //     theme: themeConfig.lightTheme,
-    //     navigatorKey: navigatorKey,
-    //     navigatorObservers: [BotToastNavigatorObserver()],
-    //     builder: BotToastInit(),
-    //     onGenerateRoute: routeConfig.onGenerateRoute,
-    //     onUnknownRoute: routeConfig.onUnknownRoute,
-    //     debugShowCheckedModeBanner: false,
-    //   ),
-    // );
-    final connectivity = ref.watch(connectivityStatusProvider);
+    final connectivity = ref.watch(connectivityServiceProvider);
 
-    return MaterialApp(
-      title: "Trade Lenda",
-      theme: themeConfig.lightTheme,
-      navigatorKey: navigatorKey,
-      navigatorObservers: [BotToastNavigatorObserver()],
-      onGenerateRoute: routeConfig.onGenerateRoute,
-      onUnknownRoute: routeConfig.onUnknownRoute,
-      debugShowCheckedModeBanner: false,
-      builder: (context, child) {
-        return Stack(
-          children: [
-            BotToastInit()(context, child), // This wraps the whole app
-            connectivity.when(
-              data: (status) {
-                final isOffline = status == ConnectivityResult.none;
-                return isOffline
-                    ? Positioned(
-                        bottom: 0,
-                        left: 0,
-                        right: 0,
-                        child: Container(
-                          color: Colors.red,
-                          padding: const EdgeInsets.all(8.0),
-                          child: Row(
-                            mainAxisAlignment: MainAxisAlignment.center,
-                            children: [
-                              const Icon(Icons.signal_wifi_off,
-                                  color: Colors.white),
-                              SizedBox(width: 8),
-                              Text(
-                                'No internet connection',
-                                style: TextStyle(
-                                  color: Colors.white,
-                                  fontSize: 14,
-                                ),
-                              ),
-                            ],
+    return StreamBuilder<ConnectivityResult>(
+      stream: connectivity.statusStream,
+      builder: (context, snapshot) {
+        final status = snapshot.data ?? ConnectivityResult.none;
+        final isOffline = status == ConnectivityResult.none;
+        return MaterialApp(
+          title: "Trade Lenda",
+          theme: themeConfig.lightTheme,
+          navigatorKey: navigatorKey,
+          navigatorObservers: [BotToastNavigatorObserver()],
+          onGenerateRoute: routeConfig.onGenerateRoute,
+          onUnknownRoute: routeConfig.onUnknownRoute,
+          debugShowCheckedModeBanner: false,
+          builder: (context, child) {
+            return Stack(
+              children: [
+                BotToastInit()(context, child), // This wraps the whole app
+                if (isOffline)
+                  Positioned(
+                    bottom: 0,
+                    left: 0,
+                    right: 0,
+                    child: Container(
+                      color: Colors.red,
+                      padding: const EdgeInsets.all(8.0),
+                      child: const Row(
+                        mainAxisAlignment: MainAxisAlignment.center,
+                        children: [
+                          Icon(Icons.signal_wifi_off, color: Colors.white),
+                          SizedBox(width: 8),
+                          Text(
+                            "No internet connection",
+                            style: TextStyle(
+                              color: Colors.white,
+                              fontSize: 14,
+                            ),
                           ),
-                        ),
-                      )
-                    : const SizedBox.shrink();
-              },
-              loading: () => const SizedBox.shrink(),
-              error: (_, __) => const NoInternetScreen(),
-            ),
-          ],
+                        ],
+                      ),
+                    ),
+                  ),
+              ],
+            );
+          },
         );
       },
     );

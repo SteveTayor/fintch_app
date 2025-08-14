@@ -54,15 +54,34 @@ class MoreProvider extends ChangeNotifier {
       showLoading('Signing out...');
 
       // Sign out from Firebase
-      await FirebaseService.instance.logout();
+      // await FirebaseService.instance.logout();
 
       // Clear only biometric data, but not remembered email
-      await SecureStorageHelper.instance.clearBiometricData();
+      // await SecureStorageHelper.instance.clearUserAuthData();
+      final bool isBiometricEnabled =
+          BiometricLoginProvider.isBiometricLoginAvailable(_ref);
+
+      final canUseBiometric =
+          await SecureStorageHelper.instance.canUseBiometricLogin();
+      // final isEnabled =
+      //     KeyValueStorage.instance.read(UserPrefs.biometricLoginEnabled) ??
+      //         false;
+      await FirebaseService.instance.logout();
+      _ref.read(dashboardProvider).reset();
+
+      if (canUseBiometric && isBiometricEnabled) {
+        WidgetsBinding.instance.addPostFrameCallback((_) {
+          navigator.pushNamedAndRemoveUntil(
+              BiometricLoginScreen.routeName, (route) => false);
+        });
+      } else {
+        onLogin();
+      }
 
       // Reset states
-      onLogin();
-      _ref.invalidate(dashboardProvider);
-      _ref.invalidate(globalProvider); // .listen() in init()
+      // onLogin();
+      // _ref.invalidate(dashboardProvider);
+      // _ref.invalidate(globalProvider); // .listen() in init()
 
       // _ref.invalidate(homeProvider);
 

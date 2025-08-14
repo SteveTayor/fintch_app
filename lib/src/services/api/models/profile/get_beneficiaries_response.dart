@@ -80,7 +80,7 @@ extension GetAllUserBeneficiaryResponseExtension
       bank: beneficiaryBankName ?? "",
       // bankCode: beneficiaryBankCode,
       status: "",
-      clientId: userId ?? "",
+      clientId: userId ?? "NaN",
       currency: "",
       bvn: "", // Adjust if BVN is available in the response
     );

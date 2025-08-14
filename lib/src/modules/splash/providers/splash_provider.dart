@@ -1,5 +1,6 @@
 import "dart:async";
 
+import "package:firebase_auth/firebase_auth.dart";
 import "package:flutter/material.dart";
 import "package:flutter_riverpod/flutter_riverpod.dart";
 
@@ -20,15 +21,19 @@ class SplashProvider {
   SplashProvider(this._ref);
 
   Future<void> goToNextPage() async {
+    final user = await FirebaseAuth.instance.authStateChanges().first;
+    debugPrint("Current Firebase user: ${user?.uid ?? 'null'}");
+    // unawaited(wait(100, _ref.read(globalProvider.notifier).getBanks));
+    await wait(500);
     final bool isBiometricEnabled =
         BiometricLoginProvider.isBiometricLoginAvailable(_ref);
-
+    debugPrint("Wait is the biometric even enabled? $isBiometricEnabled");
     final canUseBiometric =
         await SecureStorageHelper.instance.canUseBiometricLogin();
-    final isEnabled =
-        KeyValueStorage.instance.read(UserPrefs.biometricLoginEnabled) ?? false;
-    unawaited(wait(100, _ref.read(globalProvider.notifier).getBanks));
-    await wait(2500);
+    debugPrint("This User can use biometric? $canUseBiometric");
+    // final isEnabled =
+    //     KeyValueStorage.instance.read(UserPrefs.biometricLoginEnabled) ?? false;
+    await wait(1000);
 
     if (canUseBiometric && isBiometricEnabled) {
       // WidgetsBinding.instance.addPostFrameCallback((_) {

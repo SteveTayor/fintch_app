@@ -14,14 +14,25 @@ class DashboardProvider extends ChangeNotifier {
   int selectedIndex = 0;
 
   void init() {
-    WidgetsBinding.instance.addPostFrameCallback((_) {
+    WidgetsBinding.instance.addPostFrameCallback((_) async {
       final provider = _ref.read(globalProvider.notifier);
+      // provider.repeatedlyCallBalance();
+      // provider.getLoanDetails();
+      // provider.getGuarantors();
+      // provider.getLoans();
+      // provider.getLoanBalance();
+      // provider.getLoanStatistics();
+      // Step 1: Kick off balance loop separately
       provider.repeatedlyCallBalance();
-      provider.getLoanDetails();
-      provider.getGuarantors();
-      provider.getLoans();
-      provider.getLoanBalance();
-      provider.getLoanStatistics();
+
+      // Step 2: Call multiple endpoints in parallel
+      await Future.wait([
+        provider.getLoanDetails(),
+        provider.getGuarantors(),
+        provider.getLoans(),
+        provider.getLoanBalance(),
+        provider.getLoanStatistics(),
+      ], eagerError: true);
     });
   }
 //   void init() {

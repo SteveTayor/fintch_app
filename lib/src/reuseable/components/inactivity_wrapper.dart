@@ -162,18 +162,6 @@ class _InactivityWrapperState extends ConsumerState<InactivityWrapper>
   late final ValueNotifier<bool> _isLoggingOut = ValueNotifier(false);
   final FocusNode _keyboardFocus = FocusNode();
   @override
-  // void initState() {
-  //   super.initState();
-  //   WidgetsBinding.instance.addObserver(this);
-  //   // Listen globally to user events
-  //   WidgetsBinding.instance.platformDispatcher.onKeyData = (event) {
-  //     _registerActivity();
-  //     return false; // pass event to normal handling
-  //   };
-  // }
-
-  // VoidCallback? _focusListener;
-  @override
   void initState() {
     super.initState();
 
@@ -286,7 +274,7 @@ class _InactivityWrapperState extends ConsumerState<InactivityWrapper>
     // WidgetsBinding.instance.removeObserver(this);
 
     FocusManager.instance.removeListener(_handleFocusChange);
-
+    // HardwareKeyboard.instance.removeHandler();
     InactivityService.instance.cancel();
     _isLoggingOut.dispose();
     _keyboardFocus.dispose();

@@ -61,6 +61,7 @@ class GuarantorsScreen extends ConsumerWidget {
               ),
             );
           },
+          onRefreshOrTryAgain: gp.getGuarantors,
         ),
       ),
     );

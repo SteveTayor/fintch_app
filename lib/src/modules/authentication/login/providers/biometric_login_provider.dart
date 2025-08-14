@@ -181,6 +181,7 @@ class BiometricLoginProvider extends ChangeNotifier {
       showLoading("Getting your wallet");
       var walletRes = await _service.getWallet();
       if (walletRes.error) {
+        cancelLoading();
         throw TradeLendaException(
           "We couldn't get your wallet. "
           "Please contact support@tradelenda.com for assistance",
@@ -205,14 +206,19 @@ class BiometricLoginProvider extends ChangeNotifier {
       // Future.delayed(Duration.zero, () {
       //   _ref.read(dashboardProvider).init();
       // });
-    } on Exception catch (e, st) {
+    } catch (e, st) {
+      cancelLoading();
       print("Biometric login error: $e");
       print("StackTrace: $st");
-
+      final msg = e.toString();
+      if (msg.contains("Too many requests") ||
+          msg.contains("ThrottlerException:")) {
+        showError("Too many requests.");
+      }
       // Handle specific errors
-      if (e.toString().contains("user-not-found") ||
-          e.toString().contains("wrong-password") ||
-          e.toString().contains("invalid-credential")) {
+      if (msg.contains("user-not-found") ||
+          msg.contains("wrong-password") ||
+          msg.contains("invalid-credential")) {
         showErrorText(
           "Stored credentials are invalid. Please login manually and set up biometric authentication again.",
         );

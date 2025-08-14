@@ -130,9 +130,17 @@ class SelfieCaptureCompleteProvider extends ChangeNotifier {
           ),
         );
       }
-    } catch (e) {
+    } catch (e, st) {
       cancelLoading();
-      showError(e);
+      final msg = e.toString();
+      if (msg.contains("Too many requests") ||
+          msg.contains("ThrottlerException:")) {
+        showError("Too many requests.");
+      } else {
+        showError(e);
+        debugPrint("Login error: $e");
+        debugPrint("StackTrace: $st");
+      }
     }
   }
 

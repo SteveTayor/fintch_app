@@ -40,6 +40,7 @@ class GetProfileResponse {
   final DateTime? updatedAt;
   final int? v;
   final int? profileProgress;
+  bool? isLivenessDone;
 
   GetProfileResponse({
     required this.id,
@@ -79,6 +80,7 @@ class GetProfileResponse {
     required this.updatedAt,
     required this.v,
     required this.profileProgress,
+    required this.isLivenessDone,
   });
 
   factory GetProfileResponse.fromRawJson(String str) =>
@@ -133,6 +135,7 @@ class GetProfileResponse {
             : DateTime.tryParse(json["updatedAt"]),
         v: json["__v"],
         profileProgress: json["profileProgress"],
+        isLivenessDone: json["isLivenessDone"],
       );
 
   Map<String, dynamic> toJson() => {
@@ -173,6 +176,7 @@ class GetProfileResponse {
         "updatedAt": updatedAt?.toIso8601String(),
         "__v": v,
         "profileProgress": profileProgress,
+        "isLivenessDone": isLivenessDone,
       };
 }
 

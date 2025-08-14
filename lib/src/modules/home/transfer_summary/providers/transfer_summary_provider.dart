@@ -135,7 +135,7 @@ class TransferSummaryProvider {
         fromSavingsId: senderDetails.accountId,
         fromBvn: "",
         toClientId:
-            fundsProvider.transferIsIntra ? benficiaryDetails.clientId : "",
+            fundsProvider.transferIsIntra ? benficiaryDetails.clientId : "NaN",
         toClient: benficiaryDetails.name,
         toSavingsId: benficiaryDetails.account.id,
         toSession: benficiaryDetails.account.id,
@@ -158,7 +158,7 @@ class TransferSummaryProvider {
       );
       // this check is because the backend is sending
       // error as a bool or a string... not so good
-      if ((res.error.runtimeType == bool && res.error) ||
+      if ((res.error.runtimeType == bool && res.error == true) ||
           (res.error.runtimeType == String)) {
         throw TradeLendaException(res.message);
       }

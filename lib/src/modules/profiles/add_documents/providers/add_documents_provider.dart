@@ -39,9 +39,9 @@ class AddDocumentsProvider extends ChangeNotifier {
 
   String? idType;
 
-  String allDocType = "PDF, PNG or JPG (max. 3MB)";
-  String imageDocType = "PNG or JPG (max. 3MB)";
-  String pdfDocType = "PDF (max. 3MB)";
+  String allDocType = "PDF, PNG or JPG (max. 5MB)";
+  String imageDocType = "PNG or JPG (max. 5MB)";
+  String pdfDocType = "PDF (max. 5MB)";
 
   Map<String, dynamic> docs = {};
 
@@ -70,7 +70,7 @@ class AddDocumentsProvider extends ChangeNotifier {
       String url = "";
       String ext = file.path.split(".").last;
       String errorMsg = "Failed to upload your document\nMake sure it is "
-          "either an image or PDF file, and less than 3mb";
+          "either an image or PDF file, and less than 5mb";
       if (ext == "jpeg") {
         url = await _service.uploadJpegDocument(
           docType: docType,
@@ -90,7 +90,7 @@ class AddDocumentsProvider extends ChangeNotifier {
           errorMsg: errorMsg,
         );
       } else if (ext == "pdf") {
-        url = await _service.uploadJpegDocument(
+        url = await _service.uploadPdfDocument(
           docType: docType,
           file: file,
           errorMsg: errorMsg,

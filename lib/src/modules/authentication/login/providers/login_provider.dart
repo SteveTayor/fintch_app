@@ -86,463 +86,509 @@ class LoginProvider extends ChangeNotifier {
     KeyValueStorage.instance.write(UserPrefs.rememberMe, value);
   }
 
+  // Future<void> onLogin() async {
+  //   bool isValid = formKey.currentState?.validate() ?? false;
+  //   if (!isValid) return;
+  //   await SecureStorageHelper.instance.clearAllOnVersionChange();
+
+  //   try {
+  //     // Step 1: Firebase login
+  //     try {
+  //       showLoading("Logging in");
+  //       await FirebaseService.instance
+  //           .login(email: _email, password: _password);
+  //       final user = FirebaseAuth.instance.currentUser;
+  //       await user?.reload(); // important: refresh the user instance
+  //       await wait(350);
+  //       if (!user!.emailVerified) {
+  //         try {
+  //           showLoading("Sending OTP...");
+  //           var uuid = user.uid;
+  //           final otpRes = await _service.sendOtp(
+  //             email: _email,
+  //             phoneNumber: user.phoneNumber ?? "",
+  //             firstName: user.displayName?.split(" ").first ?? "",
+  //             uuid: uuid ?? "",
+  //           );
+
+  //           if (otpRes.error) {
+  //             throw TradeLendaException(
+  //                 "OTP sending failed. Please try again.");
+  //           }
+
+  //           cancelLoading();
+
+  //           return unawaited(
+  //             navigator.pushNamed(VerifyAccountScreen.routeName),
+  //           );
+  //         } catch (e) {
+  //           cancelLoading();
+  //           showError("OTP sending failed");
+  //           return; // ✅ CRITICAL: Stop the flow
+  //         }
+  //       }
+  //     } catch (e) {
+  //       cancelLoading();
+  //       debugPrint("Firebase login failed: $e");
+  //       showError(e.toString());
+  //       return; // ✅ CRITICAL: Stop the flow
+  //     }
+
+  //     // Step 2: Store biometric credentials
+  //     try {
+  //       final biometricService = _ref.read(biometricServiceProvider);
+  //       final storedEmail =
+  //           await SecureStorageHelper.instance.getBiometricEmail();
+  //       if (storedEmail != null && storedEmail != _email) {
+  //         // switching account: clear old and store new
+  //         await SecureStorageHelper.instance.clearBiometricData();
+  //         await SecureStorageHelper.instance.storeUserCredentials(
+  //           email: _email,
+  //           password: _password,
+  //           displayName: FirebaseAuth.instance.currentUser?.displayName,
+  //         );
+  //       } else if (storedEmail == null) {
+  //         // first time biometric setup
+  //         await SecureStorageHelper.instance.storeUserCredentials(
+  //           email: _email,
+  //           password: _password,
+  //           displayName: FirebaseAuth.instance.currentUser?.displayName,
+  //         );
+  //       }
+
+  //       // final biometricService = _ref.read(biometricServiceProvider);
+  //       // final hasCredentials = await biometricService.hasBiometricCredentials();
+  //       // if (!hasCredentials) {
+  //       //   await SecureStorageHelper.instance.storeUserCredentials(
+  //       //     email: _email,
+  //       //     password: _password,
+  //       //     displayName: FirebaseAuth.instance.currentUser?.displayName,
+  //       //   );
+  //       // }
+
+  //       if (rememberMe) {
+  //         unawaited(KeyValueStorage.instance.write(UserPrefs.email, _email));
+  //       }
+  //     } catch (e) {
+  //       cancelLoading();
+  //       debugPrint("Biometric setup error: $e");
+  //     }
+
+  //     var provider = _ref.read(homeProvider);
+  //     // Step 3: Get user profile
+  //     GetProfileResponse? profileRes;
+  //     try {
+  //       showLoading("Fetching your profile");
+  //       profileRes = await _service.getProfile();
+
+  //       if (profileRes.bvn == null || profileRes.bvn!.isEmpty) {
+  //         return unawaited(navigator.pushNamed(BvnValidationScreen.routeName));
+  //       }
+
+  //       if (profileRes.id == null) {
+  //         return unawaited(navigator.pushNamed(PhotoCaptureScreen.routeName));
+  //         // return unawaited(navigator.pushNamed(AccountTypeScreen.routeName));
+  //       }
+
+  //       provider.userProfile = profileRes;
+  //     } catch (e) {
+  //       cancelLoading();
+  //       // rethrow;
+  //       showError(e);
+  //       return;
+  //     }
+
+  //     // Step 4: Get business profile
+  //     GetBusinessProfileResponse? businessRes;
+  //     try {
+  //       if (profileRes.accountType == "Business") {
+  //         showLoading("Fetching your business profile");
+  //         businessRes = await _service.getBusinessProfile();
+  //         if (businessRes.id == null) {
+  //           return unawaited(
+  //             navigator.pushNamed(BusinessDetailsScreen.routeName),
+  //           );
+  //         }
+  //       }
+  //     } catch (e) {
+  //       cancelLoading();
+  //       showError(e);
+  //       // rethrow;
+  //       return;
+  //     }
+
+  //     try {
+  //       // Step 5: Get next of kin profile
+  //       var res = await _service.getLoanDetails();
+  //       if (res?.nextOfKinDetails == null) {
+  //         return unawaited(navigator.pushNamed(NextOfKinInfoScreen.routeName));
+  //       }
+  //     } catch (e) {
+  //       cancelLoading();
+  //       showError(e);
+  //       // rethrow;
+  //       return;
+  //     }
+
+  //     // Step 5: Check transaction PIN from server
+  //     try {
+  //       showLoading("Checking transaction PIN...");
+  //       try {
+  //         final pinRes = await _service.checkTransactionPin();
+  //         final hasNoPin = pinRes.error || !(pinRes.data.hasPin ?? false);
+
+  //         if (hasNoPin) {
+  //           cancelLoading();
+  //           return unawaited(
+  //             navigator.pushNamed(
+  //               SetTransactionPinScreen.routeName,
+  //               arguments: false,
+  //             ),
+  //           );
+  //         }
+  //       } on DioException catch (e) {
+  //         final message =
+  //             e.response?.data?['message']?.toString().toLowerCase() ?? "";
+
+  //         if (e.response?.statusCode == 500 &&
+  //             message.contains("unable to check pin")) {
+  //           cancelLoading();
+  //           return unawaited(
+  //             navigator.pushNamed(
+  //               SetTransactionPinScreen.routeName,
+  //               arguments: false,
+  //             ),
+  //           );
+  //         }
+
+  //         cancelLoading();
+  //         return;
+  //       } catch (e) {
+  //         cancelLoading();
+  //         return unawaited(
+  //           navigator.pushNamed(
+  //             SetTransactionPinScreen.routeName,
+  //             arguments: false,
+  //           ),
+  //         );
+  //       }
+  //     } catch (e) {
+  //       cancelLoading();
+  //       // rethrow;
+  //       showError(e);
+  //       return;
+  //     }
+
+  //     // Step 6: Check if local PIN is stored
+  //     try {
+  //       final localPin = await SecureStorageHelper.instance.getTransactionPin();
+  //       if (localPin == null) {
+  //         showLoading("Getting your wallet");
+  //         var walletRes = await _service.getWallet();
+  //         if (walletRes.error) {
+  //           throw TradeLendaException(
+  //             "We couldn't get your wallet. "
+  //             "Please contact support@tradelenda.com for assistance",
+  //           );
+  //         }
+
+  //         var _ = _ref.refresh(homeProvider);
+  //         await wait(350);
+  //         if (profileRes.accountType == "Business") {
+  //           _ref.read(homeProvider).businessProfile = businessRes!;
+  //         }
+  //         _ref.read(homeProvider).userProfile = profileRes;
+  //         _ref.read(homeProvider).wallet = walletRes;
+
+  //         return unawaited(
+  //           navigator.pushNamed(
+  //             SetTransactionPinScreen.routeName,
+  //             arguments: true,
+  //           ),
+  //         );
+  //       }
+  //     } catch (e) {
+  //       cancelLoading();
+  //       // rethrow;
+  //       showError(e);
+  //       return;
+  //     }
+
+  //     // Step 7: Get wallet again
+  //     try {
+  //       showLoading("Getting your wallet");
+  //       var walletRes = await _service.getWallet();
+  //       if (walletRes.error) {
+  //         throw TradeLendaException(
+  //           "We couldn't get your wallet. "
+  //           "Please contact support@tradelenda.com for assistance",
+  //         );
+  //       }
+
+  //       var _ = _ref.refresh(homeProvider);
+  //       await wait(350);
+  //       if (profileRes.accountType == "Business") {
+  //         _ref.read(homeProvider).businessProfile = businessRes!;
+  //       }
+  //       _ref.read(homeProvider).userProfile = profileRes;
+  //       _ref.read(homeProvider).wallet = walletRes;
+
+  //       // unawaited(navigator.pushReplacementNamed(DashboardScreen.routeName));
+  //       unawaited(
+  //         navigator.pushNamedAndRemoveUntil(
+  //           DashboardScreen.routeName,
+  //           (_) => false,
+  //         ),
+  //       );
+
+  //       // Future.delayed(Duration.zero, () {
+  //       //   _ref.read(dashboardProvider).init();
+  //       // });
+  //     } catch (e) {
+  //       cancelLoading();
+  //       // rethrow;
+  //       showError(e);
+  //       return;
+  //     }
+  //   } catch (e, st) {
+  //     cancelLoading();
+  //     final message = e.toString();
+
+  //     if (message.contains("Too many requests") ||
+  //         message.contains("ThrottlerException:")) {
+  //       showError("Too many requests.");
+  //       return;
+  //     } else {
+  //       print("Login error: $e");
+  //       print("StackTrace: $st");
+  //       return;
+  //       // showError(e);
+  //     }
+  //   }
+
+  // }
   Future<void> onLogin() async {
-    bool isValid = formKey.currentState?.validate() ?? false;
-    if (!isValid) return;
+    if (!(formKey.currentState?.validate() ?? false)) return;
+
     await SecureStorageHelper.instance.clearAllOnVersionChange();
 
     try {
-      // Step 1: Firebase login
-      try {
-        showLoading("Logging in");
-        await FirebaseService.instance
-            .login(email: _email, password: _password);
-        final user = FirebaseAuth.instance.currentUser;
-        await user?.reload(); // important: refresh the user instance
-        await wait(350);
-        if (!user!.emailVerified) {
-          try {
-            showLoading("Sending OTP...");
-            var uuid = user.uid;
-            final otpRes = await _service.sendOtp(
-              email: _email,
-              phoneNumber: user.phoneNumber ?? "",
-              firstName: user.displayName?.split(" ").first ?? "",
-              uuid: uuid ?? "",
-            );
+      // STEP 1: Firebase login
+      final user = await _firebaseLogin();
+      if (user == null) return;
 
-            if (otpRes.error) {
-              throw TradeLendaException(
-                  "OTP sending failed. Please try again.");
-            }
+      // STEP 2: Store biometric credentials
+      await _setupBiometrics();
 
-            cancelLoading();
+      // STEP 3: Get user profile
+      final profileRes = await _fetchUserProfile();
+      if (profileRes == null) return;
 
-            return unawaited(
-              navigator.pushNamed(VerifyAccountScreen.routeName),
-            );
-          } catch (e) {
-            cancelLoading();
-            showError("OTP sending failed");
-            return; // ✅ CRITICAL: Stop the flow
-          }
-        }
-      } catch (e) {
-        cancelLoading();
-        debugPrint("Firebase login failed: $e");
-        showError(e.toString());
-        return; // ✅ CRITICAL: Stop the flow
-      }
+      // STEP 4: Get business profile (if needed)
+      final businessRes = await _fetchBusinessProfile(profileRes);
+      if (profileRes.accountType == "Business" && businessRes == null) return;
 
-      // Step 2: Store biometric credentials
-      try {
-        final biometricService = _ref.read(biometricServiceProvider);
-        final storedEmail =
-            await SecureStorageHelper.instance.getBiometricEmail();
-        if (storedEmail != null && storedEmail != _email) {
-          // switching account: clear old and store new
-          await SecureStorageHelper.instance.clearBiometricData();
-          await SecureStorageHelper.instance.storeUserCredentials(
-            email: _email,
-            password: _password,
-            displayName: FirebaseAuth.instance.currentUser?.displayName,
-          );
-        } else if (storedEmail == null) {
-          // first time biometric setup
-          await SecureStorageHelper.instance.storeUserCredentials(
-            email: _email,
-            password: _password,
-            displayName: FirebaseAuth.instance.currentUser?.displayName,
-          );
-        }
+      // STEP 5: Check Next of Kin details
+      final nokOk = await _checkNextOfKin();
+      if (!nokOk) return;
 
-        // final biometricService = _ref.read(biometricServiceProvider);
-        // final hasCredentials = await biometricService.hasBiometricCredentials();
-        // if (!hasCredentials) {
-        //   await SecureStorageHelper.instance.storeUserCredentials(
-        //     email: _email,
-        //     password: _password,
-        //     displayName: FirebaseAuth.instance.currentUser?.displayName,
-        //   );
-        // }
+      // STEP 6: Check transaction PIN on server
+      final pinOk = await _checkServerPin();
+      if (!pinOk) return;
 
-        if (rememberMe) {
-          unawaited(KeyValueStorage.instance.write(UserPrefs.email, _email));
-        }
-      } catch (e) {
-        cancelLoading();
-        debugPrint("Biometric setup error: $e");
-      }
+      // STEP 7: Ensure local PIN exists
+      final localPinOk = await _checkLocalPin(profileRes, businessRes);
+      if (!localPinOk) return;
 
-      var provider = _ref.read(homeProvider);
-      // Step 3: Get user profile
-      GetProfileResponse? profileRes;
-      try {
-        showLoading("Fetching your profile");
-        profileRes = await _service.getProfile();
-
-        if (profileRes.bvn == null || profileRes.bvn!.isEmpty) {
-          return unawaited(navigator.pushNamed(BvnValidationScreen.routeName));
-        }
-
-        if (profileRes.id == null) {
-          return unawaited(navigator.pushNamed(PhotoCaptureScreen.routeName));
-          // return unawaited(navigator.pushNamed(AccountTypeScreen.routeName));
-        }
-
-        provider.userProfile = profileRes;
-      } catch (e) {
-        cancelLoading();
-        // rethrow;
-        showError(e);
-        return;
-      }
-
-      // Step 4: Get business profile
-      GetBusinessProfileResponse? businessRes;
-      try {
-        if (profileRes.accountType == "Business") {
-          showLoading("Fetching your business profile");
-          businessRes = await _service.getBusinessProfile();
-          if (businessRes.id == null) {
-            return unawaited(
-              navigator.pushNamed(BusinessDetailsScreen.routeName),
-            );
-          }
-        }
-      } catch (e) {
-        cancelLoading();
-        showError(e);
-        // rethrow;
-        return;
-      }
-
-      try {
-        // Step 5: Get next of kin profile
-        var res = await _service.getLoanDetails();
-        if (res?.nextOfKinDetails == null) {
-          return unawaited(navigator.pushNamed(NextOfKinInfoScreen.routeName));
-        }
-      } catch (e) {
-        cancelLoading();
-        showError(e);
-        // rethrow;
-        return;
-      }
-
-      // Step 5: Check transaction PIN from server
-      try {
-        showLoading("Checking transaction PIN...");
-        try {
-          final pinRes = await _service.checkTransactionPin();
-          final hasNoPin = pinRes.error || !(pinRes.data.hasPin ?? false);
-
-          if (hasNoPin) {
-            cancelLoading();
-            return unawaited(
-              navigator.pushNamed(
-                SetTransactionPinScreen.routeName,
-                arguments: false,
-              ),
-            );
-          }
-        } on DioException catch (e) {
-          final message =
-              e.response?.data?['message']?.toString().toLowerCase() ?? "";
-
-          if (e.response?.statusCode == 500 &&
-              message.contains("unable to check pin")) {
-            cancelLoading();
-            return unawaited(
-              navigator.pushNamed(
-                SetTransactionPinScreen.routeName,
-                arguments: false,
-              ),
-            );
-          }
-
-          cancelLoading();
-          return;
-        } catch (e) {
-          cancelLoading();
-          return unawaited(
-            navigator.pushNamed(
-              SetTransactionPinScreen.routeName,
-              arguments: false,
-            ),
-          );
-        }
-      } catch (e) {
-        cancelLoading();
-        // rethrow;
-        showError(e);
-        return;
-      }
-
-      // Step 6: Check if local PIN is stored
-      try {
-        final localPin = await SecureStorageHelper.instance.getTransactionPin();
-        if (localPin == null) {
-          showLoading("Getting your wallet");
-          var walletRes = await _service.getWallet();
-          if (walletRes.error) {
-            throw TradeLendaException(
-              "We couldn't get your wallet. "
-              "Please contact support@tradelenda.com for assistance",
-            );
-          }
-
-          var _ = _ref.refresh(homeProvider);
-          await wait(350);
-          if (profileRes.accountType == "Business") {
-            _ref.read(homeProvider).businessProfile = businessRes!;
-          }
-          _ref.read(homeProvider).userProfile = profileRes;
-          _ref.read(homeProvider).wallet = walletRes;
-
-          return unawaited(
-            navigator.pushNamed(
-              SetTransactionPinScreen.routeName,
-              arguments: true,
-            ),
-          );
-        }
-      } catch (e) {
-        cancelLoading();
-        // rethrow;
-        showError(e);
-        return;
-      }
-
-      // Step 7: Get wallet again
-      try {
-        showLoading("Getting your wallet");
-        var walletRes = await _service.getWallet();
-        if (walletRes.error) {
-          throw TradeLendaException(
-            "We couldn't get your wallet. "
-            "Please contact support@tradelenda.com for assistance",
-          );
-        }
-
-        var _ = _ref.refresh(homeProvider);
-        await wait(350);
-        if (profileRes.accountType == "Business") {
-          _ref.read(homeProvider).businessProfile = businessRes!;
-        }
-        _ref.read(homeProvider).userProfile = profileRes;
-        _ref.read(homeProvider).wallet = walletRes;
-
-        // unawaited(navigator.pushReplacementNamed(DashboardScreen.routeName));
-        unawaited(
-          navigator.pushNamedAndRemoveUntil(
-            DashboardScreen.routeName,
-            (_) => false,
-          ),
-        );
-
-        // Future.delayed(Duration.zero, () {
-        //   _ref.read(dashboardProvider).init();
-        // });
-      } catch (e) {
-        cancelLoading();
-        // rethrow;
-        showError(e);
-        return;
-      }
+      // STEP 8: Fetch wallet and navigate to dashboard
+      await _finalizeLogin(profileRes, businessRes);
     } catch (e, st) {
       cancelLoading();
-      final message = e.toString();
-
-      if (message.contains("Too many requests") ||
-          message.contains("ThrottlerException:")) {
+      final msg = e.toString();
+      if (msg.contains("Too many requests") ||
+          msg.contains("ThrottlerException:")) {
         showError("Too many requests.");
-        return;
       } else {
-        print("Login error: $e");
-        print("StackTrace: $st");
-        return;
-        // showError(e);
+        showError(e);
+        debugPrint("Login error: $e");
+        debugPrint("StackTrace: $st");
       }
     }
+  }
 
-    //   try {
-    //     // login with firebase
-    //     showLoading("Logging in");
-    //     await FirebaseService.instance.login(email: _email, password: _password);
-    //     final user = FirebaseAuth.instance.currentUser;
-    //     await user?.reload(); // important: refresh the user instance
-    //     if (!user!.emailVerified) {
-    //       // 🔁 Resend OTP just like signup
-    //       showLoading("Sending OTP...");
-    //       var uuid = user.uid;
-    //       final otpRes = await _service.sendOtp(
-    //         email: _email,
-    //         phoneNumber: user.phoneNumber ?? "",
-    //         firstName: user.displayName?.split(" ").first ?? "",
-    //         uuid: uuid ?? "",
-    //       );
+  /// --------------------------
+  /// HELPER STEPS
+  /// --------------------------
 
-    //       if (otpRes.error) {
-    //         throw TradeLendaException("OTP sending failed. Please try again.");
-    //       }
+  Future<User?> _firebaseLogin() async {
+    showLoading("Logging in");
+    await FirebaseService.instance.login(email: _email, password: _password);
 
-    //       cancelLoading();
+    final user = FirebaseAuth.instance.currentUser;
+    await user?.reload();
+    await wait(350);
 
-    //       // ✅ Redirect to VerifyAccountScreen
-    //       return unawaited(
-    //         navigator.pushNamed(VerifyAccountScreen.routeName),
-    //       );
-    //     }
+    if (user == null) throw TradeLendaException("User not found");
 
-    //     // Check if biometric credentials are stored
-    //     final biometricService = _ref.read(biometricServiceProvider);
-    //     final hasCredentials = await biometricService.hasBiometricCredentials();
-    //     if (!hasCredentials) {
-    //       // Store credentials for biometric use (for existing users)
-    //       await SecureStorageHelper.instance.storeUserCredentials(
-    //         email: _email,
-    //         password: _password,
-    //         displayName: FirebaseAuth.instance.currentUser?.displayName,
-    //       );
-    //     }
-    //     if (rememberMe) {
-    //       unawaited(KeyValueStorage.instance.write(UserPrefs.email, _email));
-    //     }
+    if (!user.emailVerified) {
+      showLoading("Sending OTP...");
+      final otpRes = await _service.sendOtp(
+        email: _email,
+        phoneNumber: user.phoneNumber ?? "",
+        firstName: user.displayName?.split(" ").first ?? "",
+        uuid: user.uid,
+      );
 
-    //     // get user profle
-    //     showLoading("Fetching your profile");
-    //     var profileRes = await _service.getProfile();
-    //     // check if the user has a bvn already, if not, route to the bvn screen
-    //     if (profileRes.bvn == null || profileRes.bvn!.isEmpty) {
-    //       return unawaited(
-    //         navigator.pushNamed(BvnValidationScreen.routeName),
-    //       );
-    //     }
+      if (otpRes.error) {
+        throw TradeLendaException("OTP sending failed. Please try again.");
+      }
 
-    //     if (profileRes.id == null) {
-    //       return unawaited(navigator.pushNamed(PhotoCaptureScreen.routeName));
-    //       // return unawaited(navigator.pushNamed(AccountTypeScreen.routeName));
-    //     }
+      cancelLoading();
+      unawaited(navigator.pushNamed(VerifyAccountScreen.routeName));
+      return null; // stop login flow
+    }
 
-    //     provider.userProfile = profileRes;
+    return user;
+  }
 
-    //     // get buisness profile
-    //     if (profileRes.accountType == "Business") {
-    //       showLoading("Fetching your business profile");
-    //       // TODO(Mitchel): you're actually calling the wrong endpoint
-    //       businessRes = await _service.getBusinessProfile();
-    //       if (businessRes!.id == null) {
-    //         return unawaited(
-    //           navigator.pushNamed(BusinessDetailsScreen.routeName),
-    //         );
-    //       }
-    //     }
+  Future<void> _setupBiometrics() async {
+    final storedEmail = await SecureStorageHelper.instance.getBiometricEmail();
 
-    //     // check if user has pin
-    //     showLoading("Checking transaction PIN...");
-    //     try {
-    //       final pinRes = await _service.checkTransactionPin();
+    if (storedEmail != null && storedEmail != _email) {
+      await SecureStorageHelper.instance.clearBiometricData();
+    }
 
-    //       final hasNoPin = pinRes.error || !(pinRes.data.hasPin ?? false);
+    if (storedEmail == null || storedEmail != _email) {
+      await SecureStorageHelper.instance.storeUserCredentials(
+        email: _email,
+        password: _password,
+        displayName: FirebaseAuth.instance.currentUser?.displayName,
+      );
+    }
 
-    //       if (hasNoPin) {
-    //         cancelLoading();
-    //         return unawaited(navigator.pushNamed(
-    //           SetTransactionPinScreen.routeName,
-    //           arguments: false,
-    //         ));
-    //       }
-    //     } on DioException catch (e) {
-    //       final message =
-    //           e.response?.data?['message']?.toString().toLowerCase() ?? "";
+    if (rememberMe) {
+      unawaited(KeyValueStorage.instance.write(UserPrefs.email, _email));
+    }
+  }
 
-    //       if (e.response?.statusCode == 500 &&
-    //           message.contains("unable to check pin")) {
-    //         cancelLoading();
-    //         return unawaited(
-    //           navigator.pushNamed(
-    //             SetTransactionPinScreen.routeName,
-    //             arguments: false,
-    //           ),
-    //         );
-    //       }
+  Future<GetProfileResponse?> _fetchUserProfile() async {
+    showLoading("Fetching your profile");
+    final res = await _service.getProfile();
 
-    //       // If it’s another kind of error
-    //       cancelLoading();
-    //       // showError("Failed to check PIN. Please try again.");
-    //       return;
-    //     } catch (e) {
-    //       cancelLoading();
-    //       // showError("Unexpected error. Please try again.");
-    //       return unawaited(
-    //         navigator.pushNamed(
-    //           SetTransactionPinScreen.routeName,
-    //           arguments: false,
-    //         ),
-    //       );
-    //     }
+    if (res.bvn == null || res.bvn!.isEmpty) {
+      unawaited(navigator.pushNamed(BvnValidationScreen.routeName));
+      return null;
+    }
+    if (res.isLivenessDone == false) {
+      unawaited(navigator.pushNamed(PhotoCaptureScreen.routeName));
+      return null;
+    }
 
-    //     // Check local PIN
-    //     final localPin = await SecureStorageHelper.instance.getTransactionPin();
-    //     if (localPin == null) {
-    //       showLoading("Getting your wallet");
-    //       var walletRes = await _service.getWallet();
-    //       if (walletRes.error) {
-    //         throw TradeLendaException(
-    //           "We couldn't get your wallet. "
-    //           "Please contact support@tradelenda.com for assistance",
-    //         );
-    //       }
+    _ref.read(homeProvider).userProfile = res;
+    return res;
+  }
 
-    //       var _ = _ref.refresh(homeProvider);
-    //       await wait(350);
-    //       if (profileRes.accountType == "Business") {
-    //         _ref.read(homeProvider).businessProfile = businessRes!;
-    //       }
-    //       _ref.read(homeProvider).userProfile = profileRes;
-    //       _ref.read(homeProvider).wallet = walletRes;
+  Future<GetBusinessProfileResponse?> _fetchBusinessProfile(
+      GetProfileResponse profile) async {
+    if (profile.accountType != "Business") return null;
 
-    //       return unawaited(
-    //         navigator.pushNamed(
-    //           SetTransactionPinScreen.routeName,
-    //           arguments: true,
-    //         ),
-    //       );
-    //     }
+    showLoading("Fetching your business profile");
+    final res = await _service.getBusinessProfile();
+    if (res.id == null) {
+      unawaited(navigator.pushNamed(BusinessDetailsScreen.routeName));
+      return null;
+    }
+    return res;
+  }
 
-    //     // get wallet balances
-    //     showLoading("Getting your wallet");
-    //     var walletRes = await _service.getWallet();
-    //     if (walletRes.error) {
-    //       throw TradeLendaException(
-    //         "We couldn't get your wallet. "
-    //         "Please contact support@tradelenda.com for assistance",
-    //       );
-    //     }
+  Future<bool> _checkNextOfKin() async {
+    final res = await _service.getLoanDetails();
+    if (res?.nextOfKinDetails == null) {
+      unawaited(navigator.pushNamed(NextOfKinInfoScreen.routeName));
+      return false;
+    }
+    return true;
+  }
 
-    //     var _ = _ref.refresh(homeProvider);
-    //     await wait(350);
-    //     if (profileRes.accountType == "Business") {
-    //       _ref.read(homeProvider).businessProfile = businessRes!;
-    //     }
-    //     _ref.read(homeProvider).userProfile = profileRes;
-    //     _ref.read(homeProvider).wallet = walletRes;
+  Future<bool> _checkServerPin() async {
+    showLoading("Checking transaction PIN...");
+    try {
+      final pinRes = await _service.checkTransactionPin();
+      final hasNoPin = pinRes.error || !(pinRes.data.hasPin ?? false);
+      if (hasNoPin) {
+        cancelLoading();
+        unawaited(navigator.pushNamed(SetTransactionPinScreen.routeName,
+            arguments: false));
+        return false;
+      }
+    } on DioException catch (e) {
+      final message =
+          e.response?.data?['message']?.toString().toLowerCase() ?? "";
+      if (e.response?.statusCode == 500 &&
+          message.contains("unable to check pin")) {
+        cancelLoading();
+        unawaited(navigator.pushNamed(SetTransactionPinScreen.routeName,
+            arguments: false));
+        return false;
+      }
+      cancelLoading();
+      return false;
+    } catch (_) {
+      cancelLoading();
+      unawaited(navigator.pushNamed(SetTransactionPinScreen.routeName,
+          arguments: false));
+      return false;
+    }
+    return true;
+  }
 
-    //     // go to dashboard
-    //     // unawaited(navigator.pushReplacementNamed(DashboardScreen.routeName));
-    //     unawaited(
-    //       navigator.pushNamedAndRemoveUntil(
-    //         DashboardScreen.routeName,
-    //         (_) => false,
-    //       ),
-    //     );
-    //   } catch (e, st) {
-    //     cancelLoading();
-    //     print("Login error: $e");
-    //     print("StackTrace: $st");
-    //     showError(e);
-    //   }
+  Future<bool> _checkLocalPin(
+      GetProfileResponse profile, GetBusinessProfileResponse? business) async {
+    final localPin = await SecureStorageHelper.instance.getTransactionPin();
+    if (localPin == null) {
+      showLoading("Getting your wallet");
+      final walletRes = await _service.getWallet();
+      if (walletRes.error) {
+        throw TradeLendaException(
+          "We couldn't get your wallet. Please contact support@tradelenda.com for assistance",
+        );
+      }
+
+      _ref.refresh(homeProvider);
+      await wait(350);
+      if (profile.accountType == "Business") {
+        _ref.read(homeProvider).businessProfile = business!;
+      }
+      _ref.read(homeProvider).userProfile = profile;
+      _ref.read(homeProvider).wallet = walletRes;
+
+      unawaited(navigator.pushNamed(SetTransactionPinScreen.routeName,
+          arguments: true));
+      return false;
+    }
+    return true;
+  }
+
+  Future<void> _finalizeLogin(
+      GetProfileResponse profile, GetBusinessProfileResponse? business) async {
+    showLoading("Getting your wallet");
+    final walletRes = await _service.getWallet();
+    if (walletRes.error) {
+      throw TradeLendaException(
+        "We couldn't get your wallet. Please contact support@tradelenda.com for assistance",
+      );
+    }
+
+    _ref.refresh(homeProvider);
+    await wait(350);
+    if (profile.accountType == "Business") {
+      _ref.read(homeProvider).businessProfile = business!;
+    }
+    _ref.read(homeProvider).userProfile = profile;
+    _ref.read(homeProvider).wallet = walletRes;
+
+    unawaited(navigator.pushNamedAndRemoveUntil(
+        DashboardScreen.routeName, (_) => false));
   }
 
   // Dispose controllers to prevent memory leaks

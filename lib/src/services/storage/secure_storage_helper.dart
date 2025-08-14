@@ -3,6 +3,7 @@ import "dart:convert";
 import "package:crypto/crypto.dart";
 import "package:encrypt/encrypt.dart";
 import "package:firebase_auth/firebase_auth.dart";
+import "package:flutter/material.dart" show debugPrint;
 import "package:flutter_secure_storage/flutter_secure_storage.dart";
 import "package:shared_preferences/shared_preferences.dart";
 
@@ -20,7 +21,7 @@ class SecureStorageHelper {
   static const String _biometricPasswordKey = "biometric_password_encrypted";
   static const String _biometricSaltKey = "biometric_salt";
   static const String _pinKey = "biometric_pin_secure";
-  static const String _pinUserKey = "transaction_pin_user_id";
+  static const String _pinUserKey = "transacation_pin_user_id";
   static const String _appVersionCodeKey = "app_version_code";
 
   Future<void> setAppVersionCode(int versionCode) async {
@@ -41,7 +42,7 @@ class SecureStorageHelper {
 
     if (storedVersion == null || storedVersion < currentVersion) {
       await clearBiometricData(); // clears PIN, encryption, biometric info
-      await _secureStorage.deleteAll(); // in case anything else exists
+      // await _secureStorage.deleteAll(); // in case anything else exists
 
       // Clear local prefs for recent beneficiaries
       final prefs = await SharedPreferences.getInstance();
@@ -89,13 +90,21 @@ class SecureStorageHelper {
   Future<String?> getTransactionPin() async {
     try {
       final encryptedPin = await _secureStorage.read(key: _pinKey);
-      if (encryptedPin == null) return null;
+      debugPrint("Retrieved encrypted PIN: $encryptedPin");
+      if (encryptedPin == null) {
+        debugPrint("No PIN found in secure storage for key: $_pinKey");
+        return null;
+      }
       final keyString = await _getOrCreateEncryptionKey();
       final salt = await _getSalt();
+      debugPrint("Encryption Key for decryption: $keyString");
+      debugPrint("Salt for decryption: $salt");
       final key = Key.fromBase64(keyString);
       final iv = IV.fromBase64(salt);
       final encrypter = Encrypter(AES(key));
       final encrypted = Encrypted.fromBase64(encryptedPin);
+      final decryptedPin = encrypter.decrypt(encrypted, iv: iv);
+      debugPrint("Decrypted PIN: $decryptedPin");
       return encrypter.decrypt(encrypted, iv: iv);
     } catch (e) {
       throw Exception("Failed to retrieve transaction pin: $e");
@@ -222,6 +231,17 @@ class SecureStorageHelper {
     // ❗ this was missing
   }
 
+  Future<void> clearUserAuthData() async {
+    await _secureStorage.delete(key: _biometricPasswordKey);
+    await _secureStorage.delete(key: "biometric_email_secure");
+    await _secureStorage.delete(key: "biometric_display_name_secure");
+    await _secureStorage.delete(key: _pinKey);
+    await _secureStorage.delete(key: _pinUserKey);
+    // Keep _encryptionKeyAlias and _biometricSaltKey here
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.remove("recent_beneficiaries");
+  }
+
   /// Check if biometric credentials are stored
   Future<bool> hasBiometricCredentials() async {
     final password = await _secureStorage.read(key: _biometricPasswordKey);
@@ -288,11 +308,21 @@ class SecureStorageHelper {
     final encryptionKey = await _secureStorage.read(key: _encryptionKeyAlias);
     final salt = await _secureStorage.read(key: _biometricSaltKey);
     final pin = await getTransactionPin();
-    final isPinOwner = await isTransactionPinOwnedByCurrentUser();
-    if (!isPinOwner) {
-      await clearTransactionPin();
-      return false; // Don't allow biometric login in this case
-    }
+    // final isPinOwner = await isTransactionPinOwnedByCurrentUser();
+    debugPrint("Biometric Check - Email: $email");
+    debugPrint(
+        "Biometric Check - Password: ${password != null ? 'exists' : null}");
+    debugPrint(
+        "Biometric Check - Encryption Key: ${encryptionKey != null ? 'exists' : null}");
+    debugPrint("Biometric Check - Salt: ${salt != null ? 'exists' : null}");
+    debugPrint("Biometric Check - Pin: ${pin != null ? 'exists' : null}");
+    // debugPrint("Biometric Check - Is Pin Owner: $isPinOwner");
+
+    // if (!isPinOwner) {
+    //   debugPrint("Clearing transaction pin because isPinOwner is false");
+    //   // await clearTransactionPin();
+    //   return false; // Don't allow biometric login in this case
+    // }
 
     return email != null &&
         password != null &&

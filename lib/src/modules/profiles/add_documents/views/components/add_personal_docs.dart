@@ -31,7 +31,7 @@ class AddPersonalDocs extends ConsumerWidget {
         UploadButton(
           isFileAdded: provider.docs[DocTypeEnum.utilityBill.name] != null,
           fileName: "Utility Bill",
-          docType: provider.imageDocType,
+          docType: provider.allDocType,
           onUpload: () => provider.onUploadDoc(DocTypeEnum.utilityBill.name),
           onRemove: () => provider.onRemoveDoc(DocTypeEnum.utilityBill.name),
         ),

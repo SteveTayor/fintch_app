@@ -58,6 +58,7 @@ class SetTransactionProvider extends ChangeNotifier {
       final isOwned = await SecureStorageHelper.instance
           .isTransactionPinOwnedByCurrentUser();
       if (!isOwned) {
+        print("So, the user isn't the owner of this pin ? $isOwned");
         await SecureStorageHelper.instance.clearTransactionPin();
       }
 
@@ -65,9 +66,12 @@ class SetTransactionProvider extends ChangeNotifier {
         // Try to confirm existing PIN using changeTransactionPin
         try {
           await _service.changeTransactionPin(_newPin, _newPin);
+          debugPrint("So this is the new pin we are storing? $_newPin");
           await SecureStorageHelper.instance.storeTransactionPin(_newPin);
           showText("PIN verified and stored successfully.");
         } catch (e) {
+          debugPrint("Did this new pin we are storing matchr? $_newPin");
+
           // Fallback: Handle case where changeTransactionPin fails (e.g., same PIN not allowed)
           if (e.toString().contains("You already have a pin")) {
             // Assume the entered PIN is correct since it matches the server-side PIN

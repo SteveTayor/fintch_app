@@ -211,6 +211,14 @@ class TransactionReceiptProvider extends ChangeNotifier {
         isFromHistory: true,
         transactionFee: _extractDisplayValue(transaction.transferFee) ?? "",
       );
+      if ((state.remark.toLowerCase().contains("cable") ||
+          state.remark.toLowerCase().contains("data bundle purchase") ||
+          state.remark.toLowerCase().contains("airtime"))) {
+        final benficiaryName = transaction.narration;
+        _state = _state.copyWith(
+          beneficiaryName: benficiaryName,
+        );
+      }
       // print("✅ Initialized state:\n"
       //     "Amount: ${_state.amount}\n"
       //     "Is Credit: ${_state.isCredit}\n"

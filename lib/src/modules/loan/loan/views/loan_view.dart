@@ -92,12 +92,16 @@ class _LoanViewState extends ConsumerState<LoanView>
                 Expanded(
                   child: AppFutureBuilder(
                     state: state.loans,
+                    onRefreshOrTryAgain: gp.getLoans,
                     loading: const Center(child: CircularProgressIndicator()),
                     empty: AppEmptyState(
-                      image: AppSvgImage(AppAssets.loanViewEmptyState,
-                          width: 200, height: 200),
+                      image: AppSvgImage(
+                        AppAssets.loanViewEmptyState,
+                        width: 200,
+                        height: 200,
+                      ),
                       explanation: "Get a loan to boost your business",
-                      onRefresh: gp.getLoans,
+                      onRefresh: () => gp.getLoans(),
                     ),
                     onData: (loanRecords) {
                       final activeLoans = loanRecords

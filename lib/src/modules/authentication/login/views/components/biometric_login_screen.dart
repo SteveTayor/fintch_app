@@ -1,3 +1,5 @@
+import "dart:async";
+
 import "package:flutter/cupertino.dart";
 import "package:flutter/material.dart";
 import "package:flutter_riverpod/flutter_riverpod.dart";
@@ -7,6 +9,8 @@ import "../../../../../configs/route_config.dart";
 import "../../../../../configs/theme/app_colors.dart";
 import "../../../../../reuseable/components/app_svg_image.dart";
 import "../../../../../reuseable/components/buttons/app_elevated_button.dart";
+import "../../../../../reuseable/providers/global_provider.dart";
+import "../../../../../reuseable/utils/wait.dart";
 import "../../providers/biometric_login_provider.dart";
 import "../login_screen.dart";
 
@@ -27,6 +31,8 @@ class _BiometricLoginScreenState extends ConsumerState<BiometricLoginScreen> {
 
     // Trigger biometric automatically when the screen loads
     Future.microtask(() {
+      unawaited(wait(100, ref.read(globalProvider.notifier).getBanks));
+
       ref.read(biometricLoginProvider).onBiometricLogin();
     });
   }

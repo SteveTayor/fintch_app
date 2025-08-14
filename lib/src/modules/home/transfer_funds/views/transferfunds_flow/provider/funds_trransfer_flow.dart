@@ -76,7 +76,10 @@ class TransferFlowProvider extends ChangeNotifier {
   final Map<String, DateTime> transactionTimestamps = {};
 
   /// Flag to determine if transfer is intra-bank
-  bool get isIntraBank => selectedBank == null || selectedBank!.isEmpty;
+  bool get isIntraBank =>
+      selectedBank == null ||
+      selectedBank!.isEmpty ||
+      selectedBankCode == "999999";
   // ||
   // selectedBank!.toLowerCase().contains("vfd");
 
@@ -218,28 +221,32 @@ class TransferFlowProvider extends ChangeNotifier {
       notifyListeners();
 
       transferProvider.accountNameCtrl.text = "";
-
-      if (!isIntraBank) {
+      print("This is the bankcode: $selectedBankCode");
+      print("This is the account number: $accountNumber");
+      print("This is the transfer type: ${isIntraBank ? 'intra' : 'inter'}");
+      print("This is the bank name: $selectedBank");
+      if (isIntraBank) {
         try {
           // Try fetching from saved beneficiaries first
-          final response = await _service.getSingleBeneficiary(
-            accountNumber: accountNumberCtrl.text.trim().isNotEmpty
-                ? accountNumberCtrl.text.trim()
-                : accountNumber!,
-          );
-          beneficiaryAccount = response.toBeneficiaryAccount();
-          transferProvider.accountNameCtrl.text = beneficiaryAccount!.name;
-          transferProvider.bankCtrl.text = beneficiaryAccount!.bank;
-          transferProvider.beneficiaryAccount = beneficiaryAccount;
-          transferProvider.transferIsIntra = true;
-        } catch (e) {
-          // Fallback to getBeneficiaryAccount
+          // final response = await _service.getSingleBeneficiary(
+          //   accountNumber: accountNumberCtrl.text.trim().isNotEmpty
+          //       ? accountNumberCtrl.text.trim()
+          //       : accountNumber!,
+          // );
+          // beneficiaryAccount = response.toBeneficiaryAccount();
+          // transferProvider.accountNameCtrl.text = beneficiaryAccount!.name;
+          // transferProvider.bankCtrl.text = beneficiaryAccount!.bank;
+          // transferProvider.beneficiaryAccount = beneficiaryAccount;
+          // transferProvider.transferIsIntra = true;
+
+          print(
+              "We are using this one: ${accountNumberCtrl.text.trim().isNotEmpty ? accountNumberCtrl.text.trim() : accountNumber!}");
           final res = await _service.getBeneficiaryAccount(
             accountNumber: accountNumberCtrl.text.trim().isNotEmpty
                 ? accountNumberCtrl.text.trim()
                 : accountNumber!,
             bankCode: "",
-            transferType: "intra",
+            transferType: "inter",
           );
           if (res.data == null) {
             throw TradeLendaException("We couldn't find that account");
@@ -248,16 +255,42 @@ class TransferFlowProvider extends ChangeNotifier {
           transferProvider.accountNameCtrl.text = res.data!.name;
           transferProvider.bankCtrl.text = res.data!.bank;
           transferProvider.beneficiaryAccount = res.data;
-          transferProvider.transferIsIntra = true;
+          transferProvider.transferIsIntra = false;
+        } catch (e) {
+          // Fallback to getBeneficiaryAccount
+          print(
+              "Wait!!!!!!! We are using this one: ${accountNumberCtrl.text.trim().isNotEmpty ? accountNumberCtrl.text.trim() : accountNumber!}");
+
+          final res = await _service.getBeneficiaryAccount(
+            accountNumber: accountNumberCtrl.text.trim().isNotEmpty
+                ? accountNumberCtrl.text.trim()
+                : accountNumber!,
+            bankCode: selectedBankCode!,
+            transferType: isIntraBank ? "intra" : "inter",
+          );
+          if (res.data == null) {
+            throw TradeLendaException("We couldn't find that account");
+          }
+          beneficiaryAccount = res.data;
+          transferProvider.accountNameCtrl.text = res.data!.name;
+          transferProvider.bankCtrl.text = res.data!.bank;
+          transferProvider.beneficiaryAccount = res.data;
+          transferProvider.transferIsIntra = false;
         }
       } else {
         // For inter-bank transfers
+        print(
+            "No!!!!!!! We are using this one: ${accountNumberCtrl.text.trim().isNotEmpty ? accountNumberCtrl.text.trim() : accountNumber!}");
+        if (selectedBank != null &&
+            selectedBank!.toLowerCase().contains("vfd")) {
+          selectedBankCode = "";
+        }
         final res = await _service.getBeneficiaryAccount(
           accountNumber: accountNumberCtrl.text.trim().isNotEmpty
               ? accountNumberCtrl.text.trim()
               : accountNumber!,
           bankCode: selectedBankCode!,
-          transferType: "intra",
+          transferType: isIntraBank ? "intra" : "inter",
         );
         if (res.data == null) {
           throw TradeLendaException("We couldn't find that account");
@@ -266,7 +299,7 @@ class TransferFlowProvider extends ChangeNotifier {
         transferProvider.accountNameCtrl.text = res.data!.name;
         transferProvider.bankCtrl.text = res.data!.bank;
         transferProvider.beneficiaryAccount = res.data;
-        transferProvider.transferIsIntra = false;
+        transferProvider.transferIsIntra = true;
       }
 
       _cacheBeneficiary(beneficiaryAccount!, isWalletTransfer: isIntraBank);

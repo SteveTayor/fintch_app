@@ -159,8 +159,17 @@ class NextOfKinInfoProvider extends ChangeNotifier {
           ),
         );
       }
-    } catch (e) {
-      showError(e);
+    } catch (e, st) {
+      cancelLoading();
+      final msg = e.toString();
+      if (msg.contains("Too many requests") ||
+          msg.contains("ThrottlerException:")) {
+        showError("Too many requests.");
+      } else {
+        showError(e);
+        debugPrint("Login error: $e");
+        debugPrint("StackTrace: $st");
+      }
     }
   }
 

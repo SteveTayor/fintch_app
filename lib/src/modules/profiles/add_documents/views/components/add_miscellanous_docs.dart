@@ -1,3 +1,4 @@
+import "package:file_picker/file_picker.dart";
 import "package:flutter/material.dart";
 import "package:flutter_riverpod/flutter_riverpod.dart";
 import "../../providers/add_documents_provider.dart";
@@ -26,7 +27,10 @@ class AddMiscellanousDocs extends ConsumerWidget {
             isFileAdded: provider.docs[DocTypeEnum.lpoFile.name] != null,
             fileName: "Ipo File",
             docType: provider.allDocType,
-            onUpload: () => provider.onUploadDoc(DocTypeEnum.lpoFile.name),
+            onUpload: () => provider.onUploadDoc(
+              DocTypeEnum.lpoFile.name,
+              FileType.any,
+            ),
             onRemove: () => provider.onRemoveDoc(DocTypeEnum.lpoFile.name),
           ),
           UploadButton(
@@ -39,8 +43,11 @@ class AddMiscellanousDocs extends ConsumerWidget {
           UploadButton(
             isFileAdded: provider.docs[DocTypeEnum.MERMAT.name] != null,
             fileName: "MERMAT",
-            docType: provider.allDocType,
-            onUpload: () => provider.onUploadDoc(DocTypeEnum.MERMAT.name),
+            docType: provider.pdfDocType,
+            onUpload: () => provider.onUploadDoc(
+              DocTypeEnum.MERMAT.name,
+              FileType.any,
+            ),
             onRemove: () => provider.onRemoveDoc(DocTypeEnum.MERMAT.name),
           ),
         ],
