@@ -14,6 +14,8 @@
 <string>We need access to save the receipt to your gallery.</string>
 <key>NSPhotoLibraryUsageDescription</key>
 <string>We need access to save the receipt to your gallery.</string>
+<key>NSFaceIDUsageDescription</key>
+<string>This app uses Face ID to authenticate your identity securely.</string>
 	<key>CFBundleIdentifier</key>
 	<string>$(PRODUCT_BUNDLE_IDENTIFIER)</string>
 	<key>CFBundleInfoDictionaryVersion</key>
