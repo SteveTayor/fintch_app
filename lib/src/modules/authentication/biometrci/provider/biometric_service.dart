@@ -4,7 +4,7 @@ import "package:flutter/material.dart";
 import "package:flutter_riverpod/flutter_riverpod.dart";
 import "package:local_auth/local_auth.dart";
 import "package:local_auth_android/local_auth_android.dart";
-
+import "package:local_auth_darwin/local_auth_darwin.dart";
 import "../../../../configs/prefs/user_prefs.dart";
 import "../../../../services/storage/key_value_storage.dart";
 import "../../../../services/storage/secure_storage_helper.dart";
@@ -90,6 +90,10 @@ class BiometricService {
                 biometricRequiredTitle ?? "Authentication Required",
             signInTitle: signInTitle ?? "Authorize",
             cancelButton: cancelButtonText,
+          ),
+          IOSAuthMessages(
+            cancelButton: cancelButtonText,
+            localizedFallbackTitle: "Use Passcode",
           ),
         ],
         options: const AuthenticationOptions(

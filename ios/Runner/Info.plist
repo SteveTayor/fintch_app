@@ -8,6 +8,8 @@
 	<string>$(PRODUCT_NAME)</string>
 	<key>CFBundleExecutable</key>
 	<string>$(EXECUTABLE_NAME)</string>
+	<key>NSCameraUsageDescription</key>
+<string>We need access to your camera to perform the liveness check.</string>
 	<key>NSPhotoLibraryAddUsageDescription</key>
 <string>We need access to save the receipt to your gallery.</string>
 <key>NSPhotoLibraryUsageDescription</key>
