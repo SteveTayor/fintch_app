@@ -23,7 +23,7 @@ class SplashProvider {
   Future<void> goToNextPage() async {
     final user = await FirebaseAuth.instance.authStateChanges().first;
     debugPrint("Current Firebase user: ${user?.uid ?? 'null'}");
-    // unawaited(wait(100, _ref.read(globalProvider.notifier).getBanks));
+    unawaited(wait(100, _ref.read(globalProvider.notifier).getBanks));
     await wait(500);
     final bool isBiometricEnabled =
         BiometricLoginProvider.isBiometricLoginAvailable(_ref);

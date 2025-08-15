@@ -549,9 +549,11 @@ class LoginProvider extends ChangeNotifier {
       showLoading("Getting your wallet");
       final walletRes = await _service.getWallet();
       if (walletRes.error) {
-        throw TradeLendaException(
-          "We couldn't get your wallet. Please contact support@tradelenda.com for assistance",
-        );
+        await _service.createWallet();
+        await wait(350);
+        // throw TradeLendaException(
+        //   "We couldn't get your wallet. Please contact support@tradelenda.com for assistance",
+        // );
       }
 
       _ref.refresh(homeProvider);
@@ -574,9 +576,11 @@ class LoginProvider extends ChangeNotifier {
     showLoading("Getting your wallet");
     final walletRes = await _service.getWallet();
     if (walletRes.error) {
-      throw TradeLendaException(
-        "We couldn't get your wallet. Please contact support@tradelenda.com for assistance",
-      );
+      await _service.createWallet();
+      await wait(350);
+      // throw TradeLendaException(
+      //   "We couldn't get your wallet. Please contact support@tradelenda.com for assistance",
+      // );
     }
 
     _ref.refresh(homeProvider);
