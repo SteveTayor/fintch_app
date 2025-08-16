@@ -12,6 +12,15 @@
 	<string>$(PRODUCT_BUNDLE_IDENTIFIER)</string>
 	<key>CFBundleInfoDictionaryVersion</key>
 	<string>6.0</string>
+		<key>NSCameraUsageDescription</key>
+	<string>We need access to your camera to perform the liveness check.</string>
+	<key>NSPhotoLibraryAddUsageDescription</key>
+<string>We need access to save the receipt to your gallery.</string>
+<key>NSPhotoLibraryUsageDescription</key>
+<string>We need access to save the receipt to your gallery.</string>
+<key>NSFaceIDUsageDescription</key>
+<string>This app uses Face ID to authenticate your identity securely.</string>
+	
 	<key>CFBundleName</key>
 	<string>$(PRODUCT_NAME)</string>
 	<key>CFBundlePackageType</key>
