@@ -32,8 +32,8 @@ class TransferFlowProvider extends ChangeNotifier {
 
   TransferFlowProvider(this._ref, this._service) {
     loadSavedBeneficiaries(); // ← this ensures data is loaded right away
-    clearRecentBeneficiaries();
-    // _loadBeneficiariesFromPrefs();
+    // clearRecentBeneficiaries();
+    _loadBeneficiariesFromPrefs();
   }
 
   final TextEditingController accountNumberCtrl = TextEditingController();
