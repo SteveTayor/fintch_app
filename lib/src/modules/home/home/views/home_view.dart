@@ -58,7 +58,7 @@ class _HomeViewState extends ConsumerState<HomeView> {
             await ref.read(globalProvider.notifier).getLoanBalance();
           },
           child: ListView(
-            children: const [
+            children: [
               BalanceCardPageView(),
               BalanceCardPageIndicator(),
               CompleteProfileButton(),
@@ -67,7 +67,7 @@ class _HomeViewState extends ConsumerState<HomeView> {
               DashboardShortcuts(),
               DashboardTransactionHistoryCard(),
               RewardForReferralCard(),
-              SizedBox(height: 50),
+              const SizedBox(height: 50),
             ],
           ),
         ),

@@ -340,10 +340,11 @@ class TransferFlowScreen extends ConsumerWidget {
                                   notifier.accountNumber =
                                       recent[i].account.number;
                                   notifier.beneficiaryAccount = recent[i];
+
                                   if (recent[i].bank.toLowerCase() != "vfd") {
                                     // this sets selectedBank and selectedBankCode
 
-                                    notifier.selectBank(saved[i].bank);
+                                    notifier.selectBank(recent[i].bank);
                                   } else {
                                     notifier.selectedBank =
                                         ""; // force it to be treated as intra

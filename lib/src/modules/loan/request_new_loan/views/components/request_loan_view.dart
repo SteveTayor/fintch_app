@@ -69,30 +69,30 @@ class RequestLoanView extends ConsumerWidget {
             ),
           ),
 
-          AppTextFieldDropdown(
-            label: "Loan Duration",
-            hintText: "Select Duration",
-            value: state.loanDuration,
-            items: state.durationOptions,
-            validator: Validator.instance.vaildateString,
-            onChanged: provider.onLoanDurationChanged,
-          ),
           // AppTextFieldDropdown(
           //   label: "Loan Duration",
           //   hintText: "Select Duration",
           //   value: state.loanDuration,
-          //   items: const [
-          //     "30 Days",
-          //     "60 Days",
-          //     "90 Days",
-          //     "120 Days",
-          //     "150 Days",
-          //     "180 Days",
-          //     "210 Days",
-          //   ],
+          //   items: state.durationOptions,
           //   validator: Validator.instance.vaildateString,
           //   onChanged: provider.onLoanDurationChanged,
           // ),
+          AppTextFieldDropdown(
+            label: "Loan Duration",
+            hintText: "Select Duration",
+            value: state.loanDuration,
+            items: const [
+              "30 Days",
+              "60 Days",
+              "90 Days",
+              "120 Days",
+              "150 Days",
+              "180 Days",
+              "210 Days",
+            ],
+            validator: Validator.instance.vaildateString,
+            onChanged: provider.onLoanDurationChanged,
+          ),
           Padding(
             padding: const EdgeInsets.symmetric(vertical: 16),
             child: AppTextFieldDropdown(

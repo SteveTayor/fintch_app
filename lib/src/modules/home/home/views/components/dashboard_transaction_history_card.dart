@@ -44,27 +44,55 @@ class DashboardTransactionHistoryCard extends ConsumerWidget {
               style: Theme.of(context).textTheme.bodySmall,
             )
           ] else ...[
+            // TransactionHistoryTile(
+            //   amount: tx.credit != null
+            //       ? tx.credit.toString()
+            //       : tx.debit.toString(),
+            //   isCredit: tx.credit != null ? true : false,
+            //   // title: isCredit ? tx.fromAccountName! : tx.toAccountName! ?? "",
+            //   title: (tx.narration!.toLowerCase().contains("bill payment") ||
+            //           tx.narration!.toLowerCase().contains("cable") ||
+            //           tx.narration!
+            //               .toLowerCase()
+            //               .contains("data bundle purchase") ||
+            //           tx.narration!.toLowerCase().contains("airtime"))
+            //       ? tx.narration!
+            //       : (isCredit ? tx.fromAccountName! : tx.toAccountName! ?? "-"),
+            //   subTitle: tx.createdAt.formatDateTimeForUser,
+            //   addShadow: true,
+            //   onTap: () {
+            //     Navigator.pushNamed(context, TransactionDetailsScreen.routeName,
+            //         arguments: tx);
+            //   },
+            // ),
+
             TransactionHistoryTile(
               amount: tx.credit != null
                   ? tx.credit.toString()
-                  : tx.debit.toString(),
-              isCredit: tx.credit != null ? true : false,
-              // title: isCredit ? tx.fromAccountName! : tx.toAccountName! ?? "",
-              title: (tx.narration!.toLowerCase().contains("bill payment") ||
-                      tx.narration!.toLowerCase().contains("cable") ||
-                      tx.narration!
-                          .toLowerCase()
-                          .contains("data bundle purchase") ||
-                      tx.narration!.toLowerCase().contains("airtime"))
-                  ? tx.narration!
-                  : (isCredit ? tx.fromAccountName! : tx.toAccountName! ?? "-"),
-              subTitle: tx.createdAt.formatDateTimeForUser,
+                  : tx.debit?.toString() ?? "0.00",
+              isCredit: isCredit,
+              title: (tx.narration?.toLowerCase().contains("bill payment") ==
+                          true ||
+                      tx.narration?.toLowerCase().contains("cable") == true ||
+                      tx.narration
+                              ?.toLowerCase()
+                              .contains("data bundle purchase") ==
+                          true ||
+                      tx.narration?.toLowerCase().contains("airtime") == true)
+                  ? (tx.narration ?? "-")
+                  : (isCredit
+                      ? (tx.fromAccountName ?? "-")
+                      : (tx.toAccountName ?? "-")),
+              subTitle: tx.createdAt.formatDateTimeForUser ?? "",
               addShadow: true,
               onTap: () {
-                Navigator.pushNamed(context, TransactionDetailsScreen.routeName,
-                    arguments: tx);
+                Navigator.pushNamed(
+                  context,
+                  TransactionDetailsScreen.routeName,
+                  arguments: tx,
+                );
               },
-            ),
+            )
           ]
         ],
       ),

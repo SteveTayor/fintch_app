@@ -32,7 +32,8 @@ class TransferFlowProvider extends ChangeNotifier {
 
   TransferFlowProvider(this._ref, this._service) {
     loadSavedBeneficiaries(); // ← this ensures data is loaded right away
-    _loadBeneficiariesFromPrefs();
+    clearRecentBeneficiaries();
+    // _loadBeneficiariesFromPrefs();
   }
 
   final TextEditingController accountNumberCtrl = TextEditingController();
@@ -74,6 +75,8 @@ class TransferFlowProvider extends ChangeNotifier {
   final List<BeneficiaryAccount> _recentBeneficiaries = [];
   final List<BeneficiaryAccount> _savedBeneficiaries = [];
   final Map<String, DateTime> transactionTimestamps = {};
+
+  final Map<String, Map<String, dynamic>> transferAccountDetails = {};
 
   /// Flag to determine if transfer is intra-bank
   bool get isIntraBank =>
@@ -211,6 +214,19 @@ class TransferFlowProvider extends ChangeNotifier {
     handleAccountNumberEntry(number);
   }
 
+  // Add near other helpers in the class
+  String _findCompositeKeyForAccount(String acctNumber) {
+    // find any stored key that starts with "{acctNumber}_"
+    try {
+      final candidate = transferAccountDetails.keys
+          .firstWhere((k) => k.startsWith("${acctNumber}_"));
+      return candidate;
+    } catch (e) {
+      // fallback to acctNumber_ (keeps previous behaviour)
+      return "${acctNumber}_";
+    }
+  }
+
   /// Fetch beneficiary details using getSingleBeneficiary for saved beneficiaries
   /// and fall back to getBeneficiaryAccount for others
   Future<void> getBeneficiaryDetails() async {
@@ -225,6 +241,43 @@ class TransferFlowProvider extends ChangeNotifier {
       print("This is the account number: $accountNumber");
       print("This is the transfer type: ${isIntraBank ? 'intra' : 'inter'}");
       print("This is the bank name: $selectedBank");
+      String? originalBankCode = selectedBankCode;
+      String transferType = isIntraBank ? "intra" : "inter";
+      String? originalBankName = selectedBank;
+
+      // If reloading from recent, use cached bankCode and transferType
+      // String compositeKey =
+      //     "${accountNumber}_${beneficiaryAccount?.bank ?? ""}";
+      // if (transferAccountDetails.containsKey(compositeKey)) {
+      //   originalBankCode = transferAccountDetails[compositeKey]!['bankCode'];
+      //   transferType = transferAccountDetails[compositeKey]!['transferType'];
+      //   originalBankName = transferAccountDetails[compositeKey]!['bank'];
+      // }
+      // determine effective account number (prefer explicit ctrl if filled)
+      final acct = accountNumberCtrl.text.trim().isNotEmpty
+          ? accountNumberCtrl.text.trim()
+          : (accountNumber ?? "");
+      final compositeKey = _findCompositeKeyForAccount(acct);
+
+      log("Looking for transfer details with compositeKey: $compositeKey");
+
+// prefer details from transferAccountDetails if present
+      final cachedDetails = transferAccountDetails[compositeKey];
+      if (cachedDetails != null) {
+        originalBankCode =
+            cachedDetails['bankCode'] as String? ?? originalBankCode;
+        transferType = cachedDetails['transferType'] as String? ?? transferType;
+        originalBankName = originalBankName ?? ""; // keep existing if set
+        log("Found cached transferDetails for $compositeKey: $cachedDetails");
+      } else {
+        log("No cached transferDetails for $compositeKey, using selected/original values");
+      }
+      selectedBankCode = originalBankCode;
+      selectedBank = originalBankName ?? selectedBank;
+      if (isIntraBank &&
+          (originalBankCode == null || originalBankCode != "999999")) {
+        originalBankCode = "999999"; // Ensure intra-bank uses VFD code
+      }
       if (isIntraBank) {
         try {
           // Try fetching from saved beneficiaries first
@@ -245,15 +298,17 @@ class TransferFlowProvider extends ChangeNotifier {
             accountNumber: accountNumberCtrl.text.trim().isNotEmpty
                 ? accountNumberCtrl.text.trim()
                 : accountNumber!,
-            bankCode: "",
-            transferType: "inter",
+            // bankCode: "",
+            // transferType: "inter",
+            bankCode: originalBankCode ?? "",
+            transferType: transferType,
           );
           if (res.data == null) {
             throw TradeLendaException("We couldn't find that account");
           }
           beneficiaryAccount = res.data;
           transferProvider.accountNameCtrl.text = res.data!.name;
-          transferProvider.bankCtrl.text = res.data!.bank;
+          transferProvider.bankCtrl.text = originalBankName ?? res.data!.bank;
           transferProvider.beneficiaryAccount = res.data;
           transferProvider.transferIsIntra = false;
         } catch (e) {
@@ -265,15 +320,17 @@ class TransferFlowProvider extends ChangeNotifier {
             accountNumber: accountNumberCtrl.text.trim().isNotEmpty
                 ? accountNumberCtrl.text.trim()
                 : accountNumber!,
-            bankCode: selectedBankCode!,
-            transferType: isIntraBank ? "intra" : "inter",
+            // bankCode: selectedBankCode!,
+            // transferType: isIntraBank ? "intra" : "inter",
+            bankCode: originalBankCode ?? "",
+            transferType: transferType,
           );
           if (res.data == null) {
             throw TradeLendaException("We couldn't find that account");
           }
           beneficiaryAccount = res.data;
           transferProvider.accountNameCtrl.text = res.data!.name;
-          transferProvider.bankCtrl.text = res.data!.bank;
+          transferProvider.bankCtrl.text = originalBankName ?? res.data!.bank;
           transferProvider.beneficiaryAccount = res.data;
           transferProvider.transferIsIntra = false;
         }
@@ -289,17 +346,19 @@ class TransferFlowProvider extends ChangeNotifier {
           accountNumber: accountNumberCtrl.text.trim().isNotEmpty
               ? accountNumberCtrl.text.trim()
               : accountNumber!,
-          bankCode: selectedBankCode!,
-          transferType: isIntraBank ? "intra" : "inter",
+          // bankCode: selectedBankCode!,
+          // transferType: isIntraBank ? "intra" : "inter",
+          bankCode: originalBankCode ?? "",
+          transferType: transferType,
         );
         if (res.data == null) {
           throw TradeLendaException("We couldn't find that account");
         }
         beneficiaryAccount = res.data;
         transferProvider.accountNameCtrl.text = res.data!.name;
-        transferProvider.bankCtrl.text = res.data!.bank;
+        transferProvider.bankCtrl.text = originalBankName ?? res.data!.bank;
         transferProvider.beneficiaryAccount = res.data;
-        transferProvider.transferIsIntra = true;
+        transferProvider.transferIsIntra = false;
       }
 
       _cacheBeneficiary(beneficiaryAccount!, isWalletTransfer: isIntraBank);
@@ -375,19 +434,52 @@ class TransferFlowProvider extends ChangeNotifier {
       {required bool isWalletTransfer}) {
     final now = DateTime.now();
     final twentyFourHoursAgo = now.subtract(const Duration(hours: 24));
-    final accountKey = beneficiary.account.number;
+    // final accountKey = beneficiary.account.number;
+    final accountKey =
+        "${beneficiary.account.number}_${beneficiary.bank}"; // Composite key
 
     // Filter out expired beneficiaries
+    // _recentBeneficiaries.removeWhere((acc) =>
+    //     // transactionTimestamps[acc.account.number] != null &&
+    //     // transactionTimestamps[acc.account.number]!
+    //     //     .isBefore(twentyFourHoursAgo),
+    //     transferAccountDetails[acc.account.number] != null &&
+    //     transferAccountDetails[acc.account.number]!['timestamp'] != null &&
+    //     DateTime.parse(transferAccountDetails[acc.account.number]!['timestamp'])
+    //         .isBefore(twentyFourHoursAgo));
+
+    // // _recentBeneficiaries.removeWhere((acc) => acc.account.number == accountKey);
+    // _recentBeneficiaries.removeWhere(
+    //     (acc) => "${acc.account.number}_${acc.bank}" == accountKey);
+    // _recentBeneficiaries.insert(0, beneficiary);
+    // if (_recentBeneficiaries.length > 5) _recentBeneficiaries.removeLast();
+// CHANGE: Use composite key and transferAccountDetails for expiration check
     _recentBeneficiaries.removeWhere((acc) =>
-        transactionTimestamps[acc.account.number] != null &&
-        transactionTimestamps[acc.account.number]!
+        transferAccountDetails["${acc.account.number}_${acc.bank}"] != null &&
+        transferAccountDetails["${acc.account.number}_${acc.bank}"]![
+                'timestamp'] !=
+            null &&
+        DateTime.parse(transferAccountDetails[
+                "${acc.account.number}_${acc.bank}"]!['timestamp'])
             .isBefore(twentyFourHoursAgo));
-    _recentBeneficiaries.removeWhere((acc) => acc.account.number == accountKey);
+    _recentBeneficiaries.removeWhere(
+        (acc) => "${acc.account.number}_${acc.bank}" == accountKey);
     _recentBeneficiaries.insert(0, beneficiary);
     if (_recentBeneficiaries.length > 5) _recentBeneficiaries.removeLast();
 
+    // CHANGE: Use transferAccountDetails with correct context
+    transferAccountDetails[accountKey] = {
+      'bankCode': selectedBankCode ?? "",
+      'transferType': isWalletTransfer ? "intra" : "inter",
+      'timestamp': now.toIso8601String(),
+    };
     // Update timestamp
-    transactionTimestamps[accountKey] = now;
+    // transactionTimestamps[accountKey] = now;
+    // transferAccountDetails[accountKey] = {
+    //   'bankCode': selectedBankCode,
+    //   'transferType': isWalletTransfer ? "intra" : "inter",
+    //   'timestamp': now.toIso8601String(),
+    // };
 
     saveBeneficiariesToPrefs();
     notifyListeners();
@@ -417,12 +509,23 @@ class TransferFlowProvider extends ChangeNotifier {
   Future<void> saveBeneficiariesToPrefs() async {
     final prefs = await SharedPreferences.getInstance();
     final recentData = _recentBeneficiaries.map((b) {
-      final accountKey = b.account.number;
+      // final accountKey = b.account.number;
+      final accountKey = "${b.account.number}_${b.bank}";
+      // return {
+      //   "account": b.toJson(),
+      //   "bankCode": selectedBankCode, // ✅ save bankCode
+      //   "transferType": isIntraBank ? "intra" : "inter", // ✅ save type
+      //   "timestamp": transactionTimestamps[accountKey]?.toIso8601String(),
+      // };
       return {
         "account": b.toJson(),
-        "timestamp": transactionTimestamps[accountKey]?.toIso8601String(),
+        "bankCode": transferAccountDetails[accountKey]?['bankCode'] ?? "",
+        "transferType":
+            transferAccountDetails[accountKey]?['transferType'] ?? "inter",
+        "timestamp": transferAccountDetails[accountKey]?['timestamp'],
       };
     }).toList();
+    print("Saving to prefs - recentData: $recentData");
     // final savedData = _savedBeneficiaries.map((b) => b.toJson()).toList();
     await prefs.setString("recent_beneficiaries", jsonEncode(recentData));
     // await prefs.setString("saved_beneficiaries", jsonEncode(savedData));
@@ -447,15 +550,25 @@ class TransferFlowProvider extends ChangeNotifier {
     //     jsonDecode(prefs.getString("saved_beneficiaries") ?? "[]") as List;
     _recentBeneficiaries.clear();
     // _savedBeneficiaries.clear();
-    transactionTimestamps.clear();
+    // transactionTimestamps.clear();
+    transferAccountDetails.clear();
 
     _recentBeneficiaries.addAll(recentJson.map((item) {
+      // final account = BeneficiaryAccount.fromJson(item["account"]);
+      // final timestamp =
+      //     item["timestamp"] != null ? DateTime.parse(item["timestamp"]) : null;
+      // if (timestamp != null) {
+      //   transactionTimestamps[account.account.number] = timestamp;
+      // }
       final account = BeneficiaryAccount.fromJson(item["account"]);
-      final timestamp =
-          item["timestamp"] != null ? DateTime.parse(item["timestamp"]) : null;
-      if (timestamp != null) {
-        transactionTimestamps[account.account.number] = timestamp;
-      }
+      final bankCode = item["bankCode"] as String? ?? "";
+      final transferType = item["transferType"] as String? ?? "inter";
+      final timestamp = item["timestamp"] as String?;
+      transferAccountDetails["${account.account.number}_${account.bank}"] = {
+        'bankCode': bankCode,
+        'transferType': transferType,
+        'timestamp': timestamp,
+      };
       return account;
     }).toList());
 
@@ -465,15 +578,20 @@ class TransferFlowProvider extends ChangeNotifier {
     // Apply 24-hour limit on recent beneficiaries
     final now = DateTime.now();
     final twentyFourHoursAgo = now.subtract(const Duration(hours: 24));
-    final toRemove = _recentBeneficiaries
-        .where((acc) =>
-            transactionTimestamps[acc.account.number] != null &&
-            transactionTimestamps[acc.account.number]!
-                .isBefore(twentyFourHoursAgo))
-        .toList();
+    final toRemove = _recentBeneficiaries.where((acc) {
+      final details =
+          transferAccountDetails["${acc.account.number}_${acc.bank}"];
+      return details != null &&
+          details['timestamp'] != null &&
+          DateTime.parse(details['timestamp']).isBefore(twentyFourHoursAgo);
+      // return transactionTimestamps[acc.account.number] != null &&
+      //   transactionTimestamps[acc.account.number]!
+      //       .isBefore(twentyFourHoursAgo);
+    }).toList();
     for (var acc in toRemove) {
       _recentBeneficiaries.remove(acc);
-      transactionTimestamps.remove(acc.account.number);
+      // transferAccountDetails.remove(acc.account.number);
+      transferAccountDetails.remove("${acc.account.number}_${acc.bank}");
     }
     await saveBeneficiariesToPrefs();
   }

@@ -13,6 +13,7 @@ import "../../../wallet_transaction_history/views/wallet_transaction_history_scr
 import "../../providers/home_provider.dart";
 import "../dialogs/fund_wallet_dialog.dart";
 import "balance_card.dart";
+import "balance_card_shimmer.dart";
 
 class BalanceCardPageView extends ConsumerWidget {
   const BalanceCardPageView({super.key});
@@ -26,6 +27,10 @@ class BalanceCardPageView extends ConsumerWidget {
 
     String? loanAmountText = "*****";
     String? investmentBalance = "*****";
+    // Show loader while still loading
+    if (dashboard.isLoading || loanStat.isLoading) {
+      return const BalanceCardShimmer();
+    }
     // To Safely access the loanBalanceData only if everything is loaded
     final walletBalanceData = dashboard.maybeWhen(
       data: (data) => data?.loanBalanceData,
