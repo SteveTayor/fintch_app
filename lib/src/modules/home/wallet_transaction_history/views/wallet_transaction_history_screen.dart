@@ -35,8 +35,8 @@ class _WalletTransactionHistoryScreenState
 
   @override
   Widget build(BuildContext context) {
-    return InactivityWrapper(
-      child: const Scaffold(
+    return const InactivityWrapper(
+      child: Scaffold(
         appBar: WalletHistoryAppBar(),
         body: WalletHistoryList(),
       ),
