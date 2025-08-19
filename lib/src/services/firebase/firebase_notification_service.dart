@@ -1,24 +1,18 @@
+import "dart:async";
+import "dart:convert";
+
 import "package:firebase_messaging/firebase_messaging.dart";
 import "package:flutter/material.dart";
+import "package:flutter_local_notifications/flutter_local_notifications.dart";
 import "package:flutter_riverpod/flutter_riverpod.dart";
 
 import "../../configs/route_config.dart";
-import "../../modules/home/transaction_receipt/provider/transaction_reciept_provider.dart";
-import "../../modules/home/transaction_receipt/state/transaction_receipt_state.dart";
-import "../../modules/home/transaction_receipt/views/components/transaction_receipt_widget.dart";
-import "../../modules/home/transaction_receipt/views/transaction_receipt_screen.dart";
 import "../../modules/invest/invest/provider/investment_provider.dart";
 import "../../modules/invest/investment_screen/investment_screen.dart";
-import "../../modules/invest/lend_with_tradelenda/lend_with_tradelenda/views/investment_detail_screen.dart";
-import "../../modules/loan/loan_detail/providers/loan_detail_provider.dart";
 import "../../modules/loan/loan_detail/views/loan_detail_screen.dart";
 import "../api/api_service.dart";
 import "../firebase/firebase_service.dart";
-
-import "package:flutter_riverpod/flutter_riverpod.dart";
-import "../api/api_service.dart";
-import "../firebase/firebase_service.dart";
-import "firebase_notification_service.dart";
+import "local_notification/local_notifications_tray.dart";
 
 final firebaseNotificationServiceProvider =
     Provider<FirebaseNotificationService>((ref) {
@@ -40,9 +34,22 @@ class FirebaseNotificationService {
   );
 
   Future<void> initialize() async {
+    await initLocalNotifications();
     // Request permission
-    NotificationSettings settings = await _firebaseMessaging.requestPermission(
+    // for iOS: allow foreground presentation
+    await FirebaseMessaging.instance
+        .setForegroundNotificationPresentationOptions(
+      alert: true,
       badge: true,
+      sound: true,
+    );
+
+    // Request permission (iOS)
+    NotificationSettings settings = await _firebaseMessaging.requestPermission(
+      alert: true,
+      badge: true,
+      sound: true,
+      provisional: false,
     );
 
     if (settings.authorizationStatus == AuthorizationStatus.authorized) {
@@ -55,19 +62,58 @@ class FirebaseNotificationService {
     String? token = await _firebaseMessaging.getToken();
     print("FCM Token: $token");
     // if (token != null) {
+    //   await _apiService.saveFcmToken(token);
+    // }
+    // if (token != null) {
     //   await _apiService
     //       .updateFcmToken(token); // Hypothetical; implement if needed
     // }
+    // Handle token refresh
+
+    _firebaseMessaging.onTokenRefresh.listen((token) async {
+      print("FCM Token refreshed: $token");
+      await _apiService.saveFcmToken(token);
+    });
 
     // Handle messages
-    FirebaseMessaging.onMessage.listen(_handleMessage);
-    FirebaseMessaging.onMessageOpenedApp.listen(_handleMessage);
-    _firebaseMessaging.getInitialMessage().then((message) {
-      if (message != null) _handleMessage(message);
+    // register handlers
+    FirebaseMessaging.onMessage.listen((msg) {
+      debugPrint(
+        "onMessage: messageId=${msg.messageId} notification=${msg.notification} data=${msg.data}",
+      );
+
+      _showLocalNotification(
+        msg,
+      ); // will show a tray item while app is foregrounded
+      _handleMessage(msg); // then run your routing logic
     });
+
+    FirebaseMessaging.onMessageOpenedApp.listen((msg) {
+      debugPrint(
+        "onMessageOpenedApp: messageId=${msg.messageId} data=${msg.data}",
+      );
+
+      _handleMessage(msg);
+    });
+    // FirebaseMessaging.onMessage.listen(_handleMessage);
+    // FirebaseMessaging.onMessageOpenedApp.listen(_handleMessage);
+    unawaited(
+      _firebaseMessaging.getInitialMessage().then((message) {
+        if (message != null) _handleMessage(message);
+      }),
+    );
+  }
+
+  Future<void> deleteFcmToken() async {
+    String? token = await _firebaseMessaging.getToken();
+    if (token != null) {
+      await _apiService.deleteFcmToken(token);
+      await _firebaseMessaging.deleteToken();
+    }
   }
 
   void _handleMessage(RemoteMessage message) {
+    _showLocalNotification(message);
     final dynamic data = message.data;
     final String? type = data["type"] as String?;
     final String? id = data["id"] as String?;
@@ -116,4 +162,32 @@ class FirebaseNotificationService {
   //     arguments: TransactionReceiptState(transactionId: id),
   //   );
   // }
+
+  Future<void> _showLocalNotification(RemoteMessage message) async {
+    debugPrint(
+      "_showLocalNotification: ${message.messageId} data=${message.data} notification=${message.notification}",
+    );
+
+    final title =
+        message.notification?.title ?? message.data["title"] ?? "Notification";
+    final body = message.notification?.body ?? message.data["body"] ?? "";
+
+    await flutterLocalNotificationsPlugin.show(
+      message.hashCode,
+      title,
+      body,
+      NotificationDetails(
+        android: AndroidNotificationDetails(
+          channel.id,
+          channel.name,
+          channelDescription: channel.description,
+          importance: Importance.max,
+          priority: Priority.high,
+          icon: "@mipmap/ic_launcher", // ensure a white icon for Android O+
+        ),
+        iOS: DarwinNotificationDetails(),
+      ),
+      payload: jsonEncode(message.data),
+    );
+  }
 }

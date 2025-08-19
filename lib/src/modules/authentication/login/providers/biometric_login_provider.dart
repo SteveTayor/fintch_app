@@ -1,6 +1,8 @@
 import "dart:async";
 import "dart:developer";
 
+import "package:firebase_auth/firebase_auth.dart";
+import "package:firebase_messaging/firebase_messaging.dart";
 import "package:flutter/material.dart";
 import "package:flutter_riverpod/flutter_riverpod.dart";
 
@@ -137,6 +139,13 @@ class BiometricLoginProvider extends ChangeNotifier {
       showLoading("Logging in");
       await FirebaseService.instance.login(email: email, password: password);
       await wait(350);
+      final user = FirebaseAuth.instance.currentUser;
+      if (user != null && user.emailVerified) {
+        final fcmToken = await FirebaseMessaging.instance.getToken();
+        if (fcmToken != null) {
+          await _service.saveFcmToken(fcmToken);
+        }
+      }
       // get user profile
       showLoading("Fetching your profile");
       var profileRes = await _service.getProfile();

@@ -38,6 +38,7 @@ import "../modules/more/set_transaction_pin/views/components/onbaord_success_scr
 import "../modules/more/set_transaction_pin/views/set_transaction_pin_screen.dart";
 import "../modules/more/transaction_pin/views/transaction_pin_screen.dart";
 import "../modules/more/wallet_settings/views/wallet_settings_screen.dart";
+import "../modules/notification/views/notification_screen.dart";
 import "../modules/onboarding/views/onboarding_screen.dart";
 import "../modules/profiles/account_type/views/account_type_screen.dart";
 import "../modules/profiles/add_documents/views/add_documents_screen.dart";
@@ -166,6 +167,7 @@ class RouteConfig {
             const OnboardFlowSuccessfulScreen(),
 
         TawkChatScreen.routeName: (_) => const TawkChatScreen(),
+        NotificationsScreen.routeName: (_) => const NotificationsScreen(),
         // ... other routes
       };
 }

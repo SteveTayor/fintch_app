@@ -1,8 +1,10 @@
 import "dart:async";
+import "dart:convert";
 import "dart:developer";
 import "dart:math" hide log;
 
 import "package:flutter/material.dart";
+import "package:flutter_local_notifications/flutter_local_notifications.dart";
 import "package:flutter_riverpod/flutter_riverpod.dart";
 
 import "../../../../configs/route_config.dart";
@@ -14,6 +16,7 @@ import "../../../../reuseable/utils/show_error.dart";
 import "../../../../reuseable/utils/show_text.dart";
 import "../../../../services/api/api_service.dart";
 import "../../../../services/api/models/investment/create_investment_request.dart";
+import "../../../../services/firebase/local_notification/local_notifications_tray.dart";
 import "../../../../services/storage/secure_storage_helper.dart";
 import "../../../authentication/biometrci/provider/biometric_service.dart";
 import "../../../dashboard/providers/dashboard_provider.dart";
@@ -192,6 +195,28 @@ class InvestmentSummaryProvider {
       _ref.read(globalProvider.notifier).repeatedlyCallBalance();
       unawaited(_ref.read(globalProvider.notifier).getInvestmentBalance());
 
+      // ✅ Show local tray notification
+      await flutterLocalNotificationsPlugin.show(
+        DateTime.now().millisecondsSinceEpoch ~/ 1000, // unique id
+        "Investment Successful",
+        "You invested ₦${selected.amount} in ${selected.plan!.title} for $selectedTenor",
+        NotificationDetails(
+          android: AndroidNotificationDetails(
+            channel.id,
+            channel.name,
+            channelDescription: channel.description,
+            importance: Importance.max,
+            priority: Priority.high,
+            icon: "@mipmap/ic_launcher",
+          ),
+          iOS: const DarwinNotificationDetails(),
+        ),
+
+        payload: jsonEncode({
+          "type": "investment",
+          "id": response.data?.investmentDetail?.trackingId,
+        }),
+      );
       showText("Investment created successfully!");
       await notify();
 

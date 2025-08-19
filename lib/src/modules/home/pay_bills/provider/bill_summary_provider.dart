@@ -1,8 +1,10 @@
 import "dart:async";
+import "dart:convert";
 import "dart:developer";
 
 import "package:firebase_auth/firebase_auth.dart";
 import "package:flutter/material.dart";
+import "package:flutter_local_notifications/flutter_local_notifications.dart";
 import "package:flutter_riverpod/flutter_riverpod.dart";
 import "../../../../configs/route_config.dart";
 import "../../../../reuseable/components/loading/show_loading.dart";
@@ -16,6 +18,7 @@ import "../../../../services/api/models/bills/airtime_topup/purchase_airtime_req
 import "../../../../services/api/models/bills/airtime_topup/purchase_airtime_response.dart";
 import "../../../../services/api/models/bills/cabletv/cabletv_provider_response.dart";
 import "../../../../services/api/models/bills/electricity/electricity_response.dart";
+import "../../../../services/firebase/local_notification/local_notifications_tray.dart";
 import "../../../../services/storage/secure_storage_helper.dart";
 import "../../../authentication/biometrci/provider/biometric_service.dart";
 import "../../../dashboard/providers/dashboard_provider.dart";
@@ -49,6 +52,35 @@ class BillingSummaryNotifier extends StateNotifier<BillingSummaryState> {
       : super(const BillingSummaryState()) {
     _pinCtrl = TextEditingController();
   }
+
+  /// Call this whenever a user successfully performs an action
+  // Future<void> showUserActionNotification({
+  //   required String title,
+  //   required String body,
+  // }) async {
+  //   await flutterLocalNotificationsPlugin.show(
+  //     DateTime.now().millisecondsSinceEpoch ~/ 1000, // unique id
+  //     title,
+  //     body,
+  //     NotificationDetails(
+  //       android: AndroidNotificationDetails(
+  //         channel.id,
+  //         channel.name,
+  //         channelDescription: channel.description,
+  //         importance: Importance.max,
+  //         priority: Priority.high,
+  //         icon: '@mipmap/ic_launcher',
+  //       ),
+  //       iOS: DarwinNotificationDetails(),
+  //     ),
+  //     payload: jsonEncode({
+  //       "type": "user_action",
+  //       "title": title,
+  //       "body": body,
+  //       "timestamp": DateTime.now().toIso8601String(),
+  //     }),
+  //   );
+  // }
 
   @override
   void dispose() {
@@ -293,27 +325,49 @@ class BillingSummaryNotifier extends StateNotifier<BillingSummaryState> {
 
       // ✅ Explicitly handle success
       if (response.error == false) {
-        final resultData = response.data?['result'];
-        final instructions = resultData?['instructions'] as String?;
+        final resultData = response.data?["result"];
+        final instructions = resultData?["instructions"] as String?;
         String? token;
         String? unit;
         String? meterNumber;
         String? beneficiaryName;
 
         if (instructions != null && provider.type == BillType.electricity) {
-          final tokenMatch = RegExp(r'^Token:\s+([\d\s]+)', multiLine: true)
+          final tokenMatch = RegExp(r"^Token:\s+([\d\s]+)", multiLine: true)
               .firstMatch(instructions);
           final unitMatch =
-              RegExp(r'Unit:\s+(\d+\.\d+)').firstMatch(instructions);
+              RegExp(r"Unit:\s+(\d+\.\d+)").firstMatch(instructions);
 
           token = tokenMatch?.group(1)?.replaceAll(" ", "");
           unit = unitMatch?.group(1);
-          meterNumber = resultData?['accountId'];
-          beneficiaryName = resultData?['operator']?['name'];
+          meterNumber = resultData?["accountId"];
+          beneficiaryName = resultData?["operator"]?["name"];
         }
 
         _ref.read(dashboardProvider).init();
         _ref.read(globalProvider.notifier).repeatedlyCallBalance();
+        await flutterLocalNotificationsPlugin.show(
+          DateTime.now().millisecondsSinceEpoch ~/ 1000, // unique id
+          "Payment Successful",
+          "You successfully purchased ${provider.name} for ₦${amount.toStringAsFixed(2)}",
+          NotificationDetails(
+            android: AndroidNotificationDetails(
+              channel.id,
+              channel.name,
+              channelDescription: channel.description,
+              importance: Importance.max,
+              priority: Priority.high,
+              icon: "@mipmap/ic_launcher",
+            ),
+            iOS: DarwinNotificationDetails(),
+          ),
+          payload: jsonEncode({
+            "type": "transaction",
+            "provider": provider.name,
+            "amount": amount,
+            "phoneNumber": phoneNumber,
+          }),
+        );
 
         unawaited(
           navigator.pushNamedAndRemoveUntil(

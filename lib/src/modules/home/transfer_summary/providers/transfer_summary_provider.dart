@@ -1,9 +1,11 @@
 // ignore_for_file: avoid_dynamic_calls
 
 import "dart:async";
+import "dart:convert";
 import "dart:math";
 
 import "package:flutter/material.dart";
+import "package:flutter_local_notifications/flutter_local_notifications.dart";
 import "package:flutter_riverpod/flutter_riverpod.dart";
 
 import "../../../../configs/route_config.dart";
@@ -17,6 +19,7 @@ import "../../../../reuseable/utils/show_text.dart";
 import "../../../../services/api/api_service.dart";
 import "../../../../services/api/models/transfer/get_beneficiary_account_response.dart";
 import "../../../../services/api/models/transfer/transfer_request.dart";
+import "../../../../services/firebase/local_notification/local_notifications_tray.dart";
 import "../../../../services/storage/secure_storage_helper.dart";
 import "../../../authentication/biometrci/provider/biometric_service.dart";
 import "../../../dashboard/providers/dashboard_provider.dart";
@@ -172,6 +175,31 @@ class TransferSummaryProvider {
       );
       _ref.read(dashboardProvider).init();
       _ref.read(globalProvider.notifier).repeatedlyCallBalance();
+      final amount =
+          double.tryParse(fundsProvider.amountCtrl.text.replaceAll(",", "")) ??
+              0;
+
+      await flutterLocalNotificationsPlugin.show(
+        DateTime.now().millisecondsSinceEpoch ~/ 1000, // unique id
+        "Transfer Successful",
+        "You successfully transferred ₦${amount.toStringAsFixed(2)} to ${benficiaryDetails.name}",
+        NotificationDetails(
+          android: AndroidNotificationDetails(
+            channel.id,
+            channel.name,
+            channelDescription: channel.description,
+            importance: Importance.max,
+            priority: Priority.high,
+            icon: '@mipmap/ic_launcher',
+          ),
+          iOS: DarwinNotificationDetails(),
+        ),
+        payload: jsonEncode({
+          "type": "transfer",
+          "beneficiary": benficiaryDetails.name,
+          "amount": amount,
+        }),
+      );
 
       unawaited(
         // ignore: use_build_context_synchronously

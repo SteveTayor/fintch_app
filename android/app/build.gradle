@@ -21,6 +21,7 @@ android {
     compileOptions {
         sourceCompatibility = JavaVersion.VERSION_1_8
         targetCompatibility = JavaVersion.VERSION_1_8
+         coreLibraryDesugaringEnabled true
     }
 
     kotlinOptions {
@@ -34,8 +35,8 @@ android {
         // For more information, see: https://flutter.dev/to/review-gradle-config.
         minSdk = 23
         targetSdk = flutter.targetSdkVersion
-        versionCode = 84
-        versionName = "3.17.3"
+        versionCode = 85
+        versionName = "3.17.4"
     }
 
     flavorDimensions "app"
@@ -86,6 +87,13 @@ android {
             // jniLibs.srcDirs += 'src/prod/jniLibs'
         }
     }
+    dependencies {
+    // other dependencies you already have...
+    
+    // <-- add this line to enable core library desugaring
+    coreLibraryDesugaring 'com.android.tools:desugar_jdk_libs:2.1.5'
+}
+
 }
 
 flutter {

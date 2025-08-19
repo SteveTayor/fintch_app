@@ -2,6 +2,7 @@ import "dart:async";
 
 import "package:dio/dio.dart";
 import "package:firebase_auth/firebase_auth.dart";
+import "package:firebase_messaging/firebase_messaging.dart";
 import "package:flutter/material.dart";
 import "package:flutter_riverpod/flutter_riverpod.dart";
 
@@ -447,7 +448,12 @@ class LoginProvider extends ChangeNotifier {
       unawaited(navigator.pushNamed(VerifyAccountScreen.routeName));
       return null; // stop login flow
     }
-
+    // Get and store FCM token
+    String? token = await FirebaseMessaging.instance.getToken();
+    print("FCM Token: $token");
+    if (token != null) {
+      await _service.saveFcmToken(token);
+    }
     return user;
   }
 

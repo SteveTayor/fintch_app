@@ -19,6 +19,7 @@ import "../../../authentication/biometrci/provider/biometric_service.dart";
 import "../../../dashboard/providers/dashboard_provider.dart";
 import "../../../invest/lend_with_tradelenda/lend_with_tradelenda/views/lend_with_tradelenda_screen.dart";
 import "../../../invest/save_with_arm/views/save_with_arm_screen.dart";
+import "../../../notification/views/notification_screen.dart";
 import "../../../profiles/complete_your_profile/views/complete_your_profile_screen.dart";
 import "../../pay_bills/state/bill_model.dart";
 import "../../pay_bills/views/pay_bills_screen.dart";
@@ -156,6 +157,11 @@ class HomeProvider extends ChangeNotifier {
   void onBillPayment() {
     // showText("Coming in next release");
     navigator.pushNamed(PayBillsScreen.routeName);
+  }
+
+  void onNotifications() {
+    // showText("Coming in next release");
+    navigator.pushNamed(NotificationsScreen.routeName);
   }
 
   Future<void> onCompleteProfile() async {

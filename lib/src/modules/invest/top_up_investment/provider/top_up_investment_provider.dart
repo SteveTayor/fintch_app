@@ -1,6 +1,8 @@
 import 'dart:async';
+import "dart:convert";
 import "dart:developer";
 import 'package:flutter/material.dart';
+import "package:flutter_local_notifications/flutter_local_notifications.dart";
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import "../../../../configs/route_config.dart";
 import '../../../../reuseable/components/loading/show_loading.dart';
@@ -11,6 +13,7 @@ import '../../../../reuseable/utils/show_error.dart';
 import '../../../../reuseable/utils/show_text.dart';
 import '../../../../services/api/api_service.dart';
 import "../../../../services/api/models/investment/topup_investment_request.dart";
+import "../../../../services/firebase/local_notification/local_notifications_tray.dart";
 import '../../../../services/storage/secure_storage_helper.dart';
 import '../../../authentication/biometrci/provider/biometric_service.dart';
 import '../../../dashboard/providers/dashboard_provider.dart';
@@ -186,6 +189,30 @@ class TopUpInvestmentProvider extends StateNotifier<TopUpInvestmentState> {
       log("Top-up successful: ${topUpResponse.message}");
       _ref.read(dashboardProvider).init();
       showText(topUpResponse.message ?? "Investment top-up successful");
+      // local notification tray here
+      final payload = jsonEncode({
+        "type": "investment",
+        "id": state.investmentId,
+        "amount": amount,
+      });
+
+      await flutterLocalNotificationsPlugin.show(
+        DateTime.now().millisecondsSinceEpoch ~/ 1000, // unique id
+        "Investment Top-up Successful",
+        "You have successfully topped up ₦$amount to your investment.",
+        NotificationDetails(
+          android: AndroidNotificationDetails(
+            channel.id,
+            channel.name,
+            channelDescription: channel.description,
+            importance: Importance.max,
+            priority: Priority.high,
+            icon: "@mipmap/ic_launcher",
+          ),
+          iOS: const DarwinNotificationDetails(),
+        ),
+        payload: payload,
+      );
       unawaited(
         navigator.pushNamedAndRemoveUntil(
           DashboardScreen.routeName,

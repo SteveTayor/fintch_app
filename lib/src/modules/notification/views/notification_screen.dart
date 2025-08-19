@@ -6,53 +6,182 @@ import "../../../reuseable/components/app_bar_text.dart";
 import "../../../reuseable/components/app_scaffold.dart";
 import "../../../reuseable/components/async_value/app_future_builder.dart";
 import "../../../reuseable/components/buttons/app_bar_back_button.dart";
+import "../../../reuseable/components/inactivity_wrapper.dart";
 import "../../../reuseable/utils/extensions/context_extension.dart";
 import "../../../reuseable/utils/extensions/date_time_extension.dart";
+import "../../../services/firebase/firebase_notification_service.dart";
 import "../model/notification_model.dart";
 import "../providers/notification_provider.dart";
 import "components/notification_list.dart";
 
-class NotificationsScreen extends ConsumerWidget {
+// class NotificationsScreen extends ConsumerWidget {
+//   const NotificationsScreen({super.key});
+
+//   @override
+//   Widget build(BuildContext context, WidgetRef ref) {
+//     final state = ref.watch(notificationsProvider);
+
+//     return AppScaffold(
+//       appBar: AppBar(
+//         leading: const AppBarBackButton(),
+//         title: const AppBarText("NOTIFICATIONS"),
+//       ),
+//       body: AppFutureBuilder<List<NotificationModel>>(
+//         state: state,
+//         loading: const Center(child: CircularProgressIndicator()),
+//         empty: const Center(child: Text("No notifications yet.")),
+//         onData: (notes) {
+//           // Group by date header
+//           final groups = groupBy(
+//             notes,
+//             (n) => n.timestamp.toLocal().toIso8601String().split("T").first,
+//           );
+
+//           return ListView(
+//             children: [
+//               for (final date in groups.keys) ...[
+//                 Padding(
+//                   padding:
+//                       const EdgeInsets.symmetric(vertical: 8, horizontal: 16),
+//                   child: Text(
+//                     DateTime.parse(date)
+//                         .formatDateForUser, // e.g. "MAR 12, 2025 WED"
+//                     style: context.textTheme.bodySmall,
+//                   ),
+//                 ),
+//                 ...groups[date]!.map((note) => NotificationCard(note: note)),
+//               ],
+//             ],
+//           );
+//         },
+//         onRefreshOrTryAgain: () => ref.refresh(notificationsProvider),
+//       ),
+//     );
+//   }
+// }
+
+class NotificationsScreen extends ConsumerStatefulWidget {
+  static const routeName = "/notification";
   const NotificationsScreen({super.key});
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final state = ref.watch(notificationsProvider);
+  ConsumerState<NotificationsScreen> createState() =>
+      _NotificationsScreenState();
+}
 
-    return AppScaffold(
-      appBar: AppBar(
-        leading: const AppBarBackButton(),
-        title: const AppBarText("NOTIFICATIONS"),
-      ),
-      body: AppFutureBuilder<List<NotificationModel>>(
-        state: state,
-        loading: const Center(child: CircularProgressIndicator()),
-        empty: const Center(child: Text("No notifications yet.")),
-        onData: (notes) {
-          // Group by date header
-          final groups = groupBy(
-            notes,
-            (n) => n.timestamp.toLocal().toIso8601String().split("T").first,
-          );
+class _NotificationsScreenState extends ConsumerState<NotificationsScreen> {
+  @override
+  void initState() {
+    super.initState();
 
-          return ListView(
-            children: [
-              for (final date in groups.keys) ...[
-                Padding(
-                  padding:
-                      const EdgeInsets.symmetric(vertical: 8, horizontal: 16),
-                  child: Text(
-                    DateTime.parse(date)
-                        .formatDateForUser, // e.g. "MAR 12, 2025 WED"
-                    style: context.textTheme.bodySmall,
-                  ),
+    Future.microtask(() {
+      // call once when screen shows
+      ref.read(notificationProvider.notifier).fetchNotifications(refresh: true);
+      // or omit refresh if you want normal behavior:
+      // ref.read(notificationProvider.notifier).fetchNotifications();
+    });
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final state = ref.watch(notificationProvider);
+
+    return InactivityWrapper(
+      child: AppScaffold(
+        appBar: AppBar(
+          leading: const AppBarBackButton(),
+          title: const AppBarText("NOTIFICATIONS"),
+          centerTitle: true,
+          actions: [
+            if (state.notifications.isNotEmpty)
+              IconButton(
+                icon: const Icon(Icons.done_all),
+                onPressed: () {
+                  ref.read(notificationProvider.notifier).markAllAsRead();
+                },
+              ),
+          ],
+        ),
+        body: Builder(
+          builder: (context) {
+            if (state.isLoading && state.notifications.isEmpty) {
+              return const Center(child: CircularProgressIndicator());
+            }
+            if (state.errorMessage != null) {
+              return Center(child: Text(state.errorMessage!));
+            }
+            if (state.notifications.isEmpty) {
+              return Center(
+                child: Column(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: [
+                    Icon(
+                      Icons.notifications_none,
+                      size: 64,
+                      color: Theme.of(context)
+                          .colorScheme
+                          .onSurface
+                          .withOpacity(0.4),
+                    ),
+                    const SizedBox(height: 16),
+                    Text(
+                      "No notifications yet! ",
+                      style: context.textTheme.titleMedium,
+                    ),
+                    Text(
+                      "Check back later ",
+                      style: context.textTheme.titleMedium,
+                    ),
+                  ],
                 ),
-                ...groups[date]!.map((note) => NotificationCard(note: note)),
-              ],
-            ],
-          );
-        },
-        onRefreshOrTryAgain: () => ref.refresh(notificationsProvider),
+              );
+            }
+
+            // Group by date header
+            final groups = groupBy(
+              state.notifications,
+              (n) => n.timestamp.toLocal().toIso8601String().split("T").first,
+            );
+
+            return RefreshIndicator(
+              onRefresh: () async {
+                await ref
+                    .read(notificationProvider.notifier)
+                    .fetchNotifications(refresh: true);
+              },
+              child: ListView(
+                children: [
+                  for (final date in groups.keys) ...[
+                    Padding(
+                      padding: const EdgeInsets.symmetric(
+                          vertical: 8, horizontal: 16),
+                      child: Text(
+                        DateTime.parse(date).formatDateForUser,
+                        style: context.textTheme.bodySmall,
+                      ),
+                    ),
+                    ...groups[date]!.map(
+                      (note) => NotificationCard(
+                        note: note,
+                        onTap: () {
+                          // ref
+                          //     .read(notificationProvider.notifier)
+                          //     .markAsRead(note.id);
+
+                          // // Reuse firebase navigation logic
+                          // if (note.type != null && note.referenceId != null) {
+                          //   ref.read(firebaseNotificationServiceProvider)(
+                          //       note.type!, note.referenceId!);
+                          // }
+                        },
+                      ),
+                    ),
+                  ],
+                ],
+              ),
+            );
+          },
+        ),
       ),
     );
   }

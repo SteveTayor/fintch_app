@@ -46,6 +46,11 @@ import "../models/loan/get_loan_statistics_response.dart";
 import "../models/loan/get_loan_summary_response.dart";
 import "../models/loan/guarantor_model.dart";
 import "../models/loan/loan_record_model.dart";
+import "../models/notification/get_all_paginated_notifications_response.dart";
+import "../models/notification/get_notification_by_id_response.dart";
+import "../models/notification/mark_all_as_read_response.dart";
+import "../models/notification/mark_notification_as_read_response.dart";
+import "../models/notification/save_user_token_response.dart";
 import "../models/profile/add_bank_details_request.dart";
 import "../models/profile/add_documents_request.dart";
 import "../models/profile/create_next_of_kin_request.dart";
@@ -502,5 +507,47 @@ abstract class ApiDefinition {
   Future<ApiResponse> redeemLendaInvestment(
     @Header(_authorization) String token,
     @Body() RedeemLendaInvestmentRequest body,
+  );
+
+  @GET("/notifications")
+  Future<GetAllNotificationsResponse> getNotifications(
+    @Header(_authorization) String token,
+    @Header("cf-cache-status-check") String cfCacheStatusCheck,
+    @Query("page") int? page,
+    @Query("limit") int? limit,
+    @Query("sort") String? sort,
+  );
+
+  @GET("/notifications/{id}")
+  Future<GetNotificationByIdResponse> getNotificationById(
+    @Header(_authorization) String token,
+    @Header("cf-cache-status-check") String cfCacheStatusCheck,
+    @Path("id") String id,
+  );
+
+  @PATCH("/notifications/{id}/mark-read")
+  Future<MarkNotificationAsReadResponse> markNotificationAsRead(
+    @Header(_authorization) String token,
+    @Header("cf-cache-status-check") String cfCacheStatusCheck,
+    @Path("id") String id,
+  );
+
+  @PATCH("/notifications/mark-read")
+  Future<MarkAllAsReadResponse> markAllNotificationsAsRead(
+    @Header(_authorization) String token,
+    @Header("cf-cache-status-check") String cfCacheStatusCheck,
+  );
+
+  @PATCH("/users/me/fcm-token")
+  Future<SaveUserTokenResponse> saveFcmToken(
+    @Header(_authorization) String token,
+    @Header("cf-cache-status-check") String cfCacheStatusCheck,
+    @Body() Map<String, String> body,
+  );
+
+  @DELETE("/users/me/fcm-token/{token}")
+  Future<void> deleteFcmToken(
+    @Header(_authorization) String token,
+    @Path("token") String fcmToken,
   );
 }

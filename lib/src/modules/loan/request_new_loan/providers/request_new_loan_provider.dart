@@ -1,7 +1,9 @@
 import "dart:async";
+import "dart:convert";
 
 import "package:dio/dio.dart";
 import "package:flutter/material.dart";
+import "package:flutter_local_notifications/flutter_local_notifications.dart";
 import "package:flutter_riverpod/flutter_riverpod.dart";
 
 import "../../../../configs/route_config.dart";
@@ -11,6 +13,7 @@ import "../../../../reuseable/utils/show_error.dart";
 import "../../../../reuseable/utils/show_text.dart";
 import "../../../../services/api/api_service.dart";
 import "../../../../services/api/models/loan/apply_for_loan_request.dart";
+import "../../../../services/firebase/local_notification/local_notifications_tray.dart";
 import "../../../dashboard/views/dashboard_screen.dart";
 import "../../../terms_and_condition/views/terms_and_conditions_screen.dart";
 import "../models/request_new_loan_state.dart";
@@ -119,6 +122,30 @@ class RequestNewLoanProvider extends StateNotifier<RequestNewLoanState> {
       );
       await _ref.read(globalProvider.notifier).getLoans();
       showText("Your application will be reviewed shortly");
+      final payload = jsonEncode({
+        "type": "loans",
+        "amount": amountCtrl.text.replaceAll(",", ""),
+        "tenor": state.loanDuration,
+        "loanType": state.loanType,
+      });
+
+      await flutterLocalNotificationsPlugin.show(
+        DateTime.now().millisecondsSinceEpoch ~/ 1000, // unique id
+        "Loan Application Submitted",
+        "Your ₦${amountCtrl.text} loan application has been submitted successfully.",
+        NotificationDetails(
+          android: AndroidNotificationDetails(
+            channel.id,
+            channel.name,
+            channelDescription: channel.description,
+            importance: Importance.max,
+            priority: Priority.high,
+            icon: '@mipmap/ic_launcher',
+          ),
+          iOS: const DarwinNotificationDetails(),
+        ),
+        payload: payload,
+      );
       navigator.pop();
     } catch (e) {
       showError(e);

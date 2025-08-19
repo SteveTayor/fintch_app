@@ -57,6 +57,11 @@ import "models/loan/get_loan_statistics_response.dart";
 import "models/loan/get_loan_summary_response.dart";
 import "models/loan/guarantor_model.dart";
 import "models/loan/loan_record_model.dart";
+import "models/notification/get_all_paginated_notifications_response.dart";
+import "models/notification/get_notification_by_id_response.dart";
+import "models/notification/mark_all_as_read_response.dart";
+import "models/notification/mark_notification_as_read_response.dart";
+import "models/notification/save_user_token_response.dart";
 import "models/profile/add_bank_details_request.dart";
 import "models/profile/add_documents_request.dart";
 import "models/profile/create_next_of_kin_request.dart";
@@ -1141,6 +1146,103 @@ class ApiService {
         return _apiDefinition.topUpLendaInvestment(await _token, body);
       },
       errorMsg,
+    );
+  }
+
+  Future<GetAllNotificationsResponse> getNotifications({
+    int page = 1,
+    int limit = 20,
+    String sort = "created_at desc",
+    String? errorMsg,
+  }) async {
+    return _guard(
+      () async {
+        return _apiDefinition.getNotifications(
+          await _token,
+          _sterilizer,
+          page,
+          limit,
+          sort,
+        );
+      },
+      errorMsg ?? "Failed to fetch notifications",
+    );
+  }
+
+  Future<GetNotificationByIdResponse> getNotificationById(
+    String id, {
+    String? errorMsg,
+  }) async {
+    return _guard(
+      () async {
+        return _apiDefinition.getNotificationById(
+          await _token,
+          _sterilizer,
+          id,
+        );
+      },
+      errorMsg ?? "Failed to fetch notification",
+    );
+  }
+
+  Future<MarkNotificationAsReadResponse> markANotificationAsRead(
+    String id, {
+    String? errorMsg,
+  }) async {
+    return _guard(
+      () async {
+        return _apiDefinition.markNotificationAsRead(
+          await _token,
+          _sterilizer,
+          id,
+        );
+      },
+      errorMsg ?? "Failed to mark notification as read",
+    );
+  }
+
+  Future<MarkAllAsReadResponse> markAllNotificationsRead({
+    String? errorMsg,
+  }) async {
+    return _guard(
+      () async {
+        return _apiDefinition.markAllNotificationsAsRead(
+          await _token,
+          _sterilizer,
+        );
+      },
+      errorMsg ?? "Failed to mark all notifications as read",
+    );
+  }
+
+  Future<SaveUserTokenResponse> saveFcmToken(
+    String fcmToken, {
+    String? errorMsg,
+  }) async {
+    return _guard(
+      () async {
+        return _apiDefinition.saveFcmToken(
+          await _token,
+          _sterilizer,
+          {"token": fcmToken},
+        );
+      },
+      errorMsg ?? "Failed to save FCM token",
+    );
+  }
+
+  Future<void> deleteFcmToken(
+    String fcmToken, {
+    String? errorMsg,
+  }) async {
+    return _guard(
+      () async {
+        return _apiDefinition.deleteFcmToken(
+          await _token,
+          fcmToken,
+        );
+      },
+      errorMsg ?? "Failed to delete FCM token",
     );
   }
 }

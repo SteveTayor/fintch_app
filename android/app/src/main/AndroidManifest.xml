@@ -20,6 +20,8 @@
         android:usesCleartextTraffic="true">
 
 
+
+
         <activity
             android:name=".MainActivity"
             android:exported="true"
@@ -37,6 +39,12 @@
                 <category android:name="android.intent.category.LAUNCHER"/>
             </intent-filter>
         </activity>
+
+        <service
+        android:name="com.dexterous.flutterlocalnotifications.ForegroundService"
+        android:exported="false"
+        android:stopWithTask="false"
+        android:permission="android.permission.BIND_JOB_SERVICE" />
 
         <!-- FileProvider for sharing PDF receipts -->
         <provider
