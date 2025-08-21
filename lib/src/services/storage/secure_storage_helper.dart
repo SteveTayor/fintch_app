@@ -97,14 +97,14 @@ class SecureStorageHelper {
       }
       final keyString = await _getOrCreateEncryptionKey();
       final salt = await _getSalt();
-      debugPrint("Encryption Key for decryption: $keyString");
-      debugPrint("Salt for decryption: $salt");
+      // debugPrint("Encryption Key for decryption: $keyString");
+      // debugPrint("Salt for decryption: $salt");
       final key = Key.fromBase64(keyString);
       final iv = IV.fromBase64(salt);
       final encrypter = Encrypter(AES(key));
       final encrypted = Encrypted.fromBase64(encryptedPin);
       final decryptedPin = encrypter.decrypt(encrypted, iv: iv);
-      debugPrint("Decrypted PIN: $decryptedPin");
+      // debugPrint("Decrypted PIN: $decryptedPin");
       return encrypter.decrypt(encrypted, iv: iv);
     } catch (e) {
       throw Exception("Failed to retrieve transaction pin: $e");

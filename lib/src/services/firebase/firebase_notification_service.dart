@@ -85,7 +85,7 @@ class FirebaseNotificationService {
       _showLocalNotification(
         msg,
       ); // will show a tray item while app is foregrounded
-      _handleMessage(msg); // then run your routing logic
+      handleMessage(msg); // then run your routing logic
     });
 
     FirebaseMessaging.onMessageOpenedApp.listen((msg) {
@@ -93,13 +93,13 @@ class FirebaseNotificationService {
         "onMessageOpenedApp: messageId=${msg.messageId} data=${msg.data}",
       );
 
-      _handleMessage(msg);
+      handleMessage(msg);
     });
     // FirebaseMessaging.onMessage.listen(_handleMessage);
     // FirebaseMessaging.onMessageOpenedApp.listen(_handleMessage);
     unawaited(
       _firebaseMessaging.getInitialMessage().then((message) {
-        if (message != null) _handleMessage(message);
+        if (message != null) handleMessage(message);
       }),
     );
   }
@@ -112,7 +112,7 @@ class FirebaseNotificationService {
     }
   }
 
-  void _handleMessage(RemoteMessage message) {
+  void handleMessage(RemoteMessage message) {
     _showLocalNotification(message);
     final dynamic data = message.data;
     final String? type = data["type"] as String?;

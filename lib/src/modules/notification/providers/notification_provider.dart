@@ -1,7 +1,11 @@
+import "dart:developer";
+
 import "package:flutter/material.dart";
 import "package:flutter_riverpod/flutter_riverpod.dart";
 
+import "../../../configs/route_config.dart";
 import "../../../services/api/api_service.dart";
+import "../../more/more/views/tawk_view.dart";
 import "../model/notification_model.dart";
 import "../model/notification_state.dart";
 
@@ -165,6 +169,16 @@ class NotificationNotifier extends StateNotifier<NotificationState> {
         errorMessage: 'Failed to fetch notification: $e',
       );
       return null;
+    }
+  }
+
+  void onSupportPressed() {
+    try {
+      log("Support button pressed");
+      navigator.pushNamed(TawkChatScreen.routeName);
+      // showText("Support coming soon");
+    } catch (e, st) {
+      log("Support error: $e", stackTrace: st);
     }
   }
 }

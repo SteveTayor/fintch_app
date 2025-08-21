@@ -150,14 +150,18 @@ class ApiService {
         throw TradeLendaException("Session expired. Please log in again.");
       }
 
-      if (statusCode == 403) {
-        throw TradeLendaException("You don’t have permission for this action.");
+      if (statusCode == 403 || statusCode == 404) {
+        if (res is Map<String, dynamic> && res["message"] != null) {
+          throw TradeLendaException(res["message"]);
+        }
+        if (statusCode == 403) {
+          throw TradeLendaException(
+              "You don’t have permission for this action.");
+        }
+        if (statusCode == 404) {
+          throw TradeLendaException("The requested resource was not found.");
+        }
       }
-
-      if (statusCode == 404) {
-        throw TradeLendaException("The requested resource was not found.");
-      }
-
       // if (statusCode == 429) {
       //   const message = "Too many requests. Please wait a moment.";
       //   showError(message); // optional toast/snackbar

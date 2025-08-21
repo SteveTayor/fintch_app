@@ -1,9 +1,14 @@
 import "package:collection/collection.dart";
+import "package:firebase_messaging/firebase_messaging.dart";
 import "package:flutter/material.dart";
 import "package:flutter_riverpod/flutter_riverpod.dart";
+import "package:intl/intl.dart";
 
+import "../../../configs/app_assets.dart";
+import "../../../configs/theme/app_colors.dart";
 import "../../../reuseable/components/app_bar_text.dart";
 import "../../../reuseable/components/app_scaffold.dart";
+import "../../../reuseable/components/app_svg_image.dart";
 import "../../../reuseable/components/async_value/app_future_builder.dart";
 import "../../../reuseable/components/buttons/app_bar_back_button.dart";
 import "../../../reuseable/components/inactivity_wrapper.dart";
@@ -85,20 +90,24 @@ class _NotificationsScreenState extends ConsumerState<NotificationsScreen> {
   @override
   Widget build(BuildContext context) {
     final state = ref.watch(notificationProvider);
+    final notifier = ref.read(notificationProvider.notifier);
 
     return InactivityWrapper(
       child: AppScaffold(
         appBar: AppBar(
           leading: const AppBarBackButton(),
           title: const AppBarText("NOTIFICATIONS"),
-          centerTitle: true,
           actions: [
             if (state.notifications.isNotEmpty)
-              IconButton(
-                icon: const Icon(Icons.done_all),
-                onPressed: () {
-                  ref.read(notificationProvider.notifier).markAllAsRead();
-                },
+              Padding(
+                padding: const EdgeInsets.only(right: 8),
+                child: IconButton(
+                  onPressed: notifier.onSupportPressed,
+                  icon: AppSvgImage(
+                    AppAssets.supportIcon,
+                    color: AppColors.black,
+                  ),
+                ),
               ),
           ],
         ),
@@ -152,27 +161,40 @@ class _NotificationsScreenState extends ConsumerState<NotificationsScreen> {
               child: ListView(
                 children: [
                   for (final date in groups.keys) ...[
+                    const SizedBox(
+                      height: 16,
+                    ),
                     Padding(
                       padding: const EdgeInsets.symmetric(
                           vertical: 8, horizontal: 16),
                       child: Text(
-                        DateTime.parse(date).formatDateForUser,
-                        style: context.textTheme.bodySmall,
+                        formatDateHeader(
+                          DateTime.parse(date),
+                        ),
+                        style: context.textTheme.bodySmall?.copyWith(
+                          fontWeight: FontWeight.w600,
+                          color: Color(0xFFF6E7191),
+                          fontSize: 14,
+                        ),
                       ),
+                    ),
+                    const SizedBox(
+                      height: 10,
                     ),
                     ...groups[date]!.map(
                       (note) => NotificationCard(
                         note: note,
                         onTap: () {
-                          // ref
-                          //     .read(notificationProvider.notifier)
-                          //     .markAsRead(note.id);
+                          ref
+                              .read(notificationProvider.notifier)
+                              .markAsRead(note.id);
 
                           // // Reuse firebase navigation logic
-                          // if (note.type != null && note.referenceId != null) {
-                          //   ref.read(firebaseNotificationServiceProvider)(
-                          //       note.type!, note.referenceId!);
-                          // }
+                          if (note.type != null && note.id != null) {
+                            ref
+                                .read(firebaseNotificationServiceProvider)
+                                .handleMessage(note as RemoteMessage);
+                          }
                         },
                       ),
                     ),
@@ -184,5 +206,13 @@ class _NotificationsScreenState extends ConsumerState<NotificationsScreen> {
         ),
       ),
     );
+  }
+
+  // Format function
+  String formatDateHeader(DateTime date) {
+    final dayMonthYear =
+        DateFormat("MMM d, yyyy").format(date).toUpperCase(); // MAR 12, 2025
+    final weekday = DateFormat("EEE").format(date).toUpperCase(); // WED
+    return "$dayMonthYear $weekday";
   }
 }

@@ -7,6 +7,7 @@ import "../../../../../reuseable/components/app_svg_image.dart";
 import "../../../../../reuseable/components/buttons/app_bar_back_button.dart";
 import "../../../../../reuseable/components/text_fields/app_text_field.dart";
 import "../../provider/wallet_transaction_provider.dart";
+import "updated/updated_provider.dart";
 
 class WalletHistoryAppBar extends ConsumerWidget
     implements PreferredSizeWidget {
@@ -14,8 +15,8 @@ class WalletHistoryAppBar extends ConsumerWidget
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final vm = ref.watch(transactionHistoryProvider);
-    final notifier = ref.read(transactionHistoryProvider.notifier);
+    final vm = ref.watch(updatedTransactionHistoryNotifier);
+    final notifier = ref.read(updatedTransactionHistoryNotifier.notifier);
 
     return AppBar(
       leading: const AppBarBackButton(),
