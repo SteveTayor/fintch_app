@@ -3,17 +3,22 @@ import "package:flutter_riverpod/flutter_riverpod.dart";
 
 import "../../../../../../configs/theme/app_colors.dart";
 import "../../../../../../reuseable/components/buttons/app_elevated_button.dart";
+import "../../../../../../reuseable/components/inactivity_wrapper.dart";
+import "../../../../../../reuseable/utils/show_error.dart";
+import "../../../../../../services/api/models/transfer/get_alltransactions_response.dart";
 import "updated_provider.dart";
 
-class AnalysisFilterDialog extends ConsumerStatefulWidget {
-  const AnalysisFilterDialog({super.key});
+class AnalysisFilterBottomSheet extends ConsumerStatefulWidget {
+  final int initialTabIndex;
+  const AnalysisFilterBottomSheet({super.key, this.initialTabIndex = 0});
 
   @override
-  ConsumerState<AnalysisFilterDialog> createState() =>
-      _AnalysisFilterDialogState();
+  ConsumerState<AnalysisFilterBottomSheet> createState() =>
+      _AnalysisFilterBottomSheetState();
 }
 
-class _AnalysisFilterDialogState extends ConsumerState<AnalysisFilterDialog>
+class _AnalysisFilterBottomSheetState
+    extends ConsumerState<AnalysisFilterBottomSheet>
     with SingleTickerProviderStateMixin {
   late TabController _tabController;
 
@@ -43,14 +48,25 @@ class _AnalysisFilterDialogState extends ConsumerState<AnalysisFilterDialog>
   @override
   void initState() {
     super.initState();
-    _tabController = TabController(length: 2, vsync: this);
+    _tabController = TabController(
+        length: 2, vsync: this, initialIndex: widget.initialTabIndex);
 
     // Initialize with current date
-    final now = DateTime.now();
-    selectedMonth = now.month;
-    selectedYear = now.year;
-    startDate = DateTime(now.year, now.month, 1);
-    endDate = now;
+    // Initialize with the earliest available month/year from transactions
+    final provider = ref.read(updatedTransactionHistoryNotifier);
+    if (provider.allTransactionsInit.isNotEmpty) {
+      final earliestTransaction = provider.allTransactionsInit
+          .reduce((a, b) => a.createdAt.isBefore(b.createdAt) ? a : b)
+          .createdAt;
+      selectedMonth = earliestTransaction.month;
+      selectedYear = earliestTransaction.year;
+    } else {
+      final now = DateTime.now();
+      selectedMonth = now.month;
+      selectedYear = now.year;
+    }
+    startDate = DateTime(DateTime.now().year, DateTime.now().month, 1);
+    endDate = DateTime.now();
   }
 
   @override
@@ -61,82 +77,105 @@ class _AnalysisFilterDialogState extends ConsumerState<AnalysisFilterDialog>
 
   @override
   Widget build(BuildContext context) {
-    return Dialog(
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
-      child: Container(
-        width: double.maxFinite,
-        padding: const EdgeInsets.all(20),
+    final provider = ref.watch(updatedTransactionHistoryNotifier);
+    final availableMonths = _getAvailableMonths(provider.allTransactionsInit);
+    final availableYears = _getAvailableYears(provider.allTransactionsInit);
+    return InactivityWrapper(
+      child: Padding(
+        padding: EdgeInsets.only(
+          bottom: MediaQuery.of(context).viewInsets.bottom,
+        ),
         child: Column(
-          mainAxisSize: MainAxisSize.min,
           children: [
-            // Header
-            Row(
-              mainAxisAlignment: MainAxisAlignment.spaceBetween,
-              children: [
-                const Text(
-                  "Filter Analysis",
-                  style: TextStyle(
-                    fontSize: 18,
-                    fontWeight: FontWeight.bold,
-                  ),
-                ),
-                IconButton(
-                  onPressed: () => Navigator.pop(context),
-                  icon: const Icon(Icons.close),
-                  padding: EdgeInsets.zero,
-                  constraints: const BoxConstraints(),
-                ),
-              ],
-            ),
-
-            const SizedBox(height: 20),
-
-            // Tab Bar
+            // Drag handle
             Container(
+              margin: const EdgeInsets.only(top: 8),
+              height: 4,
+              width: 40,
               decoration: BoxDecoration(
-                color: Colors.grey.shade100,
-                borderRadius: BorderRadius.circular(8),
+                color: Colors.grey[300],
+                borderRadius: BorderRadius.circular(2),
               ),
-              child: TabBar(
-                controller: _tabController,
-                indicator: BoxDecoration(
-                  color: AppColors.primary,
-                  borderRadius: BorderRadius.circular(8),
+            ),
+
+            // Content
+            Expanded(
+              child: Padding(
+                padding: const EdgeInsets.all(20),
+                child: Column(
+                  children: [
+                    // Header
+                    Row(
+                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                      children: [
+                        const Text(
+                          "",
+                          style: TextStyle(
+                            fontSize: 18,
+                            fontWeight: FontWeight.bold,
+                          ),
+                        ),
+                        IconButton(
+                          onPressed: () => Navigator.pop(context),
+                          icon: const Icon(Icons.close),
+                          padding: EdgeInsets.zero,
+                          constraints: const BoxConstraints(),
+                        ),
+                      ],
+                    ),
+
+                    const SizedBox(height: 20),
+
+                    // Tab Bar
+                    Container(
+                      decoration: BoxDecoration(
+                        color: Colors.grey.shade100,
+                        borderRadius: BorderRadius.circular(8),
+                      ),
+                      child: TabBar(
+                        controller: _tabController,
+                        indicator: BoxDecoration(
+                          color: AppColors.primary,
+                          borderRadius: BorderRadius.circular(8),
+                        ),
+                        indicatorSize: TabBarIndicatorSize.tab,
+                        labelColor: Colors.white,
+                        unselectedLabelColor: Colors.grey.shade600,
+                        dividerColor: Colors.transparent,
+                        tabs: const [
+                          Tab(text: "Month"),
+                          Tab(text: "Time Frame"),
+                        ],
+                      ),
+                    ),
+
+                    const SizedBox(height: 20),
+
+                    // Tab Content
+                    Expanded(
+                      child: TabBarView(
+                        controller: _tabController,
+                        children: [
+                          _buildMonthTab(availableMonths, availableYears),
+                          _buildTimeFrameTab(),
+                        ],
+                      ),
+                    ),
+
+                    const SizedBox(height: 20),
+
+                    // Confirm Button
+                    SizedBox(
+                      width: double.infinity,
+                      child: AppElevatedButton(
+                        text: "Confirm",
+                        onPressed: _onConfirm,
+                        backgroundColor: AppColors.primary,
+                        foregroundColor: Colors.white,
+                      ),
+                    ),
+                  ],
                 ),
-                labelColor: Colors.white,
-                unselectedLabelColor: Colors.grey.shade600,
-                dividerColor: Colors.transparent,
-                tabs: const [
-                  Tab(text: "Month"),
-                  Tab(text: "Time Frame"),
-                ],
-              ),
-            ),
-
-            const SizedBox(height: 20),
-
-            // Tab Content
-            SizedBox(
-              height: 250,
-              child: TabBarView(
-                controller: _tabController,
-                children: [
-                  _buildMonthTab(),
-                  _buildTimeFrameTab(),
-                ],
-              ),
-            ),
-
-            const SizedBox(height: 20),
-
-            // Confirm Button
-            SizedBox(
-              width: double.infinity,
-              child: AppElevatedButton(
-                text: "Confirm",
-                onPressed: _onConfirm,
-                backgroundColor: AppColors.primary,
-                foregroundColor: Colors.white,
               ),
             ),
           ],
@@ -145,11 +184,13 @@ class _AnalysisFilterDialogState extends ConsumerState<AnalysisFilterDialog>
     );
   }
 
-  Widget _buildMonthTab() {
+  Widget _buildMonthTab(List<int> availableMonths, List<int> availableYears) {
     return Column(
       children: [
         // Month and Year Selection
         Row(
+          crossAxisAlignment:
+              CrossAxisAlignment.start, // Important for alignment
           children: [
             // Month Column
             Expanded(
@@ -165,37 +206,51 @@ class _AnalysisFilterDialogState extends ConsumerState<AnalysisFilterDialog>
                   ),
                   const SizedBox(height: 8),
                   Container(
-                    height: 150,
                     decoration: BoxDecoration(
                       border: Border.all(color: Colors.grey.shade300),
                       borderRadius: BorderRadius.circular(8),
                     ),
                     child: ListView.builder(
-                      itemCount: months.length,
+                      shrinkWrap:
+                          true, // This makes ListView size itself to content
+                      physics:
+                          const NeverScrollableScrollPhysics(), // Disable scrolling
+                      itemCount: availableMonths.length,
                       itemBuilder: (context, index) {
-                        final monthIndex = index + 1;
-                        final isSelected = selectedMonth == monthIndex;
+                        final month = availableMonths[index];
+                        final isSelected = selectedMonth == month;
+                        final showDivider = index < availableMonths.length - 1;
 
-                        return ListTile(
-                          dense: true,
-                          selected: isSelected,
-                          selectedTileColor: AppColors.primary.withOpacity(0.1),
-                          title: Text(
-                            (monthIndex).toString().padLeft(2, '0'),
-                            style: TextStyle(
-                              fontWeight: isSelected
-                                  ? FontWeight.w600
-                                  : FontWeight.normal,
-                              color: isSelected
-                                  ? AppColors.primary
-                                  : Colors.black87,
+                        return Column(
+                          children: [
+                            ListTile(
+                              dense: true,
+                              selected: isSelected,
+                              selectedTileColor:
+                                  AppColors.primary.withOpacity(0.1),
+                              title: Text(
+                                month.toString().padLeft(2, '0'),
+                                style: TextStyle(
+                                  fontWeight: isSelected
+                                      ? FontWeight.w600
+                                      : FontWeight.normal,
+                                  color: isSelected
+                                      ? AppColors.primary
+                                      : Colors.black87,
+                                ),
+                              ),
+                              onTap: () {
+                                setState(() {
+                                  selectedMonth = month;
+                                });
+                              },
                             ),
-                          ),
-                          onTap: () {
-                            setState(() {
-                              selectedMonth = monthIndex;
-                            });
-                          },
+                            if (showDivider)
+                              Divider(
+                                height: 1,
+                                color: Colors.grey.shade200,
+                              ),
+                          ],
                         );
                       },
                     ),
@@ -220,37 +275,51 @@ class _AnalysisFilterDialogState extends ConsumerState<AnalysisFilterDialog>
                   ),
                   const SizedBox(height: 8),
                   Container(
-                    height: 150,
                     decoration: BoxDecoration(
                       border: Border.all(color: Colors.grey.shade300),
                       borderRadius: BorderRadius.circular(8),
                     ),
                     child: ListView.builder(
-                      itemCount: 5, // Show last 5 years
+                      shrinkWrap:
+                          true, // This makes ListView size itself to content
+                      physics:
+                          const NeverScrollableScrollPhysics(), // Disable scrolling
+                      itemCount: availableYears.length,
                       itemBuilder: (context, index) {
-                        final year = DateTime.now().year - index;
+                        final year = availableYears[index];
                         final isSelected = selectedYear == year;
+                        final showDivider = index < availableYears.length - 1;
 
-                        return ListTile(
-                          dense: true,
-                          selected: isSelected,
-                          selectedTileColor: AppColors.primary.withOpacity(0.1),
-                          title: Text(
-                            year.toString(),
-                            style: TextStyle(
-                              fontWeight: isSelected
-                                  ? FontWeight.w600
-                                  : FontWeight.normal,
-                              color: isSelected
-                                  ? AppColors.primary
-                                  : Colors.black87,
+                        return Column(
+                          children: [
+                            ListTile(
+                              dense: true,
+                              selected: isSelected,
+                              selectedTileColor:
+                                  AppColors.primary.withOpacity(0.1),
+                              title: Text(
+                                year.toString(),
+                                style: TextStyle(
+                                  fontWeight: isSelected
+                                      ? FontWeight.w600
+                                      : FontWeight.normal,
+                                  color: isSelected
+                                      ? AppColors.primary
+                                      : Colors.black87,
+                                ),
+                              ),
+                              onTap: () {
+                                setState(() {
+                                  selectedYear = year;
+                                });
+                              },
                             ),
-                          ),
-                          onTap: () {
-                            setState(() {
-                              selectedYear = year;
-                            });
-                          },
+                            if (showDivider)
+                              Divider(
+                                height: 1,
+                                color: Colors.grey.shade200,
+                              ),
+                          ],
                         );
                       },
                     ),
@@ -374,12 +443,15 @@ class _AnalysisFilterDialogState extends ConsumerState<AnalysisFilterDialog>
         // Check if duration doesn't exceed 12 months
         final difference = endDate!.difference(startDate!).inDays;
         if (difference > 365) {
-          ScaffoldMessenger.of(context).showSnackBar(
-            const SnackBar(
-              content: Text("Time range must not exceed 12 months"),
-              backgroundColor: Colors.red,
-            ),
+          showError(
+            "Time range must not exceed 12 months",
           );
+          // ScaffoldMessenger.of(context).showSnackBar(
+          //   const SnackBar(
+          //     content: Text("Time range must not exceed 12 months"),
+          //     backgroundColor: Colors.red,
+          //   ),
+          // );
           return;
         }
         provider.filterByTimeFrame(startDate!, endDate!);
@@ -387,5 +459,22 @@ class _AnalysisFilterDialogState extends ConsumerState<AnalysisFilterDialog>
     }
 
     Navigator.pop(context);
+  }
+
+  List<int> _getAvailableMonths(List<AllTransaction> transactions) {
+    final months = <int>{};
+    for (var tx in transactions) {
+      months.add(tx.createdAt.month);
+    }
+    return months.toList()..sort();
+  }
+
+  // Helper method to get unique years from transactions
+  List<int> _getAvailableYears(List<AllTransaction> transactions) {
+    final years = <int>{};
+    for (var tx in transactions) {
+      years.add(tx.createdAt.year);
+    }
+    return years.toList()..sort((a, b) => b.compareTo(a)); // Newest first
   }
 }

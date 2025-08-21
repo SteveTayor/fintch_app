@@ -266,7 +266,7 @@ class TransactionReceiptProvider extends ChangeNotifier {
       senderAccountBank: transferRequest.fromAccount,
       senderAccountNumber: transferRequest.fromClientId,
       beneficiaryName: transferRequest.toClient,
-      statusText: "Pending",
+      statusText: "Successful",
       transactionType: transferRequest.transferType,
       beneficiaryBank: transferRequest.toBank,
       beneficiaryAccount: transferRequest.toAccount,

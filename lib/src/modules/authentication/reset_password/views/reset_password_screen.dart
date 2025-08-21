@@ -3,6 +3,7 @@ import "package:flutter_riverpod/flutter_riverpod.dart";
 
 import "../../../../reuseable/components/app_scaffold.dart";
 import "../../../../reuseable/components/buttons/app_bar_back_button.dart";
+import "../../../../reuseable/components/inactivity_wrapper.dart";
 import "../../sign_up/views/components/trade_lenda_logo_app_bar.dart";
 import "../provider/reset_password_provider.dart";
 import "components/reset_password_layout.dart";
@@ -15,15 +16,17 @@ class ResetPasswordScreen extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final provider = ref.read(resetPasswordProvider);
 
-    return AppScaffold(
-      appBar: const TradeLendaLogoAppBar(
-        leading: AppBarBackButton(),
-      ),
-      body: Form(
-        key: provider.formKey,
-        child: const Padding(
-          padding: EdgeInsets.symmetric(horizontal: 16),
-          child: ResetPasswordLayout(),
+    return InactivityWrapper(
+      child: AppScaffold(
+        appBar: const TradeLendaLogoAppBar(
+          leading: AppBarBackButton(),
+        ),
+        body: Form(
+          key: provider.formKey,
+          child: const Padding(
+            padding: EdgeInsets.symmetric(horizontal: 16),
+            child: ResetPasswordLayout(),
+          ),
         ),
       ),
     );

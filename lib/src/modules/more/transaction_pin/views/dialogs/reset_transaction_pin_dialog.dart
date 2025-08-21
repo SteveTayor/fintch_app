@@ -34,7 +34,7 @@ class ResetTransactionPinDialog extends ConsumerWidget {
           const Padding(
             padding: EdgeInsets.fromLTRB(16, 16, 16, 0),
             child: Text(
-              "Are you sure yo want  to reset your transaction pin?",
+              "Are you sure you want to reset your transaction pin?",
               textAlign: TextAlign.center,
             ),
           ),
@@ -47,7 +47,9 @@ class ResetTransactionPinDialog extends ConsumerWidget {
               onPressed: provider.isLoading
                   ? null
                   : () async {
-                      await ref.read(transactionPinProvider).resetTransactionPin(context);
+                      await ref
+                          .read(transactionPinProvider)
+                          .resetTransactionPin(context);
                     },
             ),
           ),

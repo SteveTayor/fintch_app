@@ -390,6 +390,79 @@ class PhoneCaptureProvider extends ChangeNotifier {
   bool get verificationStarted => _verificationStarted;
   LivenessStatus get currentStatus => _currentStatus;
 
+  /// returns true if permission available, false otherwise
+  Future<bool> ensureCameraPermission(BuildContext context) async {
+    final before = await Permission.camera.status;
+    debugPrint('camera status BEFORE: $before');
+
+    if (before.isGranted) return true;
+
+    // Try requesting once (this will show system prompt if available)
+    final afterRequest = await Permission.camera.request();
+    debugPrint('camera status AFTER request: $afterRequest');
+
+    if (afterRequest.isGranted) return true;
+
+    // If we got here the permission is not granted. Handle special states:
+    if (afterRequest.isRestricted) {
+      // parental control / MDM — inform user they cannot change this here
+      await showDialog(
+        context: context,
+        builder: (ctx) => AlertDialog(
+          title: const Text('Camera restricted'),
+          content: const Text(
+            'Camera access is restricted on this device (Screen Time or device management). '
+            'You cannot enable it from this app.',
+          ),
+          actions: [
+            TextButton(
+                onPressed: () => Navigator.of(ctx).pop(),
+                child: const Text('OK'))
+          ],
+        ),
+      );
+      return false;
+    }
+
+    // Denied/permanentlyDenied — show explicit dialog and let user open Settings
+    final open = await showDialog<bool>(
+      context: context,
+      barrierDismissible: true,
+      builder: (ctx) => AlertDialog(
+        title: const Text('Camera permission required'),
+        content: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            const Text('We need camera access to perform the liveness check.'),
+            const SizedBox(height: 8),
+            if (Platform.isIOS)
+              const Text(
+                  'Open Settings → Privacy → Camera → TradeLenda and enable Camera, '
+                  'or open Settings → TradeLenda → Camera and toggle it on.'),
+            if (!Platform.isIOS)
+              const Text(
+                  'Open Settings and allow camera permission for this app.'),
+          ],
+        ),
+        actions: [
+          TextButton(
+              onPressed: () => Navigator.of(ctx).pop(false),
+              child: const Text('Cancel')),
+          TextButton(
+              onPressed: () => Navigator.of(ctx).pop(true),
+              child: const Text('Open Settings')),
+        ],
+      ),
+    );
+
+    if (open == true) {
+      final didOpen = await openAppSettings();
+      debugPrint('openAppSettings returned: $didOpen');
+    }
+
+    return false;
+  }
+
   /// Dispose only the camera controller (called after complete)
   void disposeCamera() {
     _detectionTimer?.cancel();
@@ -414,46 +487,44 @@ class PhoneCaptureProvider extends ChangeNotifier {
   }
 
   /// Ensure camera permission and initialize
-  Future<void> initializeCamera() async {
-    final status = await Permission.camera.request();
-    if (!status.isGranted) {
+  Future<void> initializeCamera(BuildContext context) async {
+    final ok = await ensureCameraPermission(context);
+    if (!ok) {
       _hasPermission = false;
-      showError(
-        TradeLendaException(
-          "Camera permission is required for liveness check. Please enable it in settings.",
-        ),
-      );
-      if (status.isPermanentlyDenied) await openAppSettings();
       notifyListeners();
       return;
     }
+
     _hasPermission = true;
 
-    final cameras = await availableCameras();
-    if (cameras.isEmpty) {
-      showError(TradeLendaException("No cameras available on this device"));
-      notifyListeners();
-      return;
-    }
-
-    _cameraController = CameraController(
-      cameras.firstWhere(
-        (c) => c.lensDirection == CameraLensDirection.front,
-        orElse: () => cameras.first,
-      ),
-      ResolutionPreset.high,
-      enableAudio: false,
-    );
     try {
+      final cameras = await availableCameras();
+      if (cameras.isEmpty) {
+        showError(TradeLendaException("No cameras available on this device"));
+        notifyListeners();
+        return;
+      }
+
+      _cameraController = CameraController(
+        cameras.firstWhere(
+          (c) => c.lensDirection == CameraLensDirection.front,
+          orElse: () => cameras.first,
+        ),
+        ResolutionPreset.high,
+        enableAudio: false,
+      );
+
       await _cameraController!.initialize();
+
+      _currentActionIndex = 0;
+      _currentAction = _actions.first;
+      notifyListeners();
     } catch (e, st) {
       log(r"Camera init error: $e", stackTrace: st);
-      // showError(TradeLendaException("Failed to initialize camera."));
+      showError(TradeLendaException("Failed to initialize camera."));
+      _hasPermission = false;
+      notifyListeners();
     }
-
-    _currentActionIndex = 0;
-    _currentAction = _actions.first;
-    notifyListeners();
   }
 
   /// Process frames periodically
@@ -636,7 +707,7 @@ class PhoneCaptureProvider extends ChangeNotifier {
   /// Called when user taps "Proceed"
   Future<void> onProceed(BuildContext context) async {
     await Future.delayed(Duration(milliseconds: 300));
-    await initializeCamera();
+    await initializeCamera(context);
     if (_cameraController == null || !_cameraController!.value.isInitialized) {
       showErrorText("Camera is not ready. Please try again.");
       return;

@@ -223,6 +223,7 @@ class BiometricLoginProvider extends ChangeNotifier {
       if (msg.contains("Too many requests") ||
           msg.contains("ThrottlerException:")) {
         showError("Too many requests.");
+        return;
       }
       // Handle specific errors
       if (msg.contains("user-not-found") ||
@@ -233,6 +234,7 @@ class BiometricLoginProvider extends ChangeNotifier {
         );
         // Clear invalid credentials
         await _ref.read(biometricServiceProvider).clearBiometricData();
+        return;
       } else {
         showError(e);
       }

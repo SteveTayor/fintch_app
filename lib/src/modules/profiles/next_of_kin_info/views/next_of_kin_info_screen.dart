@@ -94,7 +94,7 @@ class NextOfKinInfoScreen extends ConsumerWidget {
               AppTextField(
                 label: "Email",
                 hintText: "Enter his/her email",
-                keyboardType: TextInputType.name,
+                keyboardType: TextInputType.emailAddress,
                 textCapitalization: TextCapitalization.sentences,
                 textInputAction: TextInputAction.next,
                 validator: Validator.instance.validateEmail,

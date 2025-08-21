@@ -141,33 +141,35 @@ class CompleteProfileProvider {
     var provider = _ref.read(businessDetailsProvider);
     provider.shouldUpdate = true;
     provider.businessType = business.businessType;
-    provider.businessNameCtrl.text = business.businessName;
-    provider.positionInOrgCtrl.text = business.positionInOrg;
-    provider.shareInOrgCtrl.text = business.shareInOrg;
-    provider.rcNumberCtrl.text = business.rcNum;
+    provider.businessNameCtrl.text = business.businessName ?? '';
+    provider.positionInOrgCtrl.text = business.positionInOrg ?? '';
+    provider.shareInOrgCtrl.text = business.shareInOrg ?? '';
+    provider.rcNumberCtrl.text = business.rcNum ?? '';
     provider.establishmentCtrl.text =
-        business.establishmentDate.formatDateForUser;
+        business.establishmentDate?.formatDateForUser ?? '';
     provider.pickedEstablishmentDate = business.establishmentDate;
-    provider.businessAddressCtrl.text = business.businessAddress;
+    provider.businessAddressCtrl.text = business.businessAddress ?? '';
 
-    provider.countryCtrl.text = business.country;
-    provider.businessState = business.state;
+    provider.countryCtrl.text = business.country ?? '';
+    provider.businessState = business.state ?? '';
     provider.updateBusinessCities();
-    provider.businessCity = business.city;
-    provider.ownedOrRented = business.ownedOrRented;
-    provider.numberOfOutletsCtrl.text = business.noOfOutlets.toString();
-    provider.totalEmployeesCtrl.text = business.totalEmployees.toString();
-    provider.salesMethod = business.salesMethod;
-    provider.industryType = business.industry;
-    provider.monthlySalesCtrl.text = business.monthlySales;
-    provider.monthlyExpensesCtrl.text = business.monthlyExpenses;
-    provider.businessDuration = business.businessDuration;
-    provider.isWomenLed = business.womenLed;
-    provider.isShariaCom = business.shariaCom;
-    provider.tinCtrl.text = business.tin;
-    provider.isRegistered = business.registered;
+    provider.businessCity = business.city ?? '';
+    provider.ownedOrRented = business.ownedOrRented ?? '';
+    provider.numberOfOutletsCtrl.text = business.noOfOutlets?.toString() ?? '';
+    provider.totalEmployeesCtrl.text =
+        business.totalEmployees?.toString() ?? '';
+    provider.salesMethod = business.salesMethod ?? '';
+    provider.industryType = business.industry ?? '';
+    provider.monthlySalesCtrl.text = business.monthlySales ?? '';
+    provider.monthlyExpensesCtrl.text = business.monthlyExpenses ?? '';
+    provider.businessDuration = business.businessDuration ?? '';
+    provider.isWomenLed = business.womenLed ?? false;
+    provider.isShariaCom = business.shariaCom ?? false;
+    provider.tinCtrl.text = business.tin ?? '';
+    provider.isRegistered = business.registered ?? false;
     provider.whenDidYouMoveCtrl.text =
-        business.whenDidYouMoveToThisBusinessLocation.formatDateForServer;
+        business.whenDidYouMoveToThisBusinessLocation?.formatDateForServer ??
+            '';
     provider.pickedWhenDidYouMoveDate =
         business.whenDidYouMoveToThisBusinessLocation;
   }

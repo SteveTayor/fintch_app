@@ -52,7 +52,7 @@ dependencies:
   firebase_auth: ^5.3.4
   loading_progress_indicator: ^0.1.6
   intl: 
-  file_picker: ^9.0.0
+  file_picker: ^10.3.1
   dotted_border: ^2.1.0
   http_parser: ^4.1.2
   logger: ^2.6.0

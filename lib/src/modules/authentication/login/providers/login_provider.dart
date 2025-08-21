@@ -485,10 +485,10 @@ class LoginProvider extends ChangeNotifier {
       unawaited(navigator.pushNamed(BvnValidationScreen.routeName));
       return null;
     }
-    // if (res.isLivenessDone == false) {
-    //   unawaited(navigator.pushNamed(PhotoCaptureScreen.routeName));
-    //   return null;
-    // }
+    if (res.isLivenessDone == false) {
+      unawaited(navigator.pushNamed(PhotoCaptureScreen.routeName));
+      return null;
+    }
 
     _ref.read(homeProvider).userProfile = res;
     return res;

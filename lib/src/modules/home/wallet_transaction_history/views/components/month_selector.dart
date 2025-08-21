@@ -5,8 +5,8 @@ import "../../../../../configs/theme/app_colors.dart";
 import "../../../../../reuseable/components/buttons/app_elevated_button.dart";
 import "../../provider/wallet_transaction_provider.dart";
 
-class MonthSelectorSection extends ConsumerWidget {
-  const MonthSelectorSection({super.key});
+class MonthSelectorWidget extends ConsumerWidget {
+  const MonthSelectorWidget({super.key});
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {

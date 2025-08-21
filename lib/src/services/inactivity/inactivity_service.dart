@@ -33,8 +33,6 @@ import "../../modules/authentication/login/views/login_screen.dart";
 import "../../modules/authentication/sign_up/views/sign_up_screen.dart";
 import "../../modules/onboarding/views/onboarding_screen.dart";
 
-
-
 class InactivityService {
   static final InactivityService instance = InactivityService._();
   InactivityService._();
@@ -44,7 +42,11 @@ class InactivityService {
   Timer? _countdownTimer;
   CancelFunc? _currentToast;
 
-  final Duration timeout = Duration(seconds: 40); // was: Duration(minutes: 3)
+  // NEW: remember last reset time and prevent duplicate timeout handling
+  DateTime? _lastReset;
+  bool _timeoutHandled = false;
+
+  final Duration timeout = Duration(seconds: 60); // was: Duration(minutes: 3)
   final Duration warningTime =
       Duration(seconds: 20); // was: Duration(seconds: 150)
 
@@ -63,6 +65,9 @@ class InactivityService {
     _warningTimer?.cancel();
     _countdownTimer?.cancel();
     _currentToast?.call();
+    // NEW: record the last reset time and clear timeout flag
+    _lastReset = DateTime.now();
+    _timeoutHandled = false;
 
     if (onWarning != null) {
       _warningTimer = Timer(warningTime, () {
@@ -73,6 +78,23 @@ class InactivityService {
     _timer = Timer(timeout, onTimeout);
   }
 
+  // NEW: make sure onTimeout only runs once, cancel timers first
+  void _safeOnTimeout(void Function() onTimeout) {
+    if (_timeoutHandled) return;
+    _timeoutHandled = true;
+
+    _timer?.cancel();
+    _warningTimer?.cancel();
+    _countdownTimer?.cancel();
+    _currentToast?.call();
+
+    try {
+      onTimeout();
+    } catch (_) {
+      // swallow - caller handles errors
+    }
+  }
+
   void _startWarningCountdown(
     void Function() onTimeout,
     void Function(int remainingSeconds) onWarning,
@@ -80,29 +102,38 @@ class InactivityService {
     int remainingSeconds =
         (timeout.inMilliseconds - warningTime.inMilliseconds) ~/ 1000;
 
-    _currentToast = BotToast.showText(
-      text: "Session will expire in $remainingSeconds seconds.",
-      duration:
-          Duration(seconds: remainingSeconds <= 10 ? remainingSeconds : 10),
-    );
-
+    // _currentToast = BotToast.showText(
+    //   text: "Session will expire in $remainingSeconds seconds.",
+    //   duration:
+    //       Duration(seconds: remainingSeconds <= 10 ? remainingSeconds : 10),
+    // );
     _countdownTimer = Timer.periodic(Duration(seconds: 1), (timer) {
       remainingSeconds--;
 
       if (remainingSeconds <= 0) {
         timer.cancel();
-        _currentToast?.call();
-        onTimeout();
+        // onTimeout();
+        _safeOnTimeout(onTimeout);
         return;
       }
 
-      if (remainingSeconds % 5 == 0 || remainingSeconds <= 10) {
-        _currentToast?.call();
-        _currentToast = BotToast.showText(
-          text: "Session will expire in $remainingSeconds seconds.",
-          duration: Duration(seconds: remainingSeconds <= 10 ? 1 : 5),
-        );
-      }
+      // _countdownTimer = Timer.periodic(Duration(seconds: 1), (timer) {
+      //   remainingSeconds--;
+
+      //   if (remainingSeconds <= 0) {
+      //     timer.cancel();
+      //     _currentToast?.call();
+      //     onTimeout();
+      //     return;
+      //   }
+
+      // if (remainingSeconds % 5 == 0 || remainingSeconds <= 10) {
+      //   _currentToast?.call();
+      //   _currentToast = BotToast.showText(
+      //     text: "Session will expire in $remainingSeconds seconds.",
+      //     duration: Duration(seconds: remainingSeconds <= 10 ? 1 : 5),
+      //   );
+      // }
 
       onWarning(remainingSeconds);
     });
@@ -112,11 +143,11 @@ class InactivityService {
     _countdownTimer?.cancel();
     _currentToast?.call();
 
-    BotToast.showText(
-      text: "Session extended successfully",
-      contentColor: Colors.green,
-      duration: Duration(seconds: 2),
-    );
+    // BotToast.showText(
+    //   text: "Session extended successfully",
+    //   contentColor: Colors.green,
+    //   duration: Duration(seconds: 2),
+    // );
 
     _reset(onTimeout, onWarning: (seconds) {
       _startWarningCountdown(onTimeout, (s) {});
@@ -137,6 +168,47 @@ class InactivityService {
     _countdownTimer?.cancel();
     _currentToast?.call();
     _reset(onTimeout, onWarning: onWarning);
+  }
+
+  /// NEW: call this from app lifecycle resume to handle time spent in background.
+  /// It checks elapsed wall-clock time since last reset and either triggers timeout
+  /// immediately or re-schedules the timers for the remaining duration.
+  void handleAppResumed(
+    void Function() onTimeout, {
+    void Function(int remainingSeconds)? onWarning,
+  }) {
+    if (_lastReset == null) return;
+
+    final elapsed = DateTime.now().difference(_lastReset!);
+    if (elapsed >= timeout) {
+      _safeOnTimeout(onTimeout);
+      return;
+    }
+
+    // If not timed out yet, re-schedule timers for the remaining duration.
+    final remaining = timeout - elapsed;
+    _timer?.cancel();
+    _warningTimer?.cancel();
+    _countdownTimer?.cancel();
+    _currentToast?.call();
+
+    // if warning was used, compute remaining for warningTime as well
+    if (onWarning != null) {
+      final warningRemaining = remaining - (timeout - warningTime);
+      if (warningRemaining <= Duration.zero) {
+        // We are already inside warning window — start countdown immediately
+        _startWarningCountdown(onTimeout, onWarning);
+      } else {
+        // schedule warningTimer to fire after warningRemaining
+        _warningTimer = Timer(warningRemaining, () {
+          _startWarningCountdown(onTimeout, onWarning);
+        });
+      }
+    }
+
+    _timer = Timer(remaining, () => _safeOnTimeout(onTimeout));
+    // update last reset so future checks are accurate
+    _lastReset = DateTime.now();
   }
 
   void cancel() {

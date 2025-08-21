@@ -6,6 +6,9 @@ import "../../../provider/wallet_transaction_provider.dart";
 import "../month_selector.dart";
 import "../wallet_history_list.dart";
 import "../wallet_transaction_history_appbar.dart";
+import "month_selector_component.dart";
+import "updated_provider.dart";
+import "updated_wallethistory_list.dart";
 
 class UpdatedWalletTransactionHistoryScreen extends ConsumerStatefulWidget {
   static const routeName = "/updated_wallet_transaction_history";
@@ -22,7 +25,9 @@ class _UpdatedWalletTransactionHistoryScreenState
   void initState() {
     super.initState();
     Future.microtask(
-      () => ref.read(transactionHistoryProvider.notifier).loadTransactions(),
+      () => ref
+          .read(updatedTransactionHistoryNotifier.notifier)
+          .loadTransactions(),
     );
   }
 
@@ -41,11 +46,11 @@ class _UpdatedWalletTransactionHistoryScreenState
         body: Column(
           children: [
             // Month selector and summary section
-            MonthSelectorSection(),
+            MonthSelectorSectionAnalysis(),
 
             // Transaction list
             Expanded(
-              child: WalletHistoryList(),
+              child: UpdatedWalletHistoryList(),
             ),
           ],
         ),

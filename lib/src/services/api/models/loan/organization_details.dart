@@ -1,29 +1,29 @@
 import "dart:convert";
 
 class OrganizationDetails {
-  final String businessType;
-  final String businessName;
-  final String positionInOrg;
-  final String shareInOrg;
-  final String rcNum;
-  final DateTime establishmentDate;
-  final String businessAddress;
-  final String country;
-  final String state;
-  final String city;
-  final String ownedOrRented;
-  final int noOfOutlets;
-  final int totalEmployees;
-  final String salesMethod;
-  final String industry;
-  final String monthlySales;
-  final String monthlyExpenses;
-  final String businessDuration;
-  final bool womenLed;
-  final bool shariaCom;
-  final String tin;
-  final bool registered;
-  final DateTime whenDidYouMoveToThisBusinessLocation;
+  final String? businessType;
+  final String? businessName;
+  final String? positionInOrg;
+  final String? shareInOrg;
+  final String? rcNum;
+  final DateTime? establishmentDate;
+  final String? businessAddress;
+  final String? country;
+  final String? state;
+  final String? city;
+  final String? ownedOrRented;
+  final int? noOfOutlets;
+  final int? totalEmployees;
+  final String? salesMethod;
+  final String? industry;
+  final String? monthlySales;
+  final String? monthlyExpenses;
+  final String? businessDuration;
+  final bool? womenLed;
+  final bool? shariaCom;
+  final String? tin;
+  final bool? registered;
+  final DateTime? whenDidYouMoveToThisBusinessLocation;
   final String? mamert;
 
   OrganizationDetails({
@@ -65,7 +65,9 @@ class OrganizationDetails {
         positionInOrg: json["positionInOrg"],
         shareInOrg: json["shareInOrg"],
         rcNum: json["rcNum"],
-        establishmentDate: DateTime.parse(json["establishmentDate"]),
+        establishmentDate: json["establishmentDate"] != null
+            ? DateTime.tryParse(json["establishmentDate"])
+            : null,
         businessAddress: json["businessAddress"],
         country: json["country"],
         state: json["state"],
@@ -83,7 +85,10 @@ class OrganizationDetails {
         tin: json["tin"],
         registered: json["registered"],
         whenDidYouMoveToThisBusinessLocation:
-            DateTime.parse(json["whenDidYouMoveToThisBusinessLocation"]),
+            json["whenDidYouMoveToThisBusinessLocation"] != null
+                ? DateTime.tryParse(
+                    json["whenDidYouMoveToThisBusinessLocation"])
+                : null,
         mamert: json["MAMERT"],
       );
 
@@ -93,7 +98,7 @@ class OrganizationDetails {
         "positionInOrg": positionInOrg,
         "shareInOrg": shareInOrg,
         "rcNum": rcNum,
-        "establishmentDate": establishmentDate.toIso8601String(),
+        "establishmentDate": establishmentDate?.toIso8601String(),
         "businessAddress": businessAddress,
         "country": country,
         "state": state,
@@ -111,7 +116,7 @@ class OrganizationDetails {
         "tin": tin,
         "registered": registered,
         "whenDidYouMoveToThisBusinessLocation":
-            whenDidYouMoveToThisBusinessLocation.toIso8601String(),
+            whenDidYouMoveToThisBusinessLocation?.toIso8601String(),
         "MAMERT": mamert,
       };
 }

@@ -83,7 +83,7 @@ class TransactionPinProvider extends ChangeNotifier {
     setLoading(true);
     try {
       await _ref.read(apiServiceProvider).resetTransactionPin();
-      showText("Transaction PIN reset successfully. Please set a new PIN.");
+      showText("Pin reset successfully, check email for new pin");
       Navigator.of(context).pop(true);
     } catch (e) {
       showErrorText(e.toString());

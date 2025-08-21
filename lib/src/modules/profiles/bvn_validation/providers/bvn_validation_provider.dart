@@ -57,6 +57,11 @@ class BvnValidationProvider {
       final apiService = _ref.read(apiServiceProvider);
       final profileRes = await apiService.getProfile();
 
+      if (profileRes.isLivenessDone == false) {
+        cancelLoading();
+        return unawaited(navigator.pushNamed(PhotoCaptureScreen.routeName));
+      }
+
       // Step 1: Check accountId
       if (profileRes.id == null) {
         cancelLoading();

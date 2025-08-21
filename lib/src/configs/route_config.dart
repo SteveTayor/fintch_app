@@ -21,6 +21,8 @@ import "../modules/home/transaction_receipt/views/transaction_receipt_screen.dar
 import "../modules/home/transfer_funds/views/transfer_funds_screen.dart";
 import "../modules/home/transfer_funds/views/transferfunds_flow/funds_transfer_flow.dart";
 import "../modules/home/transfer_summary/views/transfer_summary_screen.dart";
+import "../modules/home/wallet_transaction_history/views/components/analysis/views/transactions_analysis_screen.dart";
+import "../modules/home/wallet_transaction_history/views/components/updated/wallet_transaction_history_screen.dart";
 import "../modules/home/wallet_transaction_history/views/wallet_transaction_history_screen.dart";
 import "../modules/invest/enter_amount/views/enter_amount_screen.dart";
 import "../modules/invest/investment_screen/investment_screen.dart";
@@ -168,6 +170,10 @@ class RouteConfig {
 
         TawkChatScreen.routeName: (_) => const TawkChatScreen(),
         NotificationsScreen.routeName: (_) => const NotificationsScreen(),
+        UpdatedWalletTransactionHistoryScreen.routeName: (_) =>
+            const UpdatedWalletTransactionHistoryScreen(),
+        TransactionAnalysisScreen.routeName: (_) =>
+            const TransactionAnalysisScreen(),
         // ... other routes
       };
 }

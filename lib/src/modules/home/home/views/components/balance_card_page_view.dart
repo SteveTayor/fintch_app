@@ -9,6 +9,7 @@ import "../../../../../reuseable/utils/extensions/context_extension.dart";
 import "../../../../../reuseable/utils/extensions/num_extension.dart";
 import "../../../../../reuseable/utils/extensions/string_extension.dart";
 import "../../../../../reuseable/utils/show_lenda_dialog.dart";
+import "../../../wallet_transaction_history/views/components/updated/wallet_transaction_history_screen.dart";
 import "../../../wallet_transaction_history/views/wallet_transaction_history_screen.dart";
 import "../../providers/home_provider.dart";
 import "../dialogs/fund_wallet_dialog.dart";
@@ -104,7 +105,9 @@ class BalanceCardPageView extends ConsumerWidget {
               ),
             ),
             onTransactionHistory: () =>
-                navigator.pushNamed(WalletTransactionHistoryScreen.routeName),
+                // navigator.pushNamed(WalletTransactionHistoryScreen.routeName),
+                navigator
+                    .pushNamed(UpdatedWalletTransactionHistoryScreen.routeName),
           ),
           BalanceCard(
             title: "Loan Balance",

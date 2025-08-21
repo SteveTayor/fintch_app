@@ -18,10 +18,21 @@ class InvestmentPlan {
 
   factory InvestmentPlan.fromApi(GetAllLendaInvestmentsPlanResponse plan) {
     final rate = plan.interestRate ?? 0;
+    final min = plan.amountRange?.minAmount;
+    final max = plan.amountRange?.maxAmount;
+    String displayRange;
+    if (max == null ||
+        max == 0 ||
+        plan.investmentName?.contains("Diamond") == true) {
+      displayRange = "${min?.toMoneyFormat} and above";
+    } else {
+      displayRange = "${min?.toMoneyFormat} - ${(max - 1).toMoneyFormat}";
+    }
+
     return InvestmentPlan(
       title: plan.investmentName ?? "",
-      subtitle: "$rate% ANNUAL",
-      amount: plan.amountRange?.minAmount?.toMoneyFormat ?? "0.00",
+      subtitle: "$rate% MONTHLY",
+      amount: displayRange,
       amountRange: plan.amountRange,
       trendDirectionIsUp: rate >= 1,
     );

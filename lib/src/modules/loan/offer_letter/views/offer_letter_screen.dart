@@ -201,19 +201,19 @@ class OfferLetterWidget extends ConsumerWidget {
                 TextSpan(text: "THE MANAGING DIRECTOR\n", style: headerStyle),
                 TextSpan(
                   text:
-                      "${personalLoan!.loanDetails.organizationDetails.businessName},\n\n",
+                      "${personalLoan!.loanDetails.organizationDetails?.businessName ?? ""},\n\n",
                 ),
                 TextSpan(
                   text:
-                      "${personalLoan.loanDetails.organizationDetails.businessAddress},\n\n",
+                      "${personalLoan.loanDetails.organizationDetails?.businessAddress ?? ''},\n\n",
                 ),
                 TextSpan(
                   text:
-                      "${personalLoan.loanDetails.organizationDetails.city}.\n\n",
+                      "${personalLoan.loanDetails.organizationDetails?.city ?? ''}.\n\n",
                 ),
                 TextSpan(
                   text:
-                      "${personalLoan.loanDetails.organizationDetails.state}.\n\n",
+                      "${personalLoan.loanDetails.organizationDetails?.state ?? ''}.\n\n",
                 ),
                 TextSpan(
                   text:
@@ -378,7 +378,7 @@ class OfferLetterWidget extends ConsumerWidget {
           TextSpan(text: "DISBURSEMENT:\n", style: boldStyle),
           TextSpan(
             text:
-                "Disbursement will be made at once to customer's account provided on our platform (${personalLoan.loanDetails.armUserBankDetails.bankAccountNumber}, TradeLenda Wallet)\n\n",
+                "Disbursement will be made at once to customer's account provided on our platform (${personalLoan.loanDetails.armUserBankDetails?.bankAccountNumber ?? ""}, TradeLenda Wallet)\n\n",
           ),
           TextSpan(text: "REPAYMENT:\n", style: boldStyle),
           const TextSpan(
@@ -393,7 +393,7 @@ class OfferLetterWidget extends ConsumerWidget {
           TextSpan(text: "SECURITY/SUPPORT:\n", style: boldStyle),
           TextSpan(
             text:
-                "Personal guarantee of the MD/CEO. Charge over ${personalLoan.loanDetails.organizationDetails.businessName} inventory and purchase order inflows.\n\n",
+                "Personal guarantee of the MD/CEO. Charge over ${personalLoan.loanDetails.organizationDetails?.businessName ?? ''} inventory and purchase order inflows.\n\n",
           ),
           TextSpan(text: "PRICING:\n", style: boldStyle),
           TextSpan(

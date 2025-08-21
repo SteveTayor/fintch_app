@@ -4,6 +4,7 @@ import "../../../../../../../configs/app_assets.dart";
 import "../../../../../../../configs/theme/app_colors.dart";
 import "../../../../../../../reuseable/components/app_svg_image.dart";
 import "../../../../../../../reuseable/components/buttons/app_bar_back_button.dart";
+import "../../../../provider/wallet_transaction_provider.dart";
 import "../provider/transaction_analysis_provider.dart";
 
 class TransactionAnalysisAppBar extends ConsumerWidget
@@ -14,6 +15,8 @@ class TransactionAnalysisAppBar extends ConsumerWidget
   Widget build(BuildContext context, WidgetRef ref) {
     final vm = ref.watch(transactionAnalysisProvider);
     final notifier = ref.read(transactionAnalysisProvider.notifier);
+
+    final histryNotifier = ref.read(transactionHistoryProvider.notifier);
 
     return AppBar(
       leading: const AppBarBackButton(),
@@ -27,6 +30,7 @@ class TransactionAnalysisAppBar extends ConsumerWidget
         child: Column(
           children: [
             const Divider(),
+            const SizedBox(height: 16),
             Padding(
               padding: const EdgeInsets.symmetric(horizontal: 16),
               child: Row(
@@ -35,7 +39,7 @@ class TransactionAnalysisAppBar extends ConsumerWidget
                   Expanded(
                     child: Container(
                       decoration: BoxDecoration(
-                        color: Colors.grey[200],
+                        // color: Colors.grey[200],
                         borderRadius: BorderRadius.circular(8),
                       ),
                       child: Row(
@@ -48,7 +52,7 @@ class TransactionAnalysisAppBar extends ConsumerWidget
                                     const EdgeInsets.symmetric(vertical: 12),
                                 decoration: BoxDecoration(
                                   color: vm.analysisType == 'expenses'
-                                      ? Colors.blue
+                                      ? AppColors.blue
                                       : Colors.transparent,
                                   borderRadius: BorderRadius.circular(8),
                                 ),
@@ -73,7 +77,7 @@ class TransactionAnalysisAppBar extends ConsumerWidget
                                     const EdgeInsets.symmetric(vertical: 12),
                                 decoration: BoxDecoration(
                                   color: vm.analysisType == 'income'
-                                      ? Colors.blue
+                                      ? AppColors.blue
                                       : Colors.transparent,
                                   borderRadius: BorderRadius.circular(8),
                                 ),
@@ -96,35 +100,6 @@ class TransactionAnalysisAppBar extends ConsumerWidget
                   ),
                   const SizedBox(width: 16),
                   // Time period selector
-                  GestureDetector(
-                    onTap: () => notifier.showTimePeriodSelector(context),
-                    child: Container(
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: 12,
-                        vertical: 8,
-                      ),
-                      decoration: BoxDecoration(
-                        border: Border.all(color: Colors.grey[300]!),
-                        borderRadius: BorderRadius.circular(8),
-                      ),
-                      child: Row(
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          Text(
-                            vm.selectedPeriodText,
-                            style: const TextStyle(
-                              fontWeight: FontWeight.w500,
-                            ),
-                          ),
-                          const SizedBox(width: 4),
-                          const Icon(
-                            Icons.keyboard_arrow_down,
-                            size: 18,
-                          ),
-                        ],
-                      ),
-                    ),
-                  ),
                 ],
               ),
             ),

@@ -55,23 +55,23 @@ class Data {
 }
 
 class AccountDetails {
-  final String id;
-  final String userId;
-  final String firstName;
-  final String lastName;
-  final String phone;
-  final String address;
-  final String email;
-  final String bvn;
+  final String? id;
+  final String? userId;
+  final String? firstName;
+  final String? lastName;
+  final String? phone;
+  final String? address;
+  final String? email;
+  final String? bvn;
   final dynamic profilePicture;
   final String nextOfKinFullName;
   final dynamic nextOfKinEmail;
   final dynamic nextOfKinPhoneNumber;
   final dynamic nextOfKinAddress;
-  final String stateOfOrigin;
+  final String? stateOfOrigin;
   final String? nin;
-  final bool blacklist;
-  final String doa;
+  final bool? blacklist;
+  final String? doa;
   final DateTime createdAt;
   final DateTime updatedAt;
   final int v;

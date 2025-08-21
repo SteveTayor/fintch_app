@@ -1,3 +1,4 @@
+import "dart:async";
 import "dart:developer";
 
 import "package:flutter/material.dart";
@@ -32,8 +33,8 @@ class ResetPasswordProvider extends ChangeNotifier {
 
     try {
       await FirebaseService.instance.resetPassword(newPassword: _password);
-
-      navigator.pushNamed(LoginScreen.routeName);
+      
+      unawaited(navigator.pushNamed(LoginScreen.routeName));
     } on TradeLendaException catch (e) {
       log("ResetPassword error: ${e.message}");
       showError(e);

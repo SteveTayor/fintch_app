@@ -83,7 +83,7 @@ class PhotoCaptureScreen extends ConsumerWidget {
     // Initialize camera when screen loads
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (provider.cameraController == null) {
-        provider.initializeCamera();
+        provider.initializeCamera(context);
       }
     });
 

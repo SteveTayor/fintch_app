@@ -1,13 +1,15 @@
 import "package:flutter/material.dart";
 import "package:flutter_riverpod/flutter_riverpod.dart";
 
+import "../../../../../../configs/route_config.dart";
 import "../../../../../../configs/theme/app_colors.dart";
 import "../../../../../../reuseable/components/buttons/app_elevated_button.dart";
+import "../analysis/views/transactions_analysis_screen.dart";
 import "analysis_filter_dialog.dart";
 import "updated_provider.dart";
 
-class MonthSelectorSection extends ConsumerWidget {
-  const MonthSelectorSection({super.key});
+class MonthSelectorSectionAnalysis extends ConsumerWidget {
+  const MonthSelectorSectionAnalysis({super.key});
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -32,16 +34,49 @@ class MonthSelectorSection extends ConsumerWidget {
         children: [
           // Month selector with dropdown and Analysis button
           Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            // mainAxisAlignment: MainAxisAlignment.spaceBetween,
+
             children: [
               // Month selector
+              // GestureDetector(
+              //   onTap: provider.toggleMonthSelector,
+              //   child: Container(
+              //     padding:
+              //         const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+              //     decoration: BoxDecoration(
+              //       border: Border.all(color: Colors.grey.shade300),
+              //       borderRadius: BorderRadius.circular(8),
+              //     ),
+              //     child: Row(
+              //       mainAxisSize: MainAxisSize.min,
+              //       children: [
+              //         Text(
+              //           provider.selectedMonthFormatted,
+              //           style: const TextStyle(
+              //             fontSize: 16,
+              //             fontWeight: FontWeight.w600,
+              //           ),
+              //         ),
+              //         const SizedBox(width: 8),
+              //         Icon(
+              //           provider.isMonthSelectorOpen
+              //               ? Icons.keyboard_arrow_up
+              //               : Icons.keyboard_arrow_down,
+              //           color: Colors.grey.shade600,
+              //         ),
+              //       ],
+              //     ),
+              //   ),
+              // ),
+              // inside MonthSelectorSectionAnalysis build, replace current GestureDetector
               GestureDetector(
-                onTap: provider.toggleMonthSelector,
+                onTap: () =>
+                    _showAnalysisDialog(context, ref, initialTabIndex: 0),
                 child: Container(
                   padding:
                       const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
                   decoration: BoxDecoration(
-                    border: Border.all(color: Colors.grey.shade300),
+                    // border: Border.all(color: Colors.grey.shade300),
                     borderRadius: BorderRadius.circular(8),
                   ),
                   child: Row(
@@ -50,15 +85,13 @@ class MonthSelectorSection extends ConsumerWidget {
                       Text(
                         provider.selectedMonthFormatted,
                         style: const TextStyle(
-                          fontSize: 16,
-                          fontWeight: FontWeight.w600,
+                          fontSize: 20,
+                          fontWeight: FontWeight.w700,
                         ),
                       ),
                       const SizedBox(width: 8),
                       Icon(
-                        provider.isMonthSelectorOpen
-                            ? Icons.keyboard_arrow_up
-                            : Icons.keyboard_arrow_down,
+                        Icons.keyboard_arrow_down,
                         color: Colors.grey.shade600,
                       ),
                     ],
@@ -67,23 +100,24 @@ class MonthSelectorSection extends ConsumerWidget {
               ),
 
               // Analysis button
-              AppElevatedButton(
-                text: "Analysis",
-                onPressed: () => _showAnalysisDialog(context, ref),
-                backgroundColor: AppColors.primary,
-                foregroundColor: Colors.white,
-                fixedSize: const Size(100, 36),
-                textStyle: const TextStyle(
-                  fontSize: 14,
-                  fontWeight: FontWeight.w500,
-                ),
-              ),
+              // AppElevatedButton(
+              //   text: "Analysis",
+              //   onPressed: () =>
+              //       navigator.pushNamed(TransactionAnalysisScreen.routeName),
+              //   backgroundColor: AppColors.primary,
+              //   foregroundColor: Colors.white,
+              //   fixedSize: const Size(100, 36),
+              //   textStyle: const TextStyle(
+              //     fontSize: 14,
+              //     fontWeight: FontWeight.w500,
+              //   ),
+              // ),
             ],
           ),
 
           // Month dropdown list
           if (provider.isMonthSelectorOpen) ...[
-            const SizedBox(height: 12),
+            // const SizedBox(height: 12),
             Container(
               constraints: const BoxConstraints(maxHeight: 200),
               decoration: BoxDecoration(
@@ -128,25 +162,22 @@ class MonthSelectorSection extends ConsumerWidget {
 
           // In/Out summary
           if (currentSummary != null) ...[
-            const SizedBox(height: 16),
+            // const SizedBox(height: 16),
             Row(
               children: [
                 // Money In
-                Expanded(
-                  child: _SummaryCard(
-                    label: "In",
-                    amount: "₦${_formatAmount(currentSummary.totalIn)}",
-                    isPositive: true,
-                  ),
+                const SizedBox(width: 12),
+                _SummaryCard(
+                  label: "In",
+                  amount: "₦${_formatAmount(currentSummary.totalIn)}",
+                  isPositive: true,
                 ),
                 const SizedBox(width: 12),
                 // Money Out
-                Expanded(
-                  child: _SummaryCard(
-                    label: "Out",
-                    amount: "₦${_formatAmount(currentSummary.totalOut)}",
-                    isPositive: false,
-                  ),
+                _SummaryCard(
+                  label: "Out",
+                  amount: "₦${_formatAmount(currentSummary.totalOut)}",
+                  isPositive: false,
                 ),
               ],
             ),
@@ -156,10 +187,26 @@ class MonthSelectorSection extends ConsumerWidget {
     );
   }
 
-  void _showAnalysisDialog(BuildContext context, WidgetRef ref) {
-    showDialog(
+  // Update the _showAnalysisDialog method in MonthSelectorSectionAnalysis
+  void _showAnalysisDialog(BuildContext context, WidgetRef ref,
+      {int initialTabIndex = 0}) {
+    showModalBottomSheet(
       context: context,
-      builder: (context) => const AnalysisFilterDialog(),
+      isScrollControlled:
+          true, // This allows the bottom sheet to take custom height
+      backgroundColor: Colors.transparent,
+      builder: (context) => Container(
+        height: MediaQuery.of(context).size.height *
+            0.5, // Take 50% of screen height
+        decoration: const BoxDecoration(
+          color: Colors.white,
+          borderRadius: BorderRadius.only(
+            topLeft: Radius.circular(20),
+            topRight: Radius.circular(20),
+          ),
+        ),
+        child: AnalysisFilterBottomSheet(initialTabIndex: initialTabIndex),
+      ),
     );
   }
 
@@ -188,30 +235,30 @@ class _SummaryCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Container(
-      padding: const EdgeInsets.all(12),
-      decoration: BoxDecoration(
-        color: isPositive ? Colors.green.shade50 : Colors.red.shade50,
-        borderRadius: BorderRadius.circular(8),
-        border: Border.all(
-          color: isPositive ? Colors.green.shade200 : Colors.red.shade200,
-        ),
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
+      // padding: const EdgeInsets.all(12),
+      // decoration: BoxDecoration(
+      //   color: isPositive ? Colors.green.shade50 : Colors.red.shade50,
+      //   borderRadius: BorderRadius.circular(8),
+      //   border: Border.all(
+      //     color: isPositive ? Colors.green.shade200 : Colors.red.shade200,
+      //   ),
+      // ),
+      child: Row(
+        mainAxisAlignment: MainAxisAlignment.start,
         children: [
           Text(
             label,
             style: TextStyle(
-              fontSize: 12,
+              fontSize: 10,
               color: Colors.grey.shade600,
               fontWeight: FontWeight.w500,
             ),
           ),
-          const SizedBox(height: 4),
+          const SizedBox(width: 4),
           Text(
             amount,
             style: TextStyle(
-              fontSize: 16,
+              fontSize: 12,
               fontWeight: FontWeight.bold,
               color: isPositive ? Colors.green.shade700 : Colors.red.shade700,
             ),

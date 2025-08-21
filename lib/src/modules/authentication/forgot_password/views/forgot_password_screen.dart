@@ -3,6 +3,7 @@ import "package:flutter_riverpod/flutter_riverpod.dart";
 
 import "../../../../reuseable/components/app_scaffold.dart";
 import "../../../../reuseable/components/buttons/app_bar_back_button.dart";
+import "../../../../reuseable/components/inactivity_wrapper.dart";
 import "../../sign_up/views/components/trade_lenda_logo_app_bar.dart";
 import "../provider/forgot_password_provider.dart";
 import "components/forgot_password_layout.dart";
@@ -16,15 +17,17 @@ class ForgotPasswordScreen extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final provider = ref.read(forgotPasswordProvider);
 
-    return AppScaffold(
-      appBar: const TradeLendaLogoAppBar(
-        leading: AppBarBackButton(),
-      ),
-      body: Form(
-        key: provider.formKey,
-        child: const Padding(
-          padding: EdgeInsets.symmetric(horizontal: 16),
-          child: ForgotPasswordLayout(),
+    return InactivityWrapper(
+      child: AppScaffold(
+        appBar: const TradeLendaLogoAppBar(
+          leading: AppBarBackButton(),
+        ),
+        body: Form(
+          key: provider.formKey,
+          child: const Padding(
+            padding: EdgeInsets.symmetric(horizontal: 16),
+            child: ForgotPasswordLayout(),
+          ),
         ),
       ),
     );

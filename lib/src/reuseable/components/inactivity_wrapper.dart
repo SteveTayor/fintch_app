@@ -165,6 +165,9 @@ class _InactivityWrapperState extends ConsumerState<InactivityWrapper>
   void initState() {
     super.initState();
 
+    // register lifecycle observer (NEW)
+    WidgetsBinding.instance.addObserver(this);
+
     // Listen for focus changes globally
     FocusManager.instance.addListener(_handleFocusChange);
 
@@ -175,6 +178,27 @@ class _InactivityWrapperState extends ConsumerState<InactivityWrapper>
       }
       return false;
     });
+  }
+
+  // NEW: handle app resume to check elapsed time while in background
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    super.didChangeAppLifecycleState(state);
+    if (!_hasInitialized) return;
+
+    if (state == AppLifecycleState.resumed) {
+      final authAsync = ref.read(authProvider);
+      final isLoggedIn = authAsync is AsyncData && (authAsync.value ?? false);
+      if (!isLoggedIn) return;
+
+      // ask service to inspect elapsed time and call logout if needed
+      InactivityService.instance.handleAppResumed(
+        () => _handleInactivityLogout(),
+        onWarning: (remainingSeconds) {
+          // NOOP — no warning UI, leave empty
+        },
+      );
+    }
   }
 
   void _handleFocusChange() {
@@ -271,7 +295,8 @@ class _InactivityWrapperState extends ConsumerState<InactivityWrapper>
 
   @override
   void dispose() {
-    // WidgetsBinding.instance.removeObserver(this);
+    // unregister lifecycle observer (FIXED)
+    WidgetsBinding.instance.removeObserver(this);
 
     FocusManager.instance.removeListener(_handleFocusChange);
     // HardwareKeyboard.instance.removeHandler();

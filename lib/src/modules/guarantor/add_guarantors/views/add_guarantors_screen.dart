@@ -66,9 +66,9 @@ class AddGuarantorsScreen extends ConsumerWidget {
                 child: AppTextField(
                   label: "Email",
                   hintText: "e.g guarantor@example.com",
-                  keyboardType: TextInputType.name,
+                  keyboardType: TextInputType.emailAddress,
                   textInputAction: TextInputAction.next,
-                  validator: Validator.instance.vaildateName,
+                  validator: Validator.instance.validateEmail,
                   controller: provider.emailCtrl,
                 ),
               ),

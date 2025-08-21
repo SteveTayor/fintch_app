@@ -84,7 +84,7 @@ class InvestmentRecommendedProductItem extends ConsumerWidget {
                   ),
                 ],
               ),
-              Text("₦${plan.amount}"),
+              Text("₦${plan.amount} "),
             ],
           ),
         ),

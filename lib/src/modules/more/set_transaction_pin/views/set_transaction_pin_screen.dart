@@ -1,9 +1,12 @@
 import "package:flutter/material.dart";
 import "package:flutter_riverpod/flutter_riverpod.dart";
 import "../../../../reuseable/components/buttons/app_elevated_button.dart";
+import "../../../../reuseable/components/buttons/app_outlined_button.dart";
 import "../../../../reuseable/components/inactivity_wrapper.dart";
 import "../../../../reuseable/components/profile_setup_app_bar.dart";
 import "../../../../reuseable/components/text_fields/pin_text_field.dart";
+import "../../../../reuseable/utils/show_lenda_dialog.dart";
+import "../../transaction_pin/views/dialogs/reset_transaction_pin_dialog.dart";
 import "../providers/set_transaction_pin_provider.dart";
 
 class SetTransactionPinScreen extends ConsumerWidget {
@@ -55,6 +58,18 @@ class SetTransactionPinScreen extends ConsumerWidget {
                     provider.onCreateNewPin(isConfirmation: isConfirmation),
               ),
             ),
+            if (isConfirmation) ...[
+              Padding(
+                padding: const EdgeInsets.only(top: 48, left: 24, right: 24),
+                child: AppOutlinedButton(
+                  text: "Forgot PIN?",
+                  shape: const StadiumBorder(),
+                  onPressed: () => showLendaDialog(
+                    dialog: const ResetTransactionPinDialog(),
+                  ),
+                ),
+              ),
+            ]
           ],
         ),
       ),

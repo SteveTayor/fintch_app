@@ -38,7 +38,7 @@ final dioProvider = Provider<Dio>((ref) {
   }
 
   dio.interceptors.addAll([
-    PrettyDioLogger(requestBody: true),
+    // PrettyDioLogger(requestBody: true),
     ConnectivityInterceptor(
         isOffline), // ✅ Added — catches no internet before hitting API
     ErrorInterceptor(),

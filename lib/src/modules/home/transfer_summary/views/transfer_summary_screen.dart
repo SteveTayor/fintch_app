@@ -41,7 +41,7 @@ class TransferSummaryScreen extends ConsumerWidget {
                 "Account Number", tfProvider.accountNumberCtrl.text),
             SummaryKeyValue("Account Name", tfProvider.accountNameCtrl.text),
             SummaryKeyValue("Amount", "₦${tfProvider.amountCtrl.text}"),
-            const SummaryKeyValue("Transaction fee", "₦0.00"),
+            const SummaryKeyValue("Transaction fee", "₦10.00"),
             SummaryKeyValue("Note", tfProvider.narrationCtrl.text),
             const Divider(),
             SummaryKeyValue("Total", "₦${tfProvider.amountCtrl.text}"),
