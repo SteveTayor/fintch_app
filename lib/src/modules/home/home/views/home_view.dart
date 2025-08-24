@@ -26,17 +26,17 @@ class HomeView extends ConsumerStatefulWidget {
 class _HomeViewState extends ConsumerState<HomeView> {
   bool _hasInitialized = false;
 
-  @override
-  void initState() {
-    super.initState();
-    // Defer transaction loading to avoid build-time modifications
-    WidgetsBinding.instance.addPostFrameCallback((_) {
-      if (!_hasInitialized) {
-        _hasInitialized = true;
-        ref.read(transactionHistoryProvider).loadTransactions();
-      }
-    });
-  }
+  // @override
+  // void initState() {
+  //   super.initState();
+  //   // Defer transaction loading to avoid build-time modifications
+  //   WidgetsBinding.instance.addPostFrameCallback((_) {
+  //     if (!_hasInitialized) {
+  //       _hasInitialized = true;
+  //       ref.read(transactionHistoryProvider).loadTransactions();
+  //     }
+  //   });
+  // }
 
   @override
   void dispose() {
@@ -52,10 +52,11 @@ class _HomeViewState extends ConsumerState<HomeView> {
         appBar: const HomeAppBar(),
         body: RefreshIndicator(
           onRefresh: () async {
-            await ref.read(homeProvider).refreshWallet();
-            await ref.read(transactionHistoryProvider).loadTransactions();
-            await ref.read(globalProvider.notifier).getLoanDetails();
-            await ref.read(globalProvider.notifier).getLoanBalance();
+            // await ref.read(homeProvider).refreshWallet();
+            // await ref.read(transactionHistoryProvider).loadTransactions();
+            // await ref.read(globalProvider.notifier).getLoanDetails();
+            // await ref.read(globalProvider.notifier).getLoanBalance();
+            await ref.read(homeProvider).onRefreshAll();
           },
           child: ListView(
             children: [

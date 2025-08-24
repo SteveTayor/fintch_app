@@ -28,13 +28,15 @@ import "../../transfer_funds/views/transfer_funds_screen.dart";
 import "../../transfer_funds/views/transferfunds_flow/funds_transfer_flow.dart";
 import "../../transfer_funds/views/transferfunds_flow/provider/funds_trransfer_flow.dart";
 import "../../wallet_transaction_history/provider/wallet_transaction_provider.dart";
+import "../../wallet_transaction_history/views/components/updated/updated_provider.dart";
+import "../../wallet_transaction_history/views/components/updated/wallet_transaction_history_screen.dart";
 import "../../wallet_transaction_history/views/wallet_transaction_history_screen.dart";
 import "../views/dialogs/fund_wallet_dialog.dart";
 import "../views/dialogs/generate_wallet_dialog.dart";
 import "../views/dialogs/make_transfer_dialog.dart";
 
 final dashboardRecentTransactionProvider = Provider<AllTransaction?>((ref) {
-  final history = ref.watch(transactionHistoryProvider);
+  final history = ref.watch(updatedTransactionHistoryNotifier);
   return history.latestTransaction;
 });
 
@@ -85,6 +87,26 @@ class HomeProvider extends ChangeNotifier {
 
   final estatementStartDateCtrl = TextEditingController();
   final estatementEndDateCtrl = TextEditingController();
+  // Guards to prevent overlapping requests
+  bool _isRefreshing = false;
+  bool _isFetchingRecent = false;
+  // Top-level guarded refresh used by the RefreshIndicator
+  Future<void> onRefreshAll() async {
+    if (_isRefreshing) return;
+    _isRefreshing = true;
+    try {
+      await refreshWallet(); // already try/catches inside
+      await _ref.read(transactionHistoryProvider.notifier).loadTransactions();
+      await _ref.read(globalProvider.notifier).getLoanDetails();
+      await _ref.read(globalProvider.notifier).getLoanBalance();
+    } catch (e, st) {
+      // friendly message; do NOT rethrow
+      // showText("Failed to refresh. Please try again.");
+      // log error to your crash service here if desired
+    } finally {
+      _isRefreshing = false;
+    }
+  }
 
   Future<void> refreshWallet() async {
     final walletResponse = await _ref.read(apiServiceProvider).getWallet();
@@ -151,7 +173,8 @@ class HomeProvider extends ChangeNotifier {
   }
 
   void onSeeAll() {
-    navigator.pushNamed(WalletTransactionHistoryScreen.routeName);
+    // navigator.pushNamed(WalletTransactionHistoryScreen.routeName);
+    navigator.pushNamed(UpdatedWalletTransactionHistoryScreen.routeName);
   }
 
   void onBillPayment() {
@@ -260,7 +283,7 @@ class HomeProvider extends ChangeNotifier {
   }
 
   Future<void> fetchRecentTransaction() async {
-    await _ref.read(transactionHistoryProvider).loadTransactions();
+    await _ref.read(updatedTransactionHistoryNotifier).loadTransactions();
   }
 
   void fetchInvestmentBalance() {
