@@ -130,13 +130,29 @@ class BillingOverviewScreen extends ConsumerWidget {
                             child: GridView.builder(
                               shrinkWrap: true,
                               physics: const NeverScrollableScrollPhysics(),
+                              // gridDelegate:
+                              //     SliverGridDelegateWithFixedCrossAxisCount(
+                              //   crossAxisCount: 3,
+                              //   crossAxisSpacing: 12,
+                              //   mainAxisSpacing: 12,
+                              //   childAspectRatio:
+                              //       screenWidth > 360 ? 0.80 : 0.55,
+                              // ),
                               gridDelegate:
                                   SliverGridDelegateWithFixedCrossAxisCount(
-                                crossAxisCount: 3,
-                                crossAxisSpacing: 12,
-                                mainAxisSpacing: 12,
+                                crossAxisCount: _getCrossAxisCount(screenWidth),
+                                crossAxisSpacing: screenWidth > 400
+                                    ? 16
+                                    : screenWidth > 360
+                                        ? 12
+                                        : 8,
+                                mainAxisSpacing: screenWidth > 400
+                                    ? 16
+                                    : screenWidth > 360
+                                        ? 12
+                                        : 8,
                                 childAspectRatio:
-                                    screenWidth > 360 ? 0.80 : 0.55,
+                                    _getChildAspectRatio(screenWidth),
                               ),
                               itemCount: options.length,
                               itemBuilder: (context, index) {
@@ -338,5 +354,20 @@ class BillingOverviewScreen extends ConsumerWidget {
       default:
         return false;
     }
+  }
+
+  int _getCrossAxisCount(double screenWidth) {
+    if (screenWidth > 600) return 4; // Large tablets
+    if (screenWidth > 400) return 3; // Regular tablets/large phones
+    if (screenWidth > 320) return 3; // Regular phones
+    return 2; // Small phones
+  }
+
+  double _getChildAspectRatio(double screenWidth) {
+    if (screenWidth > 600) return 0.85; // Large tablets - slightly taller
+    if (screenWidth > 480) return 0.75; // Tablets - taller cards
+    if (screenWidth > 400) return 0.70; // Large phones - even taller
+    if (screenWidth > 360) return 0.65; // Regular phones - much taller
+    return 0.60; // Small phones - tallest cards
   }
 }

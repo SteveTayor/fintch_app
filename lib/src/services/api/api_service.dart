@@ -113,10 +113,15 @@ class ApiService {
       final result = await future();
 
       // ✅ Check if result is a Map with "error" key before model parsing
+      // ✅ Handle API returning { "error": true, "message": "..."}
       if (result is Map<String, dynamic>) {
         if (result["error"] == true) {
-          throw TradeLendaException(
-              result["message"] ?? errorMsg ?? "Operation failed");
+          final msg = result["message"];
+          if (msg is String && msg.isNotEmpty && !_looksLikeHtml(msg)) {
+            throw TradeLendaException(msg);
+          } else {
+            throw TradeLendaException(errorMsg ?? "Operation failed.");
+          }
         }
       }
       return result;
@@ -141,6 +146,14 @@ class ApiService {
         throw TradeLendaException(
           "No internet connection. Please check your network and try again.",
         );
+      }
+
+      // === Prefer API message if valid ===
+      if (res is Map<String, dynamic> && res["message"] is String) {
+        final msg = res["message"] as String;
+        if (msg.isNotEmpty && !_looksLikeHtml(msg)) {
+          throw TradeLendaException(msg);
+        }
       }
 
       // === STATUS CODE SPECIFIC HANDLING ===
@@ -1249,4 +1262,12 @@ class ApiService {
       errorMsg ?? "Failed to delete FCM token",
     );
   }
+}
+
+/// Helper: crude way to detect if a string looks like HTML/error dump
+bool _looksLikeHtml(String text) {
+  return text.contains("<html") ||
+      text.contains("<!DOCTYPE") ||
+      text.contains("<body") ||
+      text.length > 500; // long stack traces / dumps
 }

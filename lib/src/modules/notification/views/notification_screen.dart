@@ -137,10 +137,6 @@ class _NotificationsScreenState extends ConsumerState<NotificationsScreen> {
                       "No notifications yet! ",
                       style: context.textTheme.titleMedium,
                     ),
-                    Text(
-                      "Check back later ",
-                      style: context.textTheme.titleMedium,
-                    ),
                   ],
                 ),
               );
