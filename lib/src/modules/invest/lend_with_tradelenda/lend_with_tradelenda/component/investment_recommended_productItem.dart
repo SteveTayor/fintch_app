@@ -33,58 +33,75 @@ class InvestmentRecommendedProductItem extends ConsumerWidget {
           padding: const EdgeInsets.all(8),
           child: Row(
             crossAxisAlignment: CrossAxisAlignment.start,
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              Row(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  Align(
-                    alignment: Alignment.topCenter,
-                    child: AppSvgImage(
-                      AppAssets.investChartIcon,
-                      width: 42,
-                      height: 42,
-                    ),
-                  ),
-                  const SizedBox(width: 12),
-                  Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        plan.title,
-                        style: context.textTheme.bodyLarge?.copyWith(
-                          fontWeight: FontWeight.bold,
-                        ),
+              // Icon - fixed width
+              AppSvgImage(
+                AppAssets.investChartIcon,
+                width: 42,
+                height: 42,
+              ),
+              const SizedBox(width: 12),
+              // Content section - takes available space
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      plan.title,
+                      style: context.textTheme.bodyLarge?.copyWith(
+                        fontWeight: FontWeight.bold,
                       ),
-                      const SizedBox(height: 10),
-                      Row(
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          RotatedBox(
-                            quarterTurns: plan.trendDirectionIsUp ? 0 : 2,
-                            child: AppSvgImage(
-                              AppAssets.investTrendIndicatorIcon,
-                              color: plan.trendDirectionIsUp
-                                  ? null
-                                  : const Color(0xFFED2E7E),
-                            ),
+                      maxLines: 2,
+                      overflow: TextOverflow.ellipsis,
+                    ),
+                    const SizedBox(height: 10),
+                    Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        RotatedBox(
+                          quarterTurns: plan.trendDirectionIsUp ? 0 : 2,
+                          child: AppSvgImage(
+                            AppAssets.investTrendIndicatorIcon,
+                            color: plan.trendDirectionIsUp
+                                ? null
+                                : const Color(0xFFED2E7E),
                           ),
-                          const SizedBox(width: 7),
-                          Text(
+                        ),
+                        const SizedBox(width: 7),
+                        Flexible(
+                          child: Text(
                             plan.subtitle,
                             style: context.textTheme.bodySmall?.copyWith(
                               color: plan.trendDirectionIsUp
                                   ? const Color(0xFF06A77D)
                                   : const Color(0xFFED2E7E),
                             ),
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
                           ),
-                        ],
-                      ),
-                    ],
-                  ),
-                ],
+                        ),
+                      ],
+                    ),
+                  ],
+                ),
               ),
-              Text("₦${plan.amount} "),
+              const SizedBox(width: 12),
+              // Amount section - flexible width that can wrap
+              Flexible(
+                child: Align(
+                  alignment: Alignment.centerRight,
+                  child: Text(
+                    "₦${plan.amount}",
+                    // 'agshjgujwah8oqiwheoihjqidbwqkjbdjhbadsjhbjsabhjabsvbdjabdjhb', // Your test text
+                    style: context.textTheme.bodyMedium?.copyWith(
+                      fontWeight: FontWeight.w600,
+                    ),
+                    textAlign: TextAlign.right,
+                    maxLines: 2,
+                    overflow: TextOverflow.ellipsis,
+                  ),
+                ),
+              ),
             ],
           ),
         ),

@@ -39,7 +39,12 @@ class InvestmentSummaryProvider {
   InvestmentSummaryProvider(this._ref, this._service);
 
   // allowed tenors
-  static const tenors = ["3 Months", "6 Months", "12 Months"]; // in months
+  static const tenors = [
+    "3 Months",
+    "6 Months",
+    "12 Months",
+    "24 Months"
+  ]; // in months
 
   String? selectedTenor;
   final pinCtrl = TextEditingController();

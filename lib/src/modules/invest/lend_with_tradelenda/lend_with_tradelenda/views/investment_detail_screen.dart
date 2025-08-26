@@ -7,6 +7,7 @@ import "../../../../../reuseable/components/buttons/app_bar_back_button.dart";
 import "../../../../../reuseable/components/buttons/app_elevated_button.dart";
 import "../../../../../reuseable/components/inactivity_wrapper.dart";
 import "../../../../../reuseable/utils/extensions/context_extension.dart";
+import "../../../../../reuseable/utils/extensions/string_extension.dart";
 import "../../../save_with_arm_detail/views/components/bullet_text.dart";
 import "../../provider/seected_investment_provider.dart";
 import "enter_investment_amount.dart";
@@ -108,7 +109,7 @@ class InvestmentDetailScreen extends ConsumerWidget {
             ),
             const BulletText("Earn via capital growth and dividends."),
             BulletText(
-              "Minimum investment is ₦${plan.plan?.amountRange?.minAmount} top-up is ₦10,000.",
+              "Minimum investment is ₦${plan.plan?.amountRange?.minAmount.toString().formatMoney} top-up is ₦10,000.",
             ),
             const SizedBox(height: 40),
             AppElevatedButton(
