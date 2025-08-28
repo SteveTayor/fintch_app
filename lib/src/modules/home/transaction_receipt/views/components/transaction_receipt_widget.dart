@@ -469,7 +469,7 @@ class TransactionReceiptWidget extends ConsumerWidget {
                                       textAlign: TextAlign.end,
                                       style: const TextStyle(
                                         fontSize: 14,
-                                        color: Color(0xFF333333),
+                                        color: AppColors.black,
                                       ),
                                     ),
                                   ),
@@ -492,16 +492,16 @@ class TransactionReceiptWidget extends ConsumerWidget {
                           "Grow your business with trade Lenda. Get free transfers, withdrawals, bill payments, 6hours approved loans and good interest on you investment with us.",
                           style: TextStyle(
                             fontSize: 12,
-                            color: Color(0xFF666666),
+                            color: AppColors.black,
                             height: 1.4,
                           ),
                         ),
                         const SizedBox(height: 8),
                         const Text(
-                          "24/7 support. Call: 07000000000",
+                          "24/7 support. Call: 02017000064",
                           style: TextStyle(
                             fontSize: 12,
-                            color: Color(0xFF666666),
+                            color: AppColors.black,
                             fontWeight: FontWeight.w600,
                           ),
                         ),
@@ -567,7 +567,7 @@ class TransactionReceiptWidget extends ConsumerWidget {
       title,
       style: const TextStyle(
         fontSize: 14,
-        color: Color(0xFF888888),
+        color: AppColors.black,
         fontWeight: FontWeight.w500,
       ),
     );
@@ -580,7 +580,7 @@ class TransactionReceiptWidget extends ConsumerWidget {
         if (label.isNotEmpty)
           Text(
             label,
-            style: const TextStyle(fontSize: 12, color: Color(0xFF888888)),
+            style: const TextStyle(fontSize: 12, color: AppColors.black),
           ),
         if (label.isNotEmpty) const SizedBox(height: 4),
         Text(
@@ -588,7 +588,7 @@ class TransactionReceiptWidget extends ConsumerWidget {
           textAlign: TextAlign.right,
           style: const TextStyle(
             fontSize: 14,
-            color: Color(0xFF333333),
+            color: AppColors.black,
             fontWeight: FontWeight.w500,
           ),
         ),
