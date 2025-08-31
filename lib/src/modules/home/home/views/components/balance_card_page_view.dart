@@ -172,7 +172,7 @@ class BalanceCardPageView extends ConsumerWidget {
               mapErrorToUserFriendlyMessage(loanStatAsync.error!);
           return AppErrorState(
             errorMsg: cleanMessage,
-            onTryAgain: () => ref.read(homeProvider).refreshWallet(),
+            onTryAgain: () => ref.read(homeProvider).onRefreshAll(),
           );
         }
         if (loanStatAsync.isLoading) {

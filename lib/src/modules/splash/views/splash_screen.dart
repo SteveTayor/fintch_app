@@ -160,17 +160,17 @@ class _SplashScreenState extends ConsumerState<SplashScreen>
 
   void _startAnimations() async {
     // Start main animation
-    _mainController.forward();
+    unawaited(_mainController.forward());
 
     // Start bounce animation after a delay
     await Future.delayed(const Duration(milliseconds: 600));
-    _bounceController.forward().then((_) {
+    unawaited(_bounceController.forward().then((_) {
       _bounceController.reverse();
-    });
+    }));
 
     // Start droplet animation
     await Future.delayed(const Duration(milliseconds: 200));
-    _dropletController.repeat();
+    unawaited(_dropletController.repeat());
   }
 
   @override
