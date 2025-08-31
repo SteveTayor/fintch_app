@@ -15,6 +15,7 @@ import "components/dashboard_shortcuts.dart";
 import "components/dashboard_transaction_history_card.dart";
 import "components/home_app_bar.dart";
 import "components/reward_for_referral_card.dart";
+import "components/updated_balance_card/components/animated_balance_card_pageview.dart";
 
 class HomeView extends ConsumerStatefulWidget {
   const HomeView({super.key});

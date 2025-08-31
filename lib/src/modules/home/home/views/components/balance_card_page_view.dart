@@ -4,6 +4,7 @@ import "package:flutter_riverpod/flutter_riverpod.dart";
 import "../../../../../configs/app_assets.dart";
 import "../../../../../configs/route_config.dart";
 import "../../../../../configs/theme/app_colors.dart";
+import "../../../../../reuseable/components/async_value/app_error_state.dart";
 import "../../../../../reuseable/components/async_value/app_future_builder.dart";
 import "../../../../../reuseable/providers/global_provider.dart";
 import "../../../../../reuseable/utils/extensions/context_extension.dart";
@@ -156,24 +157,28 @@ class BalanceCardPageView extends ConsumerWidget {
       state: global.loanBalance, // Primary state to watch
       loading: const BalanceCardShimmer(),
       empty: const BalanceCardShimmer(), // Or a custom empty state
-      onRefreshOrTryAgain: () async{
-
-           await ref.read(homeProvider).onRefreshAll();
-        // await ref.read(homeProvider).refreshWallet();
-        //       await ref.read(globalProvider.notifier).getLoanDetails();
-        //     await ref.read(globalProvider.notifier).getLoanBalance();   
-      }, 
+      onRefreshOrTryAgain: () async {
+        // await ref.read(homeProvider).onRefreshAll();
+        await ref.read(homeProvider).refreshWallet();
+        await ref.read(globalProvider.notifier).getLoanDetails();
+        await ref.read(globalProvider.notifier).getLoanBalance();
+      },
       onData: (dashData) {
-         final loanStatAsync = global.loanStatistics;
+        final loanStatAsync = global.loanStatistics;
 
-  // If loanStatistics has an error, show AppErrorState so user can retry
-  if (loanStatAsync.hasError) {
-    final cleanMessage = _mapErrorToUserFriendlyMessage(loanStatAsync.error!);
-    return AppErrorState(
-      errorMsg: cleanMessage,
-      onTryAgain: () => ref.read(homeProvider).refreshWallet(),
-    );
-  }
+        // If loanStatistics has an error, show AppErrorState so user can retry
+        if (loanStatAsync.hasError) {
+          final cleanMessage =
+              mapErrorToUserFriendlyMessage(loanStatAsync.error!);
+          return AppErrorState(
+            errorMsg: cleanMessage,
+            onTryAgain: () => ref.read(homeProvider).refreshWallet(),
+          );
+        }
+        if (loanStatAsync.isLoading) {
+          // show shimmer / placeholder to avoid crashes
+          return const BalanceCardShimmer();
+        }
         final loanStat =
             global.loanStatistics.value; // Safe if wrapped in .when()
         String? loanAmountText = "*****";

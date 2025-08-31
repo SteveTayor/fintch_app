@@ -28,7 +28,7 @@ class AppFutureBuilder<T> extends StatelessWidget {
         loading: () => loading,
         error: onError ??
             (error, stackTrace) {
-              final cleanMessage = _mapErrorToUserFriendlyMessage(error);
+              final cleanMessage = mapErrorToUserFriendlyMessage(error);
               return AppErrorState(
                 errorMsg: cleanMessage,
                 onTryAgain: onRefreshOrTryAgain ?? () {},
@@ -65,7 +65,7 @@ class AppFutureBuilder<T> extends StatelessWidget {
   }
 }
 
-String _mapErrorToUserFriendlyMessage(Object error) {
+String mapErrorToUserFriendlyMessage(Object error) {
   final message = error.toString();
 
   if (message.contains("Too many requests") ||
