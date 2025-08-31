@@ -12,6 +12,8 @@ import "../src/services/firebase/local_notification/local_notifications_tray.dar
 import "../src/services/storage/key_value_storage.dart";
 import "package:device_preview/device_preview.dart";
 
+import "../src/services/storage/secure_storage_helper.dart";
+
 // Future<void> _firebaseMessagingBackgroundHandler(RemoteMessage message) async {
 //   await Firebase.initializeApp();
 //   print("Handling background message: ${message.messageId}");
@@ -98,7 +100,7 @@ void main() async {
       ),
     );
   };
-
+  await SecureStorageHelper.instance.clearAllOnVersionChange();
   runApp(
     const ProviderScope(
       child: TradeLendaApp(),

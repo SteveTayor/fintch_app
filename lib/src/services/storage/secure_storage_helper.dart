@@ -9,6 +9,8 @@ import "package:shared_preferences/shared_preferences.dart";
 
 import "../../configs/app_constants.dart";
 
+import 'package:package_info_plus/package_info_plus.dart';
+
 class SecureStorageHelper {
   SecureStorageHelper._();
   static final SecureStorageHelper instance = SecureStorageHelper._();
@@ -36,18 +38,34 @@ class SecureStorageHelper {
     return int.tryParse(value ?? '');
   }
 
+  // Future<void> clearAllOnVersionChange() async {
+  //   final currentVersion = int.tryParse(AppConstants.appBuildNumber) ?? 0;
+  //   final storedVersion = await getAppVersionCode();
+
+  //   if (storedVersion == null || storedVersion < currentVersion) {
+  //     await clearBiometricData(); // clears PIN, encryption, biometric info
+  //     // await _secureStorage.deleteAll(); // in case anything else exists
+
+  //     // Clear local prefs for recent beneficiaries
+  //     final prefs = await SharedPreferences.getInstance();
+  //     await prefs.remove("recent_beneficiaries");
+  //     await setAppVersionCode(currentVersion);
+  //   }
+  // }
+
   Future<void> clearAllOnVersionChange() async {
-    final currentVersion = int.tryParse(AppConstants.appBuildNumber) ?? 0;
+    final pkg = await PackageInfo.fromPlatform();
+    final currentVersion = int.tryParse(pkg.buildNumber) ?? 0;
     final storedVersion = await getAppVersionCode();
 
-    if (storedVersion == null || storedVersion < currentVersion) {
-      await clearBiometricData(); // clears PIN, encryption, biometric info
-      // await _secureStorage.deleteAll(); // in case anything else exists
+    debugPrint('Version-check: stored=$storedVersion current=$currentVersion');
 
-      // Clear local prefs for recent beneficiaries
+    if (storedVersion == null || storedVersion < currentVersion) {
+      await clearBiometricData();
       final prefs = await SharedPreferences.getInstance();
       await prefs.remove("recent_beneficiaries");
       await setAppVersionCode(currentVersion);
+      debugPrint('Cleared biometric data for version change');
     }
   }
 
