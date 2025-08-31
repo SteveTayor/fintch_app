@@ -44,6 +44,21 @@ class AppFutureBuilder<T> extends StatelessWidget {
           if (data == null || (data is List && data.isEmpty)) return empty;
 
           return onData(data);
+//            try {
+//     if (data == null || (data is List && data.isEmpty)) return empty;
+//     return onData(data);
+//   } catch (e, st) {
+//     if (onError != null) {
+//       final widget = onError!(e, st);
+//       if (widget != null) return widget;
+//     }
+//     final cleanMessage = mapErrorToUserFriendlyMessage(e);
+//     return AppErrorState(
+//       errorMsg: cleanMessage,
+//       onTryAgain: onRefreshOrTryAgain ?? () {},
+//     );
+//   }
+// },
         },
       ),
     );

@@ -1,4 +1,4 @@
-<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+<manifest xmlns:android="http://schemas.android.com/apk/res/android" package="com.tradelenda.app">
 
     <uses-permission android:name="android.permission.INTERNET"/>
     <uses-permission android:name="android.permission.VIBRATE"/>
@@ -12,15 +12,12 @@
         <uses-permission android:name="android.permission.READ_EXTERNAL_STORAGE"/> -->
    
     <application
-        android:label="@string/app_name"
         android:name="${applicationName}"
+        android:label="@string/app_name"
         android:icon="@mipmap/ic_launcher"
         android:requestLegacyExternalStorage="true"
         android:enableOnBackInvokedCallback="true"
         android:usesCleartextTraffic="true">
-
-
-
 
         <activity
             android:name=".MainActivity"
@@ -62,6 +59,14 @@
         <meta-data
             android:name="flutterEmbedding"
             android:value="2" />
+        <!-- Force Flutter to use OpenGL ES instead of Vulkan --> 
+        <meta-data android:name="flutter.renderer" android:value="opengl" /> 
+        <!--  Optional: Enable Impeller () --> 
+        <!-- <meta-data android:name="io.flutter.embedding.android.EnableImpeller" 
+        android:value="true" /> --> 
+        <!-- 🔹 Optional: Force Software Rendering (use only for very buggy devices) -->
+        <!-- <meta-data android:name="io.flutter.embedding.android.EnableSoftwareRendering" 
+        android:value="true" /> -->
 
     </application>
 
