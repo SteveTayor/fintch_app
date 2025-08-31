@@ -27,6 +27,7 @@ import "dart:developer";
 import "dart:developer";
 import "package:firebase_auth/firebase_auth.dart";
 import "package:dio/dio.dart";
+import "package:flutter/material.dart";
 
 import "error_codes.dart";
 
@@ -42,6 +43,7 @@ class TradeLendaException implements Exception {
     FirebaseAuthException exception,
   ) {
     log("FirebaseAuthException code: ${exception.code}");
+    debugPrint("FirebaseAuthException code: ${exception.code}");
     var message = firebaseErrorCodes(exception.code);
     return TradeLendaException(message);
   }
@@ -78,7 +80,8 @@ String firebaseErrorCodes(String code) {
   return switch (code) {
     "email-already-in-use" =>
       "The email you provided is already in use by another Trader",
-    "wrong-password" =>
+    "wrong-password" ||
+    "invalid-credential" =>
       "Either your email or password is incorrect.\nPlease verify and try again",
     "phone-number-already-exists" =>
       "The phone number you provided is already in use by another Trader",

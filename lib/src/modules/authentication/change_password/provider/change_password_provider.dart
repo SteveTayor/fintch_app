@@ -100,12 +100,9 @@ class ChangePasswordProvider extends ChangeNotifier {
       navigator.pop(); // Or show success dialog/snack
     } on FirebaseAuthException catch (e) {
       cancelLoading();
-      if (e.code == "wrong-password" ||
-          e.message?.contains("The password is invalid") == true) {
-        showError("Current password is invalid");
-      } else {
-        showError(e.message ?? "An unexpected error occurred");
-      }
+      // ✅ use TradeLendaException mapping
+      final tlError = TradeLendaException.fromFirebaseAuth(e);
+      showError(tlError);
     } catch (e) {
       cancelLoading();
       showError(e);
