@@ -449,11 +449,25 @@ class LoginProvider extends ChangeNotifier {
       return null; // stop login flow
     }
     // Get and store FCM token
-    String? token = await FirebaseMessaging.instance.getToken();
-    print("FCM Token: $token");
-    if (token != null) {
-      await _service.saveFcmToken(token);
+    // Get and store FCM token (iOS-safe)
+    final apnsToken = await FirebaseMessaging.instance.getAPNSToken();
+    if (apnsToken != null) {
+      print("APNs token available: $apnsToken");
+      final fcmToken = await FirebaseMessaging.instance.getToken();
+      if (fcmToken != null) {
+        print("FCM Token: $fcmToken");
+        await _service.saveFcmToken(fcmToken);
+      }
+    } else {
+      print("APNs not set yet. Will wait for onTokenRefresh...");
     }
+
+    // String? token = await FirebaseMessaging.instance.getToken();
+    // print("FCM Token: $token");
+    // if (token != null) {
+    //   await _service.saveFcmToken(token);
+    // }
+
     return user;
   }
 

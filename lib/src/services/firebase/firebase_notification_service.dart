@@ -57,10 +57,22 @@ class FirebaseNotificationService {
     } else {
       print("User declined or has not accepted permission");
     }
+    final apnsToken = await _firebaseMessaging.getAPNSToken();
+    if (apnsToken != null) {
+      print("APNs token available: $apnsToken");
+
+      final fcmToken = await _firebaseMessaging.getToken();
+      if (fcmToken != null) {
+        print("FCM Token: $fcmToken");
+        await _apiService.saveFcmToken(fcmToken);
+      }
+    } else {
+      print("APNs not set yet. Will wait for onTokenRefresh...");
+    }
 
     // Get and store FCM token
-    String? token = await _firebaseMessaging.getToken();
-    print("FCM Token: $token");
+    // String? token = await _firebaseMessaging.getToken();
+    // print("FCM Token: $token");
     // if (token != null) {
     //   await _apiService.saveFcmToken(token);
     // }
