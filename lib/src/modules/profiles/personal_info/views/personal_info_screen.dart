@@ -79,7 +79,7 @@ class PersonalInfoScreen extends ConsumerWidget {
                 if (!shouldUpdate && prov.showPartnersDropdown)
                   const TradeLendaPartnersDropdown(),
                 const SaveAndContinueButton(),
-                const SizedBox(height: 50),
+                const SizedBox(height: 65),
               ],
             ),
           ),

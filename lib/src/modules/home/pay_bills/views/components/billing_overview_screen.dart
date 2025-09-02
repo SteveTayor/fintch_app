@@ -283,7 +283,7 @@ class BillingOverviewScreen extends ConsumerWidget {
                                 padding:
                                     const EdgeInsets.symmetric(vertical: 16),
                                 shape: RoundedRectangleBorder(
-                                  borderRadius: BorderRadius.circular(8),
+                                  borderRadius: BorderRadius.circular(50),
                                 ),
                               ),
                               child: state.isProcessing
@@ -319,7 +319,7 @@ class BillingOverviewScreen extends ConsumerWidget {
             // Bottom Button - only if options exist
             if (paymentOptionsAsync.value?.isNotEmpty == true) ...[
               Container(
-                padding: const EdgeInsets.fromLTRB(16, 0, 16, 35),
+                padding: const EdgeInsets.fromLTRB(16, 0, 16, 40),
                 color: Colors.white,
                 child: SizedBox(
                   width: double.infinity,

@@ -329,6 +329,7 @@ class TransferFlowScreen extends ConsumerWidget {
                               color: const Color(0xFFF7F7FC),
                             ),
                             child: ListView.builder(
+                              padding: const EdgeInsets.only(bottom: 80),
                               shrinkWrap: true,
                               itemCount: recent.length,
                               itemBuilder: (context, i) => AccountListItem(
@@ -374,6 +375,7 @@ class TransferFlowScreen extends ConsumerWidget {
                               color: const Color(0xFFF7F7FC),
                             ),
                             child: ListView.builder(
+                              padding: const EdgeInsets.only(bottom: 80),
                               shrinkWrap: true,
                               itemCount: saved.length,
                               itemBuilder: (context, i) => AccountListItem(
