@@ -58,9 +58,12 @@
 //   }
 // }
 
+import "dart:async";
+
 import "package:flutter/cupertino.dart";
 import "package:flutter/material.dart";
 import "package:flutter_riverpod/flutter_riverpod.dart";
+import "package:permission_handler/permission_handler.dart";
 
 import "../../../../configs/route_config.dart";
 import "../../../../reuseable/components/app_scaffold.dart";
@@ -81,9 +84,12 @@ class PhotoCaptureScreen extends ConsumerWidget {
     final provider = ref.watch(photoCaptureProvider);
 
     // Initialize camera when screen loads
-    WidgetsBinding.instance.addPostFrameCallback((_) {
-      if (provider.cameraController == null) {
-        provider.initializeCamera(context);
+    WidgetsBinding.instance.addPostFrameCallback((_) async {
+      final granted = await Permission.camera.request();
+      if (granted.isGranted) {
+        unawaited(provider.initializeCamera(context));
+      } else {
+        debugPrint("Camera permission denied at startup");
       }
     });
 

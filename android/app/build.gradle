@@ -87,15 +87,19 @@ android {
             // jniLibs.srcDirs += 'src/prod/jniLibs'
         }
     }
-    dependencies {
+   
+
+}
+dependencies {
     // other dependencies you already have...
     
     // <-- add this line to enable core library desugaring
     coreLibraryDesugaring 'com.android.tools:desugar_jdk_libs:2.1.5'
+    // Firebase (BOM manages versions)
+    implementation platform("com.google.firebase:firebase-bom:33.1.2")
+    implementation "com.google.firebase:firebase-messaging"
+    implementation "com.google.firebase:firebase-analytics"
 }
-
-}
-
 flutter {
     source = "../.."
 }

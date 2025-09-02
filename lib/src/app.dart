@@ -19,11 +19,20 @@ class TradeLendaApp extends ConsumerStatefulWidget {
 
 class _TradeLendaAppState extends ConsumerState<TradeLendaApp> {
   @override
+  // void initState() {
+  //   super.initState();
+
+  //   Future.microtask(() async {
+  //     final notificationService = ref.read(firebaseNotificationServiceProvider);
+  //     await notificationService.initialize();
+  //   });
+  // }
+  @override
   void initState() {
     super.initState();
 
-    // 🔔 Initialize push notification logic
-    Future.microtask(() async {
+    //   // 🔔 Initialize push notification logic
+    WidgetsBinding.instance.addPostFrameCallback((_) async {
       final notificationService = ref.read(firebaseNotificationServiceProvider);
       await notificationService.initialize();
     });
