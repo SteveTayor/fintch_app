@@ -85,12 +85,7 @@ class PhotoCaptureScreen extends ConsumerWidget {
 
     // Initialize camera when screen loads
     WidgetsBinding.instance.addPostFrameCallback((_) async {
-      final granted = await Permission.camera.request();
-      if (granted.isGranted) {
-        unawaited(provider.initializeCamera(context));
-      } else {
-        debugPrint("Camera permission denied at startup");
-      }
+      await provider.initializeCamera(context);
     });
 
     return InactivityWrapper(

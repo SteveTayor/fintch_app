@@ -317,8 +317,8 @@ import "package:flutter/material.dart";
 import "package:flutter_riverpod/flutter_riverpod.dart";
 import "package:google_mlkit_face_detection/google_mlkit_face_detection.dart";
 import "package:permission_handler/permission_handler.dart";
-import 'package:image/image.dart' as img;
-import 'package:path_provider/path_provider.dart';
+import "package:image/image.dart" as img;
+import "package:path_provider/path_provider.dart";
 import "../../../../../configs/route_config.dart";
 import "../../../../../reuseable/utils/exceptions/trade_lenda_exception.dart";
 import "../../../../../reuseable/utils/show_error.dart";
@@ -389,78 +389,117 @@ class PhoneCaptureProvider extends ChangeNotifier {
   bool get livenessStarted => _livenessStarted;
   bool get verificationStarted => _verificationStarted;
   LivenessStatus get currentStatus => _currentStatus;
+  bool _hasShownPermissionDialog = false;
 
   /// returns true if permission available, false otherwise
   Future<bool> ensureCameraPermission(BuildContext context) async {
+    if (_hasShownPermissionDialog) {
+      return _hasPermission; // Avoid showing dialog again
+    }
     final before = await Permission.camera.status;
-    debugPrint('camera status BEFORE: $before');
+    debugPrint("camera status BEFORE: $before");
 
-    if (before.isGranted) return true;
+    if (before.isGranted) {
+      _hasPermission = true;
+      return true;
+    }
 
     // Try requesting once (this will show system prompt if available)
     final afterRequest = await Permission.camera.request();
-    debugPrint('camera status AFTER request: $afterRequest');
+    debugPrint("camera status AFTER request: $afterRequest");
 
-    if (afterRequest.isGranted) return true;
-
+    if (afterRequest.isGranted) {
+      _hasPermission = true;
+      return true;
+    }
     // If we got here the permission is not granted. Handle special states:
     if (afterRequest.isRestricted) {
       // parental control / MDM — inform user they cannot change this here
       await showDialog(
         context: context,
         builder: (ctx) => AlertDialog(
-          title: const Text('Camera restricted'),
+          title: const Text("Camera restricted"),
           content: const Text(
-            'Camera access is restricted on this device (Screen Time or device management). '
-            'You cannot enable it from this app.',
+            "Camera access is restricted on this device (Screen Time or device management). "
+            "You cannot enable it from this app.",
           ),
           actions: [
             TextButton(
-                onPressed: () => Navigator.of(ctx).pop(),
-                child: const Text('OK'))
+              onPressed: () {
+                _hasShownPermissionDialog = false; // Reset on dismiss
+                Navigator.pop(ctx);
+              },
+              child: const Text(
+                "OK",
+              ),
+            ),
           ],
         ),
       );
+      _hasPermission = false;
       return false;
     }
 
     // Denied/permanentlyDenied — show explicit dialog and let user open Settings
+    _hasShownPermissionDialog = true;
     final open = await showDialog<bool>(
       context: context,
       barrierDismissible: true,
       builder: (ctx) => AlertDialog(
-        title: const Text('Camera permission required'),
+        title: const Text("Camera permission required"),
         content: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            const Text('We need camera access to perform the liveness check.'),
+            const Text("We need camera access to perform the liveness check."),
             const SizedBox(height: 8),
             if (Platform.isIOS)
               const Text(
-                  'Open Settings → Privacy → Camera → TradeLenda and enable Camera, '
-                  'or open Settings → TradeLenda → Camera and toggle it on.'),
+                  "Open Settings → Privacy → Camera → TradeLenda and enable Camera, "
+                  "or open Settings → TradeLenda → Camera and toggle it on."),
             if (!Platform.isIOS)
               const Text(
-                  'Open Settings and allow camera permission for this app.'),
+                  "Open Settings and allow camera permission for this app."),
           ],
         ),
         actions: [
           TextButton(
-              onPressed: () => Navigator.of(ctx).pop(false),
-              child: const Text('Cancel')),
+            onPressed: () {
+              _hasShownPermissionDialog = false; // Reset on dismiss
+              Navigator.pop(ctx); // Use context from parameter
+            },
+            child: const Text("Cancel"),
+          ),
           TextButton(
-              onPressed: () => Navigator.of(ctx).pop(true),
-              child: const Text('Open Settings')),
+            onPressed: () {
+              _hasShownPermissionDialog = false; // Reset on dismiss
+              // Navigator.pop(ctx, true);
+              Navigator.of(ctx).pop(true);
+            },
+            child: const Text(
+              "Open Settings",
+            ),
+          ),
         ],
       ),
     );
 
+    // if (open == true) {
+    //   final didOpen = await openAppSettings();
+    //   debugPrint("openAppSettings returned: $didOpen");
+    // }
     if (open == true) {
       final didOpen = await openAppSettings();
-      debugPrint('openAppSettings returned: $didOpen');
+      debugPrint("openAppSettings returned: $didOpen");
+      // Update permission status after returning from Settings
+      _hasPermission = await Permission.camera.status.isGranted;
+    } else {
+      _hasPermission = false;
     }
 
-    return false;
+    notifyListeners();
+    return _hasPermission;
+
+    // return false;
   }
 
   /// Dispose only the camera controller (called after complete)
@@ -579,7 +618,7 @@ class PhoneCaptureProvider extends ChangeNotifier {
                   "Failed to decode captured image: ${image.path}");
             }
             final tempDir = await getTemporaryDirectory();
-            final tempPath = '${tempDir.path}/${docType}.jpg';
+            final tempPath = "${tempDir.path}/${docType}.jpg";
             final jpegFile = File(tempPath)
               ..writeAsBytesSync(img.encodeJpg(decodedImage, quality: 85));
             uploadFile = jpegFile;
