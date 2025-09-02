@@ -19,7 +19,7 @@ class OnboardingScreen extends ConsumerWidget {
         children: [
           GetStartedButton(),
           LoginTextButton(),
-          SizedBox(height: 20),
+          SizedBox(height: 45),
         ],
       ),
       body: Column(

@@ -319,7 +319,7 @@ class BillingOverviewScreen extends ConsumerWidget {
             // Bottom Button - only if options exist
             if (paymentOptionsAsync.value?.isNotEmpty == true) ...[
               Container(
-                padding: const EdgeInsets.all(16),
+                padding: const EdgeInsets.fromLTRB(16, 0, 16, 35),
                 color: Colors.white,
                 child: SizedBox(
                   width: double.infinity,
