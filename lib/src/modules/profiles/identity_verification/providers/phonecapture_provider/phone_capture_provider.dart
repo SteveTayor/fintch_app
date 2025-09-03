@@ -492,6 +492,7 @@ class PhoneCaptureProvider extends ChangeNotifier {
       debugPrint("openAppSettings returned: $didOpen");
       // Update permission status after returning from Settings
       _hasPermission = await Permission.camera.status.isGranted;
+      _hasShownPermissionDialog = false;
     } else {
       _hasPermission = false;
     }
@@ -745,6 +746,7 @@ class PhoneCaptureProvider extends ChangeNotifier {
 
   /// Called when user taps "Proceed"
   Future<void> onProceed(BuildContext context) async {
+    _hasShownPermissionDialog = false;
     await Future.delayed(Duration(milliseconds: 300));
     await initializeCamera(context);
 
