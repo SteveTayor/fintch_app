@@ -439,6 +439,7 @@ class LoginProvider extends ChangeNotifier {
         firstName: user.displayName?.split(" ").first ?? "",
         uuid: user.uid,
       );
+      await wait(100);
 
       if (otpRes.error) {
         throw TradeLendaException("OTP sending failed. Please try again.");
@@ -483,6 +484,7 @@ class LoginProvider extends ChangeNotifier {
 
       // Always attempt FCM token fetch
       final fcmToken = await FirebaseMessaging.instance.getToken();
+      await wait(100);
       if (fcmToken != null) {
         debugPrint("FCM token: $fcmToken");
         await _service.saveFcmToken(fcmToken);

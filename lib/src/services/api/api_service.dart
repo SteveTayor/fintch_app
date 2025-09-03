@@ -215,7 +215,7 @@ class ApiService {
       // Generic badResponse handling
       if (error.type == DioExceptionType.badResponse) {
         throw TradeLendaException(
-          errorMsg ?? "Unexpected server response. Please try again.",
+          errorMsg ?? "Request failed. Please try again.",
         );
       }
 
@@ -231,9 +231,10 @@ class ApiService {
     } catch (error, stackTrace) {
       log("Unexpected Error: $error", stackTrace: stackTrace);
       debugPrint("Unexpected Error: $error, stackTrace${stackTrace} ");
-      throw TradeLendaException(
-        "An unexpected error occurred. Please try again.",
-      );
+      // throw TradeLendaException(
+      //   "An unexpected error occurred. Please try again.",
+      // );
+      rethrow;
     }
   }
 
