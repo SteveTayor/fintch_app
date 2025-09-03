@@ -226,8 +226,7 @@ class ApiService {
 
       // Fallback for anything else
       throw TradeLendaException(
-        errorMsg ??
-            "Something went wrong. Please check your connection and try again.",
+        errorMsg ?? "Please check your connection and try again.",
       );
     } catch (error, stackTrace) {
       log("Unexpected Error: $error", stackTrace: stackTrace);
