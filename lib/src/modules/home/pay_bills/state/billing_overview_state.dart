@@ -61,20 +61,36 @@ class BillingOverviewState {
   bool get canProceed {
     // final hasSelection = selectedOption != null || customAmount.isNotEmpty;
     final hasSelection = selectedOption != null;
-    final selectedAmount = shouldShowCustomAmount
-        ? double.tryParse(customAmount) ?? 0.0
-        : selectedOption?.amount.toDouble() ?? 0.0;
+    // Normalize customAmount by removing commas/currency symbols etc.
+    double parseAmount(String s) {
+      final cleaned = s.replaceAll(RegExp(r'[^\d.]'), '');
+      final parsed = double.tryParse(cleaned) ?? 0.0;
+      debugPrint(
+          '🔍 parseAmount input="$s", cleaned="$cleaned", parsed=$parsed');
+      return parsed;
+    }
 
+    final selectedAmount = shouldShowCustomAmount
+        ? parseAmount(customAmount)
+        : selectedOption?.amount.toDouble() ?? 0.0;
+    debugPrint('📊 canProceed check: '
+        'customAmount="${customAmount}", '
+        'selectedOption=${selectedOption?.amount}, '
+        'selectedAmount=$selectedAmount, '
+        'walletBalance=$walletBalance');
     final isValidAmount = selectedAmount > 0 && selectedAmount <= walletBalance;
 
     final hasPhone = phoneNumber.isNotEmpty;
     // final isValidAmount =
     //     (double.tryParse(customAmount ?? "0") ?? 0.0) <= walletBalance;
-    return hasSelection &&
+    final result = hasSelection &&
         hasPhone &&
         (!needsValidation || isValidated) &&
         isValidAmount &&
         !isProcessing &&
         errorMessage == null;
+    debugPrint('✅ canProceed = $result');
+
+    return result;
   }
 }

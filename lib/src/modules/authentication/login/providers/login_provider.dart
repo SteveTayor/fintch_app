@@ -450,18 +450,19 @@ class LoginProvider extends ChangeNotifier {
     }
     // Get and store FCM token
     // Get and store FCM token (iOS-safe)
-    final apnsToken = await FirebaseMessaging.instance.getAPNSToken();
-    if (apnsToken != null) {
-      print("APNs token available: $apnsToken");
-      final fcmToken = await FirebaseMessaging.instance.getToken();
-      if (fcmToken != null) {
-        print("FCM Token: $fcmToken");
-        await _service.saveFcmToken(fcmToken);
-      }
-    } else {
-      print("APNs not set yet. Will wait for onTokenRefresh...");
-    }
-
+    // final apnsToken = await FirebaseMessaging.instance.getAPNSToken();
+    // if (apnsToken != null) {
+    //   print("APNs token available: $apnsToken");
+    //   final fcmToken = await FirebaseMessaging.instance.getToken();
+    //   if (fcmToken != null) {
+    //     print("FCM Token: $fcmToken");
+    //     await _service.saveFcmToken(fcmToken);
+    //   }
+    // } else {
+    //   print("APNs not set yet. Will wait for onTokenRefresh...");
+    // }
+// FCM handling (non-blocking, silent failure)
+    unawaited(_initFcmToken());
     // String? token = await FirebaseMessaging.instance.getToken();
     // print("FCM Token: $token");
     // if (token != null) {
@@ -469,6 +470,34 @@ class LoginProvider extends ChangeNotifier {
     // }
 
     return user;
+  }
+
+  /// FCM token init
+  Future<void> _initFcmToken() async {
+    try {
+      // iOS only: check APNs token (optional)
+      final apnsToken = await FirebaseMessaging.instance.getAPNSToken();
+      if (apnsToken != null) {
+        debugPrint("APNs token: $apnsToken");
+      }
+
+      // Always attempt FCM token fetch
+      final fcmToken = await FirebaseMessaging.instance.getToken();
+      if (fcmToken != null) {
+        debugPrint("FCM token: $fcmToken");
+        await _service.saveFcmToken(fcmToken);
+      }
+
+      // Listen for refreshes
+      FirebaseMessaging.instance.onTokenRefresh.listen((newToken) async {
+        debugPrint("FCM token refreshed: $newToken");
+        await _service.saveFcmToken(newToken);
+      });
+    } catch (e, st) {
+      debugPrint("⚠️ Failed to save FCM token: $e");
+      debugPrint("StackTrace: $st");
+      // no showError(), user will not see this
+    }
   }
 
   Future<void> _setupBiometrics() async {

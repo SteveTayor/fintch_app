@@ -39,9 +39,17 @@ class BillingOverviewNotifier extends StateNotifier<BillingOverviewState> {
     });
   }
 
+  // void _onControllerChanged() {
+  //   if (_amountController.text != state.customAmount) {
+  //     state = state.copyWith(customAmount: _amountController.text);
+  //   }
+  // }
   void _onControllerChanged() {
-    if (_amountController.text != state.customAmount) {
-      state = state.copyWith(customAmount: _amountController.text);
+    final text = _amountController.text;
+    if (text != state.customAmount) {
+      debugPrint('✏️ _onControllerChanged: '
+          'controller="$text", state.customAmount="${state.customAmount}"');
+      state = state.copyWith(customAmount: text);
     }
   }
 
@@ -60,6 +68,7 @@ class BillingOverviewNotifier extends StateNotifier<BillingOverviewState> {
   }
 
   void onCustomAmountChanged(String value) {
+    debugPrint('🔄 onCustomAmountChanged: value="$value"');
     _amountController.text = value;
     state = state.copyWith(customAmount: value);
   }
@@ -79,6 +88,7 @@ class BillingOverviewNotifier extends StateNotifier<BillingOverviewState> {
   }
 
   void onPaymentOptionSelected(PaymentOption option) {
+    debugPrint('🛒 onPaymentOptionSelected: option.amount=${option.amount}');
     state = state.copyWith(
       selectedOption: option,
       isValidated: false,
@@ -94,6 +104,7 @@ class BillingOverviewNotifier extends StateNotifier<BillingOverviewState> {
   }
 
   void updateCustomAmount(String amount) {
+    debugPrint('🔄 updateCustomAmount: amount="$amount"');
     _amountController.text = amount;
     state = state.copyWith(customAmount: amount);
   }
@@ -222,7 +233,18 @@ class BillingOverviewNotifier extends StateNotifier<BillingOverviewState> {
     if (!state.canProceed) {
       return;
     }
+    double parseAmount(String s) {
+      final cleaned = s.replaceAll(RegExp(r'[^\d.]'), '');
+      return double.tryParse(cleaned) ?? 0.0;
+    }
 
+    final amount = state.shouldShowCustomAmount
+        ? parseAmount(state.customAmount)
+        : (state.selectedOption?.amount.toDouble() ?? 0.0);
+
+    debugPrint("➡️ Navigating with amount=$amount, "
+        "customAmount=${state.customAmount}, "
+        "selectedOption=${state.selectedOption?.amount}");
     Navigator.push(
       context,
       MaterialPageRoute(
@@ -230,7 +252,7 @@ class BillingOverviewNotifier extends StateNotifier<BillingOverviewState> {
           provider: provider,
           selectedOption: state.selectedOption,
           phoneNumber: "+234${state.phoneNumber}",
-          customAmount: double.tryParse(state.customAmount) ?? 0,
+          customAmount: amount,
           meterNumber: state.meterNumber,
           smartCardNumber: state.smartCardNumber,
         ),

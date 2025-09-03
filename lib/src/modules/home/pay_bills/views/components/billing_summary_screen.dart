@@ -207,6 +207,7 @@ class _BillingSummaryScreenState extends ConsumerState<BillingSummaryScreen> {
                 ),
               ),
             ),
+            const SizedBox(height: 40),
           ],
         ),
       ),

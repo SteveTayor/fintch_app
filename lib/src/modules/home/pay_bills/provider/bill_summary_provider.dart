@@ -52,36 +52,6 @@ class BillingSummaryNotifier extends StateNotifier<BillingSummaryState> {
       : super(const BillingSummaryState()) {
     _pinCtrl = TextEditingController();
   }
-
-  /// Call this whenever a user successfully performs an action
-  // Future<void> showUserActionNotification({
-  //   required String title,
-  //   required String body,
-  // }) async {
-  //   await flutterLocalNotificationsPlugin.show(
-  //     DateTime.now().millisecondsSinceEpoch ~/ 1000, // unique id
-  //     title,
-  //     body,
-  //     NotificationDetails(
-  //       android: AndroidNotificationDetails(
-  //         channel.id,
-  //         channel.name,
-  //         channelDescription: channel.description,
-  //         importance: Importance.max,
-  //         priority: Priority.high,
-  //         icon: '@mipmap/ic_launcher',
-  //       ),
-  //       iOS: DarwinNotificationDetails(),
-  //     ),
-  //     payload: jsonEncode({
-  //       "type": "user_action",
-  //       "title": title,
-  //       "body": body,
-  //       "timestamp": DateTime.now().toIso8601String(),
-  //     }),
-  //   );
-  // }
-
   @override
   void dispose() {
     _pinCtrl.dispose();

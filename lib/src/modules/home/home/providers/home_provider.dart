@@ -99,6 +99,7 @@ class HomeProvider extends ChangeNotifier {
       await _ref.read(transactionHistoryProvider.notifier).loadTransactions();
       await _ref.read(globalProvider.notifier).getLoanDetails();
       await _ref.read(globalProvider.notifier).getLoanBalance();
+      await _ref.read(globalProvider.notifier).getInvestmentBalance();
     } catch (e, st) {
       // friendly message; do NOT rethrow
       // showText("Failed to refresh. Please try again.");
