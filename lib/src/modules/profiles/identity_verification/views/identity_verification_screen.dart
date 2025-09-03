@@ -92,7 +92,7 @@ class PhotoCaptureScreen extends ConsumerWidget {
       child: AppScaffold(
         onPopInvokedWithResult: (p0, p1) => provider.clear(),
         appBar: ProfileSetupAppBar(
-          toolBarHeight: 320,
+          toolBarHeight: 330,
           onBackPressed: () {
             provider.clear();
             navigator.pop();
@@ -100,7 +100,7 @@ class PhotoCaptureScreen extends ConsumerWidget {
           index: 1,
           extraWidget: Column(
             children: [
-              const SizedBox(height: 30),
+              const SizedBox(height: 25),
               const ProfileSetupPageIndicator(1),
               const SizedBox(height: 40),
               Center(

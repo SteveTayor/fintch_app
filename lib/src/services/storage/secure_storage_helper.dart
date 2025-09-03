@@ -52,6 +52,11 @@ class SecureStorageHelper {
   //     await setAppVersionCode(currentVersion);
   //   }
   // }
+  Future<void> clearAll() async {
+    await _secureStorage.deleteAll();
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.clear();
+  }
 
   Future<void> clearAllOnVersionChange() async {
     final pkg = await PackageInfo.fromPlatform();
@@ -61,10 +66,17 @@ class SecureStorageHelper {
     debugPrint('Version-check: stored=$storedVersion current=$currentVersion');
 
     if (storedVersion == null || storedVersion < currentVersion) {
-      await clearBiometricData();
-      final prefs = await SharedPreferences.getInstance();
-      await prefs.remove("recent_beneficiaries");
+      // await clearBiometricData();
+      // await SecureStorageHelper.instance.clearAll();
+      // final prefs = await SharedPreferences.getInstance();
+      // await prefs.remove("recent_beneficiaries");
+
+      // Nuke everything
+      await clearAll();
+
+      // Re-save the new version so it doesn't repeat
       await setAppVersionCode(currentVersion);
+
       debugPrint('Cleared biometric data for version change');
     }
   }

@@ -747,6 +747,7 @@ class PhoneCaptureProvider extends ChangeNotifier {
   Future<void> onProceed(BuildContext context) async {
     await Future.delayed(Duration(milliseconds: 300));
     await initializeCamera(context);
+
     if (_cameraController == null || !_cameraController!.value.isInitialized) {
       showErrorText("Camera is not ready. Please try again.");
       return;
