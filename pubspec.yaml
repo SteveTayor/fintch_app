@@ -48,8 +48,8 @@ dependencies:
   dio: ^5.7.0
   pretty_dio_logger: ^1.4.0
   retrofit: ^4.5.0
-  firebase_core: ^3.9.0
-  firebase_auth: ^5.3.4
+  firebase_core: ^4.1.0
+  firebase_auth: ^6.0.2
   loading_progress_indicator: ^0.1.6
   intl: 
   file_picker: ^10.3.1
@@ -66,7 +66,7 @@ dependencies:
   encrypt: ^5.0.3
   flutter_secure_storage: ^9.0.0
   shared_preferences: ^2.5.3
-  firebase_messaging: ^15.2.9
+  firebase_messaging: ^16.0.1
   collection: ^1.19.1
   device_preview: 
   flutter_tawkto: ^0.0.5
