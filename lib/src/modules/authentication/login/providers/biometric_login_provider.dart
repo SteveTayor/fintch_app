@@ -229,7 +229,7 @@ class BiometricLoginProvider extends ChangeNotifier {
       if (msg.contains("user-not-found") ||
           msg.contains("wrong-password") ||
           msg.contains("invalid-credential")) {
-        showErrorText(
+        debugPrint(
           "Stored credentials are invalid. Please login manually and set up biometric authentication again.",
         );
         // Clear invalid credentials

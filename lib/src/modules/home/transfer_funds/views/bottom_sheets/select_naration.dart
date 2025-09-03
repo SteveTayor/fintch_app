@@ -43,53 +43,56 @@ class _SelectNarationBottomSheetState extends State<SelectNarationBottomSheet> {
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      appBar: PreferredSize(
-        preferredSize: const Size.fromHeight(90),
-        child: Column(
-          children: [
-            const BottomSheetScrollPin(),
-            const SizedBox(height: 10),
-            const Text("Narration"),
-            Padding(
-              padding: const EdgeInsets.only(top: 12),
-              child: Text(
-                "Choose Category",
-                style: context.textTheme.bodyLarge?.copyWith(
-                  color: AppColors.primary,
-                  fontWeight: FontWeight.w700,
+    return SafeArea(
+      child: Scaffold(
+        appBar: PreferredSize(
+          preferredSize: const Size.fromHeight(90),
+          child: Column(
+            children: [
+              const BottomSheetScrollPin(),
+              const SizedBox(height: 10),
+              const Text("Narration"),
+              Padding(
+                padding: const EdgeInsets.only(top: 12),
+                child: Text(
+                  "Choose Category",
+                  style: context.textTheme.bodyLarge?.copyWith(
+                    color: AppColors.primary,
+                    fontWeight: FontWeight.w700,
+                  ),
                 ),
               ),
-            ),
-          ],
+            ],
+          ),
         ),
-      ),
-      body: SizedBox(
-        height: widget.height,
-        child: SingleChildScrollView(
-          child: Padding(
-            padding: const EdgeInsets.all(16),
-            child: Wrap(
-              spacing: 12, // Horizontal spacing between chips
-              runSpacing: 4, // Vertical spacing between rows
-              alignment: WrapAlignment.center, // Centers the chips horizontally
-              children: [
-                for (int i = 0; i < filtered.length; i++)
-                  GestureDetector(
-                    onTap: () {
-                      Navigator.pop(context, filtered[i]);
-                    },
-                    child: Chip(
-                      label: Text(filtered[i]),
-                      backgroundColor: AppColors.primary.withOpacity(0.1),
-                      labelStyle: const TextStyle(color: AppColors.primary),
-                      shape: RoundedRectangleBorder(
-                        borderRadius:
-                            BorderRadius.circular(20), // Rounded pill shape
+        body: SizedBox(
+          height: widget.height,
+          child: SingleChildScrollView(
+            child: Padding(
+              padding: const EdgeInsets.all(16),
+              child: Wrap(
+                spacing: 12, // Horizontal spacing between chips
+                runSpacing: 4, // Vertical spacing between rows
+                alignment:
+                    WrapAlignment.center, // Centers the chips horizontally
+                children: [
+                  for (int i = 0; i < filtered.length; i++)
+                    GestureDetector(
+                      onTap: () {
+                        Navigator.pop(context, filtered[i]);
+                      },
+                      child: Chip(
+                        label: Text(filtered[i]),
+                        backgroundColor: AppColors.primary.withOpacity(0.1),
+                        labelStyle: const TextStyle(color: AppColors.primary),
+                        shape: RoundedRectangleBorder(
+                          borderRadius:
+                              BorderRadius.circular(20), // Rounded pill shape
+                        ),
                       ),
                     ),
-                  ),
-              ],
+                ],
+              ),
             ),
           ),
         ),

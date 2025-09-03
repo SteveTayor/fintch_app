@@ -3,8 +3,8 @@ class AppConstants {
   AppConstants._();
 
   /// App version
-  static const String appVersion = '3.17.9';
+  static const String appVersion = '3.18.0';
 
   /// App build number
-  static const String appBuildNumber = '90';
+  static const String appBuildNumber = '91';
 }
