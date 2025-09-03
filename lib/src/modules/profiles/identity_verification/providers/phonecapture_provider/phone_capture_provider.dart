@@ -492,7 +492,6 @@ class PhoneCaptureProvider extends ChangeNotifier {
       debugPrint("openAppSettings returned: $didOpen");
       // Update permission status after returning from Settings
       _hasPermission = await Permission.camera.status.isGranted;
-      _hasShownPermissionDialog = false;
     } else {
       _hasPermission = false;
     }
@@ -561,7 +560,7 @@ class PhoneCaptureProvider extends ChangeNotifier {
       notifyListeners();
     } catch (e, st) {
       log(r"Camera init error: $e", stackTrace: st);
-      showError(TradeLendaException("Failed to initialize camera."));
+      // showError(TradeLendaException("Failed to initialize camera."));
       _hasPermission = false;
       notifyListeners();
     }
@@ -748,8 +747,20 @@ class PhoneCaptureProvider extends ChangeNotifier {
   Future<void> onProceed(BuildContext context) async {
     _hasShownPermissionDialog = false;
     await Future.delayed(Duration(milliseconds: 300));
-    await initializeCamera(context);
+// 🔒 Re-check permission (in case user revoked it while app was running)
+    final status = await Permission.camera.status;
+    if (!status.isGranted) {
+      final granted = await ensureCameraPermission(context);
+      if (!granted) {
+        showErrorText("Camera permission is required to continue.");
+        return;
+      }
 
+      // If user enabled it just now, re-initialize
+      await initializeCamera(context);
+    }
+
+    // 🚨 Ensure camera is initialized
     if (_cameraController == null || !_cameraController!.value.isInitialized) {
       showErrorText("Camera is not ready. Please try again.");
       return;

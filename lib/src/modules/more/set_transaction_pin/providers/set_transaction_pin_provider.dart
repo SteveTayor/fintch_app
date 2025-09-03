@@ -91,14 +91,15 @@ class SetTransactionProvider extends ChangeNotifier {
         }
         await SecureStorageHelper.instance.storeTransactionPin(_newPin);
         showLoading("Creating your wallet...");
-        await _service.createWallet();
+        // await _service.createWallet();
         await wait(350);
         var walletRes = await _service.getWallet();
 
         if (walletRes.error) {
-          throw TradeLendaException(
-            "Wallet creation failed. Please contact support@tradelenda.com for assistance.",
-          );
+          showErrorText("Wallet is not yet available");
+          // throw TradeLendaException(
+          //   "Wallet creation failed. Please contact support@tradelenda.com for assistance.",
+          // );
         }
         var _ = _ref.refresh(homeProvider);
         await wait(350);

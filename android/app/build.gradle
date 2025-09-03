@@ -35,8 +35,8 @@ android {
         // For more information, see: https://flutter.dev/to/review-gradle-config.
         minSdk = 23
         targetSdk = flutter.targetSdkVersion
-        versionCode = 93
-        versionName = "3.18.2"
+        versionCode = 94
+        versionName = "3.18.3"
     }
 
     flavorDimensions "app"

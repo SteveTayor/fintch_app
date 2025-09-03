@@ -16,17 +16,19 @@ class SelfieCaptureCompleteButton extends ConsumerWidget {
 
     return Padding(
       padding: const EdgeInsets.only(bottom: 36),
-      child: AppElevatedButton(
-        text: "Continue",
-        onPressed: () {
-          ref.read(photoCaptureProvider.notifier).disposeCamera();
-          ref.invalidate(photoCaptureProvider);
-          // Navigator.pushReplacement(
-          //   context,
-          //   MaterialPageRoute(builder: (ctx) => const AccountTypeScreen()),
-          // );
-          provider.onContinue(context);
-        },
+      child: SafeArea(
+        child: AppElevatedButton(
+          text: "Continue",
+          onPressed: () {
+            ref.read(photoCaptureProvider.notifier).disposeCamera();
+            ref.invalidate(photoCaptureProvider);
+            // Navigator.pushReplacement(
+            //   context,
+            //   MaterialPageRoute(builder: (ctx) => const AccountTypeScreen()),
+            // );
+            provider.onContinue(context);
+          },
+        ),
       ),
     );
   }

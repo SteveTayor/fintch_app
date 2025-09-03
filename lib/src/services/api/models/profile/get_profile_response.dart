@@ -1,5 +1,7 @@
 import "dart:convert";
 
+import "package:flutter/material.dart";
+
 import "../bvn/bvn_response.dart";
 
 class GetProfileResponse {
@@ -87,9 +89,9 @@ class GetProfileResponse {
       GetProfileResponse.fromJson(json.decode(str));
 
   String toRawJson() => json.encode(toJson());
-
-  factory GetProfileResponse.fromJson(Map<String, dynamic> json) =>
-      GetProfileResponse(
+  factory GetProfileResponse.fromJson(Map<String, dynamic> json) {
+    try {
+      return GetProfileResponse(
         id: json["_id"],
         customId: json["customId"],
         getUserProfileResponseId: json["id"],
@@ -137,6 +139,51 @@ class GetProfileResponse {
         profileProgress: json["profileProgress"],
         isLivenessDone: json["isLivenessDone"],
       );
+    } catch (e, stack) {
+      debugPrint("⚠️ GetProfileResponse.fromJson error: $e");
+      debugPrint(stack.toString());
+      return GetProfileResponse(
+        id: null,
+        customId: null,
+        getUserProfileResponseId: null,
+        email: null,
+        title: null,
+        firstName: null,
+        lastName: null,
+        phoneNumber: null,
+        gender: null,
+        avatar: null,
+        bvn: null,
+        nin: null,
+        dob: null,
+        address: null,
+        country: null,
+        state: null,
+        city: null,
+        residentialStatus: null,
+        maritalStatus: null,
+        noOfDependents: null,
+        wdymtta: null,
+        eduLevel: null,
+        isDeleted: null,
+        active: null,
+        oldUser: null,
+        personalReferalCode: null,
+        referredByCode: null,
+        signedOnDevice: null,
+        notificationSettings: null,
+        referredByAnswer: null,
+        referredByOption: null,
+        accountType: null,
+        bvnData: null,
+        createdAt: null,
+        updatedAt: null,
+        v: null,
+        profileProgress: null,
+        isLivenessDone: null,
+      );
+    }
+  }
 
   Map<String, dynamic> toJson() => {
         "_id": id,

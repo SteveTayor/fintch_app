@@ -90,10 +90,14 @@ class _BiometricLoginScreenState extends ConsumerState<BiometricLoginScreen> {
                   },
                 ),
                 const SizedBox(height: 60),
-                AppSvgImage(
-                  AppAssets.biometricIcon,
-                  width: 80,
-                  height: 80,
+                InkWell(
+                  onTap: () =>
+                      ref.read(biometricLoginProvider).onBiometricLogin(),
+                  child: AppSvgImage(
+                    AppAssets.biometricIcon,
+                    width: 80,
+                    height: 80,
+                  ),
                 ),
                 const SizedBox(height: 24),
                 const Text(

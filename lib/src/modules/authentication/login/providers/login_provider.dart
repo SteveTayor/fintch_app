@@ -12,6 +12,7 @@ import "../../../../reuseable/components/loading/show_loading.dart";
 import "../../../../reuseable/providers/global_provider.dart";
 import "../../../../reuseable/utils/exceptions/trade_lenda_exception.dart";
 import "../../../../reuseable/utils/show_error.dart";
+import "../../../../reuseable/utils/show_text.dart";
 import "../../../../reuseable/utils/wait.dart";
 import "../../../../services/api/api_service.dart";
 import "../../../../services/api/models/business_profile/get_business_profile_response.dart";
@@ -462,8 +463,6 @@ class LoginProvider extends ChangeNotifier {
     // } else {
     //   print("APNs not set yet. Will wait for onTokenRefresh...");
     // }
-// FCM handling (non-blocking, silent failure)
-    unawaited(_initFcmToken());
     // String? token = await FirebaseMessaging.instance.getToken();
     // print("FCM Token: $token");
     // if (token != null) {
@@ -525,7 +524,7 @@ class LoginProvider extends ChangeNotifier {
   Future<GetProfileResponse?> _fetchUserProfile() async {
     showLoading("Fetching your profile");
     final res = await _service.getProfile();
-
+    await wait(250);
     if (res.bvn == null || res.bvn!.isEmpty) {
       unawaited(navigator.pushNamed(BvnValidationScreen.routeName));
       return null;
@@ -534,6 +533,9 @@ class LoginProvider extends ChangeNotifier {
       unawaited(navigator.pushNamed(PhotoCaptureScreen.routeName));
       return null;
     }
+
+    // FCM handling (non-blocking, silent failure)
+    unawaited(_initFcmToken());
 
     _ref.read(homeProvider).userProfile = res;
     return res;
@@ -597,15 +599,15 @@ class LoginProvider extends ChangeNotifier {
       GetProfileResponse profile, GetBusinessProfileResponse? business) async {
     final localPin = await SecureStorageHelper.instance.getTransactionPin();
     if (localPin == null) {
-      showLoading("Getting your wallet");
-      final walletRes = await _service.getWallet();
-      if (walletRes.error) {
-        await _service.createWallet();
-        await wait(350);
-        // throw TradeLendaException(
-        //   "We couldn't get your wallet. Please contact support@tradelenda.com for assistance",
-        // );
-      }
+      // showLoading("Getting your wallet");
+      // final walletRes = await _service.getWallet();
+      // if (walletRes.error) {
+      //   await _service.createWallet();
+      //   await wait(350);
+      //   // throw TradeLendaException(
+      //   //   "We couldn't get your wallet. Please contact support@tradelenda.com for assistance",
+      //   // );
+      // }
 
       _ref.refresh(homeProvider);
       await wait(350);
@@ -613,10 +615,14 @@ class LoginProvider extends ChangeNotifier {
         _ref.read(homeProvider).businessProfile = business!;
       }
       _ref.read(homeProvider).userProfile = profile;
-      _ref.read(homeProvider).wallet = walletRes;
+      // _ref.read(homeProvider).wallet = walletRes;
 
-      unawaited(navigator.pushNamed(SetTransactionPinScreen.routeName,
-          arguments: true));
+      unawaited(
+        navigator.pushNamed(
+          SetTransactionPinScreen.routeName,
+          arguments: true,
+        ),
+      );
       return false;
     }
     return true;
@@ -627,8 +633,9 @@ class LoginProvider extends ChangeNotifier {
     showLoading("Getting your wallet");
     final walletRes = await _service.getWallet();
     if (walletRes.error) {
-      await _service.createWallet();
+      // await _service.createWallet();
       await wait(350);
+      showErrorText("Wallet is not yet available");
       // throw TradeLendaException(
       //   "We couldn't get your wallet. Please contact support@tradelenda.com for assistance",
       // );
@@ -642,8 +649,12 @@ class LoginProvider extends ChangeNotifier {
     _ref.read(homeProvider).userProfile = profile;
     _ref.read(homeProvider).wallet = walletRes;
 
-    unawaited(navigator.pushNamedAndRemoveUntil(
-        DashboardScreen.routeName, (_) => false));
+    unawaited(
+      navigator.pushNamedAndRemoveUntil(
+        DashboardScreen.routeName,
+        (_) => false,
+      ),
+    );
   }
 
   // Dispose controllers to prevent memory leaks

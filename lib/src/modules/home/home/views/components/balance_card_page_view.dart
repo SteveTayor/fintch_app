@@ -159,9 +159,9 @@ class BalanceCardPageView extends ConsumerWidget {
       empty: const BalanceCardShimmer(), // Or a custom empty state
       onRefreshOrTryAgain: () async {
         // await ref.read(homeProvider).onRefreshAll();
-        await ref.read(homeProvider).refreshWallet();
         await ref.read(globalProvider.notifier).getLoanDetails();
         await ref.read(globalProvider.notifier).getLoanBalance();
+        await ref.read(homeProvider).refreshWallet();
       },
       onData: (dashData) {
         final loanStatAsync = global.loanStatistics;

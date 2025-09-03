@@ -85,24 +85,28 @@ class PhotoCaptureScreen extends ConsumerWidget {
 
     // Initialize camera when screen loads
     WidgetsBinding.instance.addPostFrameCallback((_) async {
-      await provider.initializeCamera(context);
+      if (provider.cameraController == null ||
+          !provider.cameraController!.value.isInitialized) {
+        await provider.initializeCamera(context);
+      }
     });
 
     return InactivityWrapper(
       child: AppScaffold(
         onPopInvokedWithResult: (p0, p1) => provider.clear(),
         appBar: ProfileSetupAppBar(
-          toolBarHeight: 330,
+          toolBarHeight: 340,
           onBackPressed: () {
             provider.clear();
             navigator.pop();
           },
           index: 1,
           extraWidget: Column(
+            mainAxisSize: MainAxisSize.min,
             children: [
-              const SizedBox(height: 25),
+              const SizedBox(height: 20),
               const ProfileSetupPageIndicator(1),
-              const SizedBox(height: 40),
+              const SizedBox(height: 30),
               Center(
                 child: provider.livenessStarted
                     ? Text(
@@ -115,7 +119,7 @@ class PhotoCaptureScreen extends ConsumerWidget {
                       )
                     : Icon(
                         CupertinoIcons.camera_fill,
-                        size: 80,
+                        size: 70,
                         color: Colors.grey[400],
                       ),
               ),

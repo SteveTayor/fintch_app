@@ -95,11 +95,11 @@ class HomeProvider extends ChangeNotifier {
     if (_isRefreshing) return;
     _isRefreshing = true;
     try {
-      await refreshWallet(); // already try/catches inside
       await _ref.read(transactionHistoryProvider.notifier).loadTransactions();
       await _ref.read(globalProvider.notifier).getLoanDetails();
       await _ref.read(globalProvider.notifier).getLoanBalance();
       await _ref.read(globalProvider.notifier).getInvestmentBalance();
+      await refreshWallet(); // already try/catches inside
     } catch (e, st) {
       // friendly message; do NOT rethrow
       // showText("Failed to refresh. Please try again.");
