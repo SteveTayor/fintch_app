@@ -658,27 +658,9 @@ class PhoneCaptureProvider extends ChangeNotifier {
         ),
       );
       // before face detection
-      final brightness = bytes.reduce((a, b) => a + b) / bytes.length;
-      if (brightness < 50) {
-        _failureCount++;
-        debugPrint("Image too dark, brightness: $brightness");
-        // ... handle failure ...
-        showErrorText("Image too dark. Please check your lighting.");
-      }
+
       final faces = await _faceDetector.processImage(inputImage);
       if (faces.isEmpty) {
-        _failureCount++;
-        if (_failureCount >= _maxFailures) {
-          debugPrint("Max failures reached, resetting liveness check");
-          await _stopLiveness();
-          showErrorText(
-              "Multiple errors occurred. Please check your camera and lighting.");
-          _failureCount = 0; // Reset to allow retry
-          notifyListeners();
-          return;
-        } else {
-          _updateStatus(LivenessStatus.red);
-        }
         return;
       }
 
@@ -715,17 +697,17 @@ class PhoneCaptureProvider extends ChangeNotifier {
     bool actionCompleted = false;
     switch (_currentAction) {
       case LivenessAction.smile:
-        actionCompleted = (face.smilingProbability ?? 0) > 0.7;
+        actionCompleted = (face.smilingProbability ?? 0) > 0.5;
         break;
       case LivenessAction.blink:
-        actionCompleted = (face.leftEyeOpenProbability ?? 1) < 0.3 &&
-            (face.rightEyeOpenProbability ?? 1) < 0.3;
+        actionCompleted = (face.leftEyeOpenProbability ?? 1) < 0.4 &&
+            (face.rightEyeOpenProbability ?? 1) < 0.4;
         break;
       case LivenessAction.turnHeadLeft:
-        actionCompleted = (face.headEulerAngleY ?? 0) > 10;
+        actionCompleted = (face.headEulerAngleY ?? 0) > 8;
         break;
       case LivenessAction.turnHeadRight:
-        actionCompleted = (face.headEulerAngleY ?? 0) < -10;
+        actionCompleted = (face.headEulerAngleY ?? 0) < -8;
         break;
       case LivenessAction.neutral:
         actionCompleted = isNeutralPosition(face);
@@ -749,21 +731,8 @@ class PhoneCaptureProvider extends ChangeNotifier {
         });
         notifyListeners();
       }
-    } else {
-      _failureCount++;
-      debugPrint(
-          "Action $_currentAction not completed, failure count: $_failureCount");
-      if (_failureCount >= _maxFailures) {
-        debugPrint("Max failures reached, resetting liveness check");
-        await _stopLiveness();
-        showErrorText(
-            "Multiple errors occurred. Please check your camera and lighting.");
-        _failureCount = 0; // Reset to allow retry
-        notifyListeners();
-      } else {
-        _updateStatus(LivenessStatus.red);
-      }
     }
+
   }
 
   /// Check if the face is in a neutral position
