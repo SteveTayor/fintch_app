@@ -211,7 +211,7 @@ class BalanceCardPageView extends ConsumerWidget {
                     ? "*****"
                     : provider.wallet?.data!.wallet.availableBalance
                             .formatMoney ??
-                        "",
+                        " Wallet not available",
                 icon: AppAssets.walletIcon,
                 amountColor: const Color(0xFF054B99),
                 actionText: "Fund Wallet",
