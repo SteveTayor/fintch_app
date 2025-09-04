@@ -43,6 +43,7 @@ class InvestmentplanEnterAmountScreen extends ConsumerWidget {
                 textAlign: TextAlign.center,
                 style: context.textTheme.headlineSmall,
                 keyboardType: TextInputType.number,
+                textInputAction: TextInputAction.done,
                 hasBorder: false,
                 autoFocus: true,
                 onChanged: notifier.setAmount,

@@ -307,13 +307,15 @@
 //     }
 //   }
 // }
-
+// (full file, modified lifecycle and safe stop helpers)
+import "dart:io";
 import "dart:async";
 import "dart:developer";
-import "dart:io";
+import "dart:math" as rand;
 
 import "package:camera/camera.dart";
 import "package:flutter/material.dart";
+import "package:flutter/services.dart";
 import "package:flutter_riverpod/flutter_riverpod.dart";
 import "package:google_mlkit_face_detection/google_mlkit_face_detection.dart";
 import "package:permission_handler/permission_handler.dart";
@@ -334,7 +336,7 @@ final photoCaptureProvider = ChangeNotifierProvider(
   (ref) => PhoneCaptureProvider(ref),
 );
 
-enum LivenessAction { blink, turnHeadLeft, turnHeadRight, none }
+enum LivenessAction { smile, blink, turnHeadLeft, turnHeadRight, neutral, none }
 
 enum LivenessStatus { grey, red, green }
 
@@ -345,10 +347,13 @@ class PhoneCaptureProvider extends ChangeNotifier {
   bool _hasPermission = false;
   final List<String> _capturedImagePaths = [];
   LivenessAction _currentAction = LivenessAction.none;
-  final List<LivenessAction> _actions = [
+  List<LivenessAction> _actions = [];
+  final List<LivenessAction> _availableActions = [
+    LivenessAction.smile,
     LivenessAction.blink,
     LivenessAction.turnHeadLeft,
     LivenessAction.turnHeadRight,
+    LivenessAction.neutral,
   ];
   int _currentActionIndex = 0;
   final FaceDetector _faceDetector = FaceDetector(
@@ -356,6 +361,9 @@ class PhoneCaptureProvider extends ChangeNotifier {
       enableClassification: true,
       enableLandmarks: true,
       enableTracking: true,
+      enableContours: true,
+      minFaceSize: 0.3,
+      performanceMode: FaceDetectorMode.fast,
     ),
   );
 
@@ -366,7 +374,14 @@ class PhoneCaptureProvider extends ChangeNotifier {
   static const int _maxFailures = 5;
   LivenessStatus _currentStatus = LivenessStatus.grey;
   Timer? _statusResetTimer;
-  Timer? _detectionTimer;
+  bool _waitingForNeutral = false;
+  bool _takingPicture = false;
+  bool _pictureTaken = false;
+  File? _imageFile;
+  bool _hasShownPermissionDialog = false;
+
+  // New flag: track stream state to avoid double-stop/start races
+  bool _isStreaming = false;
 
   bool get hasPermission => _hasPermission;
   CameraController? get cameraController => _cameraController;
@@ -374,12 +389,16 @@ class PhoneCaptureProvider extends ChangeNotifier {
   LivenessAction get currentAction => _currentAction;
   String get actionPrompt {
     switch (_currentAction) {
+      case LivenessAction.smile:
+        return "Please smile";
       case LivenessAction.blink:
         return "Please blink your eyes";
       case LivenessAction.turnHeadLeft:
         return "Please turn your head to the left";
       case LivenessAction.turnHeadRight:
         return "Please turn your head to the right";
+      case LivenessAction.neutral:
+        return "Please face the camera";
       case LivenessAction.none:
       default:
         return "Preparing liveness check...";
@@ -389,12 +408,13 @@ class PhoneCaptureProvider extends ChangeNotifier {
   bool get livenessStarted => _livenessStarted;
   bool get verificationStarted => _verificationStarted;
   LivenessStatus get currentStatus => _currentStatus;
-  bool _hasShownPermissionDialog = false;
+  bool get pictureTaken => _pictureTaken;
+  int get currentActionIndex => _currentActionIndex;
 
-  /// returns true if permission available, false otherwise
+  /// Returns true if permission is available, false otherwise
   Future<bool> ensureCameraPermission(BuildContext context) async {
     if (_hasShownPermissionDialog) {
-      return _hasPermission; // Avoid showing dialog again
+      return _hasPermission;
     }
     final before = await Permission.camera.status;
     debugPrint("camera status BEFORE: $before");
@@ -404,7 +424,6 @@ class PhoneCaptureProvider extends ChangeNotifier {
       return true;
     }
 
-    // Try requesting once (this will show system prompt if available)
     final afterRequest = await Permission.camera.request();
     debugPrint("camera status AFTER request: $afterRequest");
 
@@ -412,9 +431,9 @@ class PhoneCaptureProvider extends ChangeNotifier {
       _hasPermission = true;
       return true;
     }
-    // If we got here the permission is not granted. Handle special states:
+
     if (afterRequest.isRestricted) {
-      // parental control / MDM — inform user they cannot change this here
+      _hasShownPermissionDialog = true;
       await showDialog(
         context: context,
         builder: (ctx) => AlertDialog(
@@ -426,21 +445,19 @@ class PhoneCaptureProvider extends ChangeNotifier {
           actions: [
             TextButton(
               onPressed: () {
-                _hasShownPermissionDialog = false; // Reset on dismiss
+                _hasShownPermissionDialog = false;
                 Navigator.pop(ctx);
               },
-              child: const Text(
-                "OK",
-              ),
+              child: const Text("OK"),
             ),
           ],
         ),
       );
       _hasPermission = false;
+      showErrorText("Camera access is required for verification.");
       return false;
     }
 
-    // Denied/permanentlyDenied — show explicit dialog and let user open Settings
     _hasShownPermissionDialog = true;
     final open = await showDialog<bool>(
       context: context,
@@ -464,33 +481,26 @@ class PhoneCaptureProvider extends ChangeNotifier {
         actions: [
           TextButton(
             onPressed: () {
-              _hasShownPermissionDialog = false; // Reset on dismiss
-              Navigator.pop(ctx); // Use context from parameter
+              _hasShownPermissionDialog = false;
+              Navigator.pop(ctx);
+              showErrorText("Camera permission is required for verification.");
             },
             child: const Text("Cancel"),
           ),
           TextButton(
             onPressed: () {
-              _hasShownPermissionDialog = false; // Reset on dismiss
-              // Navigator.pop(ctx, true);
+              _hasShownPermissionDialog = false;
               Navigator.of(ctx).pop(true);
             },
-            child: const Text(
-              "Open Settings",
-            ),
+            child: const Text("Open Settings"),
           ),
         ],
       ),
     );
 
-    // if (open == true) {
-    //   final didOpen = await openAppSettings();
-    //   debugPrint("openAppSettings returned: $didOpen");
-    // }
     if (open == true) {
       final didOpen = await openAppSettings();
       debugPrint("openAppSettings returned: $didOpen");
-      // Update permission status after returning from Settings
       _hasPermission = await Permission.camera.status.isGranted;
     } else {
       _hasPermission = false;
@@ -498,14 +508,35 @@ class PhoneCaptureProvider extends ChangeNotifier {
 
     notifyListeners();
     return _hasPermission;
-
-    // return false;
   }
 
-  /// Dispose only the camera controller (called after complete)
+  /// Safely stop the image stream if it's running. Handles CameraExceptions.
+  Future<void> _safeStopImageStream() async {
+    try {
+      if (_cameraController != null &&
+          _cameraController!.value.isInitialized &&
+          _cameraController!.value.isStreamingImages) {
+        await _cameraController!.stopImageStream();
+        debugPrint("safeStopImageStream: stopped");
+      }
+    } catch (e, st) {
+      // Non-fatal: ignore stop errors but log for debugging
+      log('Ignored stopImageStream error: $e', stackTrace: st);
+    } finally {
+      _isStreaming = false;
+    }
+  }
+
+  /// Dispose only the camera controller (keeps safe stop)
   void disposeCamera() {
-    _detectionTimer?.cancel();
-    _cameraController?.dispose();
+    _statusResetTimer?.cancel();
+    // Fire-and-forget safe stop (dispose may be sync)
+    _safeStopImageStream();
+    try {
+      _cameraController?.dispose();
+    } catch (e, st) {
+      log('Error disposing camera controller: $e', stackTrace: st);
+    }
     _cameraController = null;
     notifyListeners();
   }
@@ -523,6 +554,15 @@ class PhoneCaptureProvider extends ChangeNotifier {
         }
       });
     }
+  }
+
+  /// Shuffle and select three actions
+  void _shuffleActions() {
+    final random = rand.Random.secure();
+    _actions = _availableActions..shuffle(random);
+    _actions = _actions.take(3).toList();
+    _currentActionIndex = 0;
+    _currentAction = _actions.isNotEmpty ? _actions.first : LivenessAction.none;
   }
 
   /// Ensure camera permission and initialize
@@ -554,191 +594,292 @@ class PhoneCaptureProvider extends ChangeNotifier {
       );
 
       await _cameraController!.initialize();
-
-      _currentActionIndex = 0;
-      _currentAction = _actions.first;
+      _shuffleActions();
       notifyListeners();
+      startVerification();
     } catch (e, st) {
-      log(r"Camera init error: $e", stackTrace: st);
-      // showError(TradeLendaException("Failed to initialize camera."));
+      log("Camera init error: $e", stackTrace: st);
       _hasPermission = false;
       notifyListeners();
+      showErrorText("Failed to initialize camera.");
     }
   }
 
-  /// Process frames periodically
-
-  Future<void> _processFrame() async {
-    if (_cameraController == null || !_cameraController!.value.isInitialized) {
-      return;
-    }
+  /// Start face detection using image stream
+  void startVerification() {
+    if (_verificationStarted ||
+        _cameraController == null ||
+        !_cameraController!.value.isInitialized ||
+        _isStreaming) return;
+    _verificationStarted = true;
+    _livenessStarted = true;
+    _updateStatus(LivenessStatus.grey);
 
     try {
-      final image = await _cameraController!.takePicture();
-      final ok = await _verifyAction(image);
-      if (ok) {
-        _failureCount = 0;
-        _updateStatus(LivenessStatus.green);
-        _capturedImagePaths.add(image.path);
-
-        // Upload image after capture
-        try {
-          final displayName =
-              await SecureStorageHelper.instance.getBiometricDisplayName();
-
-          // Fallback if no name is stored
-          final fileName = displayName?.replaceAll(" ", "_").toLowerCase() ??
-              "anonymous_user";
-          final docNumber = DateTime.now()
-              .millisecondsSinceEpoch
-              .toString()
-              .substring(7); // Last 6 digits for uniqueness
-          final docType = "IMG_$docNumber";
-          final apiService = _ref.read(apiServiceProvider);
-          final file = File(image.path);
-// Validate file
-          if (!file.existsSync()) {
-            throw TradeLendaException(
-                "Captured image does not exist: ${file.path}");
-          }
-          final fileSize = file.lengthSync();
-          if (fileSize == 0) {
-            throw TradeLendaException("Captured image is empty: ${file.path}");
-          }
-
-          // Convert to JPEG if needed (camera might save as different format)
-          File uploadFile = file;
-          final ext = image.path.split(".").last.toLowerCase();
-          if (ext != "jpg" && ext != "jpeg") {
-            log("Converting image to JPEG: ${image.path}");
-            final imageBytes = await file.readAsBytes();
-            final decodedImage = img.decodeImage(imageBytes);
-            if (decodedImage == null) {
-              throw TradeLendaException(
-                  "Failed to decode captured image: ${image.path}");
-            }
-            final tempDir = await getTemporaryDirectory();
-            final tempPath = "${tempDir.path}/${docType}.jpg";
-            final jpegFile = File(tempPath)
-              ..writeAsBytesSync(img.encodeJpg(decodedImage, quality: 85));
-            uploadFile = jpegFile;
-          }
-
-          // Upload the image
-          final errorMsg = "Failed to upload liveness image. Please try again.";
-          log("Uploading liveness image: path=${uploadFile.path}, size=${uploadFile.lengthSync()} bytes, docType=$docType");
-          final uploadedUrl = await apiService.uploadLivenessCheckDocument(
-            docType: docType,
-            file: uploadFile,
-            errorMsg: errorMsg,
-          );
-          log("Uploaded liveness image to: $uploadedUrl");
-
-          // Save uploaded URL to local storage (optional)
-          // final previousUrls = KeyValueStorage.instance
-          //         .read<List<dynamic>>("liveness_uploaded_urls") ??
-          //     [];
-          // await KeyValueStorage.instance
-          //     .write("liveness_uploaded_urls", [...previousUrls, uploadedUrl]);
-        } catch (e, st) {
-          log("Liveness image upload failed: $e", stackTrace: st);
-          // optionally notify UI with error
+      _cameraController!.startImageStream((CameraImage image) async {
+        if (!_takingPicture && !_pictureTaken) {
+          await _processFrame(image);
         }
-        // save image path to local key-storage
-        final previousPaths =
-            KeyValueStorage.instance.read<List<dynamic>>("liveness_images") ??
-                [];
-        final updatedPaths = [...previousPaths, image.path];
-        await KeyValueStorage.instance.write("liveness_images", updatedPaths);
-
-        _nextActionOrComplete();
-      } else {
-        _failureCount = 0;
-        _updateStatus(LivenessStatus.red);
-      }
-    } catch (e, st) {
-      log(r"Frame error: $e", stackTrace: st);
-      _failureCount++;
-      if (_failureCount >= _maxFailures) {
-        _stopLiveness();
-        // showErrorText(
-        //   "Multiple errors occurred. Please check your camera and lighting.",
-        // );
-      } else {
-        _updateStatus(LivenessStatus.red);
-      }
-    }
-  }
-
-  /// Verify blink or head turn
-  Future<bool> _verifyAction(XFile file) async {
-    final input = InputImage.fromFilePath(file.path);
-    final faces = await _faceDetector.processImage(input);
-    if (faces.isEmpty) return false;
-    final face = faces.first;
-    switch (_currentAction) {
-      case LivenessAction.blink:
-        return (face.leftEyeOpenProbability ?? 1) < 0.3 &&
-            (face.rightEyeOpenProbability ?? 1) < 0.3;
-      case LivenessAction.turnHeadLeft:
-        return (face.headEulerAngleY ?? 0) > 15;
-      case LivenessAction.turnHeadRight:
-        return (face.headEulerAngleY ?? 0) < -15;
-      case LivenessAction.none:
-      default:
-        return false;
-    }
-  }
-
-  /// Move to next action or finish
-  void _nextActionOrComplete() {
-    _currentActionIndex++;
-    if (_currentActionIndex < _actions.length) {
-      _currentAction = _actions[_currentActionIndex];
-      Timer(const Duration(milliseconds: 500), () {
-        _updateStatus(LivenessStatus.grey);
       });
-    } else {
-      _currentAction = LivenessAction.none;
-      _stopLiveness();
-      // ❗ Dispose camera before navigating to next screen
-      disposeCamera();
-
-      navigator.pushReplacementNamed(
-        ProcessingSelfieScreen.routeName,
-      );
+      _isStreaming = true;
+      debugPrint("Image stream started");
+    } catch (e, st) {
+      log("startImageStream failed: $e", stackTrace: st);
+      // mark not streaming so we can retry later
+      _isStreaming = false;
+      _verificationStarted = false;
+      _livenessStarted = false;
+      _updateStatus(LivenessStatus.red);
     }
     notifyListeners();
   }
 
-  /// Start liveness loop (called after dialog dismiss)
-  void startVerification() {
-    if (_verificationStarted) return;
-    _verificationStarted = true;
-    _statusResetTimer?.cancel();
-    _updateStatus(LivenessStatus.grey);
-    _detectionTimer = Timer.periodic(
-      const Duration(milliseconds: 500),
-      (_) => _processFrame(),
-    );
+  /// Process camera image stream
+  Future<void> _processFrame(CameraImage image) async {
+    try {
+      final WriteBuffer allBytes = WriteBuffer();
+      for (Plane plane in image.planes) {
+        allBytes.putUint8List(plane.bytes);
+      }
+      final bytes = allBytes.done().buffer.asUint8List();
+      final format = image.format.group == ImageFormatGroup.yuv420
+          ? InputImageFormat.nv21
+          : InputImageFormat.yuv420;
+
+      final inputImage = InputImage.fromBytes(
+        bytes: bytes,
+        metadata: InputImageMetadata(
+          size: Size(image.width.toDouble(), image.height.toDouble()),
+          rotation: Platform.isIOS
+              ? InputImageRotation.rotation0deg
+              : InputImageRotation.rotation270deg,
+          format: Platform.isIOS ? InputImageFormat.bgra8888 : format,
+          bytesPerRow: image.planes[0].bytesPerRow,
+        ),
+      );
+      // before face detection
+      final brightness = bytes.reduce((a, b) => a + b) / bytes.length;
+      if (brightness < 50) {
+        _failureCount++;
+        debugPrint("Image too dark, brightness: $brightness");
+        // ... handle failure ...
+        showErrorText("Image too dark. Please check your lighting.");
+      }
+      final faces = await _faceDetector.processImage(inputImage);
+      if (faces.isEmpty) {
+        _failureCount++;
+        if (_failureCount >= _maxFailures) {
+          debugPrint("Max failures reached, resetting liveness check");
+          await _stopLiveness();
+          showErrorText(
+              "Multiple errors occurred. Please check your camera and lighting.");
+          _failureCount = 0; // Reset to allow retry
+          notifyListeners();
+          return;
+        } else {
+          _updateStatus(LivenessStatus.red);
+        }
+        return;
+      }
+
+      final face = faces.first;
+      await _checkChallenge(face);
+    } catch (e, st) {
+      log("Frame error: $e", stackTrace: st);
+      _failureCount++;
+      if (_failureCount >= _maxFailures) {
+        debugPrint("Max failures reached, resetting liveness check");
+        await _stopLiveness();
+        showErrorText(
+            "Multiple errors occurred. Please check your camera and lighting.");
+        _failureCount = 0; // Reset to allow retry
+        notifyListeners();
+      } else {
+        _updateStatus(LivenessStatus.red);
+      }
+    }
   }
 
-  Future<void> clearLivenessImageStorage() async {
-    await KeyValueStorage.instance.write("liveness_images", []);
+  /// Check if the current action is completed
+  Future<void> _checkChallenge(Face face) async {
+    if (_takingPicture || _pictureTaken) return;
+
+    if (_waitingForNeutral) {
+      if (isNeutralPosition(face)) {
+        _waitingForNeutral = false;
+      } else {
+        return;
+      }
+    }
+
+    bool actionCompleted = false;
+    switch (_currentAction) {
+      case LivenessAction.smile:
+        actionCompleted = (face.smilingProbability ?? 0) > 0.7;
+        break;
+      case LivenessAction.blink:
+        actionCompleted = (face.leftEyeOpenProbability ?? 1) < 0.3 &&
+            (face.rightEyeOpenProbability ?? 1) < 0.3;
+        break;
+      case LivenessAction.turnHeadLeft:
+        actionCompleted = (face.headEulerAngleY ?? 0) > 10;
+        break;
+      case LivenessAction.turnHeadRight:
+        actionCompleted = (face.headEulerAngleY ?? 0) < -10;
+        break;
+      case LivenessAction.neutral:
+        actionCompleted = isNeutralPosition(face);
+        break;
+      case LivenessAction.none:
+        return;
+    }
+
+    if (actionCompleted) {
+      _failureCount = 0;
+      _updateStatus(LivenessStatus.green);
+      if (_currentAction == LivenessAction.neutral ||
+          _currentActionIndex == _actions.length - 1) {
+        await _captureAndUploadImage();
+      } else {
+        _waitingForNeutral = true;
+        _currentActionIndex++;
+        _currentAction = _actions[_currentActionIndex];
+        Timer(const Duration(milliseconds: 500), () {
+          _updateStatus(LivenessStatus.grey);
+        });
+        notifyListeners();
+      }
+    } else {
+      _failureCount++;
+      debugPrint(
+          "Action $_currentAction not completed, failure count: $_failureCount");
+      if (_failureCount >= _maxFailures) {
+        debugPrint("Max failures reached, resetting liveness check");
+        await _stopLiveness();
+        showErrorText(
+            "Multiple errors occurred. Please check your camera and lighting.");
+        _failureCount = 0; // Reset to allow retry
+        notifyListeners();
+      } else {
+        _updateStatus(LivenessStatus.red);
+      }
+    }
   }
 
-  void retrieveStorageImages() {
-    final images = KeyValueStorage.instance
-            .read<List<dynamic>>("liveness_images")
-            ?.cast<String>() ??
-        [];
+  /// Check if the face is in a neutral position
+  bool isNeutralPosition(Face face) {
+    return (face.smilingProbability == null ||
+            face.smilingProbability! < 0.6) &&
+        (face.leftEyeOpenProbability == null ||
+            face.leftEyeOpenProbability! > 0.6) &&
+        (face.rightEyeOpenProbability == null ||
+            face.rightEyeOpenProbability! > 0.6) &&
+        (face.headEulerAngleY == null ||
+            (face.headEulerAngleY! > -10 && face.headEulerAngleY! < 10));
   }
 
-  /// Stop detection
-  void _stopLiveness() {
-    _detectionTimer?.cancel();
+  /// Capture image and upload to backend
+  Future<void> _captureAndUploadImage() async {
+    if (_cameraController == null || !_cameraController!.value.isInitialized)
+      return;
+
+    _takingPicture = true;
+    notifyListeners();
+
+    try {
+      final XFile file = await _cameraController!.takePicture();
+      _imageFile = File(file.path);
+      _capturedImagePaths.add(file.path);
+      _pictureTaken = true;
+
+      final directory = await getApplicationDocumentsDirectory();
+      final imagePath = '${directory.path}/captured_image.jpg';
+      await _imageFile?.copy(imagePath);
+
+      await sendImageForLivenessCheck();
+
+      // Use safe stop + teardown
+      await _stopLiveness();
+      disposeCamera();
+
+      unawaited(
+          navigator.pushReplacementNamed(ProcessingSelfieScreen.routeName));
+    } catch (e, st) {
+      log("Image capture error: $e", stackTrace: st);
+      _takingPicture = false;
+      _pictureTaken = false;
+      notifyListeners();
+      showErrorText("Failed to capture image. Please try again.");
+    }
+  }
+
+  /// Upload image to backend
+  Future<void> sendImageForLivenessCheck() async {
+    if (_imageFile == null) return;
+
+    try {
+      final displayName =
+          await SecureStorageHelper.instance.getBiometricDisplayName();
+      final fileName =
+          displayName?.replaceAll(" ", "_").toLowerCase() ?? "anonymous_user";
+      final docNumber =
+          DateTime.now().millisecondsSinceEpoch.toString().substring(7);
+      final docType = "IMG_$docNumber";
+      final apiService = _ref.read(apiServiceProvider);
+      final file = _imageFile!;
+
+      if (!file.existsSync()) {
+        throw TradeLendaException(
+            "Captured image does not exist: ${file.path}");
+      }
+      final fileSize = file.lengthSync();
+      if (fileSize == 0) {
+        throw TradeLendaException("Captured image is empty: ${file.path}");
+      }
+
+      File uploadFile = file;
+      final ext = file.path.split(".").last.toLowerCase();
+      if (ext != "jpg" && ext != "jpeg") {
+        log("Converting image to JPEG: ${file.path}");
+        final imageBytes = await file.readAsBytes();
+        final decodedImage = img.decodeImage(imageBytes);
+        if (decodedImage == null) {
+          throw TradeLendaException(
+              "Failed to decode captured image: ${file.path}");
+        }
+        final tempDir = await getTemporaryDirectory();
+        final tempPath = "${tempDir.path}/$docType.jpg";
+        final jpegFile = File(tempPath)
+          ..writeAsBytesSync(img.encodeJpg(decodedImage, quality: 85));
+        uploadFile = jpegFile;
+      }
+
+      final errorMsg = "Failed to upload liveness image. Please try again.";
+      log("Uploading liveness image: path=${uploadFile.path}, size=${uploadFile.lengthSync()} bytes, docType=$docType");
+      final uploadedUrl = await apiService.uploadLivenessCheckDocument(
+        docType: docType,
+        file: uploadFile,
+        errorMsg: errorMsg,
+      );
+      log("Uploaded liveness image to: $uploadedUrl");
+
+      final previousPaths =
+          KeyValueStorage.instance.read<List<dynamic>>("liveness_images") ?? [];
+      final updatedPaths = [...previousPaths, _imageFile!.path];
+      await KeyValueStorage.instance.write("liveness_images", updatedPaths);
+    } catch (e, st) {
+      log("Liveness image upload failed: $e", stackTrace: st);
+      showErrorText("Failed to upload liveness image. Please try again.");
+    }
+  }
+
+  /// Stop detection (now async and safe)
+  Future<void> _stopLiveness() async {
+    await _safeStopImageStream();
     _verificationStarted = false;
     _livenessStarted = false;
+    _waitingForNeutral = false;
+    _takingPicture = false;
     _updateStatus(LivenessStatus.grey);
     notifyListeners();
   }
@@ -747,7 +888,6 @@ class PhoneCaptureProvider extends ChangeNotifier {
   Future<void> onProceed(BuildContext context) async {
     _hasShownPermissionDialog = false;
     await Future.delayed(Duration(milliseconds: 300));
-// 🔒 Re-check permission (in case user revoked it while app was running)
     final status = await Permission.camera.status;
     if (!status.isGranted) {
       final granted = await ensureCameraPermission(context);
@@ -755,12 +895,12 @@ class PhoneCaptureProvider extends ChangeNotifier {
         showErrorText("Camera permission is required to continue.");
         return;
       }
+    }
 
-      // If user enabled it just now, re-initialize
+    if (_cameraController == null || !_cameraController!.value.isInitialized) {
       await initializeCamera(context);
     }
 
-    // 🚨 Ensure camera is initialized
     if (_cameraController == null || !_cameraController!.value.isInitialized) {
       showErrorText("Camera is not ready. Please try again.");
       return;
@@ -774,38 +914,71 @@ class PhoneCaptureProvider extends ChangeNotifier {
       dialog: LivenessStartDialog(
         onContinue: () {
           Navigator.pop(context);
-          // Defer actual detection until UI is visible
+          startVerification();
         },
       ),
     );
   }
 
+  /// Called when user taps "Retake"
+  Future<void> onRetake(BuildContext context) async {
+    _pictureTaken = false;
+    _takingPicture = false;
+    _currentActionIndex = 0;
+    _imageFile = null;
+    _capturedImagePaths.clear();
+    _shuffleActions();
+    await initializeCamera(context);
+    notifyListeners();
+  }
+
   /// Called when user dismisses
-  void onDismiss() {
-    _stopLiveness();
+  Future<void> onDismiss() async {
+    await _stopLiveness();
     navigator.pop();
   }
 
   /// Reset everything
   void clear() {
     _statusResetTimer?.cancel();
-    _detectionTimer?.cancel();
     _failureCount = 0;
     _capturedImagePaths.clear();
     _currentActionIndex = 0;
-    _currentAction = _actions.first;
     _hasPermission = false;
     _livenessStarted = false;
     _verificationStarted = false;
+    _waitingForNeutral = false;
+    _takingPicture = false;
+    _pictureTaken = false;
+    _imageFile = null;
     _updateStatus(LivenessStatus.grey);
+    _shuffleActions();
+    // non-blocking safe stop
+    _safeStopImageStream();
     notifyListeners();
+  }
+
+  Future<void> clearLivenessImageStorage() async {
+    await KeyValueStorage.instance.write("liveness_images", []);
+  }
+
+  void retrieveStorageImages() {
+    final images = KeyValueStorage.instance
+            .read<List<dynamic>>("liveness_images")
+            ?.cast<String>() ??
+        [];
   }
 
   @override
   void dispose() {
     _statusResetTimer?.cancel();
-    _detectionTimer?.cancel();
-    _cameraController?.dispose();
+    // fire-and-forget safe stop; dispose must remain sync
+    _safeStopImageStream();
+    try {
+      _cameraController?.dispose();
+    } catch (e, st) {
+      log('Error disposing camera controller: $e', stackTrace: st);
+    }
     _faceDetector.close();
     super.dispose();
   }

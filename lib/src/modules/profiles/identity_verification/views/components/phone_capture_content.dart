@@ -32,15 +32,15 @@ class PhotoCaptureContent extends ConsumerWidget {
     //     ref.read(photoCaptureProvider.notifier).startVerification();
     //   }
     // });
-    WidgetsBinding.instance.addPostFrameCallback((_) {
-      final controller = provider.cameraController;
-      if (provider.livenessStarted &&
-          !provider.verificationStarted &&
-          controller != null &&
-          controller.value.isInitialized) {
-        ref.read(photoCaptureProvider.notifier).startVerification();
-      }
-    });
+    // WidgetsBinding.instance.addPostFrameCallback((_) {
+    //   final controller = provider.cameraController;
+    //   if (provider.livenessStarted &&
+    //       !provider.verificationStarted &&
+    //       controller != null &&
+    //       controller.value.isInitialized) {
+    //     ref.read(photoCaptureProvider.notifier).startVerification();
+    //   }
+    // });
 
     return Padding(
       padding: const EdgeInsets.only(left: 36, top: 10, right: 36),
