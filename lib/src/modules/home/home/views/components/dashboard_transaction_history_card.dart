@@ -150,7 +150,7 @@ class DashboardTransactionHistoryCard extends ConsumerWidget {
               String errorMsg = "Could not load recent transactions.";
               if (e.toString().contains("ThrottlerException") ||
                   e.toString().contains("Too many requests")) {
-                errorMsg = "Too many requests. Please wait.";
+                errorMsg = "Could not load recent transactions.";
               } else if (e.toString().contains("SocketException")) {
                 errorMsg = "No internet connection.";
               }
