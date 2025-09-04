@@ -137,15 +137,15 @@ class WalletSettingsScreen extends ConsumerWidget {
                 onTap: prov.onLimitIncreaseTap,
               ),
             ),
-            Padding(
-              padding: const EdgeInsets.only(top: 32),
-              child: WalletSettingsListTile(
-                leadingIcon: AppAssets.walletUpgradeIcon,
-                title: "Upgrade For Business",
-                subtitle: "Upgrade for business or personal use",
-                onTap: () => prov.onUpgradeForBusiness(),
-              ),
-            ),
+            // Padding(
+            //   padding: const EdgeInsets.only(top: 32),
+            //   child: WalletSettingsListTile(
+            //     leadingIcon: AppAssets.walletUpgradeIcon,
+            //     title: "Upgrade For Business",
+            //     subtitle: "Upgrade for business or personal use",
+            //     onTap: () => prov.onUpgradeForBusiness(),
+            //   ),
+            // ),
           ],
         ),
       ),
