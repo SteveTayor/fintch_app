@@ -106,7 +106,7 @@ class PhotoCaptureScreen extends ConsumerWidget {
             children: [
               const SizedBox(height: 20),
               const ProfileSetupPageIndicator(1),
-              const SizedBox(height: 40),
+              const SizedBox(height: 30),
               Center(
                 child: provider.livenessStarted
                     ? Text(

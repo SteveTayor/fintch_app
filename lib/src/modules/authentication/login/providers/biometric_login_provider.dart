@@ -140,12 +140,12 @@ class BiometricLoginProvider extends ChangeNotifier {
       await FirebaseService.instance.login(email: email, password: password);
       await wait(350);
       final user = FirebaseAuth.instance.currentUser;
-      if (user != null && user.emailVerified) {
-        final fcmToken = await FirebaseMessaging.instance.getToken();
-        if (fcmToken != null) {
-          await _service.saveFcmToken(fcmToken);
-        }
-      }
+      // if (user != null && user.emailVerified) {
+      //   final fcmToken = await FirebaseMessaging.instance.getToken();
+      //   if (fcmToken != null) {
+      //     await _service.saveFcmToken(fcmToken);
+      //   }
+      // }
       // get user profile
       showLoading("Fetching your profile");
       var profileRes = await _service.getProfile();
@@ -159,7 +159,19 @@ class BiometricLoginProvider extends ChangeNotifier {
       }
       var provider = _ref.read(homeProvider);
       provider.userProfile = profileRes;
-
+      // fetch FCM token silently (AFTER profile)
+      try {
+        if (user != null && user.emailVerified) {
+          final fcmToken = await FirebaseMessaging.instance.getToken();
+          if (fcmToken != null) {
+            await _service.saveFcmToken(fcmToken);
+          }
+        }
+      } catch (fcmError, fcmSt) {
+        debugPrint("FCM token error (silently ignored): $fcmError");
+        debugPrint("StackTrace: $fcmSt");
+        //  fail silently
+      }
       // get business profile
       if (profileRes.accountType == "Business") {
         showLoading("Fetching your business profile");
@@ -191,10 +203,11 @@ class BiometricLoginProvider extends ChangeNotifier {
       var walletRes = await _service.getWallet();
       if (walletRes.error) {
         cancelLoading();
-        throw TradeLendaException(
-          "We couldn't get your wallet. "
-          "Please contact support@tradelenda.com for assistance",
-        );
+        showErrorText("Wallet is not yet available");
+        // throw TradeLendaException(
+        //   "We couldn't get your wallet. "
+        //   "Please contact support@tradelenda.com for assistance",
+        // );
       }
 
       var _ = _ref.refresh(homeProvider);

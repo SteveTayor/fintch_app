@@ -26,13 +26,16 @@ class DashboardProvider extends ChangeNotifier {
       provider.repeatedlyCallBalance();
 
       // Step 2: Call multiple endpoints in parallel
-      await Future.wait([
-        provider.getLoanDetails(),
-        provider.getGuarantors(),
-        provider.getLoans(),
-        provider.getLoanBalance(),
-        provider.getLoanStatistics(),
-      ], eagerError: true);
+      await Future.wait(
+        [
+          provider.getLoanDetails(),
+          provider.getGuarantors(),
+          provider.getLoans(),
+          provider.getLoanBalance(),
+          provider.getLoanStatistics(),
+        ],
+        eagerError: true,
+      );
     });
   }
 //   void init() {

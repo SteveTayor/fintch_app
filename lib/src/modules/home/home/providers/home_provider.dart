@@ -21,6 +21,7 @@ import "../../../invest/lend_with_tradelenda/lend_with_tradelenda/views/lend_wit
 import "../../../invest/save_with_arm/views/save_with_arm_screen.dart";
 import "../../../notification/views/notification_screen.dart";
 import "../../../profiles/complete_your_profile/views/complete_your_profile_screen.dart";
+import "../../../profiles/identity_verification/views/identity_verification_screen.dart";
 import "../../pay_bills/state/bill_model.dart";
 import "../../pay_bills/views/pay_bills_screen.dart";
 import "../../transfer_funds/providers/transfer_funds_provider.dart";
@@ -198,6 +199,7 @@ class HomeProvider extends ChangeNotifier {
     //   InvestmentPlansScreen.routeName,
     //   arguments: true, // isArm = false
     // ),
+    // navigator.pushNamed(PhotoCaptureScreen.routeName);
   }
 
   void onEarnWithUs() {

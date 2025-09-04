@@ -163,17 +163,37 @@ class BalanceCardPageView extends ConsumerWidget {
         await ref.read(globalProvider.notifier).getLoanBalance();
         await ref.read(homeProvider).refreshWallet();
       },
+      onError: (error, stackTrace) {
+        Future.delayed(const Duration(seconds: 60), () {
+          // only retry if still error
+          final latest = ref.read(globalProvider).loanBalance;
+          if (latest.hasError) {
+            ref.read(globalProvider.notifier).getLoanDetails();
+            // ref.read(globalProvider.notifier).getLoanStatistics();
+            ref.read(globalProvider.notifier).getInvestmentBalance();
+            ref.read(homeProvider.notifier).refreshWallet();
+          }
+        });
+        return const BalanceCardShimmer();
+      },
       onData: (dashData) {
         final loanStatAsync = global.loanStatistics;
 
         // If loanStatistics has an error, show AppErrorState so user can retry
+        // If loanStatistics has an error, retry silently in background
         if (loanStatAsync.hasError) {
-          final cleanMessage =
-              mapErrorToUserFriendlyMessage(loanStatAsync.error!);
-          return AppErrorState(
-            errorMsg: cleanMessage,
-            onTryAgain: () => ref.read(homeProvider).onRefreshAll(),
-          );
+          Future.delayed(const Duration(seconds: 40), () {
+            // only retry if still in error state
+            final latest = ref.read(globalProvider).loanStatistics;
+            if (latest.hasError) {
+              // ref.read(globalProvider.notifier).getLoanDetails();
+              ref.read(globalProvider.notifier).getLoanStatistics();
+              // ref.read(globalProvider.notifier).getInvestmentBalance();
+            }
+          });
+
+          // show shimmer while retrying
+          return const BalanceCardShimmer();
         }
         if (loanStatAsync.isLoading) {
           // show shimmer / placeholder to avoid crashes
@@ -222,8 +242,9 @@ class BalanceCardPageView extends ConsumerWidget {
                 onToggleBalanceVisibility: provider.toggleBalanceVisibility,
                 onActionButtonPressed: () => showLendaDialog(
                   dialog: FundWalletDialog(
-                      provider.wallet?.data!.wallet.walletIdAccountNumber ??
-                          ""),
+                    provider.wallet?.data!.wallet.walletIdAccountNumber ??
+                        "Wallet not available",
+                  ),
                 ),
                 onTransactionHistory: () => navigator
                     .pushNamed(UpdatedWalletTransactionHistoryScreen.routeName),

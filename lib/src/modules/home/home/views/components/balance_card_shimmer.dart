@@ -47,21 +47,21 @@ class _BalanceCardShimmerState extends State<BalanceCardShimmer>
       child: PageView(
         children: [
           // Wallet Balance Shimmer
-          _buildShimmerCard(
-            balanceCardWidth,
-            balanceCardHeight,
-            backgroundColor: const Color(0xFFF7F7FC),
-            hasGradient: false,
-            showAccountDetails: true,
-          ),
-          // Loan Balance Shimmer
-          _buildShimmerCard(
-            balanceCardWidth,
-            balanceCardHeight,
-            backgroundColor: Colors.transparent,
-            hasGradient: true,
-            showAccountDetails: false,
-          ),
+          // _buildShimmerCard(
+          //   balanceCardWidth,
+          //   balanceCardHeight,
+          //   backgroundColor: const Color(0xFFF7F7FC),
+          //   hasGradient: false,
+          //   showAccountDetails: true,
+          // ),
+          // // Loan Balance Shimmer
+          // _buildShimmerCard(
+          //   balanceCardWidth,
+          //   balanceCardHeight,
+          //   backgroundColor: Colors.transparent,
+          //   hasGradient: true,
+          //   showAccountDetails: false,
+          // ),
           // Investment Balance Shimmer
           _buildShimmerCard(
             balanceCardWidth,
@@ -196,6 +196,32 @@ class _BalanceCardShimmerState extends State<BalanceCardShimmer>
                         ),
                       ),
                     ],
+                  ),
+                ),
+                // Glass-like "Pull to Refresh" text in center
+                Center(
+                  child: Container(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 16,
+                      vertical: 8,
+                    ),
+                    decoration: BoxDecoration(
+                      color: Colors.white.withOpacity(0.15),
+                      borderRadius: BorderRadius.circular(12),
+                      border: Border.all(
+                        color: Colors.white.withOpacity(0.2),
+                        width: 0.5,
+                      ),
+                    ),
+                    child: Text(
+                      'Pull to refresh',
+                      style: TextStyle(
+                        color: Colors.white.withOpacity(0.8),
+                        fontSize: 12,
+                        fontWeight: FontWeight.w500,
+                        letterSpacing: 0.5,
+                      ),
+                    ),
                   ),
                 ),
               ],

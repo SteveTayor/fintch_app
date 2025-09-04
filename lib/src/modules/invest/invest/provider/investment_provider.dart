@@ -24,10 +24,10 @@ final investmentDetailsProvider =
     // Fallback to selectedInvestmentProvider if no ID is provided
     final selected = ref.watch(selectedInvestmentProvider);
     if (selected != null) return selected;
-    throw Exception("No investment ID or selected investment available");
+    debugPrint("No investment ID or selected investment available");
   }
   final apiService = ref.watch(apiServiceProvider);
-  return apiService.getSingleInvestment(id);
+  return apiService.getSingleInvestment(id!);
 });
 
 class LendaInvestmentNotifier
@@ -81,10 +81,12 @@ final lendaInvestmentRawProvider =
     try {
       log('Attempting to fetch raw investments (Attempt $retryCount)');
       final response = await api.getAllLendwithInvestmentForUser().timeout(
-            const Duration(seconds: 30),
-            onTimeout: () =>
-                throw Exception('API call timed out after 30 seconds'),
-          );
+        const Duration(seconds: 30),
+        onTimeout: () {
+          debugPrint('API call timed out after 30 seconds');
+          return [];
+        },
+      );
       log('Raw investment data fetched: ${response.length} items');
       return response;
     } catch (e, st) {
@@ -95,7 +97,8 @@ final lendaInvestmentRawProvider =
       retryCount++;
     }
   }
-  throw Exception('Max retries reached for fetching investments');
+  debugPrint('Max retries reached for fetching investments');
+  return [];
 });
 
 // import 'dart:developer';

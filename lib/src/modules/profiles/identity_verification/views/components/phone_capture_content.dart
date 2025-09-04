@@ -27,8 +27,17 @@ class PhotoCaptureContent extends ConsumerWidget {
     final provider = ref.watch(photoCaptureProvider);
 
     // This will kick off startVerification() once the preview is on‑screen
+    // WidgetsBinding.instance.addPostFrameCallback((_) {
+    //   if (provider.livenessStarted && !provider.verificationStarted) {
+    //     ref.read(photoCaptureProvider.notifier).startVerification();
+    //   }
+    // });
     WidgetsBinding.instance.addPostFrameCallback((_) {
-      if (provider.livenessStarted && !provider.verificationStarted) {
+      final controller = provider.cameraController;
+      if (provider.livenessStarted &&
+          !provider.verificationStarted &&
+          controller != null &&
+          controller.value.isInitialized) {
         ref.read(photoCaptureProvider.notifier).startVerification();
       }
     });
@@ -115,8 +124,12 @@ class PhotoCaptureContent extends ConsumerWidget {
                                     child: SizedBox(
                                       width: 300,
                                       height: 300,
-                                      child: CameraPreview(
-                                        provider.cameraController!,
+                                      child: Transform(
+                                        alignment: Alignment.center,
+                                        transform: Matrix4.identity()
+                                          ..scale(-1.0, 1.0, 1.0),
+                                        child: CameraPreview(
+                                            provider.cameraController!),
                                       ),
                                     ),
                                   ),

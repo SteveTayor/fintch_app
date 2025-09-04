@@ -7,6 +7,7 @@ import "../../../../configs/app_assets.dart";
 import "../../../../reuseable/components/app_svg_image.dart";
 import "../../../../reuseable/components/async_value/app_future_builder.dart";
 import "../../../../reuseable/components/inactivity_wrapper.dart";
+import "../../../../reuseable/providers/global_provider.dart";
 import "../../../../reuseable/utils/extensions/context_extension.dart";
 import "../../../../services/api/models/investment/get_all_lenda_investment_response.dart";
 import "../../../../services/api/models/investment/get_single_investment_response.dart";
@@ -17,6 +18,7 @@ import "../model/investment_item_model.dart";
 import "../provider/batched_investment_provider.dart";
 import "../provider/investment_provider.dart";
 import "components/invest_view_balance_cards.dart";
+import "components/investment_card_shimmer.dart";
 import "components/investment_listcards.dart";
 
 class InvestView extends ConsumerStatefulWidget {
@@ -92,12 +94,23 @@ class _InvestViewState extends ConsumerState<InvestView>
       // return AppFutureBuilder(
       // state: investmentState,
       state: state,
-      loading: const Center(
-        child: CircularProgressIndicator(),
-      ),
+      loading: const InvestmentListShimmer(),
       empty: _buildEmptyState(
         "Start lending in verified opportunities",
       ),
+      onError: (error, stackTrace) {
+        Future.delayed(const Duration(seconds: 6), () {
+          // only retry if still error
+          final latest = ref.read(globalProvider).investmentBalance;
+          if (latest.hasError) {
+            ref
+                .read(batchedLendaInvestmentProvider.notifier)
+                .refreshBatchedInvestments();
+          }
+        });
+        return const InvestmentListShimmer();
+      },
+
       onData: (investments) => _buildInvestmentList(investments),
       onRefreshOrTryAgain: () async {
         // Refresh logic
@@ -105,7 +118,6 @@ class _InvestViewState extends ConsumerState<InvestView>
         await ref
             .read(batchedLendaInvestmentProvider.notifier)
             .refreshBatchedInvestments();
-        ;
       },
     );
   }

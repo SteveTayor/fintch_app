@@ -64,41 +64,63 @@ class GetAllLendaInvestmentsPerUserResponse {
 
   factory GetAllLendaInvestmentsPerUserResponse.fromJson(
     Map<String, dynamic> json,
-  ) =>
-      GetAllLendaInvestmentsPerUserResponse(
-        id: json["_id"],
-        userId: json["userId"],
-        firstName: json["firstName"],
-        lastName: json["lastName"],
-        walletIdNumber: json["walletIdNumber"],
-        investmentType: json["investmentType"],
-        investmentTenor: json["investmentTenor"],
-        monthlyReturn: json["monthlyReturn"],
-        dailyReturn: json["dailyReturn"]?.toDouble(),
-        totalReturn: json["totalReturn"]?.toDouble(),
-        investmentAmount: json["investmentAmount"],
-        topUpAmount: json["topUpAmount"],
-        redemptionAmount: json["redemptionAmount"]?.toDouble(),
-        transferCode: json["transferCode"],
-        referenceCode: json["referenceCode"],
-        investmentStatus: json["investmentStatus"],
-        interestRate: json["interestRate"],
-        trackingId: json["trackingId"],
-        expectedReturnDate: json["expectedReturnDate"] == null
-            ? null
-            : DateTime.parse(json["expectedReturnDate"]),
-        otp: json["otp"],
-        createdAt: json["created_at"] == null
-            ? null
-            : DateTime.parse(json["created_at"]),
-        updatedAt: json["updated_at"] == null
-            ? null
-            : DateTime.parse(json["updated_at"]),
-        v: json["__v"],
-        redemptionStatus: json["redemptionStatus"],
-        serviceCharge: json["serviceCharge"]?.toDouble(),
-        otpExpiryDate: json["otpExpiryDate"],
-      );
+  ) {
+    int? _parseInt(dynamic value) {
+      if (value == null) return null;
+      if (value is int) return value;
+      if (value is String) return int.tryParse(value);
+      return null;
+    }
+
+    double? _parseDouble(dynamic value) {
+      if (value == null) return null;
+      if (value is double) return value;
+      if (value is int) return value.toDouble();
+      if (value is String) return double.tryParse(value);
+      return null;
+    }
+
+    DateTime? _parseDate(dynamic value) {
+      if (value == null) return null;
+      return DateTime.tryParse(value.toString());
+    }
+
+    return GetAllLendaInvestmentsPerUserResponse(
+      id: json["_id"],
+      userId: json["userId"],
+      firstName: json["firstName"],
+      lastName: json["lastName"],
+      walletIdNumber: _parseInt(json["walletIdNumber"]),
+      investmentType: json["investmentType"],
+      investmentTenor: json["investmentTenor"],
+      monthlyReturn: json["monthlyReturn"],
+      dailyReturn: _parseDouble(json["dailyReturn"]),
+      totalReturn: _parseDouble(json["totalReturn"]),
+      // investmentAmount: _parseInt(json["investmentAmount"]),
+      topUpAmount: json["topUpAmount"],
+      redemptionAmount: _parseDouble(json["redemptionAmount"]),
+      investmentAmount: json["investmentAmount"],
+      transferCode: json["transferCode"],
+      referenceCode: json["referenceCode"],
+      investmentStatus: json["investmentStatus"],
+      interestRate: json["interestRate"],
+      trackingId: json["trackingId"],
+      expectedReturnDate: json["expectedReturnDate"] == null
+          ? null
+          : DateTime.parse(json["expectedReturnDate"]),
+      otp: json["otp"],
+      createdAt: json["created_at"] == null
+          ? null
+          : DateTime.parse(json["created_at"]),
+      updatedAt: json["updated_at"] == null
+          ? null
+          : DateTime.parse(json["updated_at"]),
+      v: json["__v"],
+      redemptionStatus: json["redemptionStatus"],
+      serviceCharge: json["serviceCharge"]?.toDouble(),
+      otpExpiryDate: json["otpExpiryDate"],
+    );
+  }
 
   Map<String, dynamic> toJson() => {
         "_id": id,
