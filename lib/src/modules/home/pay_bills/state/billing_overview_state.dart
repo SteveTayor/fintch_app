@@ -70,9 +70,13 @@ class BillingOverviewState {
       return parsed;
     }
 
-    final selectedAmount = shouldShowCustomAmount
+    // final selectedAmount = shouldShowCustomAmount
+    //     ? parseAmount(customAmount)
+    //     : selectedOption?.amount.toDouble() ?? 0.0;
+    final selectedAmount = customAmount.isNotEmpty
         ? parseAmount(customAmount)
-        : selectedOption?.amount.toDouble() ?? 0.0;
+        : (selectedOption?.amount.toDouble() ?? 0.0);
+
     debugPrint('📊 canProceed check: '
         'customAmount="${customAmount}", '
         'selectedOption=${selectedOption?.amount}, '

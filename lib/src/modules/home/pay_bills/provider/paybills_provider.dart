@@ -193,7 +193,9 @@ class PayBillsNotifier extends StateNotifier<PayBillsState> {
             currency: curr,
             requiresValidation: provider.type == BillType.electricity ||
                 provider.type == BillType.cableTV,
-            allowCustomAmount: isRange && provider.type == BillType.airtime,
+            allowCustomAmount: isRange ||
+                (provider.type == BillType.airtime ||
+                    provider.type == BillType.electricity),
           );
         }).toList();
 
@@ -280,9 +282,10 @@ class PayBillsNotifier extends StateNotifier<PayBillsState> {
                   currency: currency,
                   requiresValidation: provider.type == BillType.electricity ||
                       provider.type == BillType.cableTV,
-                  allowCustomAmount: isRange &&
+                  allowCustomAmount: isRange ||
                       (provider.type == BillType.airtime ||
-                          provider.type == BillType.data),
+                          provider.type == BillType.data ||
+                          provider.type == BillType.electricity),
                 );
               } catch (_) {
                 return null;

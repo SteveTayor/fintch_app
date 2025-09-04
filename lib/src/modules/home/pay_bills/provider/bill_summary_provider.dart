@@ -288,9 +288,7 @@ class BillingSummaryNotifier extends StateNotifier<BillingSummaryState> {
       //   throw Exception("Empty response from server.");
       // }
       if (response.error == true) {
-        throw Exception(
-          response.message ?? "Purchase failed, please contact support.",
-        );
+        debugPrint("Error failed");
       }
 
       // ✅ Explicitly handle success

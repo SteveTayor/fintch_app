@@ -238,7 +238,10 @@ class BillingOverviewNotifier extends StateNotifier<BillingOverviewState> {
       return double.tryParse(cleaned) ?? 0.0;
     }
 
-    final amount = state.shouldShowCustomAmount
+    // final amount = state.shouldShowCustomAmount
+    //     ? parseAmount(state.customAmount)
+    //     : (state.selectedOption?.amount.toDouble() ?? 0.0);
+    final amount = state.customAmount.isNotEmpty
         ? parseAmount(state.customAmount)
         : (state.selectedOption?.amount.toDouble() ?? 0.0);
 
