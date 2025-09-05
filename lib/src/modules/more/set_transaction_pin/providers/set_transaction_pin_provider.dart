@@ -12,7 +12,7 @@ import "../../../../services/storage/secure_storage_helper.dart";
 import "../../../authentication/biometrci/views/biometric_setup_screen.dart";
 import "../../../home/home/providers/home_provider.dart";
 
-final setTransactionProvider = Provider.autoDispose<SetTransactionProvider>(
+final setTransactionProvider = Provider<SetTransactionProvider>(
   (ref) {
     // Create your provider instance
     final provider = SetTransactionProvider(
