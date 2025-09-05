@@ -18,7 +18,8 @@ class TradeLendaApp extends ConsumerStatefulWidget {
 }
 
 class _TradeLendaAppState extends ConsumerState<TradeLendaApp> {
-  @override
+  bool _isOfflineSnackbarVisible = false;
+  ConnectivityResult? _lastStatus;
   // void initState() {
   //   super.initState();
 
@@ -45,6 +46,111 @@ class _TradeLendaAppState extends ConsumerState<TradeLendaApp> {
     super.dispose();
   }
 
+  void _showOfflineSnackbar(BuildContext context) {
+    if (_isOfflineSnackbarVisible) return;
+
+    _isOfflineSnackbarVisible = true;
+    final messenger = ScaffoldMessenger.of(
+      navigatorKey.currentContext!,
+    );
+    messenger
+        .showSnackBar(
+          SnackBar(
+            content: Container(
+              height: 35, // Good height for the snackbar
+              child: Row(
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  Icon(
+                    Icons.signal_wifi_off,
+                    color: Colors.white,
+                    size: 20,
+                  ),
+                  SizedBox(width: 12),
+                  Flexible(
+                    child: Text(
+                      "No internet connection",
+                      style: TextStyle(
+                        color: Colors.white,
+                        fontSize: 16,
+                        fontWeight: FontWeight.w500,
+                      ),
+                      overflow: TextOverflow.ellipsis,
+                    ),
+                  ),
+                ],
+              ),
+            ),
+            backgroundColor: Colors.red.shade600,
+            duration: Duration(seconds: 4), // Auto-dismiss after 4 seconds
+            behavior: SnackBarBehavior.floating,
+            margin: EdgeInsets.only(
+              bottom: MediaQuery.of(context).size.height * 0.01,
+              left: 16,
+              right: 16,
+            ),
+            shape: RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(12),
+            ),
+            elevation: 6,
+            padding: EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+          ),
+        )
+        .closed
+        .then((_) {
+      _isOfflineSnackbarVisible = false;
+    });
+  }
+
+  void _showOnlineSnackbar(BuildContext context) {
+    final messenger = ScaffoldMessenger.of(
+      navigatorKey.currentContext!,
+    );
+
+    messenger.showSnackBar(
+      SnackBar(
+        content: Container(
+          height: 35,
+          child: Row(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              Icon(
+                Icons.wifi,
+                color: Colors.white,
+                size: 20,
+              ),
+              SizedBox(width: 12),
+              Flexible(
+                child: Text(
+                  "Connection restored",
+                  style: TextStyle(
+                    color: Colors.white,
+                    fontSize: 16,
+                    fontWeight: FontWeight.w500,
+                  ),
+                  overflow: TextOverflow.ellipsis,
+                ),
+              ),
+            ],
+          ),
+        ),
+        backgroundColor: Colors.green.shade600,
+        duration: Duration(seconds: 3), // Auto-dismiss after 3 seconds
+        behavior: SnackBarBehavior.floating,
+        margin: EdgeInsets.only(
+          bottom: MediaQuery.of(context).size.height * 0.01,
+          left: 16,
+          right: 16,
+        ),
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(12),
+        ),
+        elevation: 6,
+        padding: EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final routeConfig = RouteConfig();
@@ -58,7 +164,19 @@ class _TradeLendaAppState extends ConsumerState<TradeLendaApp> {
       stream: connectivity.statusStream,
       builder: (context, snapshot) {
         final status = snapshot.data ?? ConnectivityResult.none;
-        final isOffline = status == ConnectivityResult.none;
+
+        //react to status changes
+        if (_lastStatus != null && _lastStatus != status) {
+          WidgetsBinding.instance.addPostFrameCallback((_) {
+            if (status == ConnectivityResult.none) {
+              _showOfflineSnackbar(context);
+            } else {
+              _showOnlineSnackbar(context);
+            }
+          });
+        }
+
+        _lastStatus = status;
         return MaterialApp(
           title: "Trade Lenda",
           theme: themeConfig.lightTheme,
@@ -68,36 +186,39 @@ class _TradeLendaAppState extends ConsumerState<TradeLendaApp> {
           onUnknownRoute: routeConfig.onUnknownRoute,
           debugShowCheckedModeBanner: false,
           builder: (context, child) {
-            return Stack(
-              children: [
-                BotToastInit()(context, child), // This wraps the whole app
-                if (isOffline)
-                  Positioned(
-                    bottom: 0,
-                    left: 0,
-                    right: 0,
-                    child: Container(
-                      color: Colors.red,
-                      padding: const EdgeInsets.all(8.0),
-                      child: const Row(
-                        mainAxisAlignment: MainAxisAlignment.center,
-                        children: [
-                          Icon(Icons.signal_wifi_off, color: Colors.white),
-                          SizedBox(width: 8),
-                          Text(
-                            "No internet connection",
-                            style: TextStyle(
-                              color: Colors.white,
-                              fontSize: 14,
-                            ),
-                          ),
-                        ],
-                      ),
-                    ),
-                  ),
-              ],
-            );
+            return BotToastInit()(context, child);
           },
+          // builder: (context, child) {
+          //   return Stack(
+          //     children: [
+          //       BotToastInit()(context, child), // This wraps the whole app
+          //       if (isOffline)
+          //         Positioned(
+          //           bottom: 0,
+          //           left: 0,
+          //           right: 0,
+          //           child: Container(
+          //             color: Colors.red,
+          //             padding: const EdgeInsets.all(8.0),
+          //             child: const Row(
+          //               mainAxisAlignment: MainAxisAlignment.center,
+          //               children: [
+          //                 Icon(Icons.signal_wifi_off, color: Colors.white),
+          //                 SizedBox(width: 8),
+          //                 Text(
+          //                   "No internet connection",
+          //                   style: TextStyle(
+          //                     color: Colors.white,
+          //                     fontSize: 14,
+          //                   ),
+          //                 ),
+          //               ],
+          //             ),
+          //           ),
+          //         ),
+          //     ],
+          //   );
+          // },
         );
       },
     );

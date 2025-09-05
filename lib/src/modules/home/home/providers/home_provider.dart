@@ -199,7 +199,7 @@ class HomeProvider extends ChangeNotifier {
     //   InvestmentPlansScreen.routeName,
     //   arguments: true, // isArm = false
     // ),
-    navigator.pushNamed(PhotoCaptureScreen.routeName);
+    // navigator.pushNamed(PhotoCaptureScreen.routeName);
   }
 
   void onEarnWithUs() {

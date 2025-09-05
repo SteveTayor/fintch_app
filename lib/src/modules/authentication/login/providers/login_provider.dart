@@ -526,15 +526,15 @@ class LoginProvider extends ChangeNotifier {
     final res = await _service.getProfile();
     await wait(250);
 
+    if (res.bvn == null || res.bvn!.isEmpty) {
+      unawaited(navigator.pushNamed(BvnValidationScreen.routeName));
+      return null;
+    }
     if (res.isLivenessDone == false) {
       unawaited(navigator.pushNamed(PhotoCaptureScreen.routeName));
       return null;
     }
 
-    if (res.bvn == null || res.bvn!.isEmpty) {
-      unawaited(navigator.pushNamed(BvnValidationScreen.routeName));
-      return null;
-    }
     // FCM handling (non-blocking, silent failure)
     unawaited(_initFcmToken());
 
