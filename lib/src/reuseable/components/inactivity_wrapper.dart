@@ -161,6 +161,9 @@ class _InactivityWrapperState extends ConsumerState<InactivityWrapper>
   bool _hasInitialized = false;
   late final ValueNotifier<bool> _isLoggingOut = ValueNotifier(false);
   final FocusNode _keyboardFocus = FocusNode();
+
+  // 🔑 Track controllers to avoid duplicate listener registration
+  final Set<TextEditingController> _trackedControllers = {};
   @override
   void initState() {
     super.initState();
@@ -201,16 +204,33 @@ class _InactivityWrapperState extends ConsumerState<InactivityWrapper>
     }
   }
 
+  // void _handleFocusChange() {
+  //   final node = FocusManager.instance.primaryFocus;
+  //   if (node != null && node.context != null) {
+  //     final editableState =
+  //         node.context!.findAncestorStateOfType<EditableTextState>();
+  //     if (editableState != null) {
+  //       final controller = editableState.widget.controller;
+  //       controller.removeListener(_onTextChanged); // prevent duplicates
+  //       controller.addListener(_onTextChanged);
+  //     }
+  //   }
+  // }
+
   void _handleFocusChange() {
     final node = FocusManager.instance.primaryFocus;
-    if (node != null && node.context != null) {
-      final editableState =
-          node.context!.findAncestorStateOfType<EditableTextState>();
-      if (editableState != null) {
-        final controller = editableState.widget.controller;
-        controller.removeListener(_onTextChanged); // prevent duplicates
-        controller.addListener(_onTextChanged);
-      }
+    if (node?.context == null) return;
+
+    final editableState =
+        node!.context!.findAncestorStateOfType<EditableTextState>();
+    if (editableState == null) return;
+
+    final controller = editableState.widget.controller;
+
+    // addng listener once, never remove
+    if (!_trackedControllers.contains(controller)) {
+      _trackedControllers.add(controller);
+      controller.addListener(_onTextChanged);
     }
   }
 
