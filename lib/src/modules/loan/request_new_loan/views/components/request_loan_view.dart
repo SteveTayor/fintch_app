@@ -77,6 +77,7 @@ class RequestLoanView extends ConsumerWidget {
             validator: Validator.instance.vaildateString,
             onChanged: provider.onLoanDurationChanged,
           ),
+          
           // AppTextFieldDropdown(
           //   label: "Loan Duration",
           //   hintText: "Select Duration",
@@ -112,6 +113,7 @@ class RequestLoanView extends ConsumerWidget {
               onChanged: provider.onLoanTypeChanged,
             ),
           ),
+
           AppTextFieldDropdown(
             label: "What do you need it for?",
             hintText: "Select Reason",
